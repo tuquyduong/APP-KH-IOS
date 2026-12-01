@@ -143,3 +143,36 @@ BÀI HỌC: KHOÁ — bài thử bỏ ghi chú + kiểm cấu trúc; chặn conf
 
 ## Máy Mac — lượt 2/6 — 01.12 11:02
 - Lý do: `ci/mac_dung.sh` đổi (bước soát cấu hình sau cap sync, ngưỡng ảnh 1 MB) + `lay_goi_web.sh` đổi → phải chạy lại thật trên Mac.
+
+## Máy Mac lượt 2/6 — kết quả 01.12 11:17 — HỎNG (mã thoát 1)
+- c86de9a, Xcode 26.3, iPhone 16e iOS 26.2, 432 s. Đạt: npm ci, gói web, cap sync, **bước mới "cau hinh sau cap sync"**, xcodebuild (41 s), bật máy ảo, cài, mở, mất POS + chụp.
+- ✗ "chup trang_chu_390": ảnh **trắng toàn màn 52 KB** (`so_anh/mac/luot2_trang_chu_TRANG.png`, không cả thanh trạng thái), lệnh chụp mất 60 s — máy ảo đang bận
+  dù JS App đã chạy (POS giả nhận lời gọi: `luot2_pos_gia.txt`). Ngưỡng cũ 40 KB của lượt 1 sẽ để LỌT ảnh này → ngưỡng 1 MB mới (vòng sửa 1) có giá trị thật.
+- Sửa: `chup` chụp lại tối đa 4 lần cách 10 s, ghi số lần vào tom_tat (giữ ngưỡng 1 MB, lưu các ảnh trắng `trang_lan<n>_…`). Ảnh lượt 1 giữ nguyên trong `so_anh/mac/`.
+
+## /ra-soat vòng 2 — 01.12 ~11:10 — KHÔNG ĐẠT (tóm tắt phần kết luận của agent soát độc lập)
+```
+KHÔNG ĐẠT — 25 đột biến tự viết, 17 LỌT, 4 chặn oan.
+LỖI: boGhiChu không phân biệt `\\` (M1) + không hiểu ghi chú lồng (M2); `than` đếm ngoặc trong chuỗi (M10); thongTin/moLoiTat chỉ soát chữ — reject ở đầu (M3),
+  ma rỗng (M4), phien_ban_app rỗng (M9), LOI_TAT[localizedTitle] (M5), đảo khoiDongLanh (M6) LỌT; ca C1 vẫn tìm chữ — xoá bước soát cấu hình (C1a), bỏ ngưỡng ảnh (C1b),
+  ghi chú cap sync (C1c), bỏ dừng POS (C1d), bỏ kiểm dist/index.html LỌT; thiếu VS cho 3 chỗ vá ci/** (CHECKLIST_CODE A2); lay_goi_web `case` danh sách cấm để lọt `../`, `ios`…;
+  mã định danh thật ở pbxproj không soát (N1); InfoPlist.strings đè câu vị trí không soát (N2); HEAD ĐÃ KIỂM cũ; --day-du chỉ có lời; ke_hoach số ca cũ; câu "< 0,5 MB" chưa đo.
+NGHI NGỜ (chặn oan): LOI_TAT 2 mục, lối tắt thứ hai trước "Mã thành viên", mọi CODE_SIGN_ENTITLEMENTS bị cấm, grep '"url"' quá rộng, K-PLUGIN tuyệt đối (đúng cho IOS-1).
+NGHIỆM THU: 16/19 · chờ D3, D5, D6 + máy Mac lượt 2.
+BÀI HỌC: KHOÁ — không tự viết bộ bỏ ghi chú / đếm ngoặc; so với bản chuẩn; mỗi chỗ vá ci/** có VS; chữ chốt §8 soát ở mọi nơi Xcode đọc (pbxproj, InfoPlist.strings).
+  NGUYÊN TẮC — chặn đường dẫn trước rm -rf bằng danh sách CHO PHÉP; lời commit "không tìm chữ suông" phải kèm đột biến chứng minh.
+```
+
+## Vòng sửa 2/3 — 01.12 11:25
+- Bỏ hẳn bộ đọc Swift tự viết. Thay bằng: tệp khung `TQDKhung.swift`, `SceneDelegate.swift`, `Info.plist`, `project.pbxproj` và script dựng `ci/mac_dung.sh`, `ci/lay_goi_web.sh`
+  phải **TRÙNG BẢN đã chạy ĐẠT trên máy Mac** (sha256 trong `cong_cu/thu_IOS1.js` `BAN_MAC`, kèm lượt Mac). Mọi sửa (kể cả ghi chú) → đỏ tới khi có lượt Mac mới ĐẠT. Giữ 3 ca
+  "ý chính" dễ đọc (hàm, khoá trả về, đăng ký + lối tắt). Hành vi đúng = máy Mac (dịch + chạy + 2 ảnh), không phải đọc chữ.
+- Ca mới: `PRODUCT_BUNDLE_IDENTIFIER` (pbxproj) = com.tuquyduong.app (bài thử + bộ kiểm C3b); không `InfoPlist.strings` có NSLocation; lối tắt lấy đúng dict "Mã thành viên";
+  Universal Link chỉ soát `.entitlements` có associated-domains (không cấm mọi CODE_SIGN_ENTITLEMENTS — tránh chặn oan IOS-3).
+- `ci/lay_goi_web.sh`: thư mục ra theo danh sách CHO PHÉP (`www`, `…/www`, không `..`). `ci/mac_dung.sh`: soát cấu hình sau sync bằng `node` đọc JSON (server.url, CapacitorHttp, appId) — không grep chữ.
+- `dot_bien_tay.js`: +13 VS (M1, M2, M10, M4, M5, M6, C1a, C1b, C1d, chặn thư mục ra, kiểm index.html, N1, N2) → đối chứng xanh · **35 bị bắt · 0 lọt**.
+- Bằng chứng đỏ lần 4 (29 ca): 4 đạt · 25 hỏng trên gốc; 4 ca phủ định ✓ đều có VS làm đỏ. `npm test`: 16 đạt · 0 hỏng.
+- Không xử lý (lý do): M7/M8 goiSanSang không trả / trả chậm — IOS-2 (hẹn 10 giây); M15 hàm trùng tên giả ở AppDelegate — băm tệp khung bắt sửa SceneDelegate/TQDKhung, AppDelegate là mẫu sinh.
+
+## Máy Mac — lượt 3/6 — 01.12 11:25
+- Lý do: `ci/mac_dung.sh` (chụp lại khi màn trắng, soát cấu hình bằng JSON) + `ci/lay_goi_web.sh` (danh sách cho phép) đổi sau lượt 2 HỎNG → cần một lượt ĐẠT để chốt băm `BAN_MAC`.
