@@ -1,0 +1,77 @@
+# IOS-2 — kế hoạch (bản 1, 01.12.2026 ~12:30 UTC — phiếu: KHÔNG chờ duyệt)
+
+## Đã đọc
+phieu.md · CLAUDE.md · KHUON_LOI.md · CHECKLIST_IOS.md · CHECKLIST_CODE.md · thiet_ke/HOP_DONG_CAU_NOI_IOS.md (khối máy đọc: hàm 1–8, 13) · viec/IOS-1/trang_thai.md
+(Phát hiện, Chưa kiểm, Bài học) · .github/workflows/mac.yml · ios/App/App/{TQDKhung,SceneDelegate,AppDelegate}.swift, Info.plist, project.pbxproj · ci/*.sh ·
+cong_cu/{pos_gia,thu_IOS1,thu_KHUNG}.js · kiem_tra_truoc_khi_giao.js · .claude/tu_chay/cong.js (A11/A12/A16/A19).
+
+## Mã Capacitor 8.6.3 đã đọc (B4)
+- `node_modules/@capacitor/ios/Capacitor/Capacitor/CAPBridgeViewController.swift:91-104` `instanceDescriptor()` (`open`): khi KHÔNG `isNewBinary`, đọc
+  `KeyValueStore.standard["serverBasePath"]` và chạy gói ở `Library/NoCloud/ionic_built_snapshots/<lastPathComponent>`.
+- cùng tệp `:327-339` `updateBinaryVersion()`: bản App mới (đổi CFBundleVersion / ShortVersion) → xoá `serverBasePath` (gói gốc thắng).
+- cùng tệp `:280-286` `setServerBasePath(path:)` đổi thư mục + tải lại màn (dùng khi hết 10 giây).
+- `CAPInstanceDescriptor.m:17` gói gốc = `Bundle.main.url(forResource: "public")`.
+- **Cửa phụ phát hiện:** `Plugins/WebView.swift:3-42` — plugin có sẵn `WebView` (jsName "WebView", `CapacitorBridge.swift:334` luôn đăng ký) cho JS gọi
+  `setServerBasePath` / `persistServerBasePath` → App web đổi được gói. B5 cấm mọi cửa khác → khung đăng ký đè một plugin rỗng jsName "WebView"
+  (`registerPluginInstance` ghi đè theo jsName — `CapacitorBridge.swift:378-394`). Khung tự đặt `serverBasePath` mỗi lần mở App (theo trạng thái riêng) nên giá trị
+  JS lỡ lưu cũng bị ghi đè.
+
+## Từng phần — phương án (A = chọn)
+| Phần | A (chọn) | B | Lý do |
+|---|---|---|---|
+| A1 | sửa tay pbxproj (2 dòng `TARGETED_DEVICE_FAMILY = 1`) + Info.plist (bỏ ngang, bỏ `~ipad`, `arm64`) | chạy lại `cap add ios` | ít dòng; không đổi khoá khác |
+| A2 | chép NGUYÊN byte `bieu_tuong_1024.png` đè `AppIcon-512@2x.png` (giữ tên → Contents.json không đổi) | tệp mới + sửa Contents.json | 0 dòng |
+| A3 | K-IPHONE + K-ICON + K-GOI trong bộ kiểm (đọc tệp thật; PNG đọc đầu IHDR: rộng/cao/kiểu màu 2 = RGB) | bài thử riêng | phiếu ghi bộ kiểm |
+| B1 chuỗi ký | dòng chữ cố định (`TQD-GOI`, `dinh_dang=`, `sha=`, `cau_noi=`, `dung=0/1`, `tep=<n>`, mỗi tệp `<bam> <co> <duong_dan>`, mỗi dòng kết `\n`) | JSON chuẩn hoá | không phụ thuộc cách in JSON của Swift / Node; đường dẫn đã chặn ký tự lạ nên không mơ hồ |
+| B1 đường dẫn | chỉ `A-Z a-z 0-9 . _ ~ @ + -` và `/`; không đoạn rỗng / `.` / `..`; ≤ 512; không trùng (không phân biệt hoa thường — máy ảo macOS không phân biệt) | mã hoá % | không cần mã hoá URL, không lách thư mục; gói Vite chỉ có tên kiểu `assets/index-abc.js` |
+| B1/B2 Node | `ci/ky_goi.js` vừa là lệnh ký, vừa xuất `kiemGoi`/`chuoiKy` (bản Node của luật Swift, cho bài thử + véc-tơ) | 2 tệp | một nơi giữ luật bên Node |
+| B0 khoá thử | véc-tơ `cong_cu/vec_thu_goi.json` KHÔNG có khoá / chữ ký: chỉ mô tả ca + mã mong đợi; lúc chạy Node tạo cặp khoá, ký, ghi bản "đã ký" vào thư mục tạm ngoài kho (Mac: Swift đọc bản đó) | véc-tơ ký sẵn | B0: không commit khoá thử, kể cả công khai |
+| B3–B6 Swift | `TQDGoi.swift` MỚI (chỉ Foundation + CryptoKit: kiểm goi.json, trạng thái, tải) + `TQDKhung.swift` (chọn gói lúc mở, hẹn 10 giây, goiSanSang, chặn plugin WebView) | dồn một tệp | tách phần thuần để máy Mac dịch riêng bằng `swiftc` chạy véc-tơ chung (không cần Capacitor) |
+| B3 tải | `URLSession(.ephemeral)` không cookie / không bộ nhớ đệm; `goi.json` đọc từng byte (`bytes(for:)`) dừng ở 256 KB, hẹn 15 s; tệp `data(for:)` hẹn 60 s | tải zip | phiếu chốt không zip |
+| B4 trạng thái | tệp `Library/NoCloud/tqd_goi.json` `{tot, truoc, cho, thu, hong[], ve_goc}`; gói ở `Library/NoCloud/ionic_built_snapshots/<sha>` (chỗ Capacitor đọc); `NoCloud` đặt `isExcludedFromBackup` | UserDefaults | một tệp, dọn cùng thư mục |
+| B4 tắt App trước 10 giây | lần mở sau thấy `thu` còn → coi gói đó HỎNG (thêm `hong`) | thử lại | an toàn hơn: gói làm App sập / bị tắt không được thử mãi; khách tắt sớm thì chỉ lỡ một gói (bản ký sau có sha mới) |
+| B5 `dung` | `ve_goc = true` → lần mở sau: trạng thái về rỗng, xoá mọi gói tải, chạy gốc | — | đúng phiếu |
+| C1 trang thử | `cong_cu/trang_thu_cau_noi/{index.html,thu.js}`: hỏi lệnh từ POS giả (`GET /thu/lenh`), chỉ chạy cặp plugin/hàm trong danh sách chép từ khối máy đọc, gửi kết quả (`POST /thu/bao`) | nút bấm + XCUITest | máy Mac điều khiển bằng `simctl` + tệp lệnh, không cần XCUITest |
+| C2/D1 dựng | dựng App MỘT lần (như IOS-1), rồi chép `App.app` thành bản THỬ: thay `public/index.html` (trang thử / dấu gói) + `PlistBuddy` đặt `TQDGoiDiaChi`/`TQDGoiKhoa` THỬ vào bản chép (máy ảo chạy App không ký) | dựng lại 3 lần | nhanh (đỡ phút Mac); kho luôn rỗng |
+| D1 https | `openssl` tạo chứng chỉ tự ký cho `localhost` trong thư mục tạm, `simctl keychain add-root-cert`, máy phục vụ `cong_cu/may_goi_thu.js` (https) | cho phép `http:` khi thử | khung không có cửa `http:` (đột biến "nhận http:" phải đỏ) |
+
+## Quyết định kỹ thuật (trong Phạm vi — chọn ít dòng + an toàn)
+- `cau_noi` ký trong `goi.json`; `ky_goi.js` lấy từ `<www>/cau_noi.json` (hợp đồng §1) — thiếu tệp → thoát ≠ 0 (không đoán số).
+- `ky_goi.js --dung`: ký `goi.json` công tắc (`dung: true`, `tep: []`). Khoá riêng: biến môi trường `TQD_GOI_KHOA_RIENG` (base64 PKCS8 DER). In khoá CÔNG KHAI (để IOS-3 dán vào Info.plist), không in khoá riêng.
+- Thứ tự kiểm (Swift = Node, mã lỗi): `QUA_LON` (> 256 KB) → `DINH_DANG` (kiểu trường, sha 40 hex, bam 64 hex, co ≥ 0, chữ ký 88 ký tự base64) → `DUONG_DAN` → `CHU_KY` → (`dung` → nhận) → `CAU_NOI` → `QUA_CO` (> 30 MB) → `THIEU_INDEX`.
+- Ngoài kiểm goi.json, khung bỏ qua (không tải) khi: `sha` = gói đang chạy · trong `hong` · = gói đang chờ dùng.
+- Bài thử `thu_IOS1.js` có cổng băm "bản máy Mac ĐẠT" — đổi `ios/` làm nó đỏ tới khi máy Mac ĐẠT; cập nhật hằng `MAC` của nó (bài sửa đỏ trên gốc → không cần `## Bài thử cũ sửa`, có dòng `SỐ CA`).
+
+## Ca thử ↔ nghiệm thu
+| Nghiệm thu | Bằng chứng |
+|---|---|
+| A1 | thu_IOS2 ca A1 ×4 (family mọi cấu hình, hướng, không `~ipad`, arm64) + bộ kiểm K-IPHONE + giữ ca B3 của thu_IOS1 (câu §8, tên, mã) |
+| A2 | thu_IOS2 ca A2 (băm AppIcon = băm `viec/IOS-2/bieu_tuong_1024.png`) + K-ICON |
+| A3 | `npm test` dòng K-IPHONE, K-ICON |
+| B0 | thu_IOS2 ca B0 (Info.plist `TQDGoiDiaChi`/`TQDGoiKhoa` rỗng) + K-GOI; véc-tơ không chứa khoá |
+| B1 | thu_IOS2 ca B1 (véc-tơ: đúng, sửa 1 byte, sai khoá, `..`, `/` đầu, `\`, trùng, thiếu index, cau_noi 2, quá cỡ, http trong đường dẫn) + `dinh_dang_goi.md` |
+| B2 | thu_IOS2 ca B2 (ký thư mục thật → kiểm OK; thiếu biến → thoát ≠ 0, không in khoá; thiếu cau_noi.json → thoát ≠ 0) |
+| B3–B7 | Swift: máy Mac (véc-tơ chung qua `swiftc` + kịch bản D1) + băm gộp bản Mac ĐẠT trong thu_IOS2 + đột biến tay |
+| C1 | thu_IOS2 ca C1 (danh sách gọi của trang thử = khối máy đọc; trang thử không lọt `www/`) |
+| C2 | máy Mac → `ket_qua_cau_noi.json` + bảng trong trang_thai |
+| D1–D2 | máy Mac `tom_tat.md` (mỗi ca đạt / hỏng, ca hỏng → thoát ≠ 0) |
+| E2 | `viec/IOS-2/dot_bien_tay.js` ≥ 12 đột biến, đối chứng xanh |
+
+## Đường song song cần canh
+- `goiSanSang` lần 2 (bỏ qua) · gói dự phòng sau hết giờ cũng gọi `goiSanSang` (không phải đang thử → chỉ mở tải) · tải nền xong khi App đang hết giờ (ghi trạng thái trên luồng chính, đọc lại trước khi ghi).
+- Bản App mới từ Store + trạng thái cũ (xoá) · thư mục gói bị mất (về `truoc` / gốc) · `dung` rồi `dung:false` trước lần mở sau (xoá `ve_goc`).
+- Luồng hợp lệ KHÔNG bị chặn: kho để rỗng → App chạy gốc như IOS-1 (bước IOS-1 trên Mac giữ nguyên, D2).
+
+## Ngân sách
+Swift ~200 · ky_goi.js ~80 · mac_dung.sh +~120 (3 kịch bản C/D dài hơn ước 70 — cần cho 6 ca D1 + C2) · bộ kiểm ~30 · thử ~350.
+
+## Soát kế hoạch (agent phụ chỉ đọc, 01.12 ~12:40) → xử lý
+- Ngân sách ~430 > ~350: chấp nhận, lý do ở mục Ngân sách (C2 + 6 ca D1 trên Mac); báo trong 7 mục.
+- Plugin rỗng đè "WebView": ngoài chữ phiếu nhưng cần cho B5 ("không cửa nào khác") — ghi `## Phát hiện`.
+- "Ghi đè `instanceDescriptor()` đặt `appLocation` thẳng": phiếu B4 đòi dùng khoá `serverBasePath` có sẵn → giữ: `ManChinh.instanceDescriptor()` (open) ghi khoá theo `tqd_goi.json` rồi gọi `super` (chạy trong `loadView`, TRƯỚC khi tạo cầu nối).
+- **Bản App mới:** `isNewBinary` chỉ đúng lần mở đầu → lần đó khung XOÁ trạng thái + MỌI gói tải (không chỉ bỏ khoá) → các lần mở sau trạng thái rỗng = gốc. Ca Swift (máy Mac) `ban-moi-xoa-het`.
+- `ve_goc` giữ (không xoá ngay khi nhận `dung`): đang chạy gói tải thì không xoá thư mục dưới chân nó; xoá ở lần mở sau.
+- Hẹn 10 giây: đếm từ `capacitorDidLoad` (cầu nối xong, trước khi nạp trang); App vào nền giữa chừng vẫn đếm (an toàn: gói chưa báo sẵn sàng thì về gói trước); `goiSanSang` tới SAU hết giờ → `dangThu` đã tắt → chỉ mở tải, không đổi trạng thái; `daSanSang` theo tiến trình, trang dự phòng gọi lại vẫn được tính một lần.
+- Tải nền: cờ `daTai` một lượt / lần mở; thư mục `<sha>` có sẵn → xoá trước khi đổi tên; thư mục tạm `tqd_tam_*` sót → dọn lúc mở; dọn gói giữ `tot`, `truoc`, `thu`, `cho`.
+- **Rủi ro chấp nhận (phiếu B5):** không có số thứ tự trong bản ký → ai giữ một `goi.json` đã ký cũ và chiếm được nơi đặt gói thì phát lại được (hạ gói / bật tắt công tắc). Chỉ hạ về gói ĐÃ ký thật. Ghi `## Phát hiện` cho IOS-3.
+- Bảng nghiệm thu thêm: B6 → Swift `ma = TQDKhung.dangChay ?? goc` + ca C2 `thongTin` trên Mac + D1 báo `ma_goi_web` = sha gói THỬ; B7 → chỉ `GET` (`URLRequest` mặc định), NSLog chỉ mã lỗi + sha (đọc mã) ; A2 màn khởi động: tệp Splash không đổi (băm gộp); E1 đỏ gốc → `bang_chung_do.txt`; E3–E5, D3 → trang_thai (cổng, Giai đoạn, số lượt `[mac]`).
