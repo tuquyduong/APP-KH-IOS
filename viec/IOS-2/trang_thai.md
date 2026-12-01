@@ -233,3 +233,46 @@ Lý do: chỉ sửa ca D8 (đưa App xuống nền chắc chắn + chẩn đoán
 
 ## Máy Mac — lượt 6/6 (lượt cuối phiếu cho)
 Lý do: sửa logic hẹn giờ khi ở nền (trên) + kịch bản C/D8. Không đổi gì khác. Nếu lượt này còn hỏng: không đẩy thêm `[mac]`, ghi CHƯA KIỂM + Câu hỏi.
+
+## Câu hỏi (CHẶN VIỆC) — 01.12 17:07 UTC
+2. **Kết quả máy Mac lượt 6/6 (commit 1196b27, đẩy 15:55 UTC) KHÔNG về** nhánh `ket-qua-mac` sau 72 phút (`bash ci/doc_ket_qua_mac.sh` → "chưa có kết quả"; nhánh
+   `ket-qua-mac` mới nhất là lượt 5 lúc 15:52). Job `dung` có giới hạn 45 phút và job `ghi` chạy cả khi hỏng → lượt này có lẽ đang KẸT HÀNG CHỜ máy Mac hoặc không được
+   khởi chạy. Máy không xem được GitHub Actions (người gác chặn `gh`) và đã dùng hết 6/6 lượt `[mac]` của phiếu.
+   Đang chờ gì: lượt 6 là lượt kiểm duy nhất của bản Swift cuối (sửa hẹn giờ khi App ở nền) + kịch bản C2-cuối / D8. Chưa có lượt ĐẠT trên bản này thì cổng
+   "bản Mac ĐẠT" của thu_IOS1 / thu_IOS2 ĐỎ (đúng thiết kế) → `npm test` đỏ, không chốt được hằng MAC, không chạy được /ra-soat vòng 3.
+   Phương án: **(a — đề xuất)** chủ quán mở GitHub → Actions → "May Mac" của commit 1196b27: đang chờ thì để chạy tiếp; bị huỷ / treo thì bấm "Re-run jobs" — rồi gõ
+   `/lam-viec IOS-2 tiep` (máy đọc kết quả, chốt băm, soát vòng 3). (b) cho thêm 1 lượt `[mac]` (lượt 7) nếu lượt 6 hỏng thật vì lỗi khung.
+   Lưu ý: commit này đẩy lên nhánh → `mac.yml` (`cancel-in-progress`) sẽ HUỶ lượt 6 nếu nó vẫn đang xếp hàng; huỷ thì "Re-run jobs" chạy lại được đúng commit 1196b27
+   (mã Swift / script không đổi từ 1196b27 tới commit này — chỉ đổi viec/IOS-2/).
+
+## Bài học (bước 11 — bản tạm, việc chưa xong)
+| # | Sự cố | Ngăn | Việc / đề xuất |
+|---|---|---|---|
+| 1 | thu_IOS2 gọi bộ kiểm → bộ kiểm chạy lại mọi thu_* → đệ quy vô hạn (phải dừng tay) | KHOÁ (đã làm) | bộ kiểm có `--khong-thu`; thu_IOS2 chỉ gọi khi bộ kiểm biết cờ đó |
+| 2 | `Task.detached(priority: .background)` bị iOS hãm gần như đứng → mất 1 lượt Mac | NGUYÊN TẮC (đề xuất, KHUON_LOI ngoài Phạm vi) | K9 "Việc nền mà khách đang chờ kết quả (tải gói) dùng `.utility`, không `.background`" — Đã gây: IOS-2 lượt 1 · Dấu hiệu: chỉ 1 yêu cầu rồi im · Chặn: ca Mac đo tải xong |
+| 3 | Chặn cửa đổi gói theo TÊN plugin (danh sách cấm) — soát vòng 1 và 2 đều tìm ra đường vòng (tên lớp, tên mã hoá) | NGUYÊN TẮC (đề xuất) + KHOÁ (đã làm: ca D6 thử cả tên mã hoá) | K10 "Chặn ở ĐIỂM CUỐI bằng danh sách cho phép (Router nhận đúng thư mục khung đặt), không chặn theo tên lối vào" |
+| 4 | "Danh sách hỏng" dùng để diễn đạt "cũ hơn" → kết tội oan gói tốt (vòng 1 sửa sai, vòng 2 bắt) | NGUYÊN TẮC (đề xuất) | thứ tự phiên bản cần dữ liệu ĐÃ KÝ (Câu hỏi 1), không suy từ lịch sử máy |
+| 5 | Cổng "bản Mac ĐẠT" xanh được bằng dán băm (soát vòng 2) | KHOÁ (đã làm) | thu_IOS2 đối chiếu tom_tat ĐẠT của đúng sha + `git show <sha>` |
+| 6 | Giờ trong trang_thai ước lượng, sai thứ tự | NGUYÊN TẮC (đề xuất) | giờ lấy từ `git log` / nhật ký Mac |
+| 7 | Ca thử trên iPhone ảo dính trạng thái của ca trước (hộp hỏi quyền từ C che D) → 2 lượt Mac hỏng vì kịch bản | NGUYÊN TẮC (đề xuất) | bước bật hộp hệ thống chạy CUỐI; mỗi ca chụp ảnh lúc chuyển cảnh |
+| 8 | Kết quả lượt Mac không về, máy không xem được Actions | KHOÁ (đề xuất cho chat, `.github/**` + người gác) | `doc_ket_qua_mac.sh` in trạng thái lượt chạy (cần API) hoặc mac.yml ghi "đang chạy" vào ket-qua-mac ngay khi bắt đầu |
+| 9 | `process.env` trong bài thử bị người gác chặn khi chạy | BỎ | luật đã rõ trong skill (sửa bằng Edit, bỏ kế thừa môi trường) |
+
+## Báo cáo 7 mục (TẠM — việc CHƯA xong, dừng ở Câu hỏi 2)
+1. **VIỆC**: IOS-2 — tự cập nhật gói web an toàn (ký Ed25519 + quay về gói trước), chỉ iPhone / màn dọc / arm64, biểu tượng 1024, thử hàm cầu nối v1 trên iPhone ảo.
+2. **ĐÃ SỬA**: ios/ (Info.plist, pbxproj, AppIcon, TQDGoi.swift mới, TQDKhung.swift) · ci/ky_goi.js (mới), ci/mac_dung.sh · cong_cu/ (thu_IOS2, vec_thu_goi.json,
+   tao_vec_goi, tao_goi_thu, may_goi_thu, kiem_vec_swift/main.swift, trang_thu_cau_noi/, pos_gia `/thu/*`, thu_IOS1 hằng MAC) · kiem_tra_truoc_khi_giao.js
+   (K-IPHONE, K-ICON, K-GOI, K-TRANG-THU, `--khong-thu`) · viec/IOS-2/ (kế hoạch, định dạng, đột biến, kết quả).
+3. **BÀI THỬ**: thu_IOS2 27 ca (gốc 6/21 đỏ) · thu_IOS1 24 ca · 51 véc-tơ chung Node = Swift (Mac 64/0) · đột biến tay 31 · D 19→32 ca trên Mac (lượt 3 ĐẠT bản vòng sửa 1;
+   lượt 4–5: 31/32, hỏng D8b do kịch bản) · npm test: ĐỎ ở 2 ca cổng Mac (chờ lượt 6).
+4. **ĐÃ RÀ K4**: mọi lối đổi thư mục gói (WebView JS, tên lớp, tên mã hoá → một điểm cuối Router) · chặn cỡ ở cả goi.json + tệp · luật Swift ↔ Node (véc-tơ chung) ·
+   đọc goi_web.txt (một chỗ) · ghi serverBasePath (chỉ instanceDescriptor).
+5. **CHƯA KIỂM**: bản Swift cuối (1196b27) chưa có lượt Mac về · cảnh nối lại khi tiến trình còn sống (VS-co-khong-dat-lai) · iPhone thật / TestFlight: hộp hỏi quyền
+   nhắc việc, `schedule` khi đã có quyền, chạm nhắc, lối tắt, Universal Link, tắt Định vị cả máy, hết giờ 15 s · mất mạng thật · B7 tiêu đề yêu cầu (chỉ đọc code) ·
+   so ảnh WebKit 375/430 (không thuộc IOS-2).
+6. **GIT**: nhánh viec/IOS-2; 6/6 lượt `[mac]` (684944c HỎNG, 6cc42ae ĐẠT, 00166a1 ĐẠT, 4d601b4 HỎNG 1 ca, 59e0376 HỎNG 1 ca, 1196b27 KHÔNG VỀ); không merge, không PR.
+7. **BÀI HỌC**: mục "## Bài học" ở trên.
+
+## Ảnh hưởng tới POS / App KH: không
+Lệnh ra ngoài kho (chỉ ĐỌC): `bash ci/lay_goi_web.sh` ×3 trên Linux (git fetch --depth 1 APP-KH main ab97385 vào thư mục tạm + npm ci từ registry npm) + mỗi lượt Mac;
+`git fetch origin ket-qua-mac` (kho này). Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật (chỉ POS giả localhost). Không dùng SĐT / dữ liệu khách.
