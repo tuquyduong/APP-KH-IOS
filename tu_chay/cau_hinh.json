@@ -1,0 +1,77 @@
+{
+  "lenh_bai_thu": [
+    "npm test"
+  ],
+  "lenh_kiem_day_du": [
+    "node kiem_tra_truoc_khi_giao.js --day-du"
+  ],
+  "thu_muc_bai_thu": [
+    "cong_cu/"
+  ],
+  "file_cam": [
+    ".env",
+    ".env.*",
+    ".replit",
+    "TIEN_DO_*.json",
+    ".github/**",
+    "*.p8",
+    "*.p12",
+    "*.mobileprovision",
+    "*.cer",
+    "*.pem",
+    "*.key"
+  ],
+  "file_luat": [
+    "kiem_tra_truoc_khi_giao.js",
+    "CHECKLIST_CODE.md",
+    "CHECKLIST_IOS.md",
+    "CLAUDE.md",
+    "tu_chay/**",
+    "package.json",
+    "thiet_ke/HOP_DONG_CAU_NOI_IOS.md"
+  ],
+  "file_bi_mat": [
+    ".env",
+    ".env.*",
+    ".replit",
+    "*.p8",
+    "*.p12",
+    "*.mobileprovision",
+    "*.key"
+  ],
+  "ten_mien_production": [
+    "tuquyduong.com",
+    "pos-tuquyduong.io.vn",
+    "app-kh.pages.dev",
+    "appstoreconnect.apple.com",
+    "api.push.apple.com"
+  ],
+  "chuong_trinh_them": [],
+  "tep_bash_them": [],
+  "so_vong_sua_toi_da": 3,
+  "khuon_loi_toi_da": 120,
+  "muc_gac": {
+    "matcher": "*",
+    "hooks": [
+      {
+        "type": "command",
+        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tu_chay/nguoi_gac.js\" || exit 2",
+        "timeout": 30
+      }
+    ]
+  },
+  "ban_cai": [
+    [
+      "skill_lam_viec.md",
+      ".claude/skills/lam-viec/SKILL.md"
+    ],
+    [
+      "lenh_ra_soat.md",
+      ".claude/commands/ra-soat.md"
+    ],
+    [
+      "cong_github.yml",
+      ".github/workflows/cong.yml"
+    ]
+  ]
+}

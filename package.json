@@ -1,0 +1,10 @@
+{
+  "name": "app-kh-ios",
+  "private": true,
+  "version": "0.1.0",
+  "description": "App iPhone Tứ Quý Đường — bọc App web (APP-KH main) bằng Capacitor",
+  "scripts": {
+    "test": "node kiem_tra_truoc_khi_giao.js"
+  },
+  "engines": { "node": ">=20" }
+}
