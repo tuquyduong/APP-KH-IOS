@@ -21,10 +21,11 @@ Gốc: 0b85e6b (PHIEU: IOS-1), lấy bằng `git archive 0b85e6b` vào thư mụ
 ✗ B4 thongTin trả cau_noi / phien_ban_app / ma_goi_web (đọc goi_web.txt)
 ✗ B4 TQDKhung được đăng ký vào cầu nối
 ✗ B5 lối tắt mở https://tuquyduong.com/mathanhvien
+✗ B5 SceneDelegate: màn ManChinh + lối tắt mở lạnh và đang chạy
 ✗ A2 www/ + node_modules/ trong .gitignore
 ✗ A2 ci/lay_goi_web.sh đọc goi_web.json, npm ci, build, kiểm index.html, ghi goi_web.txt
 ✗ C1 ci/mac_dung.sh có thật, không bật server.url / CapacitorHttp
-2 đạt · 21 hỏng   (thoát 1)
+2 đạt · 22 hỏng   (thoát 1)  — chạy lại 01.12 ~10:50 sau khi thêm ca B5 SceneDelegate (soát kế hoạch)
 
-SỐ CA cong_cu/thu_IOS1.js: 23
-(Số ca trên code đã vá chưa đo được — việc đang chặn ở ## Câu hỏi; hiện tại cùng 23 ca.)
+Trên code đã vá (HEAD, `node cong_cu/thu_IOS1.js`): 24 đạt · 0 hỏng. (`--day-du` thêm 3 ca A3 dựng thật: 27.)
+SỐ CA cong_cu/thu_IOS1.js: 24
