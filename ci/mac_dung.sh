@@ -98,7 +98,8 @@ APP_C="$TAM2/c/App.app"; mkdir -p "$TAM2/c"; cp -R "$APP" "$APP_C"
 cp cong_cu/trang_thu_cau_noi/index.html cong_cu/trang_thu_cau_noi/thu.js "$APP_C/public/"
 KQC="$TAM2/kq_cau_noi.jsonl"; : > "$KQC"
 lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] [giây chờ] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
-  printf '{"id":%s,"p":"%s","h":"%s","a":%s}' "$1" "$2" "$3" "${4:-null}" > "$LENH"
+  printf '{"id":%s,"p":"%s","h":"%s","a":%s}' "$1" "$2" "$3" "${4:-null}" > "$LENH"; cho_ket "$@"; }
+cho_ket() { # chỉ chờ kết quả lệnh <id> (lệnh đã ghi trước)
   if cho_dong "^BAO {\"id\":$1," 0 "${5:-30}"; then grep -m1 "^BAO {\"id\":$1," "$LOGT" | cut -c5- >> "$KQC"
   else echo "{\"id\":$1,\"ten\":\"$2.$3\",\"loi\":{\"message\":\"KHONG_TRA_LOI_${5:-30}S\"}}" >> "$KQC"; fi; }
 cau_noi_c() {
@@ -115,7 +116,7 @@ cau_noi_c() {
   lenh 11 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
   anh c_trang_thu.png
   printf '{"id":12,"p":"AppLauncher","h":"openUrl","a":{"url":"https://zalo.me"}}' > "$LENH"; sleep 6
-  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; lenh 12 AppLauncher openUrl '{"url":"https://zalo.me"}' 30
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_ket 12 AppLauncher openUrl null 30
   lenh 13 AppLauncher openUrl '{"url":"tel:0900000000"}'; sleep 3; xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 2
   local mo_truoc; mo_truoc=$(dem '^BAO {"mo":true')
   xcrun simctl privacy "$UDID" revoke location "$APP_ID"; sleep 2
