@@ -56,7 +56,8 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
         let goc = (Bundle.main.url(forResource: "goi_web.txt", withExtension: nil, subdirectory: "public")
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let chay = dangChay ?? goc
-        Task.detached(priority: .background) { await TQDGoi.tai(diaChi: dc, khoa: k, dangChay: chay, cauNoi: TQDKhung.CAU_NOI) }
+        // .utility: mức .background bị iOS hãm gần như đứng (máy Mac lượt 1: chỉ tải 1 tệp rồi dừng).
+        Task.detached(priority: .utility) { await TQDGoi.tai(diaChi: dc, khoa: k, dangChay: chay, cauNoi: TQDKhung.CAU_NOI) }
     }
 
     // Lối tắt bấm giữ biểu tượng (Info.plist UIApplicationShortcutItems) → sự kiện `appUrlOpen` của plugin App (hợp đồng hàm 7).

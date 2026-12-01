@@ -109,6 +109,7 @@ enum TQDGoi {
         } catch { NSLog("TQDGoi: không tải được goi.json"); return }
         let (g0, ma) = kiem(du, khoa: khoa, cauNoi: cauNoi)
         guard let g = g0 else { NSLog("TQDGoi: từ chối goi.json — %@", ma); return }
+        NSLog("TQDGoi: goi.json hợp lệ — sha %@%@", g.sha, g.dung ? " (công tắc dừng)" : "")
         let boQua: Bool = await MainActor.run {
             var t = docTT()
             if g.dung { t.ve_goc = true; ghiTT(t); return true }

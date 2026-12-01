@@ -34,3 +34,42 @@ trên Linux: 40 tệp, mọi tên hợp luật, không CSP). Lượt này lần 
 - (IOS-3) Bản ký không có số thứ tự: ai chiếm được nơi đặt gói có thể đặt lại một `goi.json` ĐÃ KÝ cũ (chỉ hạ về gói đã ký thật / bật-tắt công tắc). Phiếu B5 chấp nhận
   cách "quay về = ký sha cũ"; IOS-3 cân nhắc thêm ngày hết hạn / số tăng dần nếu cần.
 - (IOS-3) Gói tải về được ký theo `www/` — `www/pos_gia.txt` (POS giả) cũng sẽ được ký nếu dựng trơn; chốt chặn "có pos_gia.txt → không ký" thuộc IOS-3 (Phát hiện IOS-1).
+
+## Máy Mac lượt 1/6 — kết quả 01.12 ~13:00 UTC — HỎNG (mã thoát 1, 1076 s)
+(Sửa giờ: lượt 1 đẩy lúc 12:36 UTC, không phải "~13:40" như ghi ở trên.) Tóm tắt: `so_anh/luot1_tom_tat.md`.
+- ĐẠT: toàn bộ bước IOS-1 (dịch, Trang chủ 390, mất POS) · Swift dịch được (TQDGoi + TQDKhung) · **véc-tơ Swift 63 đạt · 0 hỏng** (51 véc-tơ chung = cùng mã với Node
+  + 12 ca trạng thái) · C2 16 lời gọi có kết quả · D 1a, 4a, 4b (công tắc dung → về gốc), 5b (bản App mới → gốc).
+- HỎNG: D 1b–3, 5a — App lấy `goi.json` (https THỬ chạy, chữ ký qua) nhưng chỉ tải tệp đầu `_headers` rồi đứng; nhiều lần mở không gọi tới `goi.json`; không dòng
+  nhật ký TQDGoi nào. Nguyên nhân: tác vụ tải `Task.detached(priority: .background)` bị iOS hãm. Sửa: `.utility` + một dòng nhật ký "goi.json hợp lệ"; script chờ có
+  điều kiện (tải xong `sw.js` — tệp cuối theo tên) thay `sleep` cố định.
+
+## Giai đoạn C — 01.12 ~13:05 UTC (C2: kết quả THẬT trên iPhone ảo iPhone 16e · iOS 26.2 — `viec/IOS-2/ket_qua_cau_noi.json`)
+| # | Lời gọi | Kết quả thật |
+|---|---|---|
+| 1 | `TQDKhung.thongTin()` | `{ cau_noi: 1, phien_ban_app: "1.0.0", ma_goi_web: "ab973852…" }` |
+| 2, 3 | `TQDKhung.goiSanSang()` ×2 | `{}` cả hai lần (lần 2 bỏ qua bên trong) |
+| 4 | `LocalNotifications.checkPermissions()` chưa hỏi | `{ display: "prompt" }` |
+| 5 | `LocalNotifications.getPending()` | `{ notifications: [] }` |
+| 6 | `LocalNotifications.schedule(...)` khi CHƯA có quyền | **KHÔNG trả lời** (treo > 20 s) — plugin TỰ bật hộp hỏi quyền của iOS (ảnh `so_anh/luot1_c_trang_thu.png`) |
+| 7 | `LocalNotifications.cancel({ notifications: [{ id: 1 }] })` | `undefined` (không lỗi) |
+| 8 | `Geolocation.checkPermissions()` chưa hỏi | `{ location: "prompt", coarseLocation: "prompt" }` |
+| 9, 10 | sau `simctl privacy grant location`: `checkPermissions` / `requestPermissions({ permissions: ['location'] })` | `{ location: "granted", coarseLocation: "granted" }` (không hộp hỏi) |
+| 11 | `Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })` (vị trí Hà Nội 21.0285, 105.8542) | `{ coords: { latitude: 21.0285, longitude: 105.8542, accuracy: 5, … }, timestamp }` |
+| 12 | `AppLauncher.openUrl({ url: "https://zalo.me" })` | `{ completed: true }` (mở Safari, App vào nền) |
+| 13 | `AppLauncher.openUrl({ url: "tel:0900000000" })` | `{ completed: false }` (iPhone ảo không gọi được) |
+| 14 | sau `revoke location`: `Geolocation.checkPermissions()` | `{ location: "denied", coarseLocation: "denied" }` |
+| 15 | `Geolocation.getCurrentPosition(...)` khi bị từ chối | lỗi `message: "Location permission request was denied."`, `code: "OS-PLUG-GLOC-0003"` |
+| 16 | `LocalNotifications.requestPermissions()` | treo (hộp hỏi đang mở, iPhone ảo không bấm) |
+| nghe | `addListener` cho `localNotificationActionPerformed`, `appUrlOpen`, `appStateChange` | cả 3 đăng ký được; `appStateChange` → `{ isActive: false }` khi hộp hỏi quyền / Safari che |
+- **CHƯA KIỂM — thử tay TestFlight:** bấm Cho phép / Từ chối hộp hỏi nhắc việc và kết quả `requestPermissions`; `schedule` khi ĐÃ có quyền; chạm nhắc
+  (`localNotificationActionPerformed`); lối tắt "Mã thành viên" và Universal Link (`appUrlOpen` — iPhone ảo không có Associated Domains); `isActive: true` khi quay lại
+  (lượt 1 chỉ ghi được sự kiện `false`); tắt Dịch vụ định vị cả máy (`KHONG_HO_TRO`); hết giờ 15 s (`HET_GIO`).
+
+## Phát hiện (thêm, cho chat App KH — `iphone.js`)
+- **Hàm 4 `dongBoNhacMay`:** `LocalNotifications.schedule` khi chưa có quyền KHÔNG trả lỗi mà tự hiện hộp hỏi quyền của iOS và treo tới khi khách bấm (C2 #6) — trái
+  hợp đồng "Chưa có quyền → `{ loi: 'TU_CHOI' }`, không xin quyền trong hàm này". `iphone.js` phải gọi `checkPermissions()` trước, khác `granted` → trả `TU_CHOI`, không gọi `schedule`.
+- **Hàm 13 `layViTri`:** lỗi từ chối thật là `code: "OS-PLUG-GLOC-0003"` (chuỗi `Location permission request was denied.`) → `iphone.js` đọc `code` để trả `TU_CHOI`.
+- **Hàm 6 `moNgoai`:** `openUrl` trả `{ completed: bool }` (không phải `da_mo`) — `iphone.js` đổi tên khoá.
+
+## Máy Mac — lượt 2/6 — 01.12 ~13:10 UTC
+Lý do: sửa nguyên nhân D hỏng ở lượt 1 (mức ưu tiên tải nền) — đã đọc kỹ nhật ký nơi đặt gói + nhật ký App; không đổi gì khác trong khung.

@@ -172,10 +172,13 @@ mo_cho() { # mở lại App, chờ gói báo tên (≤ 40 s) → GOI, MA
 ca() { local ten=$1; shift; if "$@"; then ghi "- ✓ D $ten"; else ghi "- ✗ D $ten (gói $GOI)"; HONG=1; fi; }
 la() { [ "$GOI" = "$1" ]; }
 tai_index() { grep -c '^200 GET /index.html' "$LOGG" || true; }
+cho_tai() { # chờ App tải xong một gói (tệp cuối theo thứ tự tên là sw.js; ≤ 40 s) + 3 s ghi trạng thái
+  local n; n=$(grep -c '^200 GET /sw.js' "$LOGG" || true)
+  for _ in $(seq 1 40); do [ "$(grep -c '^200 GET /sw.js' "$LOGG" || true)" -gt "$n" ] && break; sleep 1; done; sleep 3; }
 
 phuc THU1
 mo_cho; ca "1a lần đầu chạy gói gốc" la GOC
-sleep 10; ca "1b tải gói THỬ 1 nền (goi.json + tệp)" test "$(tai_index)" -ge 1
+cho_tai; ca "1b tải gói THỬ 1 nền (goi.json + tệp)" test "$(tai_index)" -ge 1
 mo_cho; ca "1c mở lại → gói THỬ 1, ma_goi_web = sha THỬ 1" test "$GOI:$MA" = "THU1:$S1"
 anh d1_thu1.png
 N=$(dem '^BAO {"goi"'); sleep 15
@@ -183,7 +186,7 @@ ca "1d sau 15 giây vẫn THỬ 1 (không tải lại màn, không quay về)" t
 anh d1_sau_15s.png
 
 phuc THU2
-mo_cho; sleep 8 # THỬ 1 gọi goiSanSang → tải THỬ 2
+mo_cho; cho_tai # THỬ 1 gọi goiSanSang → tải THỬ 2
 N=$(dem '^BAO {"goi"'); T0=$(date +%s); mo_cho; ca "2a mở lại → chạy THỬ 2 (không gọi goiSanSang)" la THU2
 anh d2_thu2.png
 if cho_dong '^BAO {"goi"' "$((N + 1))" 25; then GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); else GOI=KHONG_BAO; fi
@@ -204,7 +207,7 @@ mo_cho; ca "4b mở lại lần 2 vẫn gói gốc" la GOC
 anh d4_goc.png
 
 phuc THU1 # B4: bản App mới (đổi số phiên bản) → gói gốc mới thắng gói đã tải
-mo_cho; sleep 8; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
+mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" "$APP_D/Info.plist" && xcrun simctl install "$UDID" "$APP_D"
 mo_cho; ca "5b bản App mới từ Store → chạy gói gốc" la GOC
 
