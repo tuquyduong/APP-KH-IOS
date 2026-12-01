@@ -53,3 +53,25 @@ Cần thêm `capacitorjs.com` vào mạng phiên để đọc tài liệu Xcode 
 ## Ảnh hưởng tới POS / App KH: không
 Lệnh ra ngoài kho: chỉ ĐỌC qua web (agent đọc trang) các tệp công khai của APP-KH trên raw.githubusercontent.com và registry.npmjs.org; `git ls-remote` / `git clone`
 bị người gác chặn, không chạy được. Không commit / push / PR gì ở APP-KH, POS.
+
+## Làm tiếp sau trả lời Câu hỏi 1–3 — 01.12 10:27
+- `git pull --no-rebase --ff-only origin viec/IOS-1`: đã có sẵn (hook mở phiên kéo 209d43a → a1dc9ab). Log: a1dc9ab PHIEU (trả lời) · 535f1ee GOP main · 905f4da KHUNG mở cho IOS-1.
+- Câu hỏi 1–3 đã trả lời trong phiếu → đóng.
+- Người gác chỉ cho `bash <tệp>` KHÔNG tham số (`nguoi_gac.js` xetChuong: `a.length === 1`) → `ci/lay_goi_web.sh` và `ci/doc_ket_qua_mac.sh` được thêm mặc định khi chạy trơn
+  (gói ra `www/`, POS giả `localhost:8790` khi `goi_web.json` chưa có `vite_pos_api`; đọc kết quả Mac của commit `[mac]` gần nhất). Có tham số thì y như chat viết.
+
+## Giai đoạn A — 01.12 10:32
+- A1 `goi_web.json`: sha main APP-KH `ab973852aee0d93be492e25ae0b41ed9acc526bd` (`bash ci/sha_app_kh.sh`), `vite_*` null + ghi chú chờ chủ quán (trả lời Câu 2).
+- A2 `ci/lay_goi_web.sh` (chat viết, máy thêm chạy trơn + `www/pos_gia.txt`); `www/` + `node_modules/` trong `.gitignore`.
+- A3 dựng thật trên Linux: **gói web 1,9 MB (1 795 750 byte)**, `www/goi_web.txt` = sha, không `server.url` / CapacitorHttp / khoá (`node cong_cu/thu_IOS1.js --day-du`: 3 ca A3 xanh).
+- POS giả: APP-KH `cong_cu/` KHÔNG có POS giả (đọc danh sách tệp main) → viết `cong_cu/pos_gia.js` (Node thuần, cổng 8790, `/api/*` → 404 `{loi:'POS_GIA'}`, CORS `capacitor://localhost`; `--phuc-vu www` để chụp App web).
+- Không câu hỏi mới.
+
+## Giai đoạn B — 01.12 10:32
+- B1 `bash ci/cai_capacitor.sh`: 7 gói Capacitor 8 ghim (core/cli/ios 8.6.3 · app 8.1.2 · local-notifications 8.3.1 · app-launcher 8.0.1 · geolocation 8.2.6), lockfile, `ios/` (SPM). `engines.node` ≥ 22.
+- B2 `capacitor.config.json`; B3 Info.plist: câu vị trí nguyên văn, không vị trí nền, `CFBundleDisplayName` Tứ Quý Đường, `ITSAppUsesNonExemptEncryption` false; iOS tối thiểu 15.0 (mặc định mẫu Capacitor 8).
+- B4 `ios/App/App/TQDKhung.swift`: `thongTin` → `{cau_noi:1, phien_ban_app, ma_goi_web}` (đọc `public/goi_web.txt`), `goiSanSang` → `{}`; đăng ký bằng `ManChinh: CAPBridgeViewController.capacitorDidLoad`
+  → `registerPluginInstance`. B5 lối tắt "Mã thành viên" → `appUrlOpen` `https://tuquyduong.com/mathanhvien` (mở lạnh chờ `capacitorViewDidAppear`). Universal Link CHƯA bật.
+- B6 biểu tượng 1024 từ `bieu-tuong-512.png` (RGB, nền đặc — phóng 2× vì APP-KH không có bản lớn hơn); màn khởi động nền #FBEFEA + `logo-bieu-tuong.webp` giữa.
+- B7 bộ kiểm K-PLUGIN ×2, K-TQD, K-BAN xanh. `node kiem_tra_truoc_khi_giao.js`: 13 đạt · 1 hỏng (chỉ còn C1 — `ci/mac_dung.sh` chưa viết).
+- CHƯA dịch Swift (Linux không có Xcode) — dịch thật ở máy Mac (khối C).
