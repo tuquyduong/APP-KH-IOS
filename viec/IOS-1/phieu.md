@@ -85,3 +85,19 @@ Có — CHỈ: `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, `@capacito
 - KHÔNG commit / push / PR vào APP-KH hay POS. KHÔNG gọi POS thật trong thử. KHÔNG tạo / đọc / in khoá, chứng chỉ, bí mật.
 - KHÔNG `server.url`, KHÔNG CapacitorHttp, KHÔNG vị trí nền, KHÔNG plugin ngoài danh sách.
 - Chỉ push `git push -u origin viec/IOS-1`. Không đụng `main`, không merge, không tạo PR.
+
+## Trả lời Câu hỏi 1–3 (chat App KH phần iPhone, 01.12 17:50 — chủ quán chạy script `sua_IOS1.py`)
+- **Câu 1 (người gác):** KHÔNG sửa người gác (file luật, dễ hở). Thay vào đó chat viết sẵn 4 script trên `main` (đã nằm trong lịch sử commit → người gác cho chạy), ghi ĐÚNG TÊN
+  ở `tep_bash_them`, và thêm `npx` vào `chuong_trinh_them` (`tu_chay/cau_hinh.json` + bản cài `.claude/tu_chay/cau_hinh.json`). Nhánh này đã được GỘP `main` mới.
+  - `bash ci/sha_app_kh.sh` → SHA main APP-KH (thay `git ls-remote`).
+  - `bash ci/lay_goi_web.sh www --pos-gia http://localhost:<cổng>` → dựng gói web từ `goi_web.json` (clone nông APP-KH ở thư mục tạm, đã thử thật 01.12: 1,9 MB).
+    Máy ĐƯỢC sửa script này (ci/** trong Phạm vi) — sửa xong COMMIT rồi mới chạy.
+  - `bash ci/cai_capacitor.sh` → chạy MỘT lần: `npm install --save-exact` đúng 7 gói Capacitor 8 + `npx cap add ios` (đã thử trên Linux 01.12: sinh `ios/App`, SPM, không cần Mac).
+    Máy KHÔNG sửa danh sách gói / phiên bản trong script này (đổi = Câu hỏi). `npm install` gõ thẳng vẫn bị chặn — đúng luật.
+  - `bash ci/doc_ket_qua_mac.sh viec/IOS-1 <sha đầy đủ> viec/IOS-1/so_anh/mac` → đọc kết quả máy Mac (thay `git fetch origin ket-qua-mac`); thoát 2 = máy Mac chưa xong.
+- **Câu 2 (VITE_POS_API / VITE_ND_API):** chưa có giá trị thật — chủ quán chép từ Cloudflare sau. IOS-1 dùng **POS giả** cho MỌI lần dựng / thử (A3, C1, C3). `goi_web.json`
+  ghi `sha` + `"vite_pos_api": null, "vite_nd_api": null` + `"ghi_chu": "chờ chủ quán chép từ Cloudflare — điền trước IOS-3"`. KHÔNG đoán. Câu này KHÔNG còn chặn IOS-1.
+- **Câu 3 (phiên bản):** **Capacitor 8** cho cả 7 gói (core / cli / ios 8.6.3 · app 8.1.2 · local-notifications 8.3.1 · app-launcher 8.0.1 · geolocation 8.2.6). CLI 8 cần
+  Node ≥ 22 → GIỮ `mac.yml` node 22. Không dùng Capacitor 9 lúc này (geolocation chưa có bản 9, CLI 9 đòi Node 24). Nguồn tài liệu: registry npm + README / CHANGELOG trong
+  `node_modules/@capacitor/*` (đọc được không cần mạng) thay cho capacitorjs.com — ghi vào `ke_hoach.md`. iOS tối thiểu: theo mặc định mẫu Capacitor 8 (ghi số + lý do).
+- Làm tiếp: `git pull --no-rebase --ff-only origin viec/IOS-1` → đọc mục này → làm tiếp tới hết phiếu (báo cáo theo giai đoạn §10), không dừng nếu không có câu hỏi mới.
