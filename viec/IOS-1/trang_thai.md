@@ -42,7 +42,11 @@ Chưa có SHA main (ls-remote bị chặn, API GitHub trả 403) → `goi_web.js
 Cần thêm `capacitorjs.com` vào mạng phiên để đọc tài liệu Xcode 26 (phiếu B1 bắt ghi nguồn).
 
 ## Phát hiện
-- `.github/workflows/mac.yml` dùng Node 22; Capacitor CLI 9 đòi Node ≥ 24 (xem Câu hỏi 3).
+- `.github/workflows/mac.yml` dùng Node 22; Capacitor CLI 9 đòi Node ≥ 24 (xem Câu hỏi 3) — đã giải bằng Capacitor 8.
+- (App KH, không chặn) Thẻ "Kế hoạch và nhắc việc" ở Trang chủ: dòng "Âm lịch 23/10" bị nút "🔒 Đăng nhập để mở khoá chức năng" đè lên — thấy CẢ trên web
+  (`so_anh/web_390.png`) lẫn iPhone, cỡ 390 — không phải lỗi khung.
+- (Chat / mac.yml, không chặn) `mac.yml` đặt `concurrency … cancel-in-progress: true` cho mọi push vào `viec/**` → push commit thường trong lúc lượt `[mac]` đang chạy sẽ
+  HUỶ lượt đó (job `dung` bị bỏ qua nhưng vẫn huỷ lượt trước). Máy đã giữ commit cục bộ tới khi đọc xong kết quả. Đề xuất: chỉ đặt concurrency khi có `[mac]`.
 
 ## Đã làm trong lúc chờ (không phụ thuộc câu hỏi)
 - `cong_cu/thu_IOS1.js` (D1, 23 ca) — đỏ trên gốc 0b85e6b: 2 đạt · 21 hỏng (`bang_chung_do.txt`).
@@ -79,3 +83,15 @@ bị người gác chặn, không chạy được. Không commit / push / PR gì
 ## Máy Mac — lượt 1/6 — 01.12 10:36
 - Lý do: khối C1 xong phần thử được trên Linux (POS giả trả CORS đúng; gói web dựng với `--pos-gia`; chụp App web 390×844 Chromium; `npm test` 14 đạt · 0 hỏng).
   Lần đầu dịch Swift (TQDKhung, SceneDelegate) + xcodebuild + iPhone ảo.
+
+## Giai đoạn C — 01.12 10:54
+- C1 `ci/mac_dung.sh` — máy Mac lượt 1/6 (commit 9154401) **ĐẠT, 469 s**: Xcode 26.3 (17C529), Node 22.23.5, iPhone ảo **iPhone 16e · iOS 26.2** (390×844 điểm).
+  npm ci → POS giả → gói web (1,8M, sha ab97385) → cap sync → xcodebuild (68 s, Swift TQDKhung dịch được; 1 cảnh báo `'tho' mutated after capture` — cùng khuôn
+  CAPSceneDelegateProxy của Capacitor, không lỗi) → cài → mở → chụp → dừng POS giả → mở lại → chụp. Kết quả trong `so_anh/mac/` (tom_tat.md, pos_gia.log, 2 ảnh, log từng bước).
+- App trong iPhone ảo gọi POS giả 13 lần bằng `fetch` có CORS (`OPTIONS` rồi `GET`, `so_anh/mac/pos_gia.txt` — đổi tên từ .log vì `*.log` bị .gitignore; log từng bước `buoc_*.log` để ngoài kho) → không CapacitorHttp; CORS `capacitor://localhost` đúng hợp đồng mục 4.
+- **Mất POS** (`so_anh/mac/mat_mang.png`): mở lại App vẫn hiện đủ Trang chủ (gói web nằm sẵn trong App), không trắng màn.
+- C2: 1 lượt `[mac]` / 6. Đọc kết quả: `bash ci/doc_ket_qua_mac.sh` (chạy trơn).
+- C3: `so_anh/web_390.png` (App web, **Chromium** — máy Linux không có WebKit, môi trường cấm `playwright install`) ↔ `so_anh/mac/trang_chu_390.png`, cùng gói, cùng POS giả,
+  1170×2532 → `so_anh/lech_390.png`: lệch 14,47 % điểm ảnh (bỏ 59 pt trên, 34 pt dưới). Xem bằng mắt: bố cục, vị trí, chữ TRÙNG. Lệch do (1) vệt sáng chạy qua banner
+  "Hôm nay" (hiệu ứng động), (2) viền chữ (font Linux ≠ iOS), (3) thanh dưới trên iPhone nằm trên vạch Home (vùng an toàn — được phép). **Không vỡ khung, không chữ tràn.**
+- Câu hỏi mới: không. Phát hiện mới: 2 dòng ở `## Phát hiện`.
