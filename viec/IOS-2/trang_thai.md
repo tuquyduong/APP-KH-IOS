@@ -103,3 +103,8 @@ Lý do: sửa nguyên nhân D hỏng ở lượt 1 (mức ưu tiên tải nền)
   VS-armv7, VS-ipad-tro-lai, VS-doi-cau-vi-tri, VS-icon-khac, VS-trang-thu-lot-www, VS-trang-thu-ham-la.
   Đột biến Swift bị bắt bằng cổng băm "bản Mac ĐẠT" (mã native chứng minh bằng chạy thật trên Mac, rồi khoá bằng băm — cách IOS-1); đột biến Node bị bắt bằng véc-tơ.
 - Bằng chứng đỏ: `bang_chung_do.txt` (thu_IOS2 6/21 trên gốc; thu_IOS1 23/1).
+
+## Cổng — 01.12 ~14:25 UTC
+`node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2` (HEAD c55c0ff, cây sạch): ✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: c55c0ff
