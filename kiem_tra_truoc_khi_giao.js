@@ -58,8 +58,10 @@ if (cauHinhTen && hop) {
   const thieu = can.filter((t) => !GOI[t] || !dep[GOI[t]]);
   ok(thieu.length === 0, 'K-PLUGIN mọi plugin hợp đồng có trong package.json', thieu.join(', '));
   const choPhep = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'].concat(can.map((t) => GOI[t]));
-  const la = Object.keys(dep).filter((t) => /capacitor/i.test(t) && !choPhep.includes(t));
-  ok(la.length === 0, 'K-PLUGIN không plugin Capacitor ngoài hợp đồng', la.join(', '));
+  const la = Object.keys(dep).filter((t) => !choPhep.includes(t)); // danh sách cho phép tuyệt đối — kể cả cordova-plugin-*
+  ok(la.length === 0, 'K-PLUGIN không gói / plugin nào ngoài hợp đồng', la.join(', '));
+  const cauHinhKhac = ['capacitor.config.ts', 'capacitor.config.js'].filter((p) => doc(p) != null); // CLI nạp .ts / .js TRƯỚC .json
+  ok(cauHinhKhac.length === 0, 'K-PLUGIN chỉ một cấu hình capacitor.config.json', cauHinhKhac.join(', '));
   const swift = tep.filter((p) => p.startsWith('ios/') && p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
   const tqd = hop.ham.flatMap((h) => h.goi || []).filter((c) => c[0] === 'TQDKhung').map((c) => c[1]);
   const thieuTqd = tqd.filter((f) => !new RegExp(`CAPPluginMethod\\(name:\\s*"${f}"`).test(swift) || !new RegExp(`@objc\\s+func\\s+${f}\\s*\\(`).test(swift));

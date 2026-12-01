@@ -7,6 +7,7 @@ set -euo pipefail
 GOC=$(cd "$(dirname "$0")/.." && pwd)
 doc() { node -e "const j=require(process.argv[1]); process.stdout.write(String(j[process.argv[2]]||''))" "$GOC/goi_web.json" "$1"; }
 TRON=$#; RA=${1:-$GOC/www}; [ $# -eq 0 ] || shift
+case "$RA" in -*|.|..|/|./|"$GOC"|"$GOC/") echo "✗ thư mục ra không hợp lệ: $RA (sẽ bị xoá rồi ghi lại)"; exit 1;; esac
 POS_GIA=""
 if [ "${1:-}" = "--pos-gia" ]; then POS_GIA=${2:?thiếu địa chỉ POS giả}; fi
 if [ -z "$POS_GIA" ] && [ "$TRON" -eq 0 ] && [ -z "$(doc vite_pos_api)" ]; then POS_GIA=http://localhost:8790; echo "⚠ goi_web.json chưa có vite_pos_api → dựng với POS giả $POS_GIA"; fi
