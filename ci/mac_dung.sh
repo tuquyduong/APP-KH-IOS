@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ci/mac_dung.sh <thư_mục_kết_quả> — IOS-1 C1. Chạy trên macos-15 của .github/workflows/mac.yml: KHÔNG bí mật, KHÔNG ký.
+# ci/mac_dung.sh <thư_mục_kết_quả> — IOS-1 C1 + IOS-2 (véc-tơ Swift, C2 trang thử cầu nối, D1 tự cập nhật). Chạy trên macos-15 của .github/workflows/mac.yml: KHÔNG bí mật, KHÔNG ký.
 # npm ci → POS giả (cong_cu/pos_gia.js) → gói web (ci/lay_goi_web.sh --pos-gia) → cap sync ios → xcodebuild iPhone ảo (không ký)
 # → bật iPhone ảo → cài + mở App → chụp trang_chu_390.png → dừng POS giả → mở lại App → chụp mat_mang.png. Ghi tom_tat.md. Bước nào hỏng → thoát ≠ 0.
 set -uo pipefail
@@ -69,5 +69,144 @@ buoc "mo lai App khi mat POS" xcrun simctl launch "$UDID" "$APP_ID" && sleep 20
 buoc "chup mat_mang" chup mat_mang.png
 
 xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact > "$KQ/log_app.txt" 2>&1 || true
+
+# ===================== IOS-2 (thêm; phần IOS-1 ở trên giữ nguyên) =====================
+# Khoá THỬ (phiếu B0) + chứng chỉ https THỬ: tạo lúc chạy trong thư mục tạm NGOÀI kho, xoá khi xong, không in. Bản THỬ của App = BẢN CHÉP App.app
+# (địa chỉ + khoá THỬ đặt bằng PlistBuddy vào bản chép) — Info.plist trong kho luôn rỗng.
+TAM2=$(mktemp -d); POS2_PID=; GOI_PID=
+trap 'kill $POS_PID $POS2_PID $GOI_PID 2>/dev/null; rm -rf "$TAM2"; true' EXIT
+ghi "## IOS-2"
+
+# E1 — Swift chạy bộ véc-tơ chung (cùng bộ Node chạy trong npm test) + ca trạng thái
+node cong_cu/tao_vec_goi.js "$TAM2/vec.json" > /dev/null
+vec_swift() { xcrun swiftc -O -target "$(uname -m)-apple-macos13.0" ios/App/App/TQDGoi.swift cong_cu/kiem_vec_swift/main.swift -o "$TAM2/kiem_vec" && "$TAM2/kiem_vec" "$TAM2/vec.json"; }
+buoc "swift vec" vec_swift
+ghi "  · Swift véc-tơ: $(tail -1 "$KQ/buoc_swift_vec.log")"
+
+LENH="$TAM2/lenh.json"; LOGT="$KQ/pos_gia_thu.log"
+node cong_cu/pos_gia.js "$CONG" --thu "$LENH" > "$LOGT" 2>&1 & POS2_PID=$!
+sleep 1
+dem() { grep -c "$1" "$LOGT" 2>/dev/null || true; }
+cho_dong() { # cho_dong <mẫu grep> <số dòng phải vượt> <giây>
+  for _ in $(seq 1 "$3"); do [ "$(dem "$1")" -gt "$2" ] && return 0; sleep 1; done; return 1; }
+cai_lai() { xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1; xcrun simctl uninstall "$UDID" "$APP_ID" > /dev/null 2>&1; xcrun simctl install "$UDID" "$1"; }
+mo() { xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1; sleep 1; xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; }
+anh() { xcrun simctl io "$UDID" screenshot "$KQ/$1" > /dev/null 2>&1 || true; }
+
+# ---- C2: trang thử cầu nối (bản chép App.app, public/index.html = trang thử) ----
+APP_C="$TAM2/c/App.app"; mkdir -p "$TAM2/c"; cp -R "$APP" "$APP_C"
+cp cong_cu/trang_thu_cau_noi/index.html cong_cu/trang_thu_cau_noi/thu.js "$APP_C/public/"
+KQC="$TAM2/kq_cau_noi.jsonl"; : > "$KQC"
+lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] [giây chờ] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
+  printf '{"id":%s,"p":"%s","h":"%s","a":%s}' "$1" "$2" "$3" "${4:-null}" > "$LENH"
+  if cho_dong "^BAO {\"id\":$1," 0 "${5:-30}"; then grep -m1 "^BAO {\"id\":$1," "$LOGT" | cut -c5- >> "$KQC"
+  else echo "{\"id\":$1,\"ten\":\"$2.$3\",\"loi\":{\"message\":\"KHONG_TRA_LOI_${5:-30}S\"}}" >> "$KQC"; fi; }
+cau_noi_c() {
+  cai_lai "$APP_C" || return 1
+  xcrun simctl privacy "$UDID" reset all "$APP_ID" > /dev/null 2>&1
+  mo; cho_dong '^BAO {"mo":true' 0 45 || return 1
+  lenh 1 TQDKhung thongTin; lenh 2 TQDKhung goiSanSang; lenh 3 TQDKhung goiSanSang
+  lenh 4 LocalNotifications checkPermissions; lenh 5 LocalNotifications getPending
+  lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
+  lenh 7 LocalNotifications cancel '{"notifications":[{"id":1}]}'
+  lenh 8 Geolocation checkPermissions
+  xcrun simctl privacy "$UDID" grant location "$APP_ID"; xcrun simctl location "$UDID" set 21.0285,105.8542; sleep 2
+  lenh 9 Geolocation checkPermissions; lenh 10 Geolocation requestPermissions '{"permissions":["location"]}'
+  lenh 11 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
+  anh c_trang_thu.png
+  printf '{"id":12,"p":"AppLauncher","h":"openUrl","a":{"url":"https://zalo.me"}}' > "$LENH"; sleep 6
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; lenh 12 AppLauncher openUrl '{"url":"https://zalo.me"}' 30
+  lenh 13 AppLauncher openUrl '{"url":"tel:0900000000"}'; sleep 3; xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 2
+  local mo_truoc; mo_truoc=$(dem '^BAO {"mo":true')
+  xcrun simctl privacy "$UDID" revoke location "$APP_ID"; sleep 2
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_dong '^BAO {"mo":true' "$mo_truoc" 30
+  lenh 14 Geolocation checkPermissions
+  lenh 15 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
+  lenh 16 LocalNotifications requestPermissions null 25 # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
+  anh c_hoi_quyen_nhac.png
+  grep -E '^BAO \{"(mo|nghe|nghe_dang_ky)"' "$LOGT" | cut -c5- >> "$KQC"
+  node -e 'const fs=require("fs");const l=fs.readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map((s)=>{try{return JSON.parse(s)}catch{return{tho:s}}});
+    fs.writeFileSync(process.argv[2],JSON.stringify(l,null,1));const t=l.find((x)=>x.id===1);process.exit(t&&t.kq&&t.kq.cau_noi===1?0:1)' "$KQC" "$KQ/ket_qua_cau_noi.json"
+}
+buoc "C2 trang thu cau noi" cau_noi_c
+ghi "  · ket_qua_cau_noi.json: $(grep -c '"id"' "$KQ/ket_qua_cau_noi.json" 2>/dev/null || echo 0) lời gọi có kết quả"
+
+# ---- D1: tự cập nhật thật (bản chép App.app có địa chỉ + khoá THỬ; nơi đặt gói https://localhost:8791) ----
+GOI_CONG=8791; PV="$TAM2/phuc_vu"; LOGG="$KQ/may_goi.log"
+SHA_GOC=$(cat www/goi_web.txt)
+S1=1111111111111111111111111111111111111111; S2=2222222222222222222222222222222222222222; S3=3333333333333333333333333333333333333333
+S4=4444444444444444444444444444444444444444; S5=5555555555555555555555555555555555555555; S6=6666666666666666666666666666666666666666
+chuan_bi_d() {
+  printf '[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=localhost\n[ext]\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,digitalSignature,keyCertSign,keyEncipherment\nextendedKeyUsage=serverAuth\n' > "$TAM2/tls.cnf"
+  openssl req -x509 -newkey rsa:2048 -nodes -keyout "$TAM2/tls_khoa.pem" -out "$TAM2/tls.pem" -days 2 -config "$TAM2/tls.cnf" 2>/dev/null || return 1
+  xcrun simctl keychain "$UDID" add-root-cert "$TAM2/tls.pem" || return 1
+  node -e 'const c=require("crypto"),fs=require("fs");const k=c.generateKeyPairSync("ed25519");
+    fs.writeFileSync(process.argv[1],k.privateKey.export({format:"der",type:"pkcs8"}).toString("base64"));
+    fs.writeFileSync(process.argv[2],Buffer.from(k.publicKey.export({format:"jwk"}).x,"base64url").toString("base64"))' "$TAM2/rieng.b64" "$TAM2/cong.b64"
+  ky() { TQD_GOI_KHOA_RIENG=$(cat "$TAM2/rieng.b64") node ci/ky_goi.js "$@" > /dev/null; }
+  node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 2 || return 1
+  ky "$TAM2/w1" "$TAM2/g_THU1" && ky "$TAM2/w2" "$TAM2/g_THU2" && ky "$TAM2/w3" "$TAM2/g_KY" && ky "$TAM2/w4" "$TAM2/g_THIEU" \
+    && ky "$TAM2/w5" "$TAM2/g_BAM" && ky "$TAM2/w6" "$TAM2/g_CAUNOI" && ky --dung "$TAM2/w1" "$TAM2/g_DUNG" || return 1
+  node -e 'const fs=require("fs"),f=process.argv[1];const g=JSON.parse(fs.readFileSync(f));const b=Buffer.from(g.chu_ky,"base64");b[5]^=1;g.chu_ky=b.toString("base64");fs.writeFileSync(f,JSON.stringify(g))' "$TAM2/g_KY/goi.json"
+  rm "$TAM2/g_THIEU/goi_web.txt"                        # thiếu một tệp (404)
+  printf 'x' >> "$TAM2/g_BAM/index.html"                 # sai băm (và cỡ) một tệp
+  APP_D="$TAM2/d/App.app"; mkdir -p "$TAM2/d"; cp -R "$APP" "$APP_D"
+  cp "$TAM2/w_goc/index.html" "$APP_D/public/index.html"
+  /usr/libexec/PlistBuddy -c "Set :TQDGoiDiaChi https://localhost:$GOI_CONG/goi.json" -c "Set :TQDGoiKhoa $(cat "$TAM2/cong.b64")" "$APP_D/Info.plist" || return 1
+  mkdir -p "$PV"; node cong_cu/may_goi_thu.js "$GOI_CONG" "$PV" "$TAM2/tls.pem" "$TAM2/tls_khoa.pem" > "$LOGG" 2>&1 & GOI_PID=$!
+  sleep 1; cai_lai "$APP_D"
+}
+buoc "D chuan bi (khoa thu, https thu, 7 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
+
+phuc() { rm -rf "$PV.moi"; cp -R "$TAM2/g_$1" "$PV.moi" && rm -rf "$PV/"* && cp -R "$PV.moi/." "$PV/"; }
+GOI=; MA=
+mo_cho() { # mở lại App, chờ gói báo tên (≤ 40 s) → GOI, MA
+  local n; n=$(dem '^BAO {"goi"'); mo
+  if cho_dong '^BAO {"goi"' "$n" 40; then local d; d=$(grep '^BAO {"goi"' "$LOGT" | sed -n "$((n + 1))p")
+    GOI=$(echo "$d" | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); MA=$(echo "$d" | sed 's/.*"ma":"\([0-9a-f]*\)".*/\1/'); else GOI=KHONG_BAO; MA=; fi
+  echo "    · mở App → gói $GOI ($MA)" >> "$TT"; }
+ca() { local ten=$1; shift; if "$@"; then ghi "- ✓ D $ten"; else ghi "- ✗ D $ten (gói $GOI)"; HONG=1; fi; }
+la() { [ "$GOI" = "$1" ]; }
+tai_index() { grep -c '^200 GET /index.html' "$LOGG" || true; }
+
+phuc THU1
+mo_cho; ca "1a lần đầu chạy gói gốc" la GOC
+sleep 10; ca "1b tải gói THỬ 1 nền (goi.json + tệp)" test "$(tai_index)" -ge 1
+mo_cho; ca "1c mở lại → gói THỬ 1, ma_goi_web = sha THỬ 1" test "$GOI:$MA" = "THU1:$S1"
+anh d1_thu1.png
+N=$(dem '^BAO {"goi"'); sleep 15
+ca "1d sau 15 giây vẫn THỬ 1 (không tải lại màn, không quay về)" test "$(dem '^BAO {"goi"')" = "$N"
+anh d1_sau_15s.png
+
+phuc THU2
+mo_cho; sleep 8 # THỬ 1 gọi goiSanSang → tải THỬ 2
+N=$(dem '^BAO {"goi"'); T0=$(date +%s); mo_cho; ca "2a mở lại → chạy THỬ 2 (không gọi goiSanSang)" la THU2
+anh d2_thu2.png
+if cho_dong '^BAO {"goi"' "$((N + 1))" 25; then GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); else GOI=KHONG_BAO; fi
+ghi "    · quay về sau $(( $(date +%s) - T0 )) s kể từ lúc mở"
+ca "2b ~10 giây sau tự quay về THỬ 1" la THU1
+anh d2_ve_thu1.png
+sleep 5; I=$(tai_index); mo_cho; ca "2c mở lại → THỬ 1" la THU1
+sleep 8; ca "2d không tải lại gói THỬ 2 (gói hỏng)" test "$(tai_index)" = "$I"
+
+for X in KY THIEU BAM CAUNOI; do
+  phuc "$X"; mo_cho; sleep 8; mo_cho
+  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm / cau_noi 2): không nhận, vẫn THỬ 1" la THU1
+done
+
+phuc DUNG
+mo_cho; sleep 6; mo_cho; ca "4a dung: true → mở lại lần 1 về gói gốc" la GOC
+mo_cho; ca "4b mở lại lần 2 vẫn gói gốc" la GOC
+anh d4_goc.png
+
+phuc THU1 # B4: bản App mới (đổi số phiên bản) → gói gốc mới thắng gói đã tải
+mo_cho; sleep 8; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" "$APP_D/Info.plist" && xcrun simctl install "$UDID" "$APP_D"
+mo_cho; ca "5b bản App mới từ Store → chạy gói gốc" la GOC
+
+xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDGoi|TQDKhung' > "$KQ/log_tu_cap_nhat.txt" || true
 ghi "- Tổng: $(( $(date +%s) - BAT )) s · $([ $HONG = 0 ] && echo 'ĐẠT' || echo 'HỎNG')"
 exit $HONG
