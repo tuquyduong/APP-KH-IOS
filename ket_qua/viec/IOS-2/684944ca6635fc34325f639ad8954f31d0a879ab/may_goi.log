@@ -1,0 +1,8 @@
+nơi đặt gói THỬ https://localhost:8791 → /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.GWjoPA5liy/phuc_vu
+200 GET /goi.json
+200 GET /goi.json
+200 GET /_headers
+200 GET /goi.json
+200 GET /goi.json
+200 GET /goi.json
+200 GET /_headers
