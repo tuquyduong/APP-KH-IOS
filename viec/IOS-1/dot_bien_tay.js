@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// IOS-1 D2 — đột biến tay: chép tệp khung vào thư mục tạm, làm hỏng từng chỗ, chạy cong_cu/thu_IOS1.js trên bản hỏng → phải ĐỎ.
+// node viec/IOS-1/dot_bien_tay.js  → mỗi đột biến một dòng ✓ (bị bắt) / ✗ (lọt); dòng cuối "n bị bắt · m lọt".
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const GOC = path.resolve(__dirname, '..', '..');
+const TEP = ['goi_web.json', 'capacitor.config.json', 'package.json', 'package-lock.json', '.gitignore', 'ci/lay_goi_web.sh', 'ci/mac_dung.sh',
+  'ios/App/App/Info.plist', 'ios/App/App/TQDKhung.swift', 'ios/App/App/SceneDelegate.swift'];
+const PLIST = 'ios/App/App/Info.plist', SWIFT = 'ios/App/App/TQDKhung.swift';
+const DOT_BIEN = [
+  ['VS-server-url', 'capacitor.config.json', '"webDir": "www"', '"webDir": "www",\n  "server": { "url": "https://tuquyduong.com" }'],
+  ['VS-capacitor-http', 'capacitor.config.json', '"webDir": "www"', '"webDir": "www",\n  "plugins": { "CapacitorHttp": { "enabled": true } }'],
+  ['VS-cau-vi-tri-mot-chu', PLIST, 'đúng nơi, đúng phí.', 'đúng nơi, đúng phi.'],
+  ['VS-vi-tri-nen', PLIST, '<key>UIApplicationShortcutItems</key>', '<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>x</string>\n\t<key>UIApplicationShortcutItems</key>'],
+  ['VS-plugin-la', 'package.json', '"@capacitor/app": "8.1.2",', '"@capacitor/app": "8.1.2",\n    "@capacitor/camera": "8.0.0",'],
+  ['VS-doi-ten-goiSanSang', SWIFT, 'func goiSanSang(', 'func goiSanSangX('],
+  ['VS-phien-ban-mu', 'package.json', '"@capacitor/core": "8.6.3"', '"@capacitor/core": "^8.6.3"'],
+  ['VS-thieu-khoa-ma-goi-web', SWIFT, '"ma_goi_web": ma', '"maGoiWeb": ma'],
+  ['VS-khong-dang-ky-plugin', SWIFT, 'bridge?.registerPluginInstance(TQDKhung())', '// bỏ đăng ký'],
+  ['VS-ten-hien-thi', PLIST, '<string>Tứ Quý Đường</string>', '<string>App</string>'],
+];
+let bat = 0, lot = 0;
+for (const [ten, tep, cu, moi] of DOT_BIEN) {
+  const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios1-db-'));
+  for (const t of TEP) { fs.mkdirSync(path.dirname(path.join(tam, t)), { recursive: true }); fs.copyFileSync(path.join(GOC, t), path.join(tam, t)); }
+  const p = path.join(tam, tep), s = fs.readFileSync(p, 'utf8');
+  if (!s.includes(cu)) { lot++; console.log(`✗ ${ten}: không tìm thấy chỗ đột biến trong ${tep}`); continue; }
+  fs.writeFileSync(p, s.replace(cu, moi));
+  const r = spawnSync(process.execPath, [path.join(GOC, 'cong_cu', 'thu_IOS1.js'), tam], { encoding: 'utf8' });
+  const do_ = String(r.stdout).split('\n').filter((d) => d.startsWith('✗'));
+  if (r.status !== 0) { bat++; console.log(`✓ ${ten} bị bắt — ${do_[0]}`); } else { lot++; console.log(`✗ ${ten} LỌT`); }
+  fs.rmSync(tam, { recursive: true, force: true });
+}
+console.log(`${bat} bị bắt · ${lot} lọt`);
+process.exit(lot ? 1 : 0);
