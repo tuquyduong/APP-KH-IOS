@@ -18,6 +18,7 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
     static var dangThu = false
     static var daTai = false
     static var dangChay: String? // sha gói TẢI đang chạy; nil = gói gốc mang sẵn
+    static var thuMucChoPhep = "" // thư mục gói duy nhất TQDRouter nhận (khung đặt lúc mở / lúc quay về)
     static let shaGoc = (Bundle.main.url(forResource: "goi_web.txt", withExtension: nil, subdirectory: "public")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -76,20 +77,19 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-// Đè plugin có sẵn "WebView" của Capacitor (setServerBasePath / persistServerBasePath gọi được từ JS) bằng plugin RỖNG: App web không có cửa nào
-// để đổi gói (IOS-2 B5). registerPluginInstance ghi đè theo jsName; handleJSCall còn nạp lớp theo TÊN LỚP (CapacitorBridge.swift:499-507:
-// NSClassFromString(pluginId)) → đè cả tên "CAPWebViewPlugin" (soát vòng 1, lỗi 1).
-@objc(TQDChanWebView)
-public class TQDChanWebView: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "TQDChanWebView"
-    public let jsName = "WebView"
-    public let pluginMethods: [CAPPluginMethod] = []
-}
-@objc(TQDChanWebViewLop)
-public class TQDChanWebViewLop: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "TQDChanWebViewLop"
-    public let jsName = "CAPWebViewPlugin"
-    public let pluginMethods: [CAPPluginMethod] = []
+// Khoá thư mục gói ở ĐIỂM CUỐI (IOS-2 B5, soát vòng 2 lỗi L1): mọi đường đổi gói của Capacitor (plugin có sẵn `WebView` gọi được từ JS — kể cả nạp
+// theo tên lớp bất kỳ qua handleJSCall) đều đi qua WebViewAssetHandler.setAssetPath → router.basePath (WebViewAssetHandler.swift:16-17).
+// Router này CHỈ nhận thư mục khung tự chọn (TQDKhung.thuMucChoPhep); giá trị khác bị bỏ qua → màn tải lại vẫn là gói đang chạy.
+struct TQDRouter: Router {
+    private var goc = CapacitorRouter()
+    var basePath: String {
+        get { goc.basePath }
+        set {
+            if URL(fileURLWithPath: newValue).standardizedFileURL.path == TQDKhung.thuMucChoPhep { goc.basePath = newValue }
+            else { NSLog("TQDKhung: chặn đổi thư mục gói từ ngoài khung") }
+        }
+    }
+    func route(for path: String) -> String { goc.route(for: path) }
 }
 
 // Màn chính = cầu nối Capacitor + đăng ký plugin riêng TQDKhung (plugin trong App, không phải gói npm) + chọn gói web lúc mở.
@@ -105,35 +105,39 @@ class ManChinh: CAPBridgeViewController {
         TQDKhung.daSanSang = false
         TQDKhung.daTai = false
         NSLog("TQDKhung: mở gói %@%@", chay ?? "gốc", TQDKhung.dangThu ? " (đang thử)" : "")
-        return super.instanceDescriptor()
+        let d = super.instanceDescriptor()
+        TQDKhung.thuMucChoPhep = d.appLocation.standardizedFileURL.path // đúng thư mục Capacitor sẽ đặt cho router lúc dựng màn
+        return d
     }
+
+    override func router() -> Router { TQDRouter() }
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TQDKhung())
-        bridge?.registerPluginInstance(TQDChanWebView())
-        bridge?.registerPluginInstance(TQDChanWebViewLop())
         if TQDKhung.dangThu {
+            // App vào nền trong lúc thử (iOS treo App, hẹn giờ chạy ngay khi quay lại) → đếm lại 10 giây khi quay lại, không kết tội gói (soát vòng 2).
+            NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.daONen = true }
             henGio()
         } else if TQDKhung.dangChay == nil {
             TQDKhung.batDauTai() // gói gốc mang sẵn: tải nền ngay, không chờ goiSanSang
         }
     }
 
+    var daONen = false
     func henGio() { DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() } }
 
-    /// 10 giây mà gói đang thử chưa goiSanSang → sha vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
-    /// App đang ở nền lúc hết giờ (khách chuyển App khác) → hẹn lại 10 giây, không kết tội gói (soát vòng 1, nghi ngờ 1).
+    /// 10 giây (khi App ở trước mặt) mà gói đang thử chưa goiSanSang → sha vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
     func hetGio() {
         guard TQDKhung.dangThu else { return }
-        guard UIApplication.shared.applicationState != .background else { henGio(); return } // .inactive (hộp hỏi quyền che) vẫn tính
+        if daONen || UIApplication.shared.applicationState == .background { daONen = false; henGio(); return }
         TQDKhung.dangThu = false
         let t = TQDGoi.khiHetGio(TQDGoi.docTT())
         TQDGoi.ghiTT(t)
         let ve = t.tot.flatMap { TQDGoi.coGoi($0) ? $0 : nil }
-        KeyValueStore.standard["serverBasePath"] = ve
-        TQDKhung.dangChay = ve
+        TQDKhung.dangChay = ve // lần mở sau instanceDescriptor tự đặt khoá serverBasePath theo trạng thái
         NSLog("TQDKhung: gói thử không báo sẵn sàng trong 10 giây — về gói %@", ve ?? "gốc")
-        let thuMuc = ve.map { TQDGoi.thuMucGoi.appendingPathComponent($0).path } ?? Bundle.main.url(forResource: "public", withExtension: nil)?.path
-        if let thuMuc { setServerBasePath(path: thuMuc) }
+        guard let thuMuc = ve.map({ TQDGoi.thuMucGoi.appendingPathComponent($0) }) ?? Bundle.main.url(forResource: "public", withExtension: nil) else { return }
+        TQDKhung.thuMucChoPhep = thuMuc.standardizedFileURL.path
+        setServerBasePath(path: thuMuc.path)
     }
 }

@@ -168,3 +168,47 @@ Lý do: vòng sửa 1 đổi Swift (chặn WebView theo tên lớp, bản App m�
 `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2` (HEAD c381ec7, cây sạch): ✓ CỔNG CHẠY ĐẠT
 
 HEAD ĐÃ KIỂM: c381ec7
+
+## /ra-soat vòng 2 — HEAD 931ee43 — KHÔNG ĐẠT (agent soát độc lập mới; chép phần kết luận)
+Lỗi vòng 1: 1 chưa kín · 2 sửa quá tay · 3 đã sửa (chưa ca phân biệt) · 4 đã sửa · 5 còn 3 đột biến chỉ băm bắt · 6 đã sửa (soát viên chạy lại npm test, --day-du, cổng tĩnh: ĐẠT).
+LỖI TÌM ĐƯỢC:
+- L1 TQDKhung.swift (TQDChanWebView/…Lop) — cửa vẫn mở: `handleJSCall` nạp lớp theo chuỗi bất kỳ (CapacitorBridge.swift:499-507) → tên mã hoá Swift
+  `_TtC9Capacitor16CAPWebViewPlugin` nạp được lớp thật, `loadPlugin` ghi đè `plugins["WebView"]`. Vá kín: chặn ở ĐIỂM CUỐI — ghi đè `router()`
+  (CAPBridgeViewController.swift:107) bằng Router chỉ nhận `basePath` khung tự đặt (WebViewAssetHandler.swift:16-17). K4 + K1.
+- L2 TQDGoi.swift:57 — bản App mới đưa gói ĐANG TỐT vào danh sách hỏng VĨNH VIỄN → khách chạy gốc cũ hơn bản web đang phát hành; phá cách quay về B5. Muốn "gốc mới thắng"
+  mà không chặn oan cần số thứ tự trong goi.json → đổi định dạng → `## Câu hỏi`. K5.
+- L3 — VS-tai-khong-chan-co, VS-het-gio-khi-o-nen, VS-co-khong-dat-lai vẫn chỉ băm bắt; trang_thai mâu thuẫn (D3 BAM vừa là bằng chứng vừa "không phân biệt"). K3.
+- L4 thu_IOS2.js hằng MAC — cổng "bản Mac ĐẠT" xanh được bằng dán băm (không đối chiếu sha với tom_tat ĐẠT, không tính từ `git show <sha>`). K3.
+- L5 trang_thai.md / bang_chung_do.txt — giờ ước lượng sai thứ tự so với `git log`. K1.
+- L6 ke_hoach.md:139, :141 — hai quyết định cũ ngược code hiện tại. K1.
+NGHI NGỜ: hết giờ ngay khi quay lại từ nền (App treo ở nền, khối quá hạn chạy lúc `.inactive`) · `timeoutInterval` là thời gian chờ giữa hai lần nhận, không phải tổng ·
+B7 chỉ chứng minh bằng đọc code · base64 không chuẩn ký tự cuối · tqd_goi.json hỏng → mất danh sách hỏng · `hong` không giới hạn / có thể trùng.
+NGHIỆM THU: 20/21 · thiếu B5 (cửa qua tên lớp mã hoá); B4 có bằng chứng nhưng hành vi bản App mới sai (L2).
+ĐƠN GIẢN: Router danh sách cho phép thay 2 lớp chặn theo tên · `KeyValueStore…= ve` trong hetGio thừa · đột biến bản App mới nên chỉ bỏ phần thêm vào `hong`.
+BÀI HỌC: KHOÁ — chặn plugin có sẵn ở điểm cuối + ca Mac dò tên mã hoá · cổng "bản Mac ĐẠT" tự đối chiếu sha ↔ tom_tat ĐẠT + `git show` · mỗi VS Swift có ca Mac hoặc ghi CHƯA KIỂM.
+NGUYÊN TẮC — "danh sách hỏng" chỉ cho gói THẬT hỏng (thứ tự phiên bản cần dữ liệu đã ký) · giờ trong trang_thai lấy từ `git log` / nhật ký, không ước lượng.
+
+## Vòng sửa 2/3 — commit lúc ~15:05 UTC (giờ máy; các giờ dưới lấy từ `git log` / nhật ký Mac)
+| Lỗi vòng 2 | Sửa | Ca chạy thật (Mac lượt 4) / đột biến |
+|---|---|---|
+| L1 cửa đổi gói theo tên lớp mã hoá | chặn ở ĐIỂM CUỐI: `ManChinh.router()` → `TQDRouter` chỉ nhận `basePath` = `TQDKhung.thuMucChoPhep` (khung đặt từ `descriptor.appLocation` lúc mở và lúc quay về); bỏ 2 plugin chặn theo tên | D6b: gói CUA gọi `WebView.setServerBasePath` + `_TtC9Capacitor16CAPWebViewPlugin` trỏ `<gói>/assets` → màn tải lại VẪN gói CUA · VS-router-nhan-moi, VS-bo-router |
+| L2 bản App mới kết tội gói tốt | `banMoi` / `ve_goc` → `TrangThai(hong: t0.hong)` (đúng chữ phiếu B4: xoá trạng thái + gói đã tải; danh sách hỏng chỉ gói THẬT hỏng) | D5b gốc ở lần mở đầu, thư mục gói rỗng; D5c lần mở sau theo goi.json tải lại THỬ 1 · ca Swift · VS-ban-moi-ket-toi-goi-tot · **Câu hỏi 1** |
+| L3 3 đột biến chỉ băm bắt | thêm ca D9 (LON: tệp 50 MB cho `co` vài KB → nơi đặt gói thấy App NGẮT) cho VS-tai-khong-chan-co; D8 (App vào nền 15 s lúc đang thử) cho VS-het-gio-khi-o-nen; hết giờ đếm lại khi đã vào nền (cờ `daONen` từ `didEnterBackground` — sửa cả nghi ngờ "chạy ngay khi quay lại") | VS-co-khong-dat-lai: CHƯA KIỂM lúc chạy (cảnh nối lại khi tiến trình còn sống — iPhone ảo không tạo được bằng simctl), chỉ băm bắt |
+| L4 cổng Mac xanh bằng dán băm | thu_IOS2: cần thêm `tom_tat.md` trong `viec/IOS-2/so_anh/` có `(<MAC.sha>,` + kết `· ĐẠT`, và băm từ `git show <MAC.sha>:<tệp>` = `MAC.bam` | (đỏ nếu chỉ dán băm) |
+| L5 giờ sai thứ tự | thời điểm thật theo `git log`: lượt 1 đẩy 12:36 (Mac 12:37–12:55) · lượt 2 đẩy 13:24 (Mac ~13:25–13:49) · chốt băm lượt 2 13:56 · HEAD ĐÃ KIỂM c55c0ff 13:57 · lượt 3 đẩy 14:06 (Mac 14:11–14:37) · chốt lượt 3 + HEAD ĐÃ KIỂM c381ec7 14:39. Các "~giờ" ghi trước đó trong tệp này là ước lượng sai — tin các mốc ở đây. | — |
+| L6 ke_hoach cũ | thêm mục "Cập nhật sau soát vòng 2" vào ke_hoach.md | — |
+| Nghi ngờ: hạn 15 s là tổng | `layCoChan` thêm hạn TỔNG `gio` (kiểm mỗi 64 KB), `timeoutInterval` vẫn là chờ giữa hai lần nhận | — |
+| Đơn giản | bỏ dòng `KeyValueStore…= ve` thừa trong hetGio (lần mở sau instanceDescriptor ghi lại) | — |
+Giữ (lý do): tqd_goi.json hỏng → trạng thái rỗng (mất danh sách hỏng) — chỉ xảy ra khi tệp bị hỏng giữa lúc ghi, ghi đã `.atomic`; `hong` không giới hạn — mỗi phần tử 40 ký tự, chỉ tăng khi gói thật hỏng.
+
+## Câu hỏi
+1. (KHÔNG chặn — chủ quán / chat quyết ở IOS-3) **"Gói gốc mới luôn thắng" sau khi khách cập nhật App từ Store.** Phiếu B4: bản App mới → xoá trạng thái + gói đã tải.
+   Khung làm đúng vậy ở lần mở đầu (Mac D5b). Nhưng từ lần mở sau, khung lại theo `goi.json` như mọi lần: nếu nơi đặt gói còn trỏ một sha KHÁC gói gốc (kể cả CŨ hơn
+   gói gốc của bản App mới — vd bản App dựng sau lần phát hành web cuối), khách sẽ tải lại gói đó (Mac D5c). Khung không biết sha nào "mới hơn" vì `goi.json` không có số thứ tự.
+   Phương án: **(a — đề xuất)** quy trình IOS-3: mỗi lần nộp bản App, ký lại `goi.json` trỏ đúng sha của gói gốc trong bản App đó (khung thấy trùng gói đang chạy → không tải);
+   (b) thêm trường số thứ tự / thời điểm dựng vào `goi.json` (đổi định dạng bản 1 → 2, khung chỉ nhận số lớn hơn số của gói gốc) — thêm ~15 dòng Swift + Node + véc-tơ.
+   Vòng sửa 1 đã thử "đưa gói cũ vào danh sách hỏng" — soát vòng 2 chỉ ra cách đó kết tội oan gói tốt, nên đã bỏ.
+
+## Máy Mac — lượt 4/6
+Lý do: vòng sửa 2 đổi Swift (Router khoá thư mục gói, bản App mới / công tắc giữ danh sách hỏng thật, hết giờ sau khi vào nền, hạn tải tổng) + thêm ca D6 (đổi gói từ JS),
+D8 (vào nền khi đang thử), D9 (tệp quá `co`), D5c (theo goi.json sau bản App mới).

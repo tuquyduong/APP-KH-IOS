@@ -10,7 +10,8 @@ const { spawnSync } = require('child_process');
 const GOC = path.resolve(__dirname, '..', '..');
 const TEP = ['kiem_tra_truoc_khi_giao.js', 'thiet_ke/HOP_DONG_CAU_NOI_IOS.md', 'viec/IOS-2/bieu_tuong_1024.png', 'viec/IOS-2/dinh_dang_goi.md',
   'capacitor.config.json', 'package.json', 'package-lock.json']
-  .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
+  .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu', 'viec/IOS-2/so_anh/*tom_tat.md', 'viec/IOS-2/so_anh/*/tom_tat.md'], { cwd: GOC, encoding: 'utf8' })
+    .stdout.split('\n').filter(Boolean));
 const G = 'ios/App/App/TQDGoi.swift', K = 'ios/App/App/TQDKhung.swift', KY = 'ci/ky_goi.js', PL = 'ios/App/App/Info.plist';
 const PBX = 'ios/App/App.xcodeproj/project.pbxproj', ICON = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
 const DOT_BIEN = [
@@ -19,18 +20,18 @@ const DOT_BIEN = [
   ['VS-nhan-http', G, 'url.scheme == "https", url.host != nil', '(url.scheme == "https" || url.scheme == "http"), url.host != nil'],
   ['VS-bo-kiem-bam', G, 'SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256', 'true'],
   // vòng sửa 1 (/ra-soat vòng 1)
-  ['VS-mo-cua-webview-ten-lop', K, 'bridge?.registerPluginInstance(TQDChanWebViewLop())', '// bỏ chặn theo tên lớp'],
-  ['VS-ban-moi-tai-lai-goi-cu', G, 'if banMoi { return (TrangThai(hong: t0.hong + [t0.tot, t0.truoc, t0.cho, t0.thu].compactMap { $0 }), nil) }', 'if banMoi { return (TrangThai(), nil) }'],
-  ['VS-dung-xoa-hong', G, 'if t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if t0.ve_goc { return (TrangThai(), nil) }'],
-  ['VS-tai-khong-chan-co', G, 'if du.count > toiDa { return nil }', '_ = toiDa'],
-  ['VS-het-gio-khi-o-nen', K, 'guard UIApplication.shared.applicationState != .background else { henGio(); return }', ''],
+  ['VS-router-nhan-moi', K, 'if URL(fileURLWithPath: newValue).standardizedFileURL.path == TQDKhung.thuMucChoPhep { goc.basePath = newValue }', 'goc.basePath = newValue; if false {}'],
+  ['VS-bo-router', K, 'override func router() -> Router { TQDRouter() }', ''],
+  ['VS-ban-moi-ket-toi-goi-tot', G, 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong + [t0.tot].compactMap { $0 }), nil) }'],
+  ['VS-dung-xoa-hong', G, 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if banMoi || t0.ve_goc { return (TrangThai(), nil) }'],
+  ['VS-tai-khong-chan-co', G, 'if du.count > toiDa || (du.count % 65536 == 0 && Date() > han) { return nil }', '_ = toiDa; _ = han'],
+  ['VS-het-gio-khi-o-nen', K, 'if daONen || UIApplication.shared.applicationState == .background { daONen = false; henGio(); return }', ''],
   ['VS-co-khong-dat-lai', K, '        TQDKhung.daSanSang = false\n', ''],
   ['VS-nhan-cau-noi-2', G, 'guard g.cau_noi <= cauNoi else', 'guard g.cau_noi <= cauNoi + 1 else'],
   ['VS-bo-hen-10-giay', K, 'DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() }', '_ = 0'],
   ['VS-thu-lai-goi-hong', G, 'if !t.hong.contains(s) && coGoi(s)', 'if coGoi(s)'],
-  ['VS-dung-khong-ve-goc', G, 'if t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', ''],
+  ['VS-dung-khong-ve-goc', G, 'if banMoi || t0.ve_goc {', 'if banMoi {'],
   ['VS-duong-dan-cham-cham-swift', G, 'd != "." && d != ".."', 'd != "."'],
-  ['VS-mo-cua-webview', K, 'bridge?.registerPluginInstance(TQDChanWebView())', '// bỏ chặn WebView'],
   // B — Node (cùng luật, bộ véc-tơ chung bắt)
   ['VS-node-bo-chu-ky', KY, "if (!dung) return { ma: 'CHU_KY' };", ''],
   ['VS-node-duong-dan-cham-cham', KY, "d !== '.' && d !== '..'", "d !== '.'"],

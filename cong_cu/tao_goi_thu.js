@@ -3,7 +3,8 @@
 // node cong_cu/tao_goi_thu.js <www_nguồn> <thư_mục_ra> <TÊN> <sha40> <goiSanSang 0|1> [cau_noi=1]
 //   Chép www, ghi goi_web.txt = sha, cau_noi.json, gắn vào index.html một đoạn: dải chữ "GÓI THỬ <TÊN>" (nhìn thấy trên ảnh chụp)
 //   + báo { goi: TÊN, ma: thongTin().ma_goi_web } về POS giả (http://localhost:8790/thu/bao) + (goiSanSang = 1) gọi TQDKhung.goiSanSang sau 1,5 giây
-//   + dò cửa đổi gói (B5): Capacitor.nativePromise('WebView' | 'CAPWebViewPlugin', 'getServerBasePath') → báo { cua, webview, lop }: "TREO" / "LOI:…" = đã chặn, "MO:…" = cửa mở.
+//   + (TÊN = CUA, một lần mỗi phiên) thử đổi gói từ App web (B5): WebView.setServerBasePath + tên lớp mã hoá `_TtC9Capacitor16CAPWebViewPlugin` trỏ
+//     <thư mục gói>/assets (không có index.html) → báo { cua, thu_dat }. Khung khoá (TQDRouter): màn tải lại VẪN gói CUA; cửa mở: màn trắng, không báo nữa.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,8 +18,10 @@ const doan = `<script>(function(){var n=${JSON.stringify(ten)},s=${sanSang === '
 function b(){var T=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TQDKhung;if(!T){return setTimeout(b,300)}
 T.thongTin().then(function(i){fetch('http://localhost:8790/thu/bao',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({goi:n,ma:i.ma_goi_web})})});
 if(s){setTimeout(function(){T.goiSanSang()},1500)}
-var C=window.Capacitor,d=function(p){return Promise.race([C.nativePromise(p,'getServerBasePath').then(function(r){return 'MO:'+JSON.stringify(r)},function(e){return 'LOI:'+(e&&e.message)}),new Promise(function(r){setTimeout(function(){r('TREO')},3000)})])};
-Promise.all([d('WebView'),d('CAPWebViewPlugin')]).then(function(k){fetch('http://localhost:8790/thu/bao',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({cua:n,webview:k[0],lop:k[1]})})})}b();
+if(n==='CUA'&&!sessionStorage.getItem('da_do')){sessionStorage.setItem('da_do','1');setTimeout(function(){var C=window.Capacitor;
+C.nativePromise('WebView','getServerBasePath').then(function(r){var p=r.path+'/assets';
+C.nativePromise('_TtC9Capacitor16CAPWebViewPlugin','setServerBasePath',{path:p});C.nativePromise('WebView','setServerBasePath',{path:p});
+fetch('http://localhost:8790/thu/bao',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({cua:n,thu_dat:p})})})},3000)}}b();
 document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.textContent='GÓI THỬ '+n;
 d.style.cssText='position:fixed;top:70px;left:0;right:0;z-index:2147483647;background:#c00;color:#fff;font:bold 28px sans-serif;text-align:center;padding:8px';document.body.appendChild(d)})})();</script>`;
 const f = path.join(ra, 'index.html');

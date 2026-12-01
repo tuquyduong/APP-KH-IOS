@@ -138,6 +138,7 @@ GOI_CONG=8791; PV="$TAM2/phuc_vu"; LOGG="$KQ/may_goi.log"
 SHA_GOC=$(cat www/goi_web.txt)
 S1=1111111111111111111111111111111111111111; S2=2222222222222222222222222222222222222222; S3=3333333333333333333333333333333333333333
 S4=4444444444444444444444444444444444444444; S5=5555555555555555555555555555555555555555; S6=6666666666666666666666666666666666666666
+S7=7777777777777777777777777777777777777777; S8=8888888888888888888888888888888888888888; S9=9999999999999999999999999999999999999999
 chuan_bi_d() {
   printf '[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=localhost\n[ext]\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,digitalSignature,keyCertSign,keyEncipherment\nextendedKeyUsage=serverAuth\n' > "$TAM2/tls.cnf"
   openssl req -x509 -newkey rsa:2048 -nodes -keyout "$TAM2/tls_khoa.pem" -out "$TAM2/tls.pem" -days 2 -config "$TAM2/tls.cnf" 2>/dev/null || return 1
@@ -149,9 +150,12 @@ chuan_bi_d() {
   node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 2 || return 1
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 2 && node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 || return 1
   ky "$TAM2/w1" "$TAM2/g_THU1" && ky "$TAM2/w2" "$TAM2/g_THU2" && ky "$TAM2/w3" "$TAM2/g_KY" && ky "$TAM2/w4" "$TAM2/g_THIEU" \
-    && ky "$TAM2/w5" "$TAM2/g_BAM" && ky "$TAM2/w6" "$TAM2/g_CAUNOI" && ky --dung "$TAM2/w1" "$TAM2/g_DUNG" || return 1
+    && ky "$TAM2/w5" "$TAM2/g_BAM" && ky "$TAM2/w6" "$TAM2/g_CAUNOI" && ky --dung "$TAM2/w1" "$TAM2/g_DUNG" \
+    && ky "$TAM2/w7" "$TAM2/g_NEN" && ky "$TAM2/w8" "$TAM2/g_CUA" && ky "$TAM2/w9" "$TAM2/g_LON" || return 1
+  head -c 52428800 /dev/zero > "$TAM2/g_LON/index.html"  # nơi đặt gói trả 50 MB cho tệp đã ký vài KB (khung phải ngắt sớm)
   node -e 'const fs=require("fs"),f=process.argv[1];const g=JSON.parse(fs.readFileSync(f));const b=Buffer.from(g.chu_ky,"base64");b[5]^=1;g.chu_ky=b.toString("base64");fs.writeFileSync(f,JSON.stringify(g))' "$TAM2/g_KY/goi.json"
   rm "$TAM2/g_THIEU/goi_web.txt"                        # thiếu một tệp (404)
   printf 'x' >> "$TAM2/g_BAM/index.html"                 # sai băm (và cỡ) một tệp
@@ -161,7 +165,7 @@ chuan_bi_d() {
   mkdir -p "$PV"; node cong_cu/may_goi_thu.js "$GOI_CONG" "$PV" "$TAM2/tls.pem" "$TAM2/tls_khoa.pem" > "$LOGG" 2>&1 & GOI_PID=$!
   sleep 1; cai_lai "$APP_D"
 }
-buoc "D chuan bi (khoa thu, https thu, 7 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
+buoc "D chuan bi (khoa thu, https thu, 10 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
 
 phuc() { rm -rf "$PV.moi"; cp -R "$TAM2/g_$1" "$PV.moi" && rm -rf "$PV/"* && cp -R "$PV.moi/." "$PV/"; }
 GOI=; MA=
@@ -199,9 +203,21 @@ sleep 8; ca "2d không tải lại gói THỬ 2 (gói hỏng)" test "$(tai_index
 goi_tren_may() { ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/Library/NoCloud/ionic_built_snapshots" 2>/dev/null | tr '\n' ' '; }
 ghi "    · thư mục gói trên máy: $(goi_tren_may)"
 ca "2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)" test "$(goi_tren_may)" = "$S1 "
-ca "6 App web KHÔNG gọi được getServerBasePath qua WebView / CAPWebViewPlugin (B5)" \
-  test "$(grep '^BAO {"cua"' "$LOGT" | grep -c 'MO:')" = 0 -a "$(grep -c '^BAO {"cua"' "$LOGT")" -gt 0
-ghi "    · dò cửa: $(grep '^BAO {"cua"' "$LOGT" | tail -1 | cut -c5-)"
+
+# Gói thử NEN (không gọi goiSanSang): App vào nền ngay khi đang thử 15 s rồi quay lại → không kết tội NGAY lúc quay lại, ~10 s sau mới về THỬ 1
+phuc NEN; mo_cho; cho_tai
+N=$(dem '^BAO {"goi"'); mo; cho_dong '^BAO {"goi"' "$N" 40; GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/')
+ca "8a (chuẩn bị) chạy gói thử NEN" la NEN
+xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null; sleep 15
+xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 5
+ca "8b quay lại sau 15 s ở nền: CHƯA bị kết tội ngay (không tải lại màn trong 5 s)" test "$(dem '^BAO {"goi"')" = "$((N + 1))"
+if cho_dong '^BAO {"goi"' "$((N + 1))" 20; then GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); else GOI=KHONG_BAO; fi
+ca "8c ~10 s ở trước mặt mà không goiSanSang → về THỬ 1" la THU1
+
+# Gói LON: nơi đặt gói trả 50 MB cho index.html đã ký vài KB → khung ngắt tải ngay khi vượt `co` (không đọc hết vào bộ nhớ), không nhận gói
+phuc LON; mo_cho; sleep 12
+ca "9a khung NGẮT tải tệp lớn hơn co (nơi đặt gói thấy App bỏ giữa chừng)" grep -q '^NGAT /index.html' "$LOGG"
+mo_cho; ca "9b không nhận gói LON, vẫn THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI; do
   phuc "$X"; mo_cho; sleep 8; mo_cho
@@ -213,11 +229,21 @@ mo_cho; sleep 6; mo_cho; ca "4a dung: true → mở lại lần 1 về gói gố
 mo_cho; ca "4b mở lại lần 2 vẫn gói gốc" la GOC
 anh d4_goc.png
 
-phuc THU1 # B4: bản App mới (đổi số phiên bản) → gói gốc mới thắng gói đã tải
+# B5: gói CUA (đã báo sẵn sàng) gọi WebView.setServerBasePath + tên lớp mã hoá → <gói>/assets. Khoá ở TQDRouter: màn tải lại VẪN gói CUA
+# (báo lần 2); cửa mở → màn trắng (không báo lần 2).
+phuc CUA; mo_cho; cho_tai
+N=$(dem '^BAO {"goi":"CUA"'); mo_cho; ca "6a (chuẩn bị) chạy gói CUA" la CUA
+cho_dong '^BAO {"cua"' 0 20; sleep 8
+ghi "    · thử đổi gói: $(grep '^BAO {"cua"' "$LOGT" | tail -1 | cut -c5-)"
+ca "6b App web gọi setServerBasePath (WebView + tên lớp mã hoá): bị chặn, màn tải lại vẫn gói CUA (B5)" test "$(dem '^BAO {"goi":"CUA"')" = "$((N + 2))"
+anh d6_cua.png
+
+phuc THU1 # B4: bản App mới (đổi số phiên bản) → lần mở đầu chạy gói gốc mới, xoá gói đã tải; gói tốt cũ KHÔNG bị kết tội
 mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" "$APP_D/Info.plist" && xcrun simctl install "$UDID" "$APP_D"
 mo_cho; ca "5b bản App mới từ Store → chạy gói gốc" la GOC
-sleep 8; mo_cho; ca "5c mở lần 2 sau bản App mới: vẫn gói gốc (không tải lại gói cũ)" la GOC
+ghi "    · thư mục gói trên máy ngay sau bản App mới: '$(goi_tren_may)'"
+cho_tai; mo_cho; ca "5c lần mở sau theo goi.json: tải lại THỬ 1 (gói tốt không bị kết tội — Câu hỏi IOS-3 về thứ tự)" la THU1
 
 # B3: địa chỉ http: → khung không gọi tới (bản chép thứ 3, nơi đặt gói http cổng 8792 phục vụ cùng thư mục)
 APP_H="$TAM2/h/App.app"; mkdir -p "$TAM2/h"; cp -R "$APP_D" "$APP_H"

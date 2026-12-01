@@ -75,3 +75,9 @@ Swift ~200 · ky_goi.js ~80 · mac_dung.sh +~120 (3 kịch bản C/D dài hơn �
 - Tải nền: cờ `daTai` một lượt / lần mở; thư mục `<sha>` có sẵn → xoá trước khi đổi tên; thư mục tạm `tqd_tam_*` sót → dọn lúc mở; dọn gói giữ `tot`, `truoc`, `thu`, `cho`.
 - **Rủi ro chấp nhận (phiếu B5):** không có số thứ tự trong bản ký → ai giữ một `goi.json` đã ký cũ và chiếm được nơi đặt gói thì phát lại được (hạ gói / bật tắt công tắc). Chỉ hạ về gói ĐÃ ký thật. Ghi `## Phát hiện` cho IOS-3.
 - Bảng nghiệm thu thêm: B6 → Swift `ma = TQDKhung.dangChay ?? goc` + ca C2 `thongTin` trên Mac + D1 báo `ma_goi_web` = sha gói THỬ; B7 → chỉ `GET` (`URLRequest` mặc định), NSLog chỉ mã lỗi + sha (đọc mã) ; A2 màn khởi động: tệp Splash không đổi (băm gộp); E1 đỏ gốc → `bang_chung_do.txt`; E3–E5, D3 → trang_thai (cổng, Giai đoạn, số lượt `[mac]`).
+
+## Cập nhật sau soát vòng 2 (thay các dòng tương ứng ở trên)
+- Bản App mới / công tắc dừng: xoá trạng thái + gói đã tải, GIỮ danh sách hỏng (thay câu "các lần mở sau trạng thái rỗng = gốc" — lần mở sau theo goi.json; Câu hỏi 1).
+- Hẹn 10 giây: tính khi App ở trước mặt — App đã vào nền trong lúc thử thì đếm lại 10 giây khi quay lại (thay câu "App vào nền giữa chừng vẫn đếm").
+- Cửa đổi gói: khoá ở `TQDRouter` (router của WebViewAssetHandler) thay cho đè plugin theo tên.
+- Tải: một hàm `layCoChan` (chặn cỡ trong lúc tải + hạn tổng) cho goi.json và mọi tệp.

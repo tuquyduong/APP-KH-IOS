@@ -53,9 +53,9 @@ enum TQDGoi {
 
     /// Lúc mở App → (trạng thái mới, gói sẽ chạy). coGoi(sha) = thư mục gói còn và có index.html.
     static func chonKhiMo(_ t0: TrangThai, banMoi: Bool, coGoi: (String) -> Bool) -> (TrangThai, String?) {
-        // Bản App mới từ Store: gốc thắng, gói đã tải (cũ) vào danh sách hỏng — không tải lại gói cũ ở các lần mở sau (soát vòng 1, lỗi 2).
-        if banMoi { return (TrangThai(hong: t0.hong + [t0.tot, t0.truoc, t0.cho, t0.thu].compactMap { $0 }), nil) }
-        if t0.ve_goc { return (TrangThai(hong: t0.hong), nil) } // công tắc dừng → gốc, xoá gói tải; GIỮ danh sách hỏng (lỗi 4)
+        // Bản App mới từ Store / công tắc dừng → chạy gốc, xoá trạng thái + gói đã tải (phiếu B4, B5); GIỮ danh sách hỏng (chỉ gói THẬT hỏng — soát vòng 1
+        // lỗi 4, vòng 2 L2). Lần mở sau khung theo goi.json như mọi lần (gói khác gốc → tải): "gốc mới thắng" vượt lần mở đầu cần số thứ tự đã ký → Câu hỏi.
+        if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }
         var t = t0
         if let s = t.thu { t.hong.append(s); t.thu = nil } // lần trước đang thử mà App tắt trước khi báo sẵn sàng → coi là hỏng
         if let s = t.cho {
@@ -98,13 +98,15 @@ enum TQDGoi {
     }
 
     // MARK: Tải nền — chỉ GET goi.json + tệp gói, không cookie, không bộ nhớ đệm, không gửi gì khác.
-    /// GET có chặn cỡ TRONG lúc tải (dừng ngay khi vượt `toiDa`). nil = lỗi mạng / HTTP ≠ 200 / quá cỡ.
+    /// GET có chặn cỡ TRONG lúc tải (dừng ngay khi vượt `toiDa`) và hạn TỔNG `gio` giây (timeoutInterval chỉ là thời gian chờ giữa hai lần nhận).
+    /// nil = lỗi mạng / HTTP ≠ 200 / quá cỡ / quá giờ.
     static func layCoChan(_ phien: URLSession, _ u: URL, toiDa: Int, gio: TimeInterval) async -> Data? {
         var yc = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: gio)
         yc.httpShouldHandleCookies = false
+        let han = Date().addingTimeInterval(gio)
         guard let kq = try? await phien.bytes(for: yc), (kq.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         var du = Data()
-        do { for try await b in kq.0 { du.append(b); if du.count > toiDa { return nil } } } catch { return nil }
+        do { for try await b in kq.0 { du.append(b); if du.count > toiDa || (du.count % 65536 == 0 && Date() > han) { return nil } } } catch { return nil }
         return du
     }
 

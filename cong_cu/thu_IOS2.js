@@ -106,7 +106,16 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
   'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
 const bamGop = sha(TEP_MAC.map((p) => p + ':' + bamTep(p)).join('\n'));
-ok(!!MAC.luot && bamGop === MAC.bam, `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha || '—'})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`));
+// Không tin hằng tự khai (soát vòng 2, L4): (a) trong kho phải có tom_tat.md của máy Mac ghi ĐÚNG sha này và kết "· ĐẠT";
+// (b) có git (kho thật) → băm tính lại từ `git show <sha>:<tệp>` phải bằng MAC.bam (tức tệp hiện tại = tệp ĐÃ chạy trên Mac).
+const tomTat = (() => { try { return fs.readdirSync(path.join(GOC, 'viec/IOS-2/so_anh'), { recursive: true }).filter((p) => /tom_tat\.md$/.test(p))
+  .map((p) => doc(path.join('viec/IOS-2/so_anh', p)) || ''); } catch { return []; } })();
+const coLuotDat = !!MAC.sha && tomTat.some((s) => s.includes(`(${MAC.sha},`) && /· ĐẠT\s*$/m.test(s));
+const coGit = !!MAC.sha && spawnSync('git', ['cat-file', '-e', MAC.sha + '^{commit}'], { cwd: GOC }).status === 0;
+const bamSha = coGit ? sha(TEP_MAC.map((p) => { const r = spawnSync('git', ['show', `${MAC.sha}:${p}`], { cwd: GOC, maxBuffer: 1e8 });
+  return p + ':' + (r.status === 0 ? sha(r.stdout) : 'THIEU'); }).join('\n')) : null;
+ok(!!MAC.luot && coLuotDat && bamGop === MAC.bam && (bamSha === null || bamSha === MAC.bam), `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha || '—'})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`)
+  + (coLuotDat ? '' : ' — không có tom_tat.md ĐẠT của sha này trong viec/IOS-2/so_anh/') + (bamSha === null || bamSha === MAC.bam ? '' : ` — git show ${MAC.sha} ra băm ${bamSha}`));
 const g = spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' });
 const ngoai = g.status === 0 ? g.stdout.split('\n').filter((p) => p && !TEP_MAC.includes(p)) : [];
 ok(ngoai.length === 0, 'B3–D1 mọi tệp theo dõi dưới ios/ nằm trong băm gộp' + (ngoai.length ? ' — thiếu ' + ngoai.join(', ') : ''));

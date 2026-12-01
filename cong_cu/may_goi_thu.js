@@ -15,5 +15,6 @@ https.createServer({ cert: fs.readFileSync(chungChi), key: fs.readFileSync(khoa)
   console.log(`${co ? 200 : 404} ${req.method} ${p}`);
   if (!co) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
+  res.on('close', () => { if (!res.writableFinished) console.log(`NGAT ${p} — App bỏ tải giữa chừng`); }); // IOS-2 ca D9: tệp lớn hơn co
   fs.createReadStream(f).pipe(res);
 }).listen(Number(cong), '127.0.0.1', () => console.log(`nơi đặt gói THỬ https://localhost:${cong} → ${GOC}`));
