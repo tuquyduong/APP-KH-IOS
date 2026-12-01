@@ -3,7 +3,6 @@
 PHIEN_BAN: 1
 NGAY: 2026-12-01
 CHU: App KH (kho `tuquyduong/APP-KH`, tệp `thiet_ke/HOP_DONG_CAU_NOI_IOS.md`). Kho iPhone `tuquyduong/APP-KH-IOS` làm theo, KHÔNG sửa tệp này — muốn đổi thì gửi thư.
-BẢN CHÉP: tệp này ở kho APP-KH-IOS là BẢN CHÉP (chat chép bằng script). Lệch bản gốc ở APP-KH → bản gốc thắng.
 NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13, câu xin quyền vị trí chủ quán chốt 16:20) · `claude/TRA_LOI_APPKH_IOS_01122026.md` (mục 4, rủi ro 2, 6, 8)
 · `claude/YEU_CAU_THU_AHAMOVE_GUI_APPKH_POS_01122026.md` (nút GPS, KH-MUA-3).
 
