@@ -37,7 +37,7 @@ CAPSceneDelegateProxy, CAPApplicationDelegateProxy, AppPlugin).
 | B1 | thu_IOS1 ca B1 ×2, B7 ×2 + bộ kiểm K-BAN |
 | B2 | thu_IOS1 ca B2 ×4 (gồm cấm config .ts/.js) + bộ kiểm C1–C3, C3b |
 | B3 | thu_IOS1 ca B3 ×6 (gồm InfoPlist.strings, mã định danh pbxproj) + băm Info.plist / pbxproj + bộ kiểm C4, C5, C3b |
-| B4 | thu_IOS1 ca B4 ×3 (ý chính) + băm TQDKhung.swift / SceneDelegate.swift = bản ĐẠT trên máy Mac + K-TQD; dịch + chạy ở máy Mac |
+| B4 | thu_IOS1 ca B4 ×3 (ý chính) + băm gộp 26 tệp (mọi tệp ios/ theo dõi + cấu hình + gói + script dựng) = bản ĐẠT trên máy Mac + K-TQD; máy Mac chứng minh DỊCH + MỞ + VẼ — `thongTin` / `goiSanSang` lúc chạy CHƯA KIỂM (App web main chưa gọi) |
 | B5 | thu_IOS1 ca B5 ×2 + B4/B5 (đăng ký + /mathanhvien) + băm tệp khung; bắn lối tắt lúc chạy CHƯA thử (không XCUITest ở việc này) |
 | B6 | ảnh biểu tượng / màn khởi động (xem bằng mắt, trang_thai) + ảnh iPhone ảo |
 | B7 | bộ kiểm K-PLUGIN ×2, K-TQD, K-BAN |

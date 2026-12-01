@@ -59,18 +59,22 @@ ok(/jsName\s*=\s*"TQDKhung"/.test(sw) && /CAPPluginMethod\(name:\s*"thongTin"/.t
   && /@objc\s+func\s+thongTin\s*\(/.test(sw) && /@objc\s+func\s+goiSanSang\s*\(/.test(sw), 'B4 plugin TQDKhung có hàm thongTin, goiSanSang');
 ok(/static let CAU_NOI = 1\b/.test(sw) && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 1, phien_ban_app, ma_goi_web');
 ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.includes(`"${loaiLoiTat}": "https://tuquyduong.com/mathanhvien"`), 'B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien');
-// …còn ĐÚNG HÀNH VI thì do máy Mac chứng minh: tệp khung + script dựng phải TRÙNG BẢN đã chạy ĐẠT trên máy Mac (băm sha256).
-// Sửa bất kỳ tệp nào dưới đây (kể cả ghi chú) → bài này ĐỎ cho tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật băm + ghi lượt vào trang_thai.md.
-const BAN_MAC = { // tệp → [sha256, lượt Mac đã ĐẠT]
-  'ios/App/App/TQDKhung.swift': ['094faf0f3360899f5f14733f262bfb3063fe8660b4244dd5379bad7f180ec692', 'lượt 1 · 9154401'],
-  'ios/App/App/SceneDelegate.swift': ['b8eb32acff04f7f30fb40cc2f42ad4463704eb95881c69254ca0870711de7e9b', 'lượt 1 · 9154401'],
-  'ios/App/App/Info.plist': ['9d93c41d41665390f4132c0c5ccbac0c3194826463d395430a645802d5534be3', 'lượt 1 · 9154401'],
-  'ios/App/App.xcodeproj/project.pbxproj': ['70b97a53a2ee6e11b13e8027315406becaa09d267a40051c0701223749ef3b50', 'lượt 1 · 9154401'],
-  'ci/mac_dung.sh': ['243642aaa47b6c9c622b71d35c9a1aeb50fb8f053ac4c33d00c838a877a7f352', 'lượt 3 (chờ)'],
-  'ci/lay_goi_web.sh': ['0040d3cf9dc9a77591fee3b9637932631b0feacf083ec48129c07a784698f972', 'lượt 3 (chờ)'],
-};
-const bam = (p) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex'); } catch { return null; } };
-for (const [p, [h, luot]] of Object.entries(BAN_MAC)) ok(bam(p) === h, `B4/C1 ${p} trùng bản đã chạy trên máy Mac (${luot})`);
+// …còn việc DỊCH + MỞ App + VẼ Trang chủ do máy Mac chứng minh (thongTin / goiSanSang / lối tắt CHƯA ai gọi lúc chạy — CHƯA KIỂM ở IOS-1).
+// Mọi tệp theo dõi dưới ios/ + cấu hình Capacitor + gói + script dựng phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256).
+// Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật BAM + LUOT. Xem khác gì: git diff <sha lượt> -- <tệp>.
+// Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
+const MAC = { luot: null, sha: '94f5240', bam: 'ccd84d53a8c44d24bd238e85672a8f5b57d215f7c15d9b919177f1bbcd88b300' }; // luot = null: CHƯA có lượt Mac ĐẠT trên đúng bản này → ca ĐỎ
+const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ios/.gitignore', 'ios/debug.xcconfig',
+  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
+  'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/Info.plist',
+  'ios/App/App/Base.lproj/LaunchScreen.storyboard', 'ios/App/App/Base.lproj/Main.storyboard',
+  'ios/App/App/Assets.xcassets/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
+  'ios/App/App/Assets.xcassets/Splash.imageset/Contents.json', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
+  'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
+  'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
+const sha = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
+const bamGop = sha(TEP_MAC.map((p) => { let b = null; try { b = fs.readFileSync(path.join(GOC, p)); } catch {} return p + ':' + (b ? sha(b) : 'THIEU'); }).join('\n'));
+ok(!!MAC.luot && bamGop === MAC.bam, `B4/C1 ${TEP_MAC.length} tệp khung + script dựng trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`));
 
 // A3 phần tĩnh — .gitignore, script dựng
 const gi = doc('.gitignore') || '';
