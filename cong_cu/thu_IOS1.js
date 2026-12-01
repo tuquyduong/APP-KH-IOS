@@ -63,7 +63,7 @@ ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.inclu
 // Mọi tệp theo dõi dưới ios/ + cấu hình Capacitor + gói + script dựng phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256).
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật BAM + LUOT. Xem khác gì: git diff <sha lượt> -- <tệp>.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
-const MAC = { luot: null, sha: '94f5240', bam: 'ccd84d53a8c44d24bd238e85672a8f5b57d215f7c15d9b919177f1bbcd88b300' }; // luot = null: CHƯA có lượt Mac ĐẠT trên đúng bản này → ca ĐỎ
+const MAC = { luot: 'lượt 3 ĐẠT 687 s', sha: '94f5240', bam: 'ccd84d53a8c44d24bd238e85672a8f5b57d215f7c15d9b919177f1bbcd88b300' }; // luot = null: CHƯA có lượt Mac ĐẠT trên đúng bản này → ca ĐỎ
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ios/.gitignore', 'ios/debug.xcconfig',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
   'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/Info.plist',
