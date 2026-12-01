@@ -1,0 +1,142 @@
+import Foundation
+import CryptoKit
+
+// Tự cập nhật gói web (IOS-2) — phần THUẦN (chỉ Foundation + CryptoKit, không UIKit / Capacitor: máy Mac dịch riêng tệp này để chạy bộ véc-tơ chung).
+// Định dạng + luật: viec/IOS-2/dinh_dang_goi.md. Bên Node làm y hệt: ci/ky_goi.js kiemGoi. Nhật ký (NSLog) chỉ ghi mã lỗi + sha — không dữ liệu khách.
+enum TQDGoi {
+    static let CO_GOI_JSON = 256 * 1024
+    static let CO_TOI_DA = 30 * 1024 * 1024
+    static let SO_LON = 9_007_199_254_740_991 // 2^53 − 1: Node đọc số nguyên chính xác tới đây
+
+    struct Tep: Decodable { let duong_dan: String; let bam_sha256: String; let co: Int }
+    struct Goi: Decodable { let dinh_dang: Int; let sha: String; let cau_noi: Int; let dung: Bool; let tep: [Tep]; let chu_ky: String }
+
+    static func hex(_ s: String, _ n: Int) -> Bool { s.count == n && s.allSatisfy { "0123456789abcdef".contains($0) } }
+    static let KY_TU = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~@+-")
+    static let B64 = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
+
+    static func duongDanHopLe(_ p: String) -> Bool {
+        p.count <= 512 && p.split(separator: "/", omittingEmptySubsequences: false)
+            .allSatisfy { d in !d.isEmpty && d != "." && d != ".." && d.allSatisfy { KY_TU.contains($0) } }
+    }
+
+    static func chuoiKy(_ g: Goi) -> Data {
+        var s = "TQD-GOI\ndinh_dang=\(g.dinh_dang)\nsha=\(g.sha)\ncau_noi=\(g.cau_noi)\ndung=\(g.dung ? 1 : 0)\ntep=\(g.tep.count)\n"
+        for t in g.tep { s += "\(t.bam_sha256) \(t.co) \(t.duong_dan)\n" }
+        return Data(s.utf8)
+    }
+
+    /// Kiểm goi.json → (gói, "OK") hoặc (nil, mã lỗi). Thứ tự + mã y hệt kiemGoi() của ci/ky_goi.js.
+    static func kiem(_ du: Data, khoa: String, cauNoi: Int) -> (Goi?, String) {
+        guard du.count <= CO_GOI_JSON else { return (nil, "QUA_LON") }
+        guard let g = try? JSONDecoder().decode(Goi.self, from: du), g.dinh_dang == 1, hex(g.sha, 40), g.cau_noi >= 1, g.cau_noi <= SO_LON,
+              g.tep.allSatisfy({ hex($0.bam_sha256, 64) && $0.co >= 0 && $0.co <= SO_LON }),
+              g.chu_ky.count == 88, g.chu_ky.hasSuffix("=="), g.chu_ky.dropLast(2).allSatisfy({ B64.contains($0) }),
+              let ky = Data(base64Encoded: g.chu_ky), ky.count == 64 else { return (nil, "DINH_DANG") }
+        guard g.tep.allSatisfy({ duongDanHopLe($0.duong_dan) }), Set(g.tep.map { $0.duong_dan.lowercased() }).count == g.tep.count
+        else { return (nil, "DUONG_DAN") }
+        guard let k = Data(base64Encoded: khoa), k.count == 32, let pk = try? Curve25519.Signing.PublicKey(rawRepresentation: k),
+              pk.isValidSignature(ky, for: chuoiKy(g)) else { return (nil, "CHU_KY") }
+        if g.dung { return (g, "OK") }
+        guard g.cau_noi <= cauNoi else { return (nil, "CAU_NOI") }
+        guard g.tep.allSatisfy({ $0.co <= CO_TOI_DA }), g.tep.reduce(0, { $0 + $1.co }) <= CO_TOI_DA else { return (nil, "QUA_CO") }
+        guard g.tep.contains(where: { $0.duong_dan == "index.html" }) else { return (nil, "THIEU_INDEX") }
+        return (g, "OK")
+    }
+
+    // MARK: Trạng thái — tot: gói tốt đang dùng · truoc: gói tốt liền trước · cho: tải xong chờ lần mở sau · thu: đang thử (chưa goiSanSang)
+    // hong: sha không bao giờ tải / dùng lại · ve_goc: nhận công tắc dung → lần mở sau về gói gốc. nil = gói gốc mang sẵn.
+    struct TrangThai: Codable, Equatable {
+        var tot: String? = nil, truoc: String? = nil, cho: String? = nil, thu: String? = nil
+        var hong: [String] = [], ve_goc: Bool = false
+    }
+
+    /// Lúc mở App → (trạng thái mới, gói sẽ chạy). coGoi(sha) = thư mục gói còn và có index.html.
+    static func chonKhiMo(_ t0: TrangThai, banMoi: Bool, coGoi: (String) -> Bool) -> (TrangThai, String?) {
+        if banMoi || t0.ve_goc { return (TrangThai(), nil) } // App mới từ Store / công tắc dừng → gốc, xoá hết
+        var t = t0
+        if let s = t.thu { t.hong.append(s); t.thu = nil } // lần trước đang thử mà App tắt trước khi báo sẵn sàng → coi là hỏng
+        if let s = t.cho {
+            t.cho = nil
+            if !t.hong.contains(s) && coGoi(s) { t.thu = s; return (t, s) }
+        }
+        if let s = t.tot, !coGoi(s) { t.tot = t.truoc.flatMap { coGoi($0) ? $0 : nil }; t.truoc = nil }
+        return (t, t.tot)
+    }
+    static func khiSanSang(_ t0: TrangThai) -> TrangThai {
+        var t = t0
+        if let s = t.thu { t.truoc = t.tot; t.tot = s; t.thu = nil }
+        return t
+    }
+    static func khiHetGio(_ t0: TrangThai) -> TrangThai {
+        var t = t0
+        if let s = t.thu { t.hong.append(s); t.thu = nil }
+        return t
+    }
+
+    // MARK: Tệp — Library/NoCloud (không sao lưu iCloud); gói ở NoCloud/ionic_built_snapshots/<sha> = chỗ Capacitor đọc khoá serverBasePath
+    static var noCloud: URL {
+        var u = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("NoCloud", isDirectory: true)
+        try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+        var v = URLResourceValues(); v.isExcludedFromBackup = true; try? u.setResourceValues(v)
+        return u
+    }
+    static var thuMucGoi: URL { noCloud.appendingPathComponent("ionic_built_snapshots", isDirectory: true) }
+    static var tepTrangThai: URL { noCloud.appendingPathComponent("tqd_goi.json") }
+    static func coGoi(_ sha: String) -> Bool {
+        hex(sha, 40) && FileManager.default.fileExists(atPath: thuMucGoi.appendingPathComponent(sha).appendingPathComponent("index.html").path)
+    }
+    static func docTT() -> TrangThai { (try? JSONDecoder().decode(TrangThai.self, from: Data(contentsOf: tepTrangThai))) ?? TrangThai() }
+    static func ghiTT(_ t: TrangThai) { try? JSONEncoder().encode(t).write(to: tepTrangThai, options: .atomic) }
+    /// Xoá mọi gói tải + thư mục tạm không nằm trong `giu`.
+    static func donGoi(giu: [String?]) {
+        let fm = FileManager.default
+        for d in (try? fm.contentsOfDirectory(atPath: thuMucGoi.path)) ?? [] where !giu.contains(d) { try? fm.removeItem(at: thuMucGoi.appendingPathComponent(d)) }
+        for d in (try? fm.contentsOfDirectory(atPath: noCloud.path)) ?? [] where d.hasPrefix("tqd_tam_") { try? fm.removeItem(at: noCloud.appendingPathComponent(d)) }
+    }
+
+    // MARK: Tải nền — chỉ GET goi.json + tệp gói, không cookie, không bộ nhớ đệm, không gửi gì khác.
+    static func tai(diaChi: String, khoa: String, dangChay: String, cauNoi: Int) async {
+        guard let url = URL(string: diaChi), url.scheme == "https", url.host != nil, Data(base64Encoded: khoa)?.count == 32 else { return }
+        let phien = URLSession(configuration: .ephemeral)
+        var du = Data()
+        do {
+            var yc = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+            yc.httpShouldHandleCookies = false
+            let (dong, tl) = try await phien.bytes(for: yc)
+            guard (tl as? HTTPURLResponse)?.statusCode == 200 else { NSLog("TQDGoi: goi.json HTTP lỗi"); return }
+            for try await b in dong { du.append(b); if du.count > CO_GOI_JSON { break } }
+        } catch { NSLog("TQDGoi: không tải được goi.json"); return }
+        let (g0, ma) = kiem(du, khoa: khoa, cauNoi: cauNoi)
+        guard let g = g0 else { NSLog("TQDGoi: từ chối goi.json — %@", ma); return }
+        let boQua: Bool = await MainActor.run {
+            var t = docTT()
+            if g.dung { t.ve_goc = true; ghiTT(t); return true }
+            if t.ve_goc { t.ve_goc = false; ghiTT(t) }
+            return g.sha == dangChay || g.sha == t.cho || t.hong.contains(g.sha)
+        }
+        if g.dung { NSLog("TQDGoi: công tắc dừng — lần mở sau về gói gốc"); return }
+        if boQua { return }
+        let fm = FileManager.default
+        let tam = noCloud.appendingPathComponent("tqd_tam_" + UUID().uuidString, isDirectory: true)
+        defer { try? fm.removeItem(at: tam) }
+        for f in g.tep {
+            guard let u = URL(string: f.duong_dan, relativeTo: url)?.absoluteURL, u.host == url.host, u.scheme == "https" else { return }
+            var yc = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+            yc.httpShouldHandleCookies = false
+            guard let kq = try? await phien.data(for: yc), (kq.1 as? HTTPURLResponse)?.statusCode == 200, kq.0.count == f.co,
+                  SHA256.hash(data: kq.0).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256
+            else { NSLog("TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói %@", g.sha); return }
+            let d = kq.0
+            let dich = tam.appendingPathComponent(f.duong_dan)
+            guard (try? fm.createDirectory(at: dich.deletingLastPathComponent(), withIntermediateDirectories: true)) != nil,
+                  (try? d.write(to: dich)) != nil else { return }
+        }
+        let dich = thuMucGoi.appendingPathComponent(g.sha, isDirectory: true)
+        try? fm.createDirectory(at: thuMucGoi, withIntermediateDirectories: true)
+        try? fm.removeItem(at: dich)
+        guard (try? fm.moveItem(at: tam, to: dich)) != nil else { return }
+        await MainActor.run { var t = docTT(); t.cho = g.sha; ghiTT(t) }
+        NSLog("TQDGoi: tải xong gói %@ — dùng ở lần mở App sau", g.sha)
+    }
+}
