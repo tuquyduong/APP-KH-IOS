@@ -75,3 +75,7 @@ bị người gác chặn, không chạy được. Không commit / push / PR gì
 - B6 biểu tượng 1024 từ `bieu-tuong-512.png` (RGB, nền đặc — phóng 2× vì APP-KH không có bản lớn hơn); màn khởi động nền #FBEFEA + `logo-bieu-tuong.webp` giữa.
 - B7 bộ kiểm K-PLUGIN ×2, K-TQD, K-BAN xanh. `node kiem_tra_truoc_khi_giao.js`: 13 đạt · 1 hỏng (chỉ còn C1 — `ci/mac_dung.sh` chưa viết).
 - CHƯA dịch Swift (Linux không có Xcode) — dịch thật ở máy Mac (khối C).
+
+## Máy Mac — lượt 1/6 — 01.12 10:36
+- Lý do: khối C1 xong phần thử được trên Linux (POS giả trả CORS đúng; gói web dựng với `--pos-gia`; chụp App web 390×844 Chromium; `npm test` 14 đạt · 0 hỏng).
+  Lần đầu dịch Swift (TQDKhung, SceneDelegate) + xcodebuild + iPhone ảo.
