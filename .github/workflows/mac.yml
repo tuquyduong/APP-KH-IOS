@@ -1,0 +1,65 @@
+# mac.yml — chat viết, máy KHÔNG sửa (.github/** là file cấm). Chạy ci/mac_dung.sh trên máy Mac khi dòng đầu commit có "[mac]".
+# Job 1 chạy code của nhánh, KHÔNG có bí mật, quyền chỉ đọc. Job 2 không chạy code nhánh, chỉ chép kết quả vào nhánh ket-qua-mac.
+name: May Mac
+on:
+  push:
+    branches: ['viec/**', main]
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dung:
+    if: contains(github.event.head_commit.message, '[mac]')
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chọn Xcode 26 trở lên
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "✗ máy Mac không có Xcode 26"; ls /Applications | grep -i xcode; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Dựng + thử (ci/mac_dung.sh)
+        run: |
+          mkdir -p ket_qua
+          if [ -f ci/mac_dung.sh ]; then bash ci/mac_dung.sh ket_qua 2>&1 | tee ket_qua/log.txt; echo "${PIPESTATUS[0]}" > ket_qua/ma_thoat.txt
+          else echo "chưa có ci/mac_dung.sh" | tee ket_qua/log.txt; echo 1 > ket_qua/ma_thoat.txt; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ket-qua
+          path: ket_qua
+          retention-days: 7
+  ghi:
+    needs: dung
+    if: always() && needs.dung.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ket-qua
+          path: kq
+      - name: Ghi vào nhánh ket-qua-mac
+        env:
+          NHANH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          KHO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KET: ${{ needs.dung.result }}
+        run: |
+          git init -q o && cd o
+          git config user.email "may-mac@users.noreply.github.com"; git config user.name "may-mac"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${KHO}.git"
+          if git fetch -q --depth 1 origin ket-qua-mac; then git checkout -q -b ket-qua-mac FETCH_HEAD; else git checkout -q --orphan ket-qua-mac; fi
+          D="ket_qua/${NHANH}/${SHA}"; mkdir -p "$D"; cp -r ../kq/. "$D/"; echo "$KET" > "$D/ket_qua_job.txt"
+          git add -A ket_qua && git commit -q -m "ket qua mac ${NHANH} ${SHA} (${KET})" && git push -q origin ket-qua-mac
