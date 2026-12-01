@@ -95,3 +95,5 @@ bị người gác chặn, không chạy được. Không commit / push / PR gì
   1170×2532 → `so_anh/lech_390.png`: lệch 14,47 % điểm ảnh (bỏ 59 pt trên, 34 pt dưới). Xem bằng mắt: bố cục, vị trí, chữ TRÙNG. Lệch do (1) vệt sáng chạy qua banner
   "Hôm nay" (hiệu ứng động), (2) viền chữ (font Linux ≠ iOS), (3) thanh dưới trên iPhone nằm trên vạch Home (vùng an toàn — được phép). **Không vỡ khung, không chữ tràn.**
 - Câu hỏi mới: không. Phát hiện mới: 2 dòng ở `## Phát hiện`.
+
+HEAD ĐÃ KIỂM: afddb0b
