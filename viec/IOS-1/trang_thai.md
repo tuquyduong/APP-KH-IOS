@@ -266,3 +266,9 @@ Dọn: KHUON_LOI.md K2 ghi "Chặn: bộ kiểm K5" — nay bộ kiểm kho iPho
 Lệnh ra ngoài kho (chỉ ĐỌC): `bash ci/sha_app_kh.sh` (git ls-remote APP-KH) ×1 · `bash ci/lay_goi_web.sh` (git fetch --depth 1 APP-KH vào thư mục tạm, xoá khi xong; npm ci
 từ registry npm) ×4 trên Linux + mỗi lượt máy Mac · `bash ci/cai_capacitor.sh` (npm install 7 gói từ registry npm) ×1 · agent đọc trang: raw.githubusercontent.com / github.com
 (tệp công khai APP-KH), registry.npmjs.org. Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật (chỉ POS giả localhost:8790). Không dùng SĐT / dữ liệu khách.
+
+## Cổng chạy — 01.12 11:45
+`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 0b85e6b^ HEAD viec/IOS-1` (HEAD a5d2ebd, cây sạch):
+✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: a5d2ebd
