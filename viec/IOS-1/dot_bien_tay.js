@@ -7,8 +7,9 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const GOC = path.resolve(__dirname, '..', '..');
-const TEP = ['goi_web.json', 'capacitor.config.json', 'package.json', 'package-lock.json', '.gitignore', 'ci/lay_goi_web.sh', 'ci/mac_dung.sh',
-  'ios/App/App/Info.plist', 'ios/App/App/TQDKhung.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App.xcodeproj/project.pbxproj'];
+// Chép: tệp bài thử đọc + mọi tệp theo dõi dưới ios/ (băm gộp B4/C1)
+const TEP = ['goi_web.json', 'capacitor.config.json', 'package.json', 'package-lock.json', '.gitignore', 'ci/lay_goi_web.sh', 'ci/mac_dung.sh']
+  .concat(spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
 const PLIST = 'ios/App/App/Info.plist', SWIFT = 'ios/App/App/TQDKhung.swift';
 const DOT_BIEN = [
   ['VS-server-url', 'capacitor.config.json', '"webDir": "www"', '"webDir": "www",\n  "server": { "url": "https://tuquyduong.com" }'],
