@@ -28,7 +28,7 @@ const DOT_BIEN = [
   ['VS-nhan-cau-noi-2', G, 'guard g.cau_noi <= cauNoi else', 'guard g.cau_noi <= cauNoi + 1 else'],
   ['VS-bo-hen-10-giay', K, 'DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() }', '_ = 0'],
   ['VS-thu-lai-goi-hong', G, 'if !t.hong.contains(s) && coGoi(s)', 'if coGoi(s)'],
-  ['VS-dung-khong-ve-goc', G, 'if banMoi || t0.ve_goc {', 'if banMoi {'],
+  ['VS-dung-khong-ve-goc', G, 'if t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', ''],
   ['VS-duong-dan-cham-cham-swift', G, 'd != "." && d != ".."', 'd != "."'],
   ['VS-mo-cua-webview', K, 'bridge?.registerPluginInstance(TQDChanWebView())', '// bỏ chặn WebView'],
   // B — Node (cùng luật, bộ véc-tơ chung bắt)

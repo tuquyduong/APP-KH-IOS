@@ -153,3 +153,13 @@ VS-het-gio-khi-o-nen, VS-co-khong-dat-lai → chỉ băm bắt (CHƯA KIỂM lú
 
 ## Máy Mac — lượt 3/6 — 01.12 ~15:05 UTC
 Lý do: vòng sửa 1 đổi Swift (chặn WebView theo tên lớp, bản App mới, tải có chặn cỡ, công tắc giữ danh sách hỏng, hẹn giờ ở nền) + thêm ca D2e, D5c, D6, D7.
+
+## Máy Mac lượt 3/6 — kết quả 01.12 ~14:35 UTC — ĐẠT (mã thoát 0, 1413 s) — `so_anh/luot3/`
+- IOS-1 (D2) đạt hết. Véc-tơ Swift **64 đạt · 0 hỏng** (51 véc-tơ chung + 13 ca trạng thái, gồm "bản App mới → gói cũ vào danh sách hỏng", "công tắc giữ danh sách hỏng").
+- D **19/19**: 1a–1d, 2a–2e (2e: thư mục gói trên máy chỉ còn `1111…` sau khi gói hỏng THỬ 2 bị dọn), 3 ×4, 4a–4b, 5a–5c (5c: mở lần 2 sau bản App mới VẪN gốc),
+  6 (dò cửa: `{"webview":"TREO","lop":"TREO"}` — cả `WebView` lẫn `CAPWebViewPlugin` đều chặn), 7 (`http:` → nơi đặt gói không nhận lời gọi nào, vẫn gốc).
+- C2: 16 lời gọi (cùng kết quả bảng Giai đoạn C) + **`appStateChange` `{ isActive: false }` → `{ isActive: true }`** khi mở Zalo rồi quay lại (dời `schedule` xuống cuối có tác dụng).
+  `ket_qua_cau_noi.json` = bản lượt 3. Ảnh hộp hỏi quyền nhắc việc do `schedule` khi chưa có quyền: `luot3/c_hoi_quyen_nhac.png`.
+- Nhật ký khung `luot3/log_tu_cap_nhat.txt`: chỉ sha + mã lỗi; nơi đặt gói `luot3/may_goi.txt`: chỉ GET (B7).
+- Sau lượt 3: hằng MAC của thu_IOS1 + thu_IOS2 chốt theo 00166a1; `npm test` 22/0; `npm test -- --day-du` 22/0 (thu_IOS1 27 ca); đột biến tay 31 bị bắt · 0 lọt
+  (sửa chỗ đột biến VS-dung-khong-ve-goc theo mã mới). D3: 3/6 lượt `[mac]` (684944c HỎNG, 6cc42ae ĐẠT, 00166a1 ĐẠT).

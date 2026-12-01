@@ -1,6 +1,6 @@
 IOS-2 — bằng chứng đỏ trên gốc
 Gốc: ba98ec6 (PHIEU: IOS-2 = main sau IOS-1), lấy bằng `git archive ba98ec6` vào thư mục nháp, chạy `node cong_cu/<bài>.js <nháp>/goc` với bài thử của HEAD
-(như cổng A11: chỉ chép tệp bài thử, các tệp mới khác không có ở gốc). 01.12.2026 ~14:10 UTC, sau máy Mac lượt 2 ĐẠT (6cc42ae).
+(như cổng A11: chỉ chép tệp bài thử, các tệp mới khác không có ở gốc). 01.12.2026 ~14:10 UTC (lượt 2 ĐẠT 6cc42ae); chạy lại ~14:50 UTC sau vòng sửa 1 + máy Mac lượt 3 ĐẠT (00166a1) — kết quả trên gốc y hệt, chỉ khác chữ hằng MAC.
 
 == cong_cu/thu_IOS2.js (bài MỚI) trên gốc: 6 đạt · 21 hỏng (thoát 1)
 ✗ A1 TARGETED_DEVICE_FAMILY = 1 ở mọi cấu hình ("1,2" | "1,2")
@@ -17,15 +17,15 @@ Gốc: ba98ec6 (PHIEU: IOS-2 = main sau IOS-1), lấy bằng `git archive ba98ec
 ✓ B2 không in khoá riêng / thiếu cau_noi.json → thoát ≠ 0 / tên tệp lạ → thoát ≠ 0   ← ca phủ định (gốc không có ky_goi.js nên "thoát ≠ 0");
                                                                                       VS-ky-goi-in-khoa-rieng, VS-ky-goi-doan-cau-noi làm đỏ
 ✗ C1 trang thử gọi đúng 14 cặp · có dấu TRANG_THU_CAU_NOI (2 ca)
-✗ B3–D1 36 tệp Swift + script Mac trùng bản máy Mac ĐẠT (lượt 2 ĐẠT 1454 s · 6cc42ae) — băm gốc 8bd296c9…
+✗ B3–D1 36 tệp Swift + script Mac trùng bản máy Mac ĐẠT (lượt 3 ĐẠT 1413 s · 00166a1) — băm gốc 8bd296c9…
 ✓ B3–D1 mọi tệp theo dõi dưới ios/ nằm trong băm gộp
 Trên code đã vá (HEAD): 27 đạt · 0 hỏng.
 
 == cong_cu/thu_IOS1.js (bài CŨ, sửa hằng MAC theo bản Mac mới) trên gốc: 23 đạt · 1 hỏng (thoát 1)
-✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (IOS-2 lượt 2 ĐẠT 1454 s (gồm mọi bước IOS-1) · 6cc42ae)
+✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (IOS-2 lượt 3 ĐẠT 1413 s (gồm mọi bước IOS-1) · 00166a1)
 Trên code đã vá (HEAD): 24 đạt · 0 hỏng. (Đỏ trên gốc là hợp lệ: gốc là bản IOS-1, khác bản Mac IOS-2 vừa chạy.)
 
-Đột biến tay `node viec/IOS-2/dot_bien_tay.js`: đối chứng xanh · 25 bị bắt · 0 lọt.
-Swift (máy Mac lượt 2): `cong_cu/kiem_vec_swift/main.swift` 63 đạt · 0 hỏng (51 véc-tơ chung + 12 ca trạng thái); D1 14/14 ca.
+Đột biến tay `node viec/IOS-2/dot_bien_tay.js`: đối chứng xanh · 31 bị bắt · 0 lọt (25 + 6 của vòng sửa 1).
+Swift (máy Mac lượt 3): `cong_cu/kiem_vec_swift/main.swift` 64 đạt · 0 hỏng (51 véc-tơ chung + 13 ca trạng thái); D 19/19 ca.
 SỐ CA cong_cu/thu_IOS2.js: 27
 SỐ CA cong_cu/thu_IOS1.js: 24
