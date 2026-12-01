@@ -47,6 +47,12 @@ Cần thêm `capacitorjs.com` vào mạng phiên để đọc tài liệu Xcode 
   (`so_anh/web_390.png`) lẫn iPhone, cỡ 390 — không phải lỗi khung.
 - (Chat / mac.yml, không chặn) `mac.yml` đặt `concurrency … cancel-in-progress: true` cho mọi push vào `viec/**` → push commit thường trong lúc lượt `[mac]` đang chạy sẽ
   HUỶ lượt đó (job `dung` bị bỏ qua nhưng vẫn huỷ lượt trước). Máy đã giữ commit cục bộ tới khi đọc xong kết quả. Đề xuất: chỉ đặt concurrency khi có `[mac]`.
+- (Chat, quyết trước IOS-3 — mẫu `cap add ios` sinh sẵn, máy KHÔNG đổi vì ngoài phiếu): `project.pbxproj` `TARGETED_DEVICE_FAMILY = "1,2"` (App chạy cả iPad → Apple
+  duyệt cả trên iPad) + Info.plist cho xoay ngang; `UIRequiredDeviceCapabilities` = `armv7` (đồ cũ — iPhone hiện tại là arm64). Đề xuất: chỉ iPhone, chỉ dọc, bỏ `armv7` / đổi `arm64`.
+- (App KH, không chặn) `www/index.html` tải phông Google Fonts (fonts.googleapis.com) — khi mất mạng thật App dùng phông dự phòng của máy. Máy Mac chỉ thử "mất POS"
+  (dừng POS giả); iPhone ảo dùng mạng máy Mac, không tắt riêng được → "mất mạng hẳn" CHƯA thử (ghi ở CHƯA KIỂM).
+- (Chat, IOS-3) Gói `www/` dựng trơn khi `goi_web.json` chưa có `vite_pos_api` sẽ mang POS giả `localhost:8790` (`www/pos_gia.txt`). Khi dựng bản nộp cần chốt chặn: có
+  `pos_gia.txt` → không ký / không nộp.
 
 ## Đã làm trong lúc chờ (không phụ thuộc câu hỏi)
 - `cong_cu/thu_IOS1.js` (D1, 23 ca) — đỏ trên gốc 0b85e6b: 2 đạt · 21 hỏng (`bang_chung_do.txt`).
@@ -77,7 +83,7 @@ bị người gác chặn, không chạy được. Không commit / push / PR gì
 - B4 `ios/App/App/TQDKhung.swift`: `thongTin` → `{cau_noi:1, phien_ban_app, ma_goi_web}` (đọc `public/goi_web.txt`), `goiSanSang` → `{}`; đăng ký bằng `ManChinh: CAPBridgeViewController.capacitorDidLoad`
   → `registerPluginInstance`. B5 lối tắt "Mã thành viên" → `appUrlOpen` `https://tuquyduong.com/mathanhvien` (mở lạnh chờ `capacitorViewDidAppear`). Universal Link CHƯA bật.
 - B6 biểu tượng 1024 từ `bieu-tuong-512.png` (RGB, nền đặc — phóng 2× vì APP-KH không có bản lớn hơn); màn khởi động nền #FBEFEA + `logo-bieu-tuong.webp` giữa.
-- B7 bộ kiểm K-PLUGIN ×2, K-TQD, K-BAN xanh. `node kiem_tra_truoc_khi_giao.js`: 13 đạt · 1 hỏng (chỉ còn C1 — `ci/mac_dung.sh` chưa viết).
+- B7 bộ kiểm K-PLUGIN ×2, K-TQD, K-BAN xanh. `node kiem_tra_truoc_khi_giao.js`: 13 đạt · 1 hỏng — dòng hỏng là `T thu_IOS1.js` (ca C1 của bài thử: `ci/mac_dung.sh` chưa viết). [sửa nhãn sau /ra-soat]
 - CHƯA dịch Swift (Linux không có Xcode) — dịch thật ở máy Mac (khối C).
 
 ## Máy Mac — lượt 1/6 — 01.12 10:36
@@ -88,7 +94,7 @@ bị người gác chặn, không chạy được. Không commit / push / PR gì
 - C1 `ci/mac_dung.sh` — máy Mac lượt 1/6 (commit 9154401) **ĐẠT, 469 s**: Xcode 26.3 (17C529), Node 22.23.5, iPhone ảo **iPhone 16e · iOS 26.2** (390×844 điểm).
   npm ci → POS giả → gói web (1,8M, sha ab97385) → cap sync → xcodebuild (68 s, Swift TQDKhung dịch được; 1 cảnh báo `'tho' mutated after capture` — cùng khuôn
   CAPSceneDelegateProxy của Capacitor, không lỗi) → cài → mở → chụp → dừng POS giả → mở lại → chụp. Kết quả trong `so_anh/mac/` (tom_tat.md, pos_gia.log, 2 ảnh, log từng bước).
-- App trong iPhone ảo gọi POS giả 13 lần bằng `fetch` có CORS (`OPTIONS` rồi `GET`, `so_anh/mac/pos_gia.txt` — đổi tên từ .log vì `*.log` bị .gitignore; log từng bước `buoc_*.log` để ngoài kho) → không CapacitorHttp; CORS `capacitor://localhost` đúng hợp đồng mục 4.
+- App trong iPhone ảo gửi POS giả 13 yêu cầu = 7 `GET` (lời gọi `fetch`) + 6 `OPTIONS` (hỏi CORS trước) [sửa số sau /ra-soat] ( `so_anh/mac/pos_gia.txt` — đổi tên từ .log vì `*.log` bị .gitignore; log từng bước `buoc_*.log` để ngoài kho) → không CapacitorHttp; CORS `capacitor://localhost` đúng hợp đồng mục 4.
 - **Mất POS** (`so_anh/mac/mat_mang.png`): mở lại App vẫn hiện đủ Trang chủ (gói web nằm sẵn trong App), không trắng màn.
 - C2: 1 lượt `[mac]` / 6. Đọc kết quả: `bash ci/doc_ket_qua_mac.sh` (chạy trơn).
 - C3: `so_anh/web_390.png` (App web, **Chromium** — máy Linux không có WebKit, môi trường cấm `playwright install`) ↔ `so_anh/mac/trang_chu_390.png`, cùng gói, cùng POS giả,
@@ -97,3 +103,43 @@ bị người gác chặn, không chạy được. Không commit / push / PR gì
 - Câu hỏi mới: không. Phát hiện mới: 2 dòng ở `## Phát hiện`.
 
 HEAD ĐÃ KIỂM: afddb0b
+
+## /ra-soat vòng 1 — 01.12 ~10:58 — KHÔNG ĐẠT (báo cáo agent soát độc lập, chép nguyên phần kết luận)
+```
+KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+- cong_cu/thu_IOS1.js:52 — Ca B4 "thongTin trả …" chỉ tìm chuỗi `"cau_noi"` ở bất kỳ đâu; đổi resolve thành `call.resolve([:]) // "cau_noi" …` vẫn XANH — K3.
+- cong_cu/thu_IOS1.js:53 — Ca "TQDKhung được đăng ký" chỉ tìm chữ; `// registerPluginInstance(TQDKhung())` vẫn XANH — K3.
+- cong_cu/thu_IOS1.js:54 — Ca B5 URL chỉ tìm chuỗi: LOI_TAT rỗng + URL trong ghi chú LỌT; khoá LOI_TAT lệch UIApplicationShortcutItemType LỌT — K3.
+- cong_cu/thu_IOS1.js:43 — "Universal Link chưa bật" tìm associated-domains trong Info.plist — khoá chỉ ở .entitlements → luôn xanh (✓ trên gốc) — K3.
+- cong_cu/thu_IOS1.js (B4/B1) — CAU_NOI = 2 LỌT; goiSanSang reject LỌT; subdirectory "www" LỌT — K3.
+- capacitor.config.ts / .js thắng .json (cli/dist/config.js:122-133); thêm .ts có server.url → thu_IOS1 + bộ kiểm XANH; không soát ios/App/App/capacitor.config.json sau cap sync — K4.
+- K-PLUGIN lọc /capacitor/i → cordova-plugin-* lọt — K3/K5.
+- trang_thai.md:80 nhãn "chỉ còn C1" sai (dòng hỏng là T thu_IOS1.js) — K1.
+- trang_thai.md:91 "13 lần fetch" — thật là 7 GET + 6 OPTIONS — K1.
+- ke_hoach.md:79 "10 VS" — thật 12 — K1.
+- trang_thai.md:99 "--day-du xanh" không chép kết quả; không bằng chứng cổng tinh + chay — K1.
+NGHI NGỜ: phép "không trắng màn" > 40 KB yếu (ảnh màn khởi động 335 KB); "mất mạng" chỉ là dừng POS giả (Google Fonts); B5 chạy thật chưa thử;
+  Main.storyboard + UISceneStoryboardFile song song ManChinh(); lay_goi_web.sh `rm -rf "$RA"` không chặn `.`; `--pos-gia` thiếu thư mục ra; doc_ket_qua_mac grep khớp thân commit;
+  www POS giả có thể lọt vào bản nộp (IOS-3); iPad "1,2" + xoay ngang + armv7 (mẫu sinh sẵn); so ảnh Chromium, chưa 375/430.
+NGHIỆM THU: 17/19 · thiếu: D3 (--day-du chỉ có lời, cổng tinh/chay chưa bằng chứng, báo cáo 7 mục chờ), D5 (A + B chung commit; D chờ).
+CHƯA SOÁT ĐƯỢC: lối tắt / thongTin / goiSanSang lúc chạy; cảnh báo Swift (log không trong kho); WebKit.
+BÀI HỌC: KHOÁ — bài thử bỏ ghi chú + kiểm cấu trúc; chặn config .ts/.js + soát config sau cap sync; K-PLUGIN danh sách tuyệt đối; Universal Link soát entitlements.
+  NGUYÊN TẮC — ca phủ định xanh trên gốc phải kèm một VS làm nó đỏ; kiểm "không trắng màn" / "mất mạng" phải đo đúng điều phiếu nói.
+```
+
+## Vòng sửa 1/3 — 01.12 11:02
+- `cong_cu/thu_IOS1.js` (28 ca): Swift đọc SAU KHI BỎ ghi chú (`//`, `/* */`, giữ chuỗi), lấy THÂN hàm (`thongTin`, `goiSanSang`, `capacitorDidLoad`, `moLoiTat`):
+  resolve phải có `"cau_noi": TQDKhung.CAU_NOI` + `static let CAU_NOI = 1` + `phien_ban_app` + `"ma_goi_web": ma`; đọc `subdirectory: "public"`; goiSanSang `resolve([:])`, không reject;
+  `registerPluginInstance(TQDKhung())` trong `capacitorDidLoad`; khoá `LOI_TAT` = `UIApplicationShortcutItemType` của Info.plist; Universal Link soát `.entitlements` +
+  `CODE_SIGN_ENTITLEMENTS`; không `capacitor.config.ts/.js`; package.json chỉ đúng 7 gói (danh sách tuyệt đối); C1 kiểm các bước của mac_dung.sh.
+- Bộ kiểm: K-PLUGIN danh sách tuyệt đối (mọi gói) + ca "chỉ một cấu hình capacitor.config.json". Không nới / bỏ phép nào.
+- `dot_bien_tay.js`: +10 VS (9 ca LỌT của bản soát + Universal Link qua entitlements) → đối chứng xanh · 22 bị bắt · 0 lọt.
+- `ci/mac_dung.sh`: bước mới "cau hinh sau cap sync" (ios/App/App/capacitor.config.json không url / CapacitorHttp, có public/goi_web.txt); ảnh phải > 1 MB (màn khởi động phẳng nén nhỏ).
+  `ci/lay_goi_web.sh`: chặn thư mục ra `.`, `..`, `/`, gốc kho, `-…`.
+- Bằng chứng đỏ lần 3: 2 đạt · 26 hỏng trên gốc (2 ca phủ định ✓ có VS làm đỏ). `npm test`: 15 đạt · 0 hỏng. `npm test -- --day-du`: 15 đạt · 0 hỏng (thu_IOS1 31 đạt).
+- Hồ sơ: sửa nhãn dòng 80, số yêu cầu dòng 91, ke_hoach D2; thêm 3 Phát hiện (iPad/armv7, mất mạng thật + Google Fonts, chốt POS giả cho IOS-3).
+- Không xử lý (ghi lý do): Main.storyboard / UISceneStoryboardFile song song — mẫu Capacitor 8, máy Mac chạy ổn, đổi là ngoài nhu cầu; doc_ket_qua_mac grep thân commit — tệ nhất thoát 2.
+
+## Máy Mac — lượt 2/6 — 01.12 11:02
+- Lý do: `ci/mac_dung.sh` đổi (bước soát cấu hình sau cap sync, ngưỡng ảnh 1 MB) + `lay_goi_web.sh` đổi → phải chạy lại thật trên Mac.
