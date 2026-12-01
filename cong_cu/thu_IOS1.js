@@ -66,7 +66,7 @@ const BAN_MAC = { // tệp → [sha256, lượt Mac đã ĐẠT]
   'ios/App/App/SceneDelegate.swift': ['b8eb32acff04f7f30fb40cc2f42ad4463704eb95881c69254ca0870711de7e9b', 'lượt 1 · 9154401'],
   'ios/App/App/Info.plist': ['9d93c41d41665390f4132c0c5ccbac0c3194826463d395430a645802d5534be3', 'lượt 1 · 9154401'],
   'ios/App/App.xcodeproj/project.pbxproj': ['70b97a53a2ee6e11b13e8027315406becaa09d267a40051c0701223749ef3b50', 'lượt 1 · 9154401'],
-  'ci/mac_dung.sh': ['fadae4b38a2b3807996977ad7e50790dbc584a6e26e6fec18db60e0659054dc8', 'lượt 3 (chờ)'],
+  'ci/mac_dung.sh': ['243642aaa47b6c9c622b71d35c9a1aeb50fb8f053ac4c33d00c838a877a7f352', 'lượt 3 (chờ)'],
   'ci/lay_goi_web.sh': ['0040d3cf9dc9a77591fee3b9637932631b0feacf083ec48129c07a784698f972', 'lượt 3 (chờ)'],
 };
 const bam = (p) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex'); } catch { return null; } };

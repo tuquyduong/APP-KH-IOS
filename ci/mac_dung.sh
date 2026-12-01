@@ -52,7 +52,11 @@ cho_ve() { # chờ App gọi POS giả lần đầu (đã chạy JS), rồi ch�
   for _ in $(seq 1 45); do grep -q ' /api/' "$KQ/pos_gia.log" 2>/dev/null && break; sleep 1; done; sleep 12
 }
 chup() { # chup <tệp> — chụp + kiểm có nội dung. Ngưỡng 1 MB: Trang chủ thật 2,25 MB (lượt 1); ảnh màn khởi động gốc 0,34 MB (Splash.imageset) — ảnh chụp màn trắng chưa đo
-  xcrun simctl io "$UDID" screenshot "$KQ/$1" && [ "$(stat -f %z "$KQ/$1")" -gt 1000000 ]
+  # Lượt 2: lần chụp đầu ra màn TRẮNG 52 KB (máy ảo vừa bật còn bận) → chụp lại tối đa 4 lần / 10 s, ghi số lần vào tom_tat (không nới ngưỡng).
+  for lan in 1 2 3 4; do
+    xcrun simctl io "$UDID" screenshot "$KQ/$1" && [ "$(stat -f %z "$KQ/$1")" -gt 1000000 ] && { echo "  · $1: có nội dung ở lần chụp $lan" >> "$TT"; return 0; }
+    cp "$KQ/$1" "$KQ/trang_lan${lan}_$1" 2>/dev/null; sleep 10
+  done; return 1
 }
 buoc "mo App" xcrun simctl launch "$UDID" "$APP_ID" && cho_ve
 buoc "chup trang_chu_390" chup trang_chu_390.png
