@@ -2,12 +2,14 @@
 # ci/lay_goi_web.sh <thu_muc_ra> [--pos-gia <dia_chi>] — dựng gói web App KH từ goi_web.json (SHA ghi rõ) rồi chép dist/ → <thu_muc_ra>.
 # Chỉ ĐỌC APP-KH (clone nông vào thư mục tạm, xoá khi xong). --pos-gia: dựng với POS giả (VITE_ND_API để trống → App tự dùng <POS>/api/nd).
 # Chat viết 01.12 (trả lời Câu hỏi 1 IOS-1); máy được sửa (ci/** trong Phạm vi) — sửa xong commit rồi mới chạy.
+# Không tham số (người gác chỉ cho `bash <tệp>` trơn): ra www/; goi_web.json CHƯA có vite_pos_api → POS giả cong_cu/pos_gia.js (localhost:8790), ghi www/pos_gia.txt.
 set -euo pipefail
-RA=${1:?thiếu thư mục ra}; shift
-POS_GIA=""
-if [ "${1:-}" = "--pos-gia" ]; then POS_GIA=${2:?thiếu địa chỉ POS giả}; fi
 GOC=$(cd "$(dirname "$0")/.." && pwd)
 doc() { node -e "const j=require(process.argv[1]); process.stdout.write(String(j[process.argv[2]]||''))" "$GOC/goi_web.json" "$1"; }
+TRON=$#; RA=${1:-$GOC/www}; [ $# -eq 0 ] || shift
+POS_GIA=""
+if [ "${1:-}" = "--pos-gia" ]; then POS_GIA=${2:?thiếu địa chỉ POS giả}; fi
+if [ -z "$POS_GIA" ] && [ "$TRON" -eq 0 ] && [ -z "$(doc vite_pos_api)" ]; then POS_GIA=http://localhost:8790; echo "⚠ goi_web.json chưa có vite_pos_api → dựng với POS giả $POS_GIA"; fi
 SHA=$(doc sha); [ -n "$SHA" ] || { echo "✗ goi_web.json thiếu sha"; exit 1; }
 if [ -n "$POS_GIA" ]; then POS=$POS_GIA; ND=""; else POS=$(doc vite_pos_api); ND=$(doc vite_nd_api); [ -n "$POS" ] || { echo "✗ goi_web.json thiếu vite_pos_api (bản thật)"; exit 1; }; fi
 TAM=$(mktemp -d); trap 'rm -rf "$TAM"' EXIT
@@ -18,4 +20,5 @@ git -C "$TAM/app" checkout -q FETCH_HEAD
 [ -f "$TAM/app/dist/index.html" ] || { echo "✗ dựng xong nhưng không có dist/index.html"; exit 1; }
 rm -rf "$RA"; mkdir -p "$(dirname "$RA")"; cp -r "$TAM/app/dist" "$RA"
 echo "$SHA" > "$RA/goi_web.txt"
+if [ -n "$POS_GIA" ]; then echo "$POS_GIA" > "$RA/pos_gia.txt"; fi
 echo "✓ gói web $SHA → $RA ($(du -sh "$RA" | cut -f1))"

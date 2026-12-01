@@ -2,7 +2,9 @@
 # ci/doc_ket_qua_mac.sh <nhanh> <sha_day_du> [<thu_muc_ra>] — đọc kết quả máy Mac (nhánh ket-qua-mac, do mac.yml ghi). Chat viết 01.12.
 # In tom_tat.md + 40 dòng cuối log; có <thu_muc_ra> thì chép cả thư mục kết quả (ảnh) ra đó. Không có kết quả → thoát 2 (máy Mac chưa chạy xong).
 set -euo pipefail
-NHANH=${1:?thiếu nhánh}; SHA=${2:?thiếu sha}; RA=${3:-}
+# Không tham số (người gác chỉ cho `bash <tệp>` trơn): nhánh đang đứng, SHA = commit [mac] gần nhất, ra viec/<MÃ>/so_anh/mac (máy sửa 01.12, IOS-1).
+NHANH=${1:-$(git branch --show-current)}; SHA=${2:-$(git log -1 --format=%H --grep='\[mac\]')}; RA=${3:-}
+if [ $# -eq 0 ] && [[ "$NHANH" == viec/* ]]; then RA="$NHANH/so_anh/mac"; fi
 git fetch -q origin ket-qua-mac
 D="ket_qua/$NHANH/$SHA"
 if ! git cat-file -e "FETCH_HEAD:$D" 2>/dev/null; then echo "· chưa có kết quả máy Mac cho $NHANH $SHA"; exit 2; fi
