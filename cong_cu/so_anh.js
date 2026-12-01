@@ -31,8 +31,8 @@ async function so(web, iphone, lech) {
   const kq = await p.evaluate(async ([u1, u2, tren, duoi]) => {
     const nap = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = u; });
     const [i1, i2] = await Promise.all([nap(u1), nap(u2)]);
-    const w = Math.min(i1.width, i2.width), h = Math.min(i1.height, i2.height), k = w / 390;
-    const ve = (i) => { const x = new OffscreenCanvas(w, h).getContext('2d'); x.drawImage(i, 0, 0); return x; }; // cùng góc trên-trái, cắt về cỡ chung
+    const w = i2.width, h = i2.height, k = w / 390; // theo cỡ ảnh iPhone; khác cỡ (vd iPhone 16 rộng 393) → co ảnh web về cùng cỡ
+    const ve = (i) => { const x = new OffscreenCanvas(w, h).getContext('2d'); x.drawImage(i, 0, 0, w, h); return x; };
     const d1 = ve(i1).getImageData(0, 0, w, h), ox = ve(i2), d2 = ox.getImageData(0, 0, w, h), od = ox.getImageData(0, 0, w, h), out = ox.canvas;
     const y0 = Math.round(tren * k), y1 = h - Math.round(duoi * k); let lechDiem = 0, tong = 0;
     for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) {

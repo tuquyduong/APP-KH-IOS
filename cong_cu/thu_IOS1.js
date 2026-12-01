@@ -52,6 +52,9 @@ ok(/@objc\s+func\s+goiSanSang\s*\(/.test(sw) && /CAPPluginMethod\(name:\s*"goiSa
 ok(['"cau_noi"', '"phien_ban_app"', '"ma_goi_web"', 'goi_web.txt'].every((k) => sw.includes(k)), 'B4 thongTin trả cau_noi / phien_ban_app / ma_goi_web (đọc goi_web.txt)');
 ok(/registerPluginInstance\s*\(\s*TQDKhung/.test(sw), 'B4 TQDKhung được đăng ký vào cầu nối');
 ok(sw.includes('https://tuquyduong.com/mathanhvien'), 'B5 lối tắt mở https://tuquyduong.com/mathanhvien');
+const sd = doc('ios/App/App/SceneDelegate.swift') || '';
+ok(/rootViewController\s*=\s*ManChinh\(\)/.test(sd) && /connectionOptions\.shortcutItem[^\n]*moLoiTat\([^\n]*khoiDongLanh:\s*true/.test(sd)
+  && /performActionFor shortcutItem[\s\S]{0,200}moLoiTat\(shortcutItem,\s*khoiDongLanh:\s*false\)/.test(sd), 'B5 SceneDelegate: màn ManChinh + lối tắt mở lạnh và đang chạy');
 
 // A3 phần tĩnh — .gitignore, script dựng
 const gi = doc('.gitignore') || '';

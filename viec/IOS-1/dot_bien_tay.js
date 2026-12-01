@@ -21,15 +21,26 @@ const DOT_BIEN = [
   ['VS-thieu-khoa-ma-goi-web', SWIFT, '"ma_goi_web": ma', '"maGoiWeb": ma'],
   ['VS-khong-dang-ky-plugin', SWIFT, 'bridge?.registerPluginInstance(TQDKhung())', '// bỏ đăng ký'],
   ['VS-ten-hien-thi', PLIST, '<string>Tứ Quý Đường</string>', '<string>App</string>'],
+  ['VS-loi-tat-dang-chay', 'ios/App/App/SceneDelegate.swift', 'completionHandler(TQDKhung.moLoiTat(shortcutItem, khoiDongLanh: false))', 'completionHandler(false)'],
+  ['VS-man-chinh-goc', 'ios/App/App/SceneDelegate.swift', '= ManChinh()', '= CAPBridgeViewController()'],
 ];
-let bat = 0, lot = 0;
-for (const [ten, tep, cu, moi] of DOT_BIEN) {
+const chep = () => {
   const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios1-db-'));
   for (const t of TEP) { fs.mkdirSync(path.dirname(path.join(tam, t)), { recursive: true }); fs.copyFileSync(path.join(GOC, t), path.join(tam, t)); }
+  return tam;
+};
+const chay = (tam) => spawnSync(process.execPath, [path.join(GOC, 'cong_cu', 'thu_IOS1.js'), tam], { encoding: 'utf8' });
+// Đối chứng: bản chép CHƯA đột biến phải xanh — nếu không, "bị bắt" bên dưới là giả (thiếu tệp chép).
+{ const tam = chep(); const r = chay(tam); fs.rmSync(tam, { recursive: true, force: true });
+  if (r.status !== 0) { console.log('✗ ĐỐI CHỨNG đỏ khi chưa đột biến — ' + String(r.stdout).split('\n').filter((d) => d.startsWith('✗')).join(' | ')); process.exit(1); }
+  console.log('✓ đối chứng: bản chép chưa đột biến xanh'); }
+let bat = 0, lot = 0;
+for (const [ten, tep, cu, moi] of DOT_BIEN) {
+  const tam = chep();
   const p = path.join(tam, tep), s = fs.readFileSync(p, 'utf8');
   if (!s.includes(cu)) { lot++; console.log(`✗ ${ten}: không tìm thấy chỗ đột biến trong ${tep}`); continue; }
   fs.writeFileSync(p, s.replace(cu, moi));
-  const r = spawnSync(process.execPath, [path.join(GOC, 'cong_cu', 'thu_IOS1.js'), tam], { encoding: 'utf8' });
+  const r = chay(tam);
   const do_ = String(r.stdout).split('\n').filter((d) => d.startsWith('✗'));
   if (r.status !== 0) { bat++; console.log(`✓ ${ten} bị bắt — ${do_[0]}`); } else { lot++; console.log(`✗ ${ten} LỌT`); }
   fs.rmSync(tam, { recursive: true, force: true });

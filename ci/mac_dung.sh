@@ -3,7 +3,8 @@
 # npm ci → POS giả (cong_cu/pos_gia.js) → gói web (ci/lay_goi_web.sh --pos-gia) → cap sync ios → xcodebuild iPhone ảo (không ký)
 # → bật iPhone ảo → cài + mở App → chụp trang_chu_390.png → dừng POS giả → mở lại App → chụp mat_mang.png. Ghi tom_tat.md. Bước nào hỏng → thoát ≠ 0.
 set -uo pipefail
-KQ=$(mkdir -p "${1:?thiếu thư mục kết quả}" && cd "$1" && pwd)
+[ -n "${1:-}" ] || { echo "✗ thiếu thư mục kết quả"; exit 1; }
+KQ=$(mkdir -p "$1" && cd "$1" && pwd)
 cd "$(dirname "$0")/.."
 CONG=8790; POS="http://localhost:$CONG"; APP_ID=com.tuquyduong.app; DD="$PWD/build_mac"
 TT="$KQ/tom_tat.md"; HONG=0; BAT=$(date +%s)
