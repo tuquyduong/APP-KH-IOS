@@ -48,6 +48,32 @@ if (plist != null) {
   ok(!/NSLocationAlways/.test(plist), 'C5 KHÔNG xin vị trí nền');
 }
 
+// K-PLUGIN / K-TQD / K-BAN (IOS-1 B7) — plugin khung đúng hợp đồng cầu nối, phiên bản ghim (khi đã có cấu hình Capacitor)
+if (cauHinhTen && hop) {
+  let pk = {}; try { pk = JSON.parse(doc('package.json')); } catch {}
+  const dep = Object.assign({}, pk.dependencies, pk.devDependencies);
+  const GOI = { App: '@capacitor/app', LocalNotifications: '@capacitor/local-notifications', AppLauncher: '@capacitor/app-launcher', Geolocation: '@capacitor/geolocation' };
+  const cap = hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).map((c) => c[0]);
+  const can = [...new Set(cap.filter((t) => t !== 'TQDKhung'))];
+  const thieu = can.filter((t) => !GOI[t] || !dep[GOI[t]]);
+  ok(thieu.length === 0, 'K-PLUGIN mọi plugin hợp đồng có trong package.json', thieu.join(', '));
+  const choPhep = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'].concat(can.map((t) => GOI[t]));
+  const la = Object.keys(dep).filter((t) => !choPhep.includes(t)); // danh sách cho phép tuyệt đối — kể cả cordova-plugin-*
+  ok(la.length === 0, 'K-PLUGIN không gói / plugin nào ngoài hợp đồng', la.join(', '));
+  const cauHinhKhac = ['capacitor.config.ts', 'capacitor.config.js'].filter((p) => doc(p) != null); // CLI nạp .ts / .js TRƯỚC .json
+  ok(cauHinhKhac.length === 0, 'K-PLUGIN chỉ một cấu hình capacitor.config.json', cauHinhKhac.join(', '));
+  const lock = doc('package-lock.json') || '';
+  ok(!!lock && !/replit\.internal/.test(lock), 'K-K2 package-lock.json có và không chứa địa chỉ nội bộ Replit (KHUON_LOI K2)');
+  const bid = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((x) => x[1]);
+  ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'C3b mã định danh thật (pbxproj PRODUCT_BUNDLE_IDENTIFIER) = com.tuquyduong.app', bid.join(', '));
+  const swift = tep.filter((p) => p.startsWith('ios/') && p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
+  const tqd = hop.ham.flatMap((h) => h.goi || []).filter((c) => c[0] === 'TQDKhung').map((c) => c[1]);
+  const thieuTqd = tqd.filter((f) => !new RegExp(`CAPPluginMethod\\(name:\\s*"${f}"`).test(swift) || !new RegExp(`@objc\\s+func\\s+${f}\\s*\\(`).test(swift));
+  ok(tqd.length > 0 && thieuTqd.length === 0, 'K-TQD mọi hàm TQDKhung của hợp đồng có trong mã Swift', thieuTqd.join(', '));
+  const long = Object.entries(dep).filter(([, v]) => !/^\d+\.\d+\.\d+$/.test(v)).map(([t, v]) => t + '@' + v);
+  ok(long.length === 0, 'K-BAN phiên bản ghim (không ^ ~)', long.join(', '));
+}
+
 // T — mọi bài thử cong_cu/thu_*.js
 for (const f of fs.readdirSync(path.join(GOC, 'cong_cu')).filter((f) => /^thu_.*\.js$/.test(f)).sort()) {
   const r = spawnSync(process.execPath, [path.join('cong_cu', f)].concat(DAY_DU ? ['--day-du'] : []), { cwd: GOC, encoding: 'utf8', timeout: 600000 });

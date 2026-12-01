@@ -1,0 +1,34 @@
+IOS-1 — bằng chứng đỏ trên gốc
+Gốc: 0b85e6b (PHIEU: IOS-1), lấy bằng `git archive 0b85e6b` vào thư mục nháp, chạy `node cong_cu/thu_IOS1.js <nháp>/goc`.
+Lần 5 — 01.12.2026 ~11:38, sau /ra-soat vòng 3 (băm gộp 26 tệp chốt theo máy Mac lượt 3 ĐẠT 94f5240).
+Lần 1–4 (23 / 24 / 28 / 29 ca): lịch sử git của tệp này.
+
+✗ A1 goi_web.json có kho + sha 40 ký tự
+✗ B2 appId / appName / webDir
+✗ B2 không server.url
+✗ B2 không bật CapacitorHttp
+✓ B2 chỉ một cấu hình capacitor.config.json (không .ts / .js đè)         ← ca phủ định; VS-config-ts-de làm đỏ
+✗ B1 package.json có core / cli / ios + 4 plugin hợp đồng v1
+✓ B7 không gói / plugin nào ngoài 7 gói phiếu                           ← ca phủ định; VS-plugin-la, VS-cordova-plugin làm đỏ
+✗ B7 mọi phiên bản ghim đúng số (không ^ ~)
+✗ B1 có package-lock.json
+✗ B3 câu xin quyền vị trí đúng nguyên văn
+✗ B3 không vị trí nền
+✗ B3 CFBundleDisplayName
+✗ B3 ITSAppUsesNonExemptEncryption false
+✗ B5 lối tắt "Mã thành viên"
+✓ B3 không InfoPlist.strings nào đè câu vị trí                          ← ca phủ định; VS-infoplist-strings làm đỏ
+✓ B5 Universal Link chưa bật (không entitlements associated-domains)     ← ca phủ định; VS-universal-link làm đỏ
+✗ B3 PRODUCT_BUNDLE_IDENTIFIER = com.tuquyduong.app (pbxproj)
+✗ B4 plugin TQDKhung có hàm thongTin, goiSanSang
+✗ B4 thongTin trả cau_noi: 1, phien_ban_app, ma_goi_web
+✗ B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien
+✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (lượt 3 ĐẠT 687 s · 94f5240) — băm hiện tại ab9d753a…
+✗ A2 www/ + node_modules/ trong .gitignore
+✗ A2 ci/lay_goi_web.sh đọc goi_web.json, npm ci, build, kiểm index.html, ghi goi_web.txt
+✗ C1 ci/mac_dung.sh: POS giả → cap sync → soát cấu hình sau sync → dựng KHÔNG ký → 2 ảnh
+4 đạt · 20 hỏng   (thoát 1)
+
+Trên code đã vá (HEAD, `node cong_cu/thu_IOS1.js`): 24 đạt · 0 hỏng. (`npm test -- --day-du`: thu_IOS1 27 đạt — thêm 3 ca A3 dựng thật.)
+Đột biến tay `node viec/IOS-1/dot_bien_tay.js`: đối chứng xanh · 35 bị bắt · 0 lọt.
+SỐ CA cong_cu/thu_IOS1.js: 24

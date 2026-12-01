@@ -15,3 +15,5 @@ dist/
 .upm/
 .config/
 __pycache__/
+# Gói web dựng từ APP-KH (ci/lay_goi_web.sh) — không commit
+www/
