@@ -116,7 +116,9 @@ class ManChinh: CAPBridgeViewController {
         bridge?.registerPluginInstance(TQDKhung())
         if TQDKhung.dangThu {
             // App vào nền trong lúc thử (iOS treo App, hẹn giờ chạy ngay khi quay lại) → đếm lại 10 giây khi quay lại, không kết tội gói (soát vòng 2).
-            NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.daONen = true }
+            NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.daONen = true; NSLog("TQDKhung: App vào nền khi đang thử — đếm lại 10 giây khi quay lại")
+            }
             henGio()
         } else if TQDKhung.dangChay == nil {
             TQDKhung.batDauTai() // gói gốc mang sẵn: tải nền ngay, không chờ goiSanSang

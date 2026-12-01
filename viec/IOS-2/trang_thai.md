@@ -212,3 +212,14 @@ Giữ (lý do): tqd_goi.json hỏng → trạng thái rỗng (mất danh sách h
 ## Máy Mac — lượt 4/6
 Lý do: vòng sửa 2 đổi Swift (Router khoá thư mục gói, bản App mới / công tắc giữ danh sách hỏng thật, hết giờ sau khi vào nền, hạn tải tổng) + thêm ca D6 (đổi gói từ JS),
 D8 (vào nền khi đang thử), D9 (tệp quá `co`), D5c (theo goi.json sau bản App mới).
+
+## Máy Mac lượt 4/6 — kết quả (Mac 14:52–15:15 UTC theo tom_tat) — HỎNG 1 ca (mã thoát 1, 1364 s) — `so_anh/luot4/`
+- ĐẠT 31/32: IOS-1 hết · véc-tơ Swift 64/0 · C2 16 lời gọi · D 1a–2e, 8a, 8c, **9a (nơi đặt gói thấy "NGAT /index.html" — khung ngắt khi vượt `co`)**, 9b, 3 ×4, 4a–4b,
+  **6a–6b (App web gọi `setServerBasePath` qua `WebView` và `_TtC9Capacitor16CAPWebViewPlugin` → nhật ký "chặn đổi thư mục gói từ ngoài khung" ×4, màn tải lại VẪN gói CUA)**,
+  5a–5c (bản App mới: lần mở đầu gốc; lần sau theo goi.json tải lại THỬ 1 — gói tốt không bị kết tội), 7.
+- HỎNG D8b: nhật ký `luot4/log_tu_cap_nhat.txt:21-22` — mở gói thử 15:08:19.0, hết giờ 15:08:29.6 (10,6 s) NGAY trong cửa sổ "ở nền" → App không hề vào nền:
+  `simctl launch com.apple.Preferences` không đẩy App xuống nền (lỗi kịch bản thử). Sửa: ghi kết quả lệnh, thêm `simctl openurl` (Safari), chụp ảnh lúc "ở nền",
+  khung ghi nhật ký "App vào nền khi đang thử" để chứng minh.
+
+## Máy Mac — lượt 5/6
+Lý do: chỉ sửa ca D8 (đưa App xuống nền chắc chắn + chẩn đoán) và một dòng nhật ký Swift; không đổi logic khung.

@@ -208,7 +208,10 @@ ca "2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)" test
 phuc NEN; mo_cho; cho_tai
 N=$(dem '^BAO {"goi"'); mo; cho_dong '^BAO {"goi"' "$N" 40; GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/')
 ca "8a (chuẩn bị) chạy gói thử NEN" la NEN
-xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null; sleep 15
+# Lượt 4: `simctl launch com.apple.Preferences` KHÔNG đẩy App xuống nền (khung hết giờ đúng 10,6 s trong cửa sổ "ở nền") → ghi kết quả lệnh + ảnh,
+# thêm `simctl openurl` (mở Safari) làm đường dự phòng.
+ghi "    · mở Cài đặt: $(xcrun simctl launch "$UDID" com.apple.Preferences 2>&1 | tr '\n' ' ')"; sleep 2
+xcrun simctl openurl "$UDID" "https://example.com/" > /dev/null 2>&1; sleep 2; anh d8_o_nen.png; sleep 11
 xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 5
 ca "8b quay lại sau 15 s ở nền: CHƯA bị kết tội ngay (không tải lại màn trong 5 s)" test "$(dem '^BAO {"goi"')" = "$((N + 1))"
 if cho_dong '^BAO {"goi"' "$((N + 1))" 20; then GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); else GOI=KHONG_BAO; fi
@@ -242,7 +245,7 @@ phuc THU1 # B4: bản App mới (đổi số phiên bản) → lần mở đầu
 mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" "$APP_D/Info.plist" && xcrun simctl install "$UDID" "$APP_D"
 mo_cho; ca "5b bản App mới từ Store → chạy gói gốc" la GOC
-ghi "    · thư mục gói trên máy ngay sau bản App mới: '$(goi_tren_may)'"
+ghi "    · thư mục gói trên máy sau lần mở đầu của bản App mới (gốc tải lại ngay theo goi.json — có thể đã có lại THỬ 1): '$(goi_tren_may)'"
 cho_tai; mo_cho; ca "5c lần mở sau theo goi.json: tải lại THỬ 1 (gói tốt không bị kết tội — Câu hỏi IOS-3 về thứ tự)" la THU1
 
 # B3: địa chỉ http: → khung không gọi tới (bản chép thứ 3, nơi đặt gói http cổng 8792 phục vụ cùng thư mục)
