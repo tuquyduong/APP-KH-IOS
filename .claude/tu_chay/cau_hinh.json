@@ -46,8 +46,15 @@
     "appstoreconnect.apple.com",
     "api.push.apple.com"
   ],
-  "chuong_trinh_them": [],
-  "tep_bash_them": [],
+  "chuong_trinh_them": [
+    "npx"
+  ],
+  "tep_bash_them": [
+    "ci/sha_app_kh.sh",
+    "ci/lay_goi_web.sh",
+    "ci/doc_ket_qua_mac.sh",
+    "ci/cai_capacitor.sh"
+  ],
   "so_vong_sua_toi_da": 3,
   "khuon_loi_toi_da": 120,
   "muc_gac": {
