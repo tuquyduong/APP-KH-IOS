@@ -1,7 +1,7 @@
 IOS-1 — bằng chứng đỏ trên gốc
 Gốc: 0b85e6b (PHIEU: IOS-1), lấy bằng `git archive 0b85e6b` vào thư mục nháp, chạy `node cong_cu/thu_IOS1.js <nháp>/goc`.
-Lần 4 — 01.12.2026 ~11:20, sau vòng sửa 2 của /ra-soat (tệp khung + script dựng so băm với bản đã chạy ĐẠT trên máy Mac).
-Lần 1 (23 ca, 2 đạt · 21 hỏng), lần 2 (24 ca, 2 · 22), lần 3 (28 ca, 2 · 26): lịch sử git của tệp này.
+Lần 5 — 01.12.2026 ~11:38, sau /ra-soat vòng 3 (băm gộp 26 tệp chốt theo máy Mac lượt 3 ĐẠT 94f5240).
+Lần 1–4 (23 / 24 / 28 / 29 ca): lịch sử git của tệp này.
 
 ✗ A1 goi_web.json có kho + sha 40 ký tự
 ✗ B2 appId / appName / webDir
@@ -23,17 +23,12 @@ Lần 1 (23 ca, 2 đạt · 21 hỏng), lần 2 (24 ca, 2 · 22), lần 3 (28 ca
 ✗ B4 plugin TQDKhung có hàm thongTin, goiSanSang
 ✗ B4 thongTin trả cau_noi: 1, phien_ban_app, ma_goi_web
 ✗ B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien
-✗ B4/C1 ios/App/App/TQDKhung.swift trùng bản đã chạy trên máy Mac (lượt 1 · 9154401)
-✗ B4/C1 ios/App/App/SceneDelegate.swift trùng bản đã chạy trên máy Mac (lượt 1 · 9154401)
-✗ B4/C1 ios/App/App/Info.plist trùng bản đã chạy trên máy Mac (lượt 1 · 9154401)
-✗ B4/C1 ios/App/App.xcodeproj/project.pbxproj trùng bản đã chạy trên máy Mac (lượt 1 · 9154401)
-✗ B4/C1 ci/mac_dung.sh trùng bản đã chạy trên máy Mac (lượt 3 (chờ))
-✗ B4/C1 ci/lay_goi_web.sh trùng bản đã chạy trên máy Mac (lượt 3 (chờ))
+✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (lượt 3 ĐẠT 687 s · 94f5240) — băm hiện tại ab9d753a…
 ✗ A2 www/ + node_modules/ trong .gitignore
 ✗ A2 ci/lay_goi_web.sh đọc goi_web.json, npm ci, build, kiểm index.html, ghi goi_web.txt
 ✗ C1 ci/mac_dung.sh: POS giả → cap sync → soát cấu hình sau sync → dựng KHÔNG ký → 2 ảnh
-4 đạt · 25 hỏng   (thoát 1)
+4 đạt · 20 hỏng   (thoát 1)
 
-Trên code đã vá (HEAD, `node cong_cu/thu_IOS1.js`): 29 đạt · 0 hỏng. (`--day-du` thêm 3 ca A3 dựng thật: 32.)
+Trên code đã vá (HEAD, `node cong_cu/thu_IOS1.js`): 24 đạt · 0 hỏng. (`npm test -- --day-du`: thu_IOS1 27 đạt — thêm 3 ca A3 dựng thật.)
 Đột biến tay `node viec/IOS-1/dot_bien_tay.js`: đối chứng xanh · 35 bị bắt · 0 lọt.
-SỐ CA cong_cu/thu_IOS1.js: 29
+SỐ CA cong_cu/thu_IOS1.js: 24

@@ -176,3 +176,93 @@ BÀI HỌC: KHOÁ — không tự viết bộ bỏ ghi chú / đếm ngoặc; so
 
 ## Máy Mac — lượt 3/6 — 01.12 11:25
 - Lý do: `ci/mac_dung.sh` (chụp lại khi màn trắng, soát cấu hình bằng JSON) + `ci/lay_goi_web.sh` (danh sách cho phép) đổi sau lượt 2 HỎNG → cần một lượt ĐẠT để chốt băm `BAN_MAC`.
+
+## /ra-soat vòng 3 — 01.12 ~11:30 — ĐẠT (phần mã), kèm điều kiện (tóm tắt kết luận của agent soát độc lập)
+```
+ĐẠT (phần mã) — điều kiện: D3, D5 Giai đoạn D, đóng băm "lượt 3 (chờ)" theo kết quả máy Mac lượt 3.
+LỖI (đều KHÔNG CHẶN): băm script ghi "lượt 3 (chờ)" mà đã xanh — phải đỏ tới khi có lượt ĐẠT (K3/K1); BAN_MAC thiếu tệp: AppDelegate.swift, debug.xcconfig
+  (INFOPLIST_KEY_*), capacitor.config.json (server.iosScheme/hostname đổi nguồn trang → CORS), storyboard, Assets (K4) → đề xuất băm cả `git ls-files ios` + cấu hình + lockfile;
+  bộ kiểm không soát lockfile replit.internal dù KHUON_LOI K2 ghi "chặn bằng bộ kiểm" (K2); "máy Mac chứng minh hành vi" nói quá — thongTin/goiSanSang/lối tắt chưa ai gọi (K1);
+  "cảnh báo Swift", "máy ảo đang bận" chưa có bằng chứng trong kho (K1).
+NGHI NGỜ: lay_goi_web `*/www` nhận đường tuyệt đối ngoài kho (không phải luồng đang dùng); Main.storyboard song song ManChinh (khả năng thấp). Chặn oan: không. Tiền: không. P1: đạt.
+Đã xác nhận: băm 4 tệp "lượt 1" khớp `git show 9154401:<tệp> | sha256sum`; pbxproj objectVersion 60 → tệp Swift mới phải sửa pbxproj; thu_IOS1 29/0; dot_bien 35/0; npm test 16/0.
+NGHIỆM THU: 15/19 + C1 chờ lượt 3 · thiếu D3, D5.
+BÀI HỌC: KHOÁ — băm cả tập tệp ios/ + cấu hình + lockfile; NGUYÊN TẮC — chưa có lượt Mac ĐẠT thì ca "đã chạy trên Mac" phải đỏ;
+  "máy Mac chứng minh" chỉ đúng với điều script thật sự gọi và đo.
+```
+
+## Sửa sau vòng 3 (không tính vòng sửa — chỉ đóng điều kiện, không đổi mã khung) — 01.12 11:38
+- `cong_cu/thu_IOS1.js`: băm GỘP 26 tệp (mọi tệp `git ls-files ios` + capacitor.config.json + package.json + package-lock.json + ci/mac_dung.sh + ci/lay_goi_web.sh);
+  `MAC.luot = null` → ĐỎ cho tới khi đọc kết quả lượt 3 ĐẠT, rồi ghi `lượt 3 ĐẠT 687 s · 94f5240` (commit riêng). Nói đúng: máy Mac chứng minh DỊCH + MỞ + VẼ; thongTin /
+  goiSanSang / lối tắt lúc chạy CHƯA KIỂM.
+- Bộ kiểm: K-K2 `package-lock.json` không chứa `replit.internal`. `dot_bien_tay.js` chép mọi tệp `git ls-files ios`.
+- Hồ sơ: cảnh báo Swift — dòng thật trong log xcodebuild lượt 1 (log 296 KB, để ngoài kho):
+  `ios/App/App/TQDKhung.swift:41:13: warning: 'tho' mutated after capture by sendable closure`. "Máy ảo đang bận" ở lượt 2 là SUY ĐOÁN (lệnh chụp mất 60 s) — chưa có bằng chứng nguyên nhân.
+
+## Máy Mac lượt 3/6 — kết quả 01.12 11:35 — ĐẠT (687 s)
+- 94f5240, Xcode 26.3, iPhone 16e iOS 26.2. Mọi bước ✓ kể cả "cau hinh sau cap sync". "mo App" 235 s (máy ảo chậm), cả hai ảnh có nội dung ở lần chụp 1 (2,25 MB / 2,24 MB).
+- POS giả 13 yêu cầu (7 GET + 6 OPTIONS) — `so_anh/mac/pos_gia.txt`. Ảnh lượt 3 thay ảnh lượt 1 trong `so_anh/mac/` (lượt 1 trong lịch sử git).
+- So ảnh lại: `so_anh/lech_390.png` lệch 11,59 % (Chromium ↔ iOS; nguồn lệch như Giai đoạn C — vệt sáng banner, viền chữ, thanh dưới). Không vỡ khung, không chữ tràn.
+- Lượt `[mac]` đã dùng: 3/6 (9154401 ĐẠT · c86de9a HỎNG màn trắng · 94f5240 ĐẠT).
+
+## Giai đoạn D — 01.12 11:38
+- D1 `cong_cu/thu_IOS1.js` 24 ca: đỏ trên gốc 4 đạt · 20 hỏng (bang_chung_do.txt lần 5), xanh trên HEAD 24/0; 4 ca phủ định ✓ trên gốc đều có VS làm đỏ.
+- D2 `viec/IOS-1/dot_bien_tay.js`: đối chứng xanh · 35 VS bị bắt · 0 lọt (6 đột biến phiếu đòi: VS-server-url, VS-capacitor-http, VS-cau-vi-tri-mot-chu, VS-vi-tri-nen,
+  VS-plugin-la, VS-doi-ten-goiSanSang — đều có).
+- D3 `npm test`: 17 đạt · 0 hỏng. `npm test -- --day-du` (dựng gói web thật trên Linux): 17 đạt · 0 hỏng, thu_IOS1 27 đạt. Kết quả chép:
+  B1 B2 H1 C1 C2 C3 C4 C5 K-PLUGIN×3 K-K2 C3b K-TQD K-BAN ✓ · T thu_IOS1.js (27 đạt · 0 hỏng) · T thu_KHUNG.js (3 đạt · 0 hỏng) · 17 đạt · 0 hỏng.
+  Cổng `tinh` (`node tu_chay/cong.js tinh . 0b85e6b^ HEAD viec/IOS-1`) trước khi ghi HEAD ĐÃ KIỂM:
+  ✗ [A6] file luật `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` phải ghi ĐÚNG TÊN trong Phạm vi (glob chung không mở được file luật)
+  ✗ [A6] file luật `tu_chay/cau_hinh.json` phải ghi ĐÚNG TÊN trong Phạm vi (glob chung không mở được file luật)
+  ✗ [A19] "HEAD ĐÃ KIỂM: afddb0b" cũ hơn commit d788511 đổi code — (ghi lại ở cuối tệp)
+  → Hai dòng A6 do commit 905f4da của chat ("KHUNG: mở cho IOS-1", gộp vào nhánh qua 535f1ee) — máy KHÔNG sửa hai tệp này; cổng tính từ mốc PHIEU nên thấy cả commit gộp.
+  Chủ quán / chat xử lý (gộp `main` trước khi so, hoặc thêm hai tên vào Phạm vi). Cổng `chay`: kết quả ghi ở cuối tệp.
+- D4 ảnh iPhone ảo cho chủ quán: `so_anh/mac/trang_chu_390.png`, `so_anh/mac/mat_mang.png`, ảnh màn trắng lượt 2 `so_anh/mac/luot2_trang_chu_TRANG.png`, so ảnh `so_anh/`.
+- D5 Giai đoạn A, B, C, D có trong tệp này. D6: KHÔNG làm sang IOS-2 (goiSanSang chưa hẹn 10 giây, chưa tự cập nhật).
+- Câu hỏi mới: không.
+
+## Bài học (bước 11)
+| # | Sự cố | Ngăn | Việc / đề xuất |
+|---|---|---|---|
+| 1 | Người gác chặn đúng các lệnh phiếu cần (clone, ls-remote, npm install, npx, bash có tham số, fetch ket-qua-mac) → mất 1 vòng hỏi | NGUYÊN TẮC (đề xuất, ngoài Phạm vi) | KHUON_LOI K9 "Phiếu cần lệnh mới → chat thử người gác TRƯỚC khi giao" (Đã gây: IOS-1 01.12 dừng 10:18; Dấu hiệu: phiếu ghi lệnh ngoài GIT_CHO / NPM / tep_bash_them; Chặn: phiếu có mục "Lệnh cần" + chat chạy `node tu_chay/thu_nguoi_gac.js` với các lệnh đó) |
+| 2 | `bash <tệp>` chỉ chạy được KHÔNG tham số | KHOÁ (đã làm, trong Phạm vi) | `ci/lay_goi_web.sh`, `ci/doc_ket_qua_mac.sh` có mặc định khi chạy trơn |
+| 3 | `mac.yml` `cancel-in-progress` huỷ lượt `[mac]` khi push commit thường | KHOÁ (đề xuất, `.github/**` của chat) | concurrency chỉ cho job `dung`, hoặc `cancel-in-progress: false`; máy đã giữ commit cục bộ khi chờ |
+| 4 | Bài thử đọc mã bằng chữ / bộ bỏ ghi chú tự viết — 2 vòng soát KHÔNG ĐẠT (9 rồi 17 đột biến lọt) | KHOÁ (đã làm) + NGUYÊN TẮC (đề xuất) | Băm gộp bản Mac ĐẠT + 35 VS. KHUON_LOI K10 "Mã native: kiểm bằng chạy thật + băm bản đã chạy, không regex mã; ca phủ định xanh trên gốc phải kèm VS làm đỏ" |
+| 5 | Ngưỡng "không trắng màn" 40 KB yếu — lượt 2 có màn trắng thật 52 KB | KHOÁ (đã làm) | ngưỡng 1 MB + chụp lại 4 lần, ghi số lần |
+| 6 | `*.log` bị .gitignore khi commit log Mac | BỎ | một lần; đổi tên .txt |
+| 7 | `git add <thư mục>` bị chặn | BỎ | luật đã rõ (GIT-ADD) |
+Dọn: KHUON_LOI.md K2 ghi "Chặn: bộ kiểm K5" — nay bộ kiểm kho iPhone có K-K2 thật → đề xuất sửa chữ thành "bộ kiểm K-K2". KHUON_LOI.md / CLAUDE.md không trong Phạm vi → máy KHÔNG sửa.
+
+## Báo cáo 7 mục
+1. **VIỆC**: IOS-1 — khung App iPhone Capacitor 8 mang gói web main APP-KH (ab97385), plugin TQDKhung, dựng + chạy iPhone ảo, so ảnh iPhone ↔ web.
+2. **ĐÃ SỬA**: goi_web.json · capacitor.config.json · package.json/lock (7 gói Capacitor 8 ghim) · ios/ (cap add + TQDKhung.swift, SceneDelegate, Info.plist, pbxproj, biểu tượng,
+   màn khởi động) · ci/lay_goi_web.sh, ci/doc_ket_qua_mac.sh (chạy trơn), ci/mac_dung.sh (mới) · cong_cu/pos_gia.js, so_anh.js, thu_IOS1.js (mới) · kiem_tra_truoc_khi_giao.js
+   (K-PLUGIN, K-TQD, K-BAN, K-K2, C3b) · .gitignore (www/).
+3. **BÀI THỬ**: thu_IOS1 24 ca (đỏ gốc 4/20, xanh 24/0; --day-du 27/0) · dot_bien_tay 35 VS bị bắt · npm test 17/0 · máy Mac lượt 3 ĐẠT.
+4. **ĐÃ RÀ K4**: gói web www/ ↔ ios/App/App/public (soát sau cap sync trên Mac) · capacitor.config .json/.ts/.js + bản sinh ở ios/ · mã định danh capacitor.config ↔ pbxproj · câu vị trí
+   Info.plist ↔ InfoPlist.strings · lối tắt mở lạnh ↔ đang chạy · Universal Link Info.plist ↔ .entitlements.
+5. **CHƯA KIỂM**: thongTin / goiSanSang / lối tắt "Mã thành viên" LÚC CHẠY (App web main chưa gọi; không XCUITest ở việc này) · mất mạng THẬT (chỉ thử dừng POS giả; Google Fonts)
+   · so ảnh bằng WebKit (dùng Chromium) và cỡ 375 / 430 · iPhone thật · Main.storyboard có dựng thêm cầu nối thừa hay không (log App chưa soát).
+6. **GIT**: nhánh viec/IOS-1, 3 lượt [mac] (9154401, c86de9a, 94f5240), không merge, không PR.
+7. **BÀI HỌC**: mục "## Bài học" ở trên.
+
+### Đếm nghiệm thu (mỗi mục một dòng)
+- A1 goi_web.json sha ab97385…, vite_* null + ghi chú — thu_IOS1 ca A1.
+- A2 ci/lay_goi_web.sh + .gitignore — thu_IOS1 ca A2 ×2 + băm gộp.
+- A3 dựng thật 1,9 MB (1 795 750 byte), không server.url/khoá — `npm test -- --day-du` 3 ca A3.
+- B1 Capacitor 8 ghim + lockfile + nguồn phiên bản ở ke_hoach.md — thu_IOS1 B1 ×2, B7 ×2, K-BAN, K-K2.
+- B2 capacitor.config.json — thu_IOS1 B2 ×4 + bộ kiểm C1–C3.
+- B3 Info.plist (câu vị trí, không nền, tên, mã hoá) + iOS 15.0 có lý do — thu_IOS1 B3 ×6 + C4, C5, C3b.
+- B4 TQDKhung thongTin/goiSanSang — thu_IOS1 B4 ×3 + K-TQD + băm gộp + dịch được trên Mac (lúc chạy: CHƯA KIỂM).
+- B5 lối tắt + Universal Link chưa bật — thu_IOS1 B5 ×2, B4/B5 + băm gộp (bấm lối tắt: CHƯA KIỂM).
+- B6 biểu tượng 1024 RGB + màn khởi động — ảnh trong ios/ (băm gộp), xem bằng mắt (Giai đoạn B).
+- B7 bộ kiểm K-PLUGIN / K-TQD / K-BAN — `npm test` dòng ✓.
+- C1 ci/mac_dung.sh — máy Mac lượt 3 ĐẠT (so_anh/mac/tom_tat.md) + thu_IOS1 C1.
+- C2 3/6 lượt [mac], đọc bằng ci/doc_ket_qua_mac.sh.
+- C3 so ảnh 390 Chromium — so_anh/web_390.png, mac/trang_chu_390.png, lech_390.png (11,59 %).
+- D1 bang_chung_do.txt lần 5. D2 dot_bien_tay 35/0. D3 npm test, --day-du, cổng tinh + chay (ghi ở đây). D4 ảnh so_anh/. D5 Giai đoạn A–D. D6 không làm IOS-2.
+
+## Ảnh hưởng tới POS / App KH: không
+Lệnh ra ngoài kho (chỉ ĐỌC): `bash ci/sha_app_kh.sh` (git ls-remote APP-KH) ×1 · `bash ci/lay_goi_web.sh` (git fetch --depth 1 APP-KH vào thư mục tạm, xoá khi xong; npm ci
+từ registry npm) ×4 trên Linux + mỗi lượt máy Mac · `bash ci/cai_capacitor.sh` (npm install 7 gói từ registry npm) ×1 · agent đọc trang: raw.githubusercontent.com / github.com
+(tệp công khai APP-KH), registry.npmjs.org. Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật (chỉ POS giả localhost:8790). Không dùng SĐT / dữ liệu khách.
