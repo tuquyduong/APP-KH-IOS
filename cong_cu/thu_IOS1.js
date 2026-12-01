@@ -78,7 +78,10 @@ const gi = doc('.gitignore') || '';
 ok(/^www\/$/m.test(gi) && /^node_modules\/$/m.test(gi), 'A2 www/ + node_modules/ trong .gitignore');
 const lay = doc('ci/lay_goi_web.sh') || '';
 ok(/goi_web\.json/.test(lay) && /npm ci/.test(lay) && /npm run build/.test(lay) && /goi_web\.txt/.test(lay) && /dist\/index\.html/.test(lay), 'A2 ci/lay_goi_web.sh đọc goi_web.json, npm ci, build, kiểm index.html, ghi goi_web.txt');
-ok(!/server\.url|CapacitorHttp/.test(doc('ci/mac_dung.sh') || 'server.url'), 'C1 ci/mac_dung.sh có thật, không bật server.url / CapacitorHttp');
+const md = doc('ci/mac_dung.sh') || '';
+ok(/bash ci\/lay_goi_web\.sh www --pos-gia/.test(md) && /npx cap sync ios/.test(md) && /CODE_SIGNING_ALLOWED=NO/.test(md) && !/DEVELOPMENT_TEAM|CODE_SIGN_IDENTITY|secrets\./.test(md)
+  && /grep -Eq '"url"\|CapacitorHttp' ios\/App\/App\/capacitor\.config\.json/.test(md) && /trang_chu_390\.png/.test(md) && /mat_mang\.png/.test(md),
+  'C1 ci/mac_dung.sh: POS giả → cap sync → soát cấu hình sau sync → dựng KHÔNG ký → 2 ảnh');
 
 // A3 — --day-du: dựng gói web thật (ci/lay_goi_web.sh trơn = POS giả khi goi_web.json chưa có VITE_*) rồi soát www/
 if (process.argv.includes('--day-du')) {
