@@ -45,7 +45,7 @@ CAPSceneDelegateProxy, CAPApplicationDelegateProxy, AppPlugin).
 | C2 | số lượt `[mac]` trong trang_thai (≤ 6) |
 | C3 | `so_anh/` cặp ảnh + ảnh lệch + % lệch |
 | D1 | thu_IOS1 đỏ trên gốc (bang_chung_do.txt) |
-| D2 | `viec/IOS-1/dot_bien_tay.js` 10 VS-… |
+| D2 | `viec/IOS-1/dot_bien_tay.js`: đối chứng + 22 VS-… (12 ban đầu + 10 sau /ra-soat vòng 1) |
 | D3 | npm test, --day-du, cổng tinh + chay |
 
 ## Đường song song cần canh
