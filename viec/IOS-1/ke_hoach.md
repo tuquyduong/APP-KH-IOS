@@ -34,18 +34,18 @@ CAPSceneDelegateProxy, CAPApplicationDelegateProxy, AppPlugin).
 | A1 | thu_IOS1 ca A1 |
 | A2 | thu_IOS1 ca A2 ×2 (gitignore, script) |
 | A3 | `thu_IOS1 --day-du` 3 ca (dựng thật, goi_web.txt = sha, không server.url/khoá) + kích thước trong trang_thai |
-| B1 | thu_IOS1 ca B1 ×2 + K-BAN |
-| B2 | thu_IOS1 ca B2 ×3 + bộ kiểm C1–C3 |
-| B3 | thu_IOS1 ca B3 ×4 + bộ kiểm C4, C5 |
-| B4 | thu_IOS1 ca B4 ×5 + K-TQD; dịch thật ở máy Mac |
-| B5 | thu_IOS1 ca B5 ×3 (lối tắt, URL, Universal Link chưa bật) |
+| B1 | thu_IOS1 ca B1 ×2, B7 ×2 + bộ kiểm K-BAN |
+| B2 | thu_IOS1 ca B2 ×4 (gồm cấm config .ts/.js) + bộ kiểm C1–C3, C3b |
+| B3 | thu_IOS1 ca B3 ×6 (gồm InfoPlist.strings, mã định danh pbxproj) + băm Info.plist / pbxproj + bộ kiểm C4, C5, C3b |
+| B4 | thu_IOS1 ca B4 ×3 (ý chính) + băm TQDKhung.swift / SceneDelegate.swift = bản ĐẠT trên máy Mac + K-TQD; dịch + chạy ở máy Mac |
+| B5 | thu_IOS1 ca B5 ×2 + B4/B5 (đăng ký + /mathanhvien) + băm tệp khung; bắn lối tắt lúc chạy CHƯA thử (không XCUITest ở việc này) |
 | B6 | ảnh biểu tượng / màn khởi động (xem bằng mắt, trang_thai) + ảnh iPhone ảo |
 | B7 | bộ kiểm K-PLUGIN ×2, K-TQD, K-BAN |
-| C1 | máy Mac `tom_tat.md` + thu_IOS1 ca C1 (tĩnh) |
+| C1 | máy Mac `tom_tat.md` + thu_IOS1 ca C1 + băm `ci/mac_dung.sh`, `ci/lay_goi_web.sh` = bản ĐẠT trên máy Mac |
 | C2 | số lượt `[mac]` trong trang_thai (≤ 6) |
 | C3 | `so_anh/` cặp ảnh + ảnh lệch + % lệch |
 | D1 | thu_IOS1 đỏ trên gốc (bang_chung_do.txt) |
-| D2 | `viec/IOS-1/dot_bien_tay.js`: đối chứng + 22 VS-… (12 ban đầu + 10 sau /ra-soat vòng 1) |
+| D2 | `viec/IOS-1/dot_bien_tay.js`: đối chứng + 35 VS-… (12 ban đầu + 10 vòng sửa 1 + 13 vòng sửa 2) |
 | D3 | npm test, --day-du, cổng tinh + chay |
 
 ## Đường song song cần canh
