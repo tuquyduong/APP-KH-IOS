@@ -1,0 +1,64 @@
+✓ véc-tơ dung-chuan: OK
+✓ véc-tơ them-truong-la-bo-qua: OK
+✓ véc-tơ chu-ky-lat-1-byte: CHU_KY
+✓ véc-tơ khoa-khac: CHU_KY
+✓ véc-tơ sua-sha-sau-ky: CHU_KY
+✓ véc-tơ sua-cau-noi-sau-ky: CHU_KY
+✓ véc-tơ bat-dung-sau-ky: CHU_KY
+✓ véc-tơ sua-bam-sau-ky: CHU_KY
+✓ véc-tơ sua-co-sau-ky: CHU_KY
+✓ véc-tơ bot-tep-sau-ky: CHU_KY
+✓ véc-tơ cau-noi-2: CAU_NOI
+✓ véc-tơ dung-true-cau-noi-2-van-nhan: OK
+✓ véc-tơ duong-dan-cham-cham: DUONG_DAN
+✓ véc-tơ duong-dan-cham-cham-giua: DUONG_DAN
+✓ véc-tơ duong-dan-cham: DUONG_DAN
+✓ véc-tơ duong-dan-gach-dau: DUONG_DAN
+✓ véc-tơ duong-dan-gach-nguoc: DUONG_DAN
+✓ véc-tơ duong-dan-doan-rong: DUONG_DAN
+✓ véc-tơ duong-dan-gach-cuoi: DUONG_DAN
+✓ véc-tơ duong-dan-dia-chi-day-du: DUONG_DAN
+✓ véc-tơ duong-dan-dau-cach: DUONG_DAN
+✓ véc-tơ duong-dan-xuong-dong: DUONG_DAN
+✓ véc-tơ duong-dan-chu-co-dau: DUONG_DAN
+✓ véc-tơ duong-dan-trung-hoa-thuong: DUONG_DAN
+✓ véc-tơ duong-dan-rong: DUONG_DAN
+✓ véc-tơ thieu-index: THIEU_INDEX
+✓ véc-tơ tep-rong-khong-dung: THIEU_INDEX
+✓ véc-tơ tong-co-qua-30mb: QUA_CO
+✓ véc-tơ tong-co-dung-30mb: OK
+✓ véc-tơ mot-tep-qua-30mb: QUA_CO
+✓ véc-tơ goi-json-qua-256kb: QUA_LON
+✓ véc-tơ khong-phai-json: DINH_DANG
+✓ véc-tơ dinh-dang-2: DINH_DANG
+✓ véc-tơ dinh-dang-chu: DINH_DANG
+✓ véc-tơ sha-ngan: DINH_DANG
+✓ véc-tơ sha-chu-hoa: DINH_DANG
+✓ véc-tơ cau-noi-0: DINH_DANG
+✓ véc-tơ cau-noi-so-le: DINH_DANG
+✓ véc-tơ cau-noi-so-khong-lo: DINH_DANG
+✓ véc-tơ dung-la-so: DINH_DANG
+✓ véc-tơ thieu-dung: DINH_DANG
+✓ véc-tơ thieu-tep: DINH_DANG
+✓ véc-tơ co-am: DINH_DANG
+✓ véc-tơ co-so-le: DINH_DANG
+✓ véc-tơ co-vuot-so-nguyen-an-toan: DINH_DANG
+✓ véc-tơ thieu-co: DINH_DANG
+✓ véc-tơ bam-ngan: DINH_DANG
+✓ véc-tơ bam-chu-hoa: DINH_DANG
+✓ véc-tơ chu-ky-ngan: DINH_DANG
+✓ véc-tơ thieu-chu-ky: DINH_DANG
+✓ véc-tơ chu-ky-ky-tu-la: DINH_DANG
+✓ trạng thái rỗng → gói gốc
+✓ có gói chờ → chạy THỬ gói đó, giữ gói tốt cũ
+✓ lần trước đang thử chưa báo sẵn sàng → gói đó HỎNG, chạy gói tốt
+✓ gói chờ nằm trong danh sách hỏng → không thử lại
+✓ gói chờ mất thư mục → bỏ, chạy gói tốt
+✓ bản App mới từ Store → xoá hết trạng thái, chạy gốc
+✓ công tắc dung → lần mở sau về gốc, xoá hết
+✓ gói tốt mất thư mục → về gói tốt liền trước
+✓ gói tốt mất, không còn gói trước → gốc
+✓ goiSanSang khi đang thử → gói thử thành tốt, gói cũ thành liền trước
+✓ hết 10 giây → gói thử vào danh sách hỏng, giữ gói tốt
+✓ goiSanSang khi không thử (lần 2 / gói dự phòng) → không đổi gì
+63 đạt · 0 hỏng
