@@ -1,0 +1,30 @@
+IOS-1 — bằng chứng đỏ trên gốc
+Gốc: 0b85e6b (PHIEU: IOS-1), lấy bằng `git archive 0b85e6b` vào thư mục nháp, chạy `node cong_cu/thu_IOS1.js <nháp>/goc` ngày 01.12.2026.
+
+✗ A1 goi_web.json có kho + sha 40 ký tự
+✗ B2 appId / appName / webDir
+✗ B2 không server.url
+✗ B2 không bật CapacitorHttp
+✗ B1 package.json có core / cli / ios + 4 plugin hợp đồng v1
+✓ B7 không plugin Capacitor ngoài danh sách
+✗ B7 mọi phiên bản ghim đúng số (không ^ ~)
+✗ B1 có package-lock.json
+✗ B3 câu xin quyền vị trí đúng nguyên văn
+✗ B3 không vị trí nền
+✗ B3 CFBundleDisplayName
+✗ B3 ITSAppUsesNonExemptEncryption false
+✗ B5 lối tắt "Mã thành viên"
+✓ B5 Universal Link chưa bật
+✗ B4 plugin jsName TQDKhung
+✗ B4 hàm thongTin
+✗ B4 hàm goiSanSang
+✗ B4 thongTin trả cau_noi / phien_ban_app / ma_goi_web (đọc goi_web.txt)
+✗ B4 TQDKhung được đăng ký vào cầu nối
+✗ B5 lối tắt mở https://tuquyduong.com/mathanhvien
+✗ A2 www/ + node_modules/ trong .gitignore
+✗ A2 ci/lay_goi_web.sh đọc goi_web.json, npm ci, build, kiểm index.html, ghi goi_web.txt
+✗ C1 ci/mac_dung.sh có thật, không bật server.url / CapacitorHttp
+2 đạt · 21 hỏng   (thoát 1)
+
+SỐ CA cong_cu/thu_IOS1.js: 23
+(Số ca trên code đã vá chưa đo được — việc đang chặn ở ## Câu hỏi; hiện tại cùng 23 ca.)
