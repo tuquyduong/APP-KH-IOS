@@ -108,3 +108,48 @@ Lý do: sửa nguyên nhân D hỏng ở lượt 1 (mức ưu tiên tải nền)
 `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2` (HEAD c55c0ff, cây sạch): ✓ CỔNG CHẠY ĐẠT
 
 HEAD ĐÃ KIỂM: c55c0ff
+
+## /ra-soat vòng 1 — 01.12 ~14:45 UTC — KHÔNG ĐẠT (báo cáo agent soát độc lập, chép phần kết luận)
+LỖI TÌM ĐƯỢC:
+1. TQDKhung.swift:82-87, :105 — chặn WebView chưa kín: `CapacitorBridge.swift:499-507` `handleJSCall` nạp lớp theo `NSClassFromString(call.pluginId)` khi chưa có plugin tên đó
+   → `Capacitor.nativePromise('CAPWebViewPlugin','setServerBasePath',…)` nạp lại lớp thật, đổi được thư mục trong phiên. K4 + K1.
+2. TQDGoi.swift:117 + :56 — "gói gốc mới luôn thắng" chỉ đúng lần mở đầu: `luot2/log_tu_cap_nhat.txt:53-55` ca D5b 3 giây sau đã tải lại gói 1111; ca 5b chỉ mở 1 lần. K5/K1.
+3. TQDGoi.swift:128 — tệp gói tải TRỌN vào bộ nhớ rồi mới so `co` → nơi đặt gói bị chiếm có thể làm App tràn bộ nhớ mỗi lần mở. K4 (goi.json có chặn 256 KB, tệp thì không).
+4. TQDGoi.swift:56 — công tắc `dung` xoá luôn danh sách hỏng → ký lại sha từng hỏng thì thử lại. K5/K4.
+5. dot_bien_tay.js + thu_IOS2.js — 9 đột biến Swift chỉ bị bắt vì băm đổi; VS-nhan-http, VS-mo-cua-webview không có ca chạy thật trên Mac. K3.
+6. trang_thai.md — E3 thiếu bằng chứng `--day-du` và cổng `tinh`. K1.
+NGHI NGỜ: thoát App trong 10 giây → gói tốt vào danh sách hỏng (iOS treo App, hẹn giờ chạy khi quay lại) · cảnh nối lại khi tiến trình còn sống: `daSanSang` đã true
+→ gói thử bị bỏ qua `goiSanSang` · gói web thật hiện KHÔNG gọi `goiSanSang` (nếu IOS-3 bật trước khi App web gọi → mọi gói tải về bị quay về) — chưa ghi Phát hiện ·
+B7 chỉ chứng minh bằng đọc code · UTF-8 hỏng trong trường lạ: Node nhận, Swift từ chối (lệch hướng an toàn) · phát lại goi.json cũ (đã ghi Phát hiện).
+NGHIỆM THU: 16/21 · thiếu: B3 (không ca chạy thật https-only / giới hạn), B4 (luôn thắng bị nhật ký bác; dọn gói cũ chưa có bằng chứng), B5 (cửa còn), C2 (`isActive: true`
+khi quay lại chỉ ghi được `false`), E3 (`--day-du`, cổng `tinh`).
+ĐƠN GIẢN: đọc goi_web.txt hai lần → một `static let` · `noCloud` tính lại mỗi lần → `static let` · một hàm tải có chặn cỡ dùng chung · trạng thái thử ở hai nơi · hai cổng băm chồng nhau.
+BÀI HỌC: KHOÁ — mỗi VS Swift phải chỉ ra ca chạy thật trên Mac đỏ với nó; đè plugin có sẵn phải đè cả jsName lẫn tên lớp `@objc`. NGUYÊN TẮC — giới hạn cỡ áp TRONG lúc tải;
+câu ✓ phải khớp nhật ký thô ("luôn" cần ca mở ≥ 2 lần).
+
+## Vòng sửa 1/3 — 01.12 ~15:00 UTC
+| Lỗi vòng 1 | Sửa | Ca chạy thật (Mac lượt 3) / đột biến |
+|---|---|---|
+| 1 cửa WebView theo tên lớp | đè thêm plugin rỗng jsName `CAPWebViewPlugin` (`TQDChanWebViewLop`) | D6: gói thử gọi `Capacitor.nativePromise('WebView' \| 'CAPWebViewPlugin','getServerBasePath')` phải TREO/LỖI · VS-mo-cua-webview, VS-mo-cua-webview-ten-lop |
+| 2 bản App mới chỉ thắng 1 lần | `banMoi` → gói đã tải (tot/truoc/cho/thu) vào danh sách hỏng | D5c mở lần 2 vẫn gốc · ca Swift "bản App mới" · VS-ban-moi-tai-lai-goi-cu |
+| 3 tải tệp không chặn cỡ | một hàm `layCoChan` (đọc từng byte, dừng khi vượt `co` / 256 KB) dùng cho goi.json + mọi tệp | D3 BAM (tệp dài hơn `co` 1 byte → dừng, bỏ gói) · VS-tai-khong-chan-co |
+| 4 công tắc xoá danh sách hỏng | `ve_goc` → `TrangThai(hong: t0.hong)` | ca Swift "công tắc GIỮ danh sách hỏng" · VS-dung-xoa-hong |
+| 5 đột biến Swift chỉ bắt bằng băm | thêm ca Mac: D2e (dọn gói cũ), D6 (cửa WebView), D7 (`http:` → không gọi tới), D5c | bảng dưới |
+| 6 thiếu bằng chứng E3 | ghi lại: `npm test -- --day-du` 22/0 (thu_IOS1 27 ca có dựng gói thật) lúc 14:15; `node tu_chay/cong.js tinh . ba98ec6^ HEAD viec/IOS-2` → ✓ CỔNG TĨNH ĐẠT (sau HEAD ĐÃ KIỂM c55c0ff) | chạy lại sau vòng sửa |
+| Nghi ngờ: thoát App trong 10 giây | hết giờ lúc App ở NỀN → hẹn lại 10 giây (`.inactive` — hộp hỏi quyền che — vẫn tính) | VS-het-gio-khi-o-nen (CHƯA có ca Mac: iPhone ảo đưa App về nền đúng lúc khó — CHƯA KIỂM) |
+| Nghi ngờ: cảnh nối lại khi tiến trình sống | `instanceDescriptor` đặt lại `daSanSang`, `daTai` mỗi cầu nối | VS-co-khong-dat-lai (CHƯA có ca Mac) |
+| Đơn giản | `shaGoc` đọc một lần; `noCloud` `static let`; một hàm tải có chặn | — |
+| C2 `isActive: true` | `schedule` (#6, bật hộp hỏi quyền) dời xuống cuối để hộp không che bước mở Zalo / quay lại | C2 lượt 3 |
+Giữ nguyên (lý do): hai cổng băm (thu_IOS1 là bài của IOS-1, gộp = sửa bài của việc khác); trạng thái thử ở 2 nơi (`dangThu` là cờ theo cầu nối, `thu` là trạng thái lưu — bỏ một thì phải đọc tệp mỗi lần).
+
+Đột biến Swift ↔ ca chạy thật bắt nó: VS-bo-kiem-chu-ky → D3 KY + véc-tơ Swift · VS-nhan-http → D7 · VS-bo-kiem-bam → D3 BAM · VS-nhan-cau-noi-2 → D3 CAUNOI + véc-tơ ·
+VS-bo-hen-10-giay → D2b · VS-thu-lai-goi-hong → D2d + ca Swift · VS-dung-khong-ve-goc → D4a · VS-duong-dan-cham-cham-swift → véc-tơ Swift (duong-dan-cham-cham) ·
+VS-mo-cua-webview / -ten-lop → D6 · VS-ban-moi-tai-lai-goi-cu → D5c + ca Swift · VS-dung-xoa-hong → ca Swift · VS-tai-khong-chan-co → (D3 BAM vẫn từ chối nhờ so `co` sau tải — chỉ băm bắt) ·
+VS-het-gio-khi-o-nen, VS-co-khong-dat-lai → chỉ băm bắt (CHƯA KIỂM lúc chạy).
+
+## Phát hiện (thêm)
+- (App KH, CHẶN IOS-3) Gói web main hiện tại (`www/` của ab97385) KHÔNG gọi `TQDKhung.goiSanSang` (grep `www/`: không có). Bật tự cập nhật (IOS-3) trước khi `iphone.js`
+  gọi `baoGoiSanSang()` sau lần vẽ đầu → MỌI gói tải về bị quay về sau 10 giây và vào danh sách hỏng. Gói thử trên Mac tự chèn lời gọi (cong_cu/tao_goi_thu.js).
+
+## Máy Mac — lượt 3/6 — 01.12 ~15:05 UTC
+Lý do: vòng sửa 1 đổi Swift (chặn WebView theo tên lớp, bản App mới, tải có chặn cỡ, công tắc giữ danh sách hỏng, hẹn giờ ở nền) + thêm ca D2e, D5c, D6, D7.

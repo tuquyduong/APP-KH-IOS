@@ -13,15 +13,16 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
     ]
     static let CAU_NOI = 1 // số phiên bản hợp đồng cầu nối khung hỗ trợ
     static let CHO_SAN_SANG: TimeInterval = 10
-    private(set) static var daSanSang = false
-    static var dangChay: String? // sha gói TẢI đang chạy; nil = gói gốc mang sẵn
+    // Ba cờ theo MỘT cầu nối (ManChinh.instanceDescriptor đặt lại — cảnh nối lại khi tiến trình còn sống, soát vòng 1).
+    static var daSanSang = false
     static var dangThu = false
     static var daTai = false
+    static var dangChay: String? // sha gói TẢI đang chạy; nil = gói gốc mang sẵn
+    static let shaGoc = (Bundle.main.url(forResource: "goi_web.txt", withExtension: nil, subdirectory: "public")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 
     @objc func thongTin(_ call: CAPPluginCall) {
-        let tep = Bundle.main.url(forResource: "goi_web.txt", withExtension: nil, subdirectory: "public")
-        let goc = tep.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let ma = TQDKhung.dangChay ?? goc
+        let ma = TQDKhung.dangChay ?? TQDKhung.shaGoc
         call.resolve([
             "cau_noi": TQDKhung.CAU_NOI,
             "phien_ban_app": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
@@ -53,9 +54,7 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
         daTai = true
         let i = Bundle.main.infoDictionary
         guard let dc = i?["TQDGoiDiaChi"] as? String, let k = i?["TQDGoiKhoa"] as? String, !dc.isEmpty, !k.isEmpty else { return }
-        let goc = (Bundle.main.url(forResource: "goi_web.txt", withExtension: nil, subdirectory: "public")
-            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let chay = dangChay ?? goc
+        let chay = dangChay ?? shaGoc
         // .utility: mức .background bị iOS hãm gần như đứng (máy Mac lượt 1: chỉ tải 1 tệp rồi dừng).
         Task.detached(priority: .utility) { await TQDGoi.tai(diaChi: dc, khoa: k, dangChay: chay, cauNoi: TQDKhung.CAU_NOI) }
     }
@@ -77,12 +76,19 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-// Đè plugin có sẵn "WebView" của Capacitor (setServerBasePath / persistServerBasePath gọi được từ JS) bằng plugin RỖNG:
-// App web không có cửa nào để đổi gói (IOS-2 B5). registerPluginInstance ghi đè theo jsName.
+// Đè plugin có sẵn "WebView" của Capacitor (setServerBasePath / persistServerBasePath gọi được từ JS) bằng plugin RỖNG: App web không có cửa nào
+// để đổi gói (IOS-2 B5). registerPluginInstance ghi đè theo jsName; handleJSCall còn nạp lớp theo TÊN LỚP (CapacitorBridge.swift:499-507:
+// NSClassFromString(pluginId)) → đè cả tên "CAPWebViewPlugin" (soát vòng 1, lỗi 1).
 @objc(TQDChanWebView)
 public class TQDChanWebView: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "TQDChanWebView"
     public let jsName = "WebView"
+    public let pluginMethods: [CAPPluginMethod] = []
+}
+@objc(TQDChanWebViewLop)
+public class TQDChanWebViewLop: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "TQDChanWebViewLop"
+    public let jsName = "CAPWebViewPlugin"
     public let pluginMethods: [CAPPluginMethod] = []
 }
 
@@ -96,6 +102,8 @@ class ManChinh: CAPBridgeViewController {
         KeyValueStore.standard["serverBasePath"] = chay
         TQDKhung.dangChay = chay
         TQDKhung.dangThu = chay != nil && chay == t.thu
+        TQDKhung.daSanSang = false
+        TQDKhung.daTai = false
         NSLog("TQDKhung: mở gói %@%@", chay ?? "gốc", TQDKhung.dangThu ? " (đang thử)" : "")
         return super.instanceDescriptor()
     }
@@ -103,16 +111,21 @@ class ManChinh: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TQDKhung())
         bridge?.registerPluginInstance(TQDChanWebView())
+        bridge?.registerPluginInstance(TQDChanWebViewLop())
         if TQDKhung.dangThu {
-            DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() }
+            henGio()
         } else if TQDKhung.dangChay == nil {
             TQDKhung.batDauTai() // gói gốc mang sẵn: tải nền ngay, không chờ goiSanSang
         }
     }
 
+    func henGio() { DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() } }
+
     /// 10 giây mà gói đang thử chưa goiSanSang → sha vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
+    /// App đang ở nền lúc hết giờ (khách chuyển App khác) → hẹn lại 10 giây, không kết tội gói (soát vòng 1, nghi ngờ 1).
     func hetGio() {
         guard TQDKhung.dangThu else { return }
+        guard UIApplication.shared.applicationState != .background else { henGio(); return } // .inactive (hộp hỏi quyền che) vẫn tính
         TQDKhung.dangThu = false
         let t = TQDGoi.khiHetGio(TQDGoi.docTT())
         TQDGoi.ghiTT(t)

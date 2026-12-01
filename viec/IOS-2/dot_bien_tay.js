@@ -17,7 +17,14 @@ const DOT_BIEN = [
   // B — Swift (phiếu E2: bỏ kiểm chữ ký · nhận http: · bỏ kiểm băm · nhận cau_noi 2 · bỏ hẹn 10 giây · thử lại gói hỏng · dung không về gốc · ..)
   ['VS-bo-kiem-chu-ky', G, 'pk.isValidSignature(ky, for: chuoiKy(g))', 'true'],
   ['VS-nhan-http', G, 'url.scheme == "https", url.host != nil', '(url.scheme == "https" || url.scheme == "http"), url.host != nil'],
-  ['VS-bo-kiem-bam', G, 'SHA256.hash(data: kq.0).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256', 'true'],
+  ['VS-bo-kiem-bam', G, 'SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256', 'true'],
+  // vòng sửa 1 (/ra-soat vòng 1)
+  ['VS-mo-cua-webview-ten-lop', K, 'bridge?.registerPluginInstance(TQDChanWebViewLop())', '// bỏ chặn theo tên lớp'],
+  ['VS-ban-moi-tai-lai-goi-cu', G, 'if banMoi { return (TrangThai(hong: t0.hong + [t0.tot, t0.truoc, t0.cho, t0.thu].compactMap { $0 }), nil) }', 'if banMoi { return (TrangThai(), nil) }'],
+  ['VS-dung-xoa-hong', G, 'if t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if t0.ve_goc { return (TrangThai(), nil) }'],
+  ['VS-tai-khong-chan-co', G, 'if du.count > toiDa { return nil }', '_ = toiDa'],
+  ['VS-het-gio-khi-o-nen', K, 'guard UIApplication.shared.applicationState != .background else { henGio(); return }', ''],
+  ['VS-co-khong-dat-lai', K, '        TQDKhung.daSanSang = false\n', ''],
   ['VS-nhan-cau-noi-2', G, 'guard g.cau_noi <= cauNoi else', 'guard g.cau_noi <= cauNoi + 1 else'],
   ['VS-bo-hen-10-giay', K, 'DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() }', '_ = 0'],
   ['VS-thu-lai-goi-hong', G, 'if !t.hong.contains(s) && coGoi(s)', 'if coGoi(s)'],

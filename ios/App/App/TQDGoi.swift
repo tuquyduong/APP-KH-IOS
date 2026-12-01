@@ -53,7 +53,9 @@ enum TQDGoi {
 
     /// Lúc mở App → (trạng thái mới, gói sẽ chạy). coGoi(sha) = thư mục gói còn và có index.html.
     static func chonKhiMo(_ t0: TrangThai, banMoi: Bool, coGoi: (String) -> Bool) -> (TrangThai, String?) {
-        if banMoi || t0.ve_goc { return (TrangThai(), nil) } // App mới từ Store / công tắc dừng → gốc, xoá hết
+        // Bản App mới từ Store: gốc thắng, gói đã tải (cũ) vào danh sách hỏng — không tải lại gói cũ ở các lần mở sau (soát vòng 1, lỗi 2).
+        if banMoi { return (TrangThai(hong: t0.hong + [t0.tot, t0.truoc, t0.cho, t0.thu].compactMap { $0 }), nil) }
+        if t0.ve_goc { return (TrangThai(hong: t0.hong), nil) } // công tắc dừng → gốc, xoá gói tải; GIỮ danh sách hỏng (lỗi 4)
         var t = t0
         if let s = t.thu { t.hong.append(s); t.thu = nil } // lần trước đang thử mà App tắt trước khi báo sẵn sàng → coi là hỏng
         if let s = t.cho {
@@ -75,12 +77,12 @@ enum TQDGoi {
     }
 
     // MARK: Tệp — Library/NoCloud (không sao lưu iCloud); gói ở NoCloud/ionic_built_snapshots/<sha> = chỗ Capacitor đọc khoá serverBasePath
-    static var noCloud: URL {
+    static let noCloud: URL = {
         var u = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("NoCloud", isDirectory: true)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         var v = URLResourceValues(); v.isExcludedFromBackup = true; try? u.setResourceValues(v)
         return u
-    }
+    }()
     static var thuMucGoi: URL { noCloud.appendingPathComponent("ionic_built_snapshots", isDirectory: true) }
     static var tepTrangThai: URL { noCloud.appendingPathComponent("tqd_goi.json") }
     static func coGoi(_ sha: String) -> Bool {
@@ -96,17 +98,20 @@ enum TQDGoi {
     }
 
     // MARK: Tải nền — chỉ GET goi.json + tệp gói, không cookie, không bộ nhớ đệm, không gửi gì khác.
+    /// GET có chặn cỡ TRONG lúc tải (dừng ngay khi vượt `toiDa`). nil = lỗi mạng / HTTP ≠ 200 / quá cỡ.
+    static func layCoChan(_ phien: URLSession, _ u: URL, toiDa: Int, gio: TimeInterval) async -> Data? {
+        var yc = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: gio)
+        yc.httpShouldHandleCookies = false
+        guard let kq = try? await phien.bytes(for: yc), (kq.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        var du = Data()
+        do { for try await b in kq.0 { du.append(b); if du.count > toiDa { return nil } } } catch { return nil }
+        return du
+    }
+
     static func tai(diaChi: String, khoa: String, dangChay: String, cauNoi: Int) async {
         guard let url = URL(string: diaChi), url.scheme == "https", url.host != nil, Data(base64Encoded: khoa)?.count == 32 else { return }
         let phien = URLSession(configuration: .ephemeral)
-        var du = Data()
-        do {
-            var yc = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-            yc.httpShouldHandleCookies = false
-            let (dong, tl) = try await phien.bytes(for: yc)
-            guard (tl as? HTTPURLResponse)?.statusCode == 200 else { NSLog("TQDGoi: goi.json HTTP lỗi"); return }
-            for try await b in dong { du.append(b); if du.count > CO_GOI_JSON { break } }
-        } catch { NSLog("TQDGoi: không tải được goi.json"); return }
+        guard let du = await layCoChan(phien, url, toiDa: CO_GOI_JSON, gio: 15) else { NSLog("TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)"); return }
         let (g0, ma) = kiem(du, khoa: khoa, cauNoi: cauNoi)
         guard let g = g0 else { NSLog("TQDGoi: từ chối goi.json — %@", ma); return }
         NSLog("TQDGoi: goi.json hợp lệ — sha %@%@", g.sha, g.dung ? " (công tắc dừng)" : "")
@@ -123,12 +128,9 @@ enum TQDGoi {
         defer { try? fm.removeItem(at: tam) }
         for f in g.tep {
             guard let u = URL(string: f.duong_dan, relativeTo: url)?.absoluteURL, u.host == url.host, u.scheme == "https" else { return }
-            var yc = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
-            yc.httpShouldHandleCookies = false
-            guard let kq = try? await phien.data(for: yc), (kq.1 as? HTTPURLResponse)?.statusCode == 200, kq.0.count == f.co,
-                  SHA256.hash(data: kq.0).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256
+            guard let d = await layCoChan(phien, u, toiDa: f.co, gio: 60), d.count == f.co,
+                  SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256
             else { NSLog("TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói %@", g.sha); return }
-            let d = kq.0
             let dich = tam.appendingPathComponent(f.duong_dan)
             guard (try? fm.createDirectory(at: dich.deletingLastPathComponent(), withIntermediateDirectories: true)) != nil,
                   (try? d.write(to: dich)) != nil else { return }

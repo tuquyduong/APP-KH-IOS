@@ -108,8 +108,8 @@ cau_noi_c() {
   mo; cho_dong '^BAO {"mo":true' 0 45 || return 1
   lenh 1 TQDKhung thongTin; lenh 2 TQDKhung goiSanSang; lenh 3 TQDKhung goiSanSang
   lenh 4 LocalNotifications checkPermissions; lenh 5 LocalNotifications getPending
-  lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
   lenh 7 LocalNotifications cancel '{"notifications":[{"id":1}]}'
+  # #6 schedule khi chưa có quyền bật hộp hỏi quyền của iOS (lượt 1) → chạy CUỐI, để hộp không che các bước sau (appStateChange isActive true)
   lenh 8 Geolocation checkPermissions
   xcrun simctl privacy "$UDID" grant location "$APP_ID"; xcrun simctl location "$UDID" set 21.0285,105.8542; sleep 2
   lenh 9 Geolocation checkPermissions; lenh 10 Geolocation requestPermissions '{"permissions":["location"]}'
@@ -123,6 +123,7 @@ cau_noi_c() {
   xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_dong '^BAO {"mo":true' "$mo_truoc" 30
   lenh 14 Geolocation checkPermissions
   lenh 15 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
+  lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}" 25
   lenh 16 LocalNotifications requestPermissions null 25 # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
   grep -E '^BAO \{"(mo|nghe|nghe_dang_ky)"' "$LOGT" | cut -c5- >> "$KQC"
@@ -195,6 +196,12 @@ ca "2b ~10 giây sau tự quay về THỬ 1" la THU1
 anh d2_ve_thu1.png
 sleep 5; I=$(tai_index); mo_cho; ca "2c mở lại → THỬ 1" la THU1
 sleep 8; ca "2d không tải lại gói THỬ 2 (gói hỏng)" test "$(tai_index)" = "$I"
+goi_tren_may() { ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/Library/NoCloud/ionic_built_snapshots" 2>/dev/null | tr '\n' ' '; }
+ghi "    · thư mục gói trên máy: $(goi_tren_may)"
+ca "2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)" test "$(goi_tren_may)" = "$S1 "
+ca "6 App web KHÔNG gọi được getServerBasePath qua WebView / CAPWebViewPlugin (B5)" \
+  test "$(grep '^BAO {"cua"' "$LOGT" | grep -c 'MO:')" = 0 -a "$(grep -c '^BAO {"cua"' "$LOGT")" -gt 0
+ghi "    · dò cửa: $(grep '^BAO {"cua"' "$LOGT" | tail -1 | cut -c5-)"
 
 for X in KY THIEU BAM CAUNOI; do
   phuc "$X"; mo_cho; sleep 8; mo_cho
@@ -210,6 +217,15 @@ phuc THU1 # B4: bản App mới (đổi số phiên bản) → gói gốc mới 
 mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" "$APP_D/Info.plist" && xcrun simctl install "$UDID" "$APP_D"
 mo_cho; ca "5b bản App mới từ Store → chạy gói gốc" la GOC
+sleep 8; mo_cho; ca "5c mở lần 2 sau bản App mới: vẫn gói gốc (không tải lại gói cũ)" la GOC
+
+# B3: địa chỉ http: → khung không gọi tới (bản chép thứ 3, nơi đặt gói http cổng 8792 phục vụ cùng thư mục)
+APP_H="$TAM2/h/App.app"; mkdir -p "$TAM2/h"; cp -R "$APP_D" "$APP_H"
+/usr/libexec/PlistBuddy -c "Set :TQDGoiDiaChi http://localhost:8792/goi.json" "$APP_H/Info.plist"
+node cong_cu/pos_gia.js 8792 --phuc-vu "$PV" > "$KQ/may_goi_http.log" 2>&1 & HTTP_PID=$!
+phuc THU1; cai_lai "$APP_H"; mo_cho; sleep 8; mo_cho
+ca "7 địa chỉ http: → không tải gì, vẫn gói gốc (B3 chỉ https)" test "$GOI:$(grep -c 'GET /goi.json' "$KQ/may_goi_http.log")" = "GOC:0"
+kill $HTTP_PID 2>/dev/null
 
 xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDGoi|TQDKhung' > "$KQ/log_tu_cap_nhat.txt" || true
 ghi "- Tổng: $(( $(date +%s) - BAT )) s · $([ $HONG = 0 ] && echo 'ĐẠT' || echo 'HỎNG')"
