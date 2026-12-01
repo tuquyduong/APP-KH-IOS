@@ -34,7 +34,21 @@ const DOT_BIEN = [
   ['VS-goi-web-sai-thu-muc', SWIFT, 'subdirectory: "public"', 'subdirectory: "www"'],
   ['VS-config-ts-de', 'capacitor.config.ts', null, 'export default { appId: "com.tuquyduong.app", webDir: "www", server: { url: "https://tuquyduong.com" } };\n'],
   ['VS-cordova-plugin', 'package.json', '"@capacitor/app": "8.1.2",', '"@capacitor/app": "8.1.2",\n    "cordova-plugin-geolocation": "5.0.0",'],
-  ['VS-universal-link', 'ios/App/App.xcodeproj/project.pbxproj', 'INFOPLIST_FILE = App/Info.plist;', 'CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n\t\t\t\tINFOPLIST_FILE = App/Info.plist;'],
+  ['VS-universal-link', 'ios/App/App/App.entitlements', null, '<plist><dict><key>com.apple.developer.associated-domains</key><array><string>applinks:tuquyduong.com</string></array></dict></plist>\n'],
+  // Vòng sửa 2 (/ra-soat vòng 2): 17 đột biến LỌT bộ đọc Swift tự viết + ca C1 tìm chữ → nay so băm bản đã chạy trên máy Mac
+  ['VS-gach-cheo-thoat-ghi-chu', SWIFT, 'bridge?.registerPluginInstance(TQDKhung())', '_ = "\\\\" // bridge?.registerPluginInstance(TQDKhung())'],
+  ['VS-ghi-chu-long', SWIFT, 'bridge?.registerPluginInstance(TQDKhung())', '/* tat /* tam */ bridge?.registerPluginInstance(TQDKhung()) */'],
+  ['VS-ngoac-trong-chuoi', SWIFT, 'call.resolve([:])', 'call.resolve([:]); NSLog("}}"); call.reject("x")'],
+  ['VS-ma-goi-rong', SWIFT, 'let ma = tep.flatMap', 'let ma = ""; _ = tep.flatMap'],
+  ['VS-loi-tat-theo-tieu-de', SWIFT, 'LOI_TAT[muc.type]', 'LOI_TAT[muc.localizedTitle]'],
+  ['VS-dao-mo-lanh', SWIFT, 'if !khoiDongLanh { ban(); return true }', 'if khoiDongLanh { ban(); return true }'],
+  ['VS-bo-soat-cau-hinh-sync', 'ci/mac_dung.sh', 'buoc "cau hinh sau cap sync" khong_server_url || { ghi "DỪNG"; exit 1; }', 'true'],
+  ['VS-bo-nguong-anh', 'ci/mac_dung.sh', '-gt 1000000 ]', '-gt 0 ]'],
+  ['VS-bo-dung-pos', 'ci/mac_dung.sh', 'kill $POS_PID 2>/dev/null; wait $POS_PID 2>/dev/null', 'true'],
+  ['VS-bo-chan-thu-muc-ra', 'ci/lay_goi_web.sh', '[ -n "$RA" ] || { echo', 'true || { echo'],
+  ['VS-bo-kiem-index', 'ci/lay_goi_web.sh', '[ -f "$TAM/app/dist/index.html" ] ||', 'true ||'],
+  ['VS-ma-dinh-danh-pbxproj', 'ios/App/App.xcodeproj/project.pbxproj', 'PRODUCT_BUNDLE_IDENTIFIER = com.tuquyduong.app;', 'PRODUCT_BUNDLE_IDENTIFIER = com.khac.app;'],
+  ['VS-infoplist-strings', 'ios/App/App/vi.lproj/InfoPlist.strings', null, '"NSLocationWhenInUseUsageDescription" = "Cho phép vị trí";\n'],
 ];
 const chep = () => {
   const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios1-db-'));
@@ -50,7 +64,7 @@ let bat = 0, lot = 0;
 for (const [ten, tep, cu, moi] of DOT_BIEN) {
   const tam = chep();
   const p = path.join(tam, tep);
-  if (cu === null) fs.writeFileSync(p, moi); // đột biến THÊM tệp mới
+  if (cu === null) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, moi); } // đột biến THÊM tệp mới
   else {
     const s = fs.readFileSync(p, 'utf8');
     if (!s.includes(cu)) { lot++; console.log(`✗ ${ten}: không tìm thấy chỗ đột biến trong ${tep}`); continue; }

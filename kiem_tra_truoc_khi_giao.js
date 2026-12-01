@@ -62,6 +62,8 @@ if (cauHinhTen && hop) {
   ok(la.length === 0, 'K-PLUGIN không gói / plugin nào ngoài hợp đồng', la.join(', '));
   const cauHinhKhac = ['capacitor.config.ts', 'capacitor.config.js'].filter((p) => doc(p) != null); // CLI nạp .ts / .js TRƯỚC .json
   ok(cauHinhKhac.length === 0, 'K-PLUGIN chỉ một cấu hình capacitor.config.json', cauHinhKhac.join(', '));
+  const bid = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((x) => x[1]);
+  ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'C3b mã định danh thật (pbxproj PRODUCT_BUNDLE_IDENTIFIER) = com.tuquyduong.app', bid.join(', '));
   const swift = tep.filter((p) => p.startsWith('ios/') && p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
   const tqd = hop.ham.flatMap((h) => h.goi || []).filter((c) => c[0] === 'TQDKhung').map((c) => c[1]);
   const thieuTqd = tqd.filter((f) => !new RegExp(`CAPPluginMethod\\(name:\\s*"${f}"`).test(swift) || !new RegExp(`@objc\\s+func\\s+${f}\\s*\\(`).test(swift));

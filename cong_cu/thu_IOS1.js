@@ -39,39 +39,38 @@ ok(giaTri('NSLocationWhenInUseUsageDescription') === CAU, 'B3 câu xin quyền v
 ok(!!pl && !/NSLocationAlways/.test(pl) && !/<string>location<\/string>/.test(pl), 'B3 không vị trí nền');
 ok(giaTri('CFBundleDisplayName') === 'Tứ Quý Đường', 'B3 CFBundleDisplayName');
 ok(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(pl), 'B3 ITSAppUsesNonExemptEncryption false');
-const loaiLoiTat = giaTri('UIApplicationShortcutItemType');
-ok(/<key>UIApplicationShortcutItemTitle<\/key>\s*<string>Mã thành viên<\/string>/.test(pl) && !!loaiLoiTat, 'B5 lối tắt "Mã thành viên"');
-// Universal Link = khoá associated-domains trong tệp .entitlements gắn qua CODE_SIGN_ENTITLEMENTS (không bao giờ ở Info.plist)
+const loTat = (pl.match(/<dict>(?:(?!<\/dict>)[\s\S])*?<string>Mã thành viên<\/string>[\s\S]*?<\/dict>/) || [''])[0];
+const loaiLoiTat = (loTat.match(/<key>UIApplicationShortcutItemType<\/key>\s*<string>([^<]+)<\/string>/) || [])[1];
+ok(/<key>UIApplicationShortcutItemTitle<\/key>\s*<string>Mã thành viên<\/string>/.test(loTat) && !!loaiLoiTat, 'B5 lối tắt "Mã thành viên"');
 const timTep = (d, duoi) => { let r = []; try { for (const e of fs.readdirSync(path.join(GOC, d), { withFileTypes: true })) {
   const p = path.join(d, e.name); if (e.isDirectory()) r = r.concat(timTep(p, duoi)); else if (e.name.endsWith(duoi)) r.push(p); } } catch {} return r; };
+// Câu xin quyền: InfoPlist.strings (bản dịch) đè Info.plist khi máy chạy tiếng đó → không được có câu vị trí khác
+ok(!timTep('ios', 'InfoPlist.strings').some((p) => /NSLocation/.test(doc(p) || '')), 'B3 không InfoPlist.strings nào đè câu vị trí');
+// Universal Link = khoá associated-domains trong tệp .entitlements (không bao giờ ở Info.plist)
+ok(!timTep('ios', '.entitlements').some((p) => /associated-domains/.test(doc(p) || '')), 'B5 Universal Link chưa bật (không entitlements associated-domains)');
+// Mã định danh THẬT của App nằm ở project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER), không ở capacitor.config.json
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
-ok(!!pbx && !/CODE_SIGN_ENTITLEMENTS/.test(pbx) && !timTep('ios', '.entitlements').some((p) => /associated-domains/.test(doc(p) || '')),
-  'B5 Universal Link chưa bật (không entitlements associated-domains)');
+const bid = [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
+ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'B3 PRODUCT_BUNDLE_IDENTIFIER = com.tuquyduong.app (pbxproj)');
 
-// B4 — plugin TQDKhung (Swift), đọc theo cấu trúc SAU KHI BỎ ghi chú (chữ trong ghi chú không tính)
-const boGhiChu = (s) => { let r = '', i = 0, chuoi = false; while (i < s.length) {
-  if (!chuoi && s.startsWith('//', i)) { while (i < s.length && s[i] !== '\n') i++; continue; }
-  if (!chuoi && s.startsWith('/*', i)) { const j = s.indexOf('*/', i + 2); i = j < 0 ? s.length : j + 2; continue; }
-  if (s[i] === '"' && s[i - 1] !== '\\') chuoi = !chuoi;
-  r += s[i++]; } return r; };
-const sw = boGhiChu(timTep('ios', '.swift').map(doc).join('\n'));
-const than = (ten) => { const i = sw.search(new RegExp('func\\s+' + ten + '\\s*\\(')); const j = i < 0 ? -1 : sw.indexOf('{', i); if (j < 0) return '';
-  let sau = 0, k = j; for (; k < sw.length; k++) { if (sw[k] === '{') sau++; else if (sw[k] === '}' && --sau === 0) break; } return sw.slice(j, k + 1); };
-ok(/jsName\s*=\s*"TQDKhung"/.test(sw), 'B4 plugin jsName TQDKhung');
-ok(/@objc\s+func\s+thongTin\s*\(/.test(sw) && /CAPPluginMethod\(name:\s*"thongTin"/.test(sw), 'B4 hàm thongTin');
-ok(/@objc\s+func\s+goiSanSang\s*\(/.test(sw) && /CAPPluginMethod\(name:\s*"goiSanSang"/.test(sw), 'B4 hàm goiSanSang');
-const tt = than('thongTin'), kq = (tt.match(/call\.resolve\(\[([\s\S]*?)\]\)/) || [])[1] || '';
-ok(/"cau_noi"\s*:\s*TQDKhung\.CAU_NOI/.test(kq) && /\bstatic let CAU_NOI = 1\b/.test(sw) && /"phien_ban_app"\s*:/.test(kq) && /"ma_goi_web"\s*:\s*ma\b/.test(kq),
-  'B4 thongTin resolve { cau_noi: 1, phien_ban_app, ma_goi_web }');
-ok(/forResource:\s*"goi_web\.txt",\s*withExtension:\s*nil,\s*subdirectory:\s*"public"/.test(tt), 'B4 ma_goi_web đọc public/goi_web.txt (gói sau cap sync)');
-ok(/call\.resolve\(\[:\]\)/.test(than('goiSanSang')) && !/reject/.test(than('goiSanSang')), 'B4 goiSanSang resolve {}');
-ok(/registerPluginInstance\s*\(\s*TQDKhung\(\)\s*\)/.test(than('capacitorDidLoad')), 'B4 TQDKhung được đăng ký vào cầu nối (capacitorDidLoad)');
-const lt = sw.match(/LOI_TAT\s*=\s*\[\s*"([^"]+)"\s*:\s*"([^"]+)"\s*\]/) || [];
-ok(!!loaiLoiTat && lt[1] === loaiLoiTat && lt[2] === 'https://tuquyduong.com/mathanhvien', 'B5 LOI_TAT: loại lối tắt của Info.plist → https://tuquyduong.com/mathanhvien');
-ok(/ApplicationDelegateProxy\.shared\.application\(UIApplication\.shared,\s*open:\s*url/.test(than('moLoiTat')), 'B5 lối tắt bắn appUrlOpen qua ApplicationDelegateProxy');
-const sd = boGhiChu(doc('ios/App/App/SceneDelegate.swift') || '');
-ok(/rootViewController\s*=\s*ManChinh\(\)/.test(sd) && /connectionOptions\.shortcutItem[^\n]*moLoiTat\([^\n]*khoiDongLanh:\s*true/.test(sd)
-  && /performActionFor shortcutItem[\s\S]{0,200}moLoiTat\(shortcutItem,\s*khoiDongLanh:\s*false\)/.test(sd), 'B5 SceneDelegate: màn ManChinh + lối tắt mở lạnh và đang chạy');
+// B4 / B5 — đọc ý chính của mã Swift (dễ đọc khi hỏng)…
+const sw = timTep('ios', '.swift').map(doc).join('\n');
+ok(/jsName\s*=\s*"TQDKhung"/.test(sw) && /CAPPluginMethod\(name:\s*"thongTin"/.test(sw) && /CAPPluginMethod\(name:\s*"goiSanSang"/.test(sw)
+  && /@objc\s+func\s+thongTin\s*\(/.test(sw) && /@objc\s+func\s+goiSanSang\s*\(/.test(sw), 'B4 plugin TQDKhung có hàm thongTin, goiSanSang');
+ok(/static let CAU_NOI = 1\b/.test(sw) && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 1, phien_ban_app, ma_goi_web');
+ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.includes(`"${loaiLoiTat}": "https://tuquyduong.com/mathanhvien"`), 'B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien');
+// …còn ĐÚNG HÀNH VI thì do máy Mac chứng minh: tệp khung + script dựng phải TRÙNG BẢN đã chạy ĐẠT trên máy Mac (băm sha256).
+// Sửa bất kỳ tệp nào dưới đây (kể cả ghi chú) → bài này ĐỎ cho tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật băm + ghi lượt vào trang_thai.md.
+const BAN_MAC = { // tệp → [sha256, lượt Mac đã ĐẠT]
+  'ios/App/App/TQDKhung.swift': ['094faf0f3360899f5f14733f262bfb3063fe8660b4244dd5379bad7f180ec692', 'lượt 1 · 9154401'],
+  'ios/App/App/SceneDelegate.swift': ['b8eb32acff04f7f30fb40cc2f42ad4463704eb95881c69254ca0870711de7e9b', 'lượt 1 · 9154401'],
+  'ios/App/App/Info.plist': ['9d93c41d41665390f4132c0c5ccbac0c3194826463d395430a645802d5534be3', 'lượt 1 · 9154401'],
+  'ios/App/App.xcodeproj/project.pbxproj': ['70b97a53a2ee6e11b13e8027315406becaa09d267a40051c0701223749ef3b50', 'lượt 1 · 9154401'],
+  'ci/mac_dung.sh': ['fadae4b38a2b3807996977ad7e50790dbc584a6e26e6fec18db60e0659054dc8', 'lượt 3 (chờ)'],
+  'ci/lay_goi_web.sh': ['0040d3cf9dc9a77591fee3b9637932631b0feacf083ec48129c07a784698f972', 'lượt 3 (chờ)'],
+};
+const bam = (p) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex'); } catch { return null; } };
+for (const [p, [h, luot]] of Object.entries(BAN_MAC)) ok(bam(p) === h, `B4/C1 ${p} trùng bản đã chạy trên máy Mac (${luot})`);
 
 // A3 phần tĩnh — .gitignore, script dựng
 const gi = doc('.gitignore') || '';
@@ -80,7 +79,7 @@ const lay = doc('ci/lay_goi_web.sh') || '';
 ok(/goi_web\.json/.test(lay) && /npm ci/.test(lay) && /npm run build/.test(lay) && /goi_web\.txt/.test(lay) && /dist\/index\.html/.test(lay), 'A2 ci/lay_goi_web.sh đọc goi_web.json, npm ci, build, kiểm index.html, ghi goi_web.txt');
 const md = doc('ci/mac_dung.sh') || '';
 ok(/bash ci\/lay_goi_web\.sh www --pos-gia/.test(md) && /npx cap sync ios/.test(md) && /CODE_SIGNING_ALLOWED=NO/.test(md) && !/DEVELOPMENT_TEAM|CODE_SIGN_IDENTITY|secrets\./.test(md)
-  && /grep -Eq '"url"\|CapacitorHttp' ios\/App\/App\/capacitor\.config\.json/.test(md) && /trang_chu_390\.png/.test(md) && /mat_mang\.png/.test(md),
+  && /buoc "cau hinh sau cap sync" khong_server_url/.test(md) && /trang_chu_390\.png/.test(md) && /mat_mang\.png/.test(md),
   'C1 ci/mac_dung.sh: POS giả → cap sync → soát cấu hình sau sync → dựng KHÔNG ký → 2 ảnh');
 
 // A3 — --day-du: dựng gói web thật (ci/lay_goi_web.sh trơn = POS giả khi goi_web.json chưa có VITE_*) rồi soát www/

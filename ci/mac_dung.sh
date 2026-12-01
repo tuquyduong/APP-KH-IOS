@@ -25,7 +25,9 @@ buoc "goi web" bash ci/lay_goi_web.sh www --pos-gia "$POS" || { ghi "DỪNG"; ex
 ghi "- Gói web: $(cat www/goi_web.txt) · $(du -sh www | cut -f1) · POS giả $POS"
 buoc "cap sync ios" npx cap sync ios || { ghi "DỪNG"; exit 1; }
 # Cấu hình THẬT mà App đọc (cap sync sinh) — không server.url, không CapacitorHttp; gói có goi_web.txt
-khong_server_url() { ! grep -Eq '"url"|CapacitorHttp' ios/App/App/capacitor.config.json && [ -f ios/App/App/public/goi_web.txt ]; }
+khong_server_url() { [ -f ios/App/App/public/goi_web.txt ] && node -e '
+  const c = require(process.argv[1]); const h = (c.plugins || {}).CapacitorHttp || {};
+  process.exit((c.server && c.server.url) || h.enabled || c.appId !== "com.tuquyduong.app" ? 1 : 0)' "$PWD/ios/App/App/capacitor.config.json"; }
 buoc "cau hinh sau cap sync" khong_server_url || { ghi "DỪNG"; exit 1; }
 
 # iPhone ảo: ưu tiên iPhone 16e (390×844 điểm — khớp cỡ so ảnh), rồi iPhone 16, rồi iPhone mới nhất có sẵn.
@@ -49,7 +51,7 @@ buoc "cai App" xcrun simctl install "$UDID" "$APP" || { ghi "DỪNG"; exit 1; }
 cho_ve() { # chờ App gọi POS giả lần đầu (đã chạy JS), rồi chờ thêm cho xong vẽ / màn mở
   for _ in $(seq 1 45); do grep -q ' /api/' "$KQ/pos_gia.log" 2>/dev/null && break; sleep 1; done; sleep 12
 }
-chup() { # chup <tệp> — chụp + kiểm có nội dung: màn trắng / màn khởi động phẳng nén < 0,5 MB; Trang chủ thật ~2,2 MB (lượt 1)
+chup() { # chup <tệp> — chụp + kiểm có nội dung. Ngưỡng 1 MB: Trang chủ thật 2,25 MB (lượt 1); ảnh màn khởi động gốc 0,34 MB (Splash.imageset) — ảnh chụp màn trắng chưa đo
   xcrun simctl io "$UDID" screenshot "$KQ/$1" && [ "$(stat -f %z "$KQ/$1")" -gt 1000000 ]
 }
 buoc "mo App" xcrun simctl launch "$UDID" "$APP_ID" && cho_ve
