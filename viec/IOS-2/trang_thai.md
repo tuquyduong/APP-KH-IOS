@@ -163,3 +163,8 @@ Lý do: vòng sửa 1 đổi Swift (chặn WebView theo tên lớp, bản App m�
 - Nhật ký khung `luot3/log_tu_cap_nhat.txt`: chỉ sha + mã lỗi; nơi đặt gói `luot3/may_goi.txt`: chỉ GET (B7).
 - Sau lượt 3: hằng MAC của thu_IOS1 + thu_IOS2 chốt theo 00166a1; `npm test` 22/0; `npm test -- --day-du` 22/0 (thu_IOS1 27 ca); đột biến tay 31 bị bắt · 0 lọt
   (sửa chỗ đột biến VS-dung-khong-ve-goc theo mã mới). D3: 3/6 lượt `[mac]` (684944c HỎNG, 6cc42ae ĐẠT, 00166a1 ĐẠT).
+
+## Cổng — sau vòng sửa 1 — 01.12 ~15:00 UTC
+`node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2` (HEAD c381ec7, cây sạch): ✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: c381ec7
