@@ -48,6 +48,26 @@ if (plist != null) {
   ok(!/NSLocationAlways/.test(plist), 'C5 KHÔNG xin vị trí nền');
 }
 
+// K-PLUGIN / K-TQD / K-BAN (IOS-1 B7) — plugin khung đúng hợp đồng cầu nối, phiên bản ghim (khi đã có cấu hình Capacitor)
+if (cauHinhTen && hop) {
+  let pk = {}; try { pk = JSON.parse(doc('package.json')); } catch {}
+  const dep = Object.assign({}, pk.dependencies, pk.devDependencies);
+  const GOI = { App: '@capacitor/app', LocalNotifications: '@capacitor/local-notifications', AppLauncher: '@capacitor/app-launcher', Geolocation: '@capacitor/geolocation' };
+  const cap = hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).map((c) => c[0]);
+  const can = [...new Set(cap.filter((t) => t !== 'TQDKhung'))];
+  const thieu = can.filter((t) => !GOI[t] || !dep[GOI[t]]);
+  ok(thieu.length === 0, 'K-PLUGIN mọi plugin hợp đồng có trong package.json', thieu.join(', '));
+  const choPhep = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'].concat(can.map((t) => GOI[t]));
+  const la = Object.keys(dep).filter((t) => /capacitor/i.test(t) && !choPhep.includes(t));
+  ok(la.length === 0, 'K-PLUGIN không plugin Capacitor ngoài hợp đồng', la.join(', '));
+  const swift = tep.filter((p) => p.startsWith('ios/') && p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
+  const tqd = hop.ham.flatMap((h) => h.goi || []).filter((c) => c[0] === 'TQDKhung').map((c) => c[1]);
+  const thieuTqd = tqd.filter((f) => !new RegExp(`CAPPluginMethod\\(name:\\s*"${f}"`).test(swift) || !new RegExp(`@objc\\s+func\\s+${f}\\s*\\(`).test(swift));
+  ok(tqd.length > 0 && thieuTqd.length === 0, 'K-TQD mọi hàm TQDKhung của hợp đồng có trong mã Swift', thieuTqd.join(', '));
+  const long = Object.entries(dep).filter(([, v]) => !/^\d+\.\d+\.\d+$/.test(v)).map(([t, v]) => t + '@' + v);
+  ok(long.length === 0, 'K-BAN phiên bản ghim (không ^ ~)', long.join(', '));
+}
+
 // T — mọi bài thử cong_cu/thu_*.js
 for (const f of fs.readdirSync(path.join(GOC, 'cong_cu')).filter((f) => /^thu_.*\.js$/.test(f)).sort()) {
   const r = spawnSync(process.execPath, [path.join('cong_cu', f)].concat(DAY_DU ? ['--day-du'] : []), { cwd: GOC, encoding: 'utf8', timeout: 600000 });
