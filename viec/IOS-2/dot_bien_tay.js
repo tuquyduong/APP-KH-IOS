@@ -25,7 +25,7 @@ const DOT_BIEN = [
   ['VS-ban-moi-ket-toi-goi-tot', G, 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong + [t0.tot].compactMap { $0 }), nil) }'],
   ['VS-dung-xoa-hong', G, 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if banMoi || t0.ve_goc { return (TrangThai(), nil) }'],
   ['VS-tai-khong-chan-co', G, 'if du.count > toiDa || (du.count % 65536 == 0 && Date() > han) { return nil }', '_ = toiDa; _ = han'],
-  ['VS-het-gio-khi-o-nen', K, 'if daONen || UIApplication.shared.applicationState == .background { daONen = false; henGio(); return }', ''],
+  ['VS-het-gio-khi-o-nen', K, 'if daONen { daONen = false; henGio(); return }', ''],
   ['VS-co-khong-dat-lai', K, '        TQDKhung.daSanSang = false\n', ''],
   ['VS-nhan-cau-noi-2', G, 'guard g.cau_noi <= cauNoi else', 'guard g.cau_noi <= cauNoi + 1 else'],
   ['VS-bo-hen-10-giay', K, 'DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() }', '_ = 0'],

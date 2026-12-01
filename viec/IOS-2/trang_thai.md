@@ -223,3 +223,13 @@ D8 (vào nền khi đang thử), D9 (tệp quá `co`), D5c (theo goi.json sau b�
 
 ## Máy Mac — lượt 5/6
 Lý do: chỉ sửa ca D8 (đưa App xuống nền chắc chắn + chẩn đoán) và một dòng nhật ký Swift; không đổi logic khung.
+
+## Máy Mac lượt 5/6 — kết quả (Mac 15:2x–15:5x UTC) — HỎNG 1 ca D8b (1794 s) — `so_anh/luot5/`
+- ĐẠT 31/32 như lượt 4. D8b vẫn hỏng — nhưng do KỊCH BẢN: nhật ký `luot5/log_tu_cap_nhat.txt:21-24` mở gói thử 15:43:46.0 → hết giờ 15:43:56.7 → App chỉ vào nền
+  lúc 15:44:06.7 (20 s sau khi mở). Ảnh `luot5/d8_o_nen.png`: hộp hỏi quyền nhắc việc SÓT từ bước C che màn hình → "mở Cài đặt" không lấy được màn.
+- Soát lại logic Swift cho ca này thấy lỗi thật: hẹn giờ chạy khi App CÒN ở nền thì xoá cờ `daONen` rồi hẹn lại → lần sau (vừa quay lại) kết tội ngay. Sửa: còn ở nền →
+  hẹn lại, GIỮ cờ; đã quay lại + có cờ → xoá cờ, đếm đủ 10 giây.
+- Kịch bản: C2 dời xuống CUỐI script (sau D); ca 8 đưa App xuống nền 3 s sau khi mở bằng Safari (`simctl openurl`), kiểm theo chuỗi gói báo về.
+
+## Máy Mac — lượt 6/6 (lượt cuối phiếu cho)
+Lý do: sửa logic hẹn giờ khi ở nền (trên) + kịch bản C/D8. Không đổi gì khác. Nếu lượt này còn hỏng: không đẩy thêm `[mac]`, ghi CHƯA KIỂM + Câu hỏi.

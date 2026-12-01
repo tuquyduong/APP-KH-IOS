@@ -130,8 +130,7 @@ cau_noi_c() {
   node -e 'const fs=require("fs");const l=fs.readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map((s)=>{try{return JSON.parse(s)}catch{return{tho:s}}});
     fs.writeFileSync(process.argv[2],JSON.stringify(l,null,1));const t=l.find((x)=>x.id===1);process.exit(t&&t.kq&&t.kq.cau_noi===1?0:1)' "$KQC" "$KQ/ket_qua_cau_noi.json"
 }
-buoc "C2 trang thu cau noi" cau_noi_c
-ghi "  · ket_qua_cau_noi.json: $(grep -c '"id"' "$KQ/ket_qua_cau_noi.json" 2>/dev/null || echo 0) lời gọi có kết quả"
+# C2 chạy SAU D (cuối script): bước C bật hộp hỏi quyền nhắc việc của iOS và hộp đó còn nằm trên màn hình (che các bước sau — lượt 5 ca D8).
 
 # ---- D1: tự cập nhật thật (bản chép App.app có địa chỉ + khoá THỬ; nơi đặt gói https://localhost:8791) ----
 GOI_CONG=8791; PV="$TAM2/phuc_vu"; LOGG="$KQ/may_goi.log"
@@ -206,16 +205,17 @@ ca "2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)" test
 
 # Gói thử NEN (không gọi goiSanSang): App vào nền ngay khi đang thử 15 s rồi quay lại → không kết tội NGAY lúc quay lại, ~10 s sau mới về THỬ 1
 phuc NEN; mo_cho; cho_tai
-N=$(dem '^BAO {"goi"'); mo; cho_dong '^BAO {"goi"' "$N" 40; GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/')
-ca "8a (chuẩn bị) chạy gói thử NEN" la NEN
-# Lượt 4: `simctl launch com.apple.Preferences` KHÔNG đẩy App xuống nền (khung hết giờ đúng 10,6 s trong cửa sổ "ở nền") → ghi kết quả lệnh + ảnh,
-# thêm `simctl openurl` (mở Safari) làm đường dự phòng.
-ghi "    · mở Cài đặt: $(xcrun simctl launch "$UDID" com.apple.Preferences 2>&1 | tr '\n' ' ')"; sleep 2
-xcrun simctl openurl "$UDID" "https://example.com/" > /dev/null 2>&1; sleep 2; anh d8_o_nen.png; sleep 11
+# Lượt 4–5: vào nền quá muộn (sau 10 s, do hộp hỏi quyền sót từ bước C che màn — nay C chạy cuối) → đưa xuống nền 3 s sau khi mở, bằng Safari.
+bao_sau() { grep '^BAO {"goi"' "$LOGT" | tail -n +"$(( $1 + 1 ))" | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/' | tr '\n' ' '; }
+N=$(dem '^BAO {"goi"'); mo; sleep 3
+xcrun simctl openurl "$UDID" "https://example.com/" > /dev/null 2>&1; sleep 2; anh d8_o_nen.png; sleep 13
 xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 5
-ca "8b quay lại sau 15 s ở nền: CHƯA bị kết tội ngay (không tải lại màn trong 5 s)" test "$(dem '^BAO {"goi"')" = "$((N + 1))"
-if cho_dong '^BAO {"goi"' "$((N + 1))" 20; then GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); else GOI=KHONG_BAO; fi
-ca "8c ~10 s ở trước mặt mà không goiSanSang → về THỬ 1" la THU1
+SAU=$(bao_sau "$N"); ghi "    · gói báo từ lúc mở tới 5 s sau khi quay lại: $SAU"
+ca "8a gói thử NEN đã chạy (đang thử)" test "${SAU#*NEN}" != "$SAU"
+ca "8b quay lại sau ~15 s ở nền: CHƯA bị kết tội ngay (chưa về THỬ 1 trong 5 s)" test "${SAU#*THU1}" = "$SAU"
+for _ in $(seq 1 25); do SAU=$(bao_sau "$N"); [ "${SAU#*THU1}" != "$SAU" ] && break; sleep 1; done
+GOI=$(echo "$SAU" | awk '{print $NF}')
+ca "8c ~10 s ở trước mặt (sau khi quay lại) mà không goiSanSang → về THỬ 1" la THU1
 
 # Gói LON: nơi đặt gói trả 50 MB cho index.html đã ký vài KB → khung ngắt tải ngay khi vượt `co` (không đọc hết vào bộ nhớ), không nhận gói
 phuc LON; mo_cho; sleep 12
@@ -257,5 +257,8 @@ ca "7 địa chỉ http: → không tải gì, vẫn gói gốc (B3 chỉ https)
 kill $HTTP_PID 2>/dev/null
 
 xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDGoi|TQDKhung' > "$KQ/log_tu_cap_nhat.txt" || true
+
+buoc "C2 trang thu cau noi" cau_noi_c
+ghi "  · ket_qua_cau_noi.json: $(grep -c '"id"' "$KQ/ket_qua_cau_noi.json" 2>/dev/null || echo 0) lời gọi có kết quả"
 ghi "- Tổng: $(( $(date +%s) - BAT )) s · $([ $HONG = 0 ] && echo 'ĐẠT' || echo 'HỎNG')"
 exit $HONG

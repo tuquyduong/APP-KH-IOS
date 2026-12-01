@@ -131,7 +131,8 @@ class ManChinh: CAPBridgeViewController {
     /// 10 giây (khi App ở trước mặt) mà gói đang thử chưa goiSanSang → sha vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
     func hetGio() {
         guard TQDKhung.dangThu else { return }
-        if daONen || UIApplication.shared.applicationState == .background { daONen = false; henGio(); return }
+        if UIApplication.shared.applicationState == .background { henGio(); return } // còn ở nền: giữ cờ, chờ tiếp
+        if daONen { daONen = false; henGio(); return } // đã quay lại: đếm đủ 10 giây ở trước mặt
         TQDKhung.dangThu = false
         let t = TQDGoi.khiHetGio(TQDGoi.docTT())
         TQDGoi.ghiTT(t)
