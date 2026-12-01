@@ -1,0 +1,31 @@
+IOS-2 — bằng chứng đỏ trên gốc
+Gốc: ba98ec6 (PHIEU: IOS-2 = main sau IOS-1), lấy bằng `git archive ba98ec6` vào thư mục nháp, chạy `node cong_cu/<bài>.js <nháp>/goc` với bài thử của HEAD
+(như cổng A11: chỉ chép tệp bài thử, các tệp mới khác không có ở gốc). 01.12.2026 ~14:10 UTC, sau máy Mac lượt 2 ĐẠT (6cc42ae).
+
+== cong_cu/thu_IOS2.js (bài MỚI) trên gốc: 6 đạt · 21 hỏng (thoát 1)
+✗ A1 TARGETED_DEVICE_FAMILY = 1 ở mọi cấu hình ("1,2" | "1,2")
+✗ A1 UISupportedInterfaceOrientations chỉ Portrait
+✗ A1 không còn UISupportedInterfaceOrientations~ipad
+✗ A1 UIRequiredDeviceCapabilities = arm64 (không armv7)
+✓ A1 các khoá khác của Info.plist giữ nguyên như IOS-1          ← ca phủ định; VS-doi-cau-vi-tri làm đỏ
+✗ A2 AppIcon trùng băm viec/IOS-2/bieu_tuong_1024.png
+✓ A2 AppIcon Contents.json trỏ đúng ảnh 1024                    ← giữ nguyên từ IOS-1 (phiếu: không đổi tên tệp); VS-icon-khac làm đỏ ca băm
+✗ A3 bộ kiểm có K-IPHONE / K-ICON / K-GOI / K-TRANG-THU và đạt (4 ca)
+✗ B0 Info.plist TQDGoiDiaChi / TQDGoiKhoa có và RỖNG (2 ca)
+✗ B1 bộ véc-tơ chung · phủ đủ 8 mã · dinh_dang_goi.md (3 ca)
+✗ B2 ký thư mục → kiểm OK · chép đủ tệp · thiếu biến khoá · --dung (4 ca)
+✓ B2 không in khoá riêng / thiếu cau_noi.json → thoát ≠ 0 / tên tệp lạ → thoát ≠ 0   ← ca phủ định (gốc không có ky_goi.js nên "thoát ≠ 0");
+                                                                                      VS-ky-goi-in-khoa-rieng, VS-ky-goi-doan-cau-noi làm đỏ
+✗ C1 trang thử gọi đúng 14 cặp · có dấu TRANG_THU_CAU_NOI (2 ca)
+✗ B3–D1 36 tệp Swift + script Mac trùng bản máy Mac ĐẠT (lượt 2 ĐẠT 1454 s · 6cc42ae) — băm gốc 8bd296c9…
+✓ B3–D1 mọi tệp theo dõi dưới ios/ nằm trong băm gộp
+Trên code đã vá (HEAD): 27 đạt · 0 hỏng.
+
+== cong_cu/thu_IOS1.js (bài CŨ, sửa hằng MAC theo bản Mac mới) trên gốc: 23 đạt · 1 hỏng (thoát 1)
+✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (IOS-2 lượt 2 ĐẠT 1454 s (gồm mọi bước IOS-1) · 6cc42ae)
+Trên code đã vá (HEAD): 24 đạt · 0 hỏng. (Đỏ trên gốc là hợp lệ: gốc là bản IOS-1, khác bản Mac IOS-2 vừa chạy.)
+
+Đột biến tay `node viec/IOS-2/dot_bien_tay.js`: đối chứng xanh · 25 bị bắt · 0 lọt.
+Swift (máy Mac lượt 2): `cong_cu/kiem_vec_swift/main.swift` 63 đạt · 0 hỏng (51 véc-tơ chung + 12 ca trạng thái); D1 14/14 ca.
+SỐ CA cong_cu/thu_IOS2.js: 27
+SỐ CA cong_cu/thu_IOS1.js: 24

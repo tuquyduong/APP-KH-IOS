@@ -73,3 +73,33 @@ trên Linux: 40 tệp, mọi tên hợp luật, không CSP). Lượt này lần 
 
 ## Máy Mac — lượt 2/6 — 01.12 ~13:10 UTC
 Lý do: sửa nguyên nhân D hỏng ở lượt 1 (mức ưu tiên tải nền) — đã đọc kỹ nhật ký nơi đặt gói + nhật ký App; không đổi gì khác trong khung.
+
+## Máy Mac lượt 2/6 — kết quả 01.12 ~14:00 UTC — ĐẠT (mã thoát 0, 1454 s) — `so_anh/luot2/`
+- IOS-1 giữ nguyên, đạt hết (D2): dựng, Trang chủ 390 (`luot2/trang_chu_390.png`), mất POS.
+- Véc-tơ Swift 63 đạt · 0 hỏng (cùng 51 véc-tơ Node + 12 ca trạng thái). C2: 16 lời gọi, kết quả giống lượt 1 (bảng Giai đoạn C).
+- Nhật ký khung `luot2/log_tu_cap_nhat.txt` (chỉ sha + mã, không dữ liệu khách — B7); nơi đặt gói `luot2/may_goi.txt` chỉ có GET.
+- Ảnh D có hộp hỏi quyền nhắc việc: SÓT LẠI từ bước C #16 (ảnh Trang chủ phần IOS-1 chụp trước bước C không có hộp) — kết quả D đọc từ báo về + nhật ký, không từ ảnh.
+
+## Giai đoạn D — 01.12 ~14:05 UTC (máy Mac lượt 2, `so_anh/luot2/tom_tat.md`)
+| Ca D1 | Kết quả |
+|---|---|
+| 1a mở lần đầu → gói gốc | ✓ |
+| 1b tải gói THỬ 1 nền | ✓ (nhật ký: hợp lệ → tải xong trong ~1 s) |
+| 1c mở lại → THỬ 1, `ma_goi_web` = sha THỬ 1 (B6) | ✓ (`luot2/d1_thu1.png` có dải "GÓI THỬ THU1") |
+| 1d sau 15 giây vẫn THỬ 1 | ✓ (`luot2/d1_sau_15s.png`) |
+| 2a THỬ 2 (không gọi goiSanSang) chạy ở chế độ thử | ✓ (`luot2/d2_thu2.png`) |
+| 2b ~10 giây → tự về THỬ 1 | ✓ (nhật ký: mở 13:44:31.9 → hết giờ 13:44:42.6 = 10,7 s) (`luot2/d2_ve_thu1.png`) |
+| 2c, 2d mở lại → THỬ 1, KHÔNG tải lại THỬ 2 | ✓ |
+| 3 sai chữ ký · thiếu tệp · sai băm · `cau_noi: 2` → không nhận, vẫn THỬ 1 | ✓ ×4 (nhật ký: CHU_KY · tệp hỏng · tệp hỏng · CAU_NOI) |
+| 4a, 4b `dung: true` → mở lại 2 lần về gốc | ✓ ×2 (`luot2/d4_goc.png`) |
+| 5a, 5b bản App mới (đổi CFBundleVersion) → gói gốc thắng gói đã tải (B4) | ✓ ×2 |
+- D2: toàn bộ bước IOS-1 giữ nguyên, đạt. D3: 2/6 lượt `[mac]` (684944c HỎNG — mức ưu tiên tải; 6cc42ae ĐẠT).
+
+## Giai đoạn E — 01.12 ~14:15 UTC
+- `npm test` 22 đạt · 0 hỏng (thu_IOS1 24/0 · thu_IOS2 27/0 · thu_KHUNG 3/0) — hằng MAC hai bài chốt theo 6cc42ae.
+- Đột biến tay `viec/IOS-2/dot_bien_tay.js`: đối chứng xanh · 25 bị bắt · 0 lọt. Tên: VS-bo-kiem-chu-ky, VS-nhan-http, VS-bo-kiem-bam, VS-nhan-cau-noi-2,
+  VS-bo-hen-10-giay, VS-thu-lai-goi-hong, VS-dung-khong-ve-goc, VS-duong-dan-cham-cham-swift, VS-mo-cua-webview, VS-node-bo-chu-ky, VS-node-duong-dan-cham-cham,
+  VS-node-nhan-cau-noi-2, VS-node-bo-kiem-co, VS-ky-goi-doan-cau-noi, VS-ky-goi-in-khoa-rieng, VS-dia-chi-khac-rong, VS-khoa-khac-rong, VS-family-1-2, VS-xoay-ngang,
+  VS-armv7, VS-ipad-tro-lai, VS-doi-cau-vi-tri, VS-icon-khac, VS-trang-thu-lot-www, VS-trang-thu-ham-la.
+  Đột biến Swift bị bắt bằng cổng băm "bản Mac ĐẠT" (mã native chứng minh bằng chạy thật trên Mac, rồi khoá bằng băm — cách IOS-1); đột biến Node bị bắt bằng véc-tơ.
+- Bằng chứng đỏ: `bang_chung_do.txt` (thu_IOS2 6/21 trên gốc; thu_IOS1 23/1).

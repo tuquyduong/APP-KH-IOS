@@ -7,19 +7,19 @@
    "phien_ban_app": "1.0.0",
    "ma_goi_web": "ab973852aee0d93be492e25ae0b41ed9acc526bd"
   },
-  "ms": 29
+  "ms": 22
  },
  {
   "id": 2,
   "ten": "TQDKhung.goiSanSang",
   "kq": {},
-  "ms": 2
+  "ms": 7
  },
  {
   "id": 3,
   "ten": "TQDKhung.goiSanSang",
   "kq": {},
-  "ms": 1
+  "ms": 3
  },
  {
   "id": 4,
@@ -27,7 +27,7 @@
   "kq": {
    "display": "prompt"
   },
-  "ms": 55
+  "ms": 74
  },
  {
   "id": 5,
@@ -35,7 +35,7 @@
   "kq": {
    "notifications": []
   },
-  "ms": 34
+  "ms": 43
  },
  {
   "id": 6,
@@ -44,61 +44,61 @@
    "message": "TREO_20S",
    "code": null
   },
-  "ms": 20018
+  "ms": 20012
  },
  {
   "id": 7,
   "ten": "LocalNotifications.cancel",
   "kq": null,
-  "ms": 80
+  "ms": 180
  },
  {
   "id": 8,
   "ten": "Geolocation.checkPermissions",
   "kq": {
-   "location": "prompt",
-   "coarseLocation": "prompt"
+   "coarseLocation": "prompt",
+   "location": "prompt"
   },
-  "ms": 24
+  "ms": 46
  },
  {
   "id": 9,
   "ten": "Geolocation.checkPermissions",
   "kq": {
-   "location": "granted",
-   "coarseLocation": "granted"
+   "coarseLocation": "granted",
+   "location": "granted"
   },
-  "ms": 11
+  "ms": 16
  },
  {
   "id": 10,
   "ten": "Geolocation.requestPermissions",
   "kq": {
-   "location": "granted",
-   "coarseLocation": "granted"
+   "coarseLocation": "granted",
+   "location": "granted"
   },
-  "ms": 6
+  "ms": 3
  },
  {
   "id": 11,
   "ten": "Geolocation.getCurrentPosition",
   "kq": {
+   "timestamp": 1796132409157.113,
    "coords": {
-    "altitude": 0,
-    "headingAccuracy": null,
-    "longitude": 105.8542,
     "speed": -1,
+    "headingAccuracy": null,
     "altitudeAccuracy": -1,
     "accuracy": 5,
     "magneticHeading": null,
-    "course": null,
-    "latitude": 21.0285,
+    "altitude": 0,
+    "longitude": 105.8542,
     "trueHeading": null,
-    "heading": null
-   },
-   "timestamp": 1796129260692.1138
+    "heading": null,
+    "latitude": 21.0285,
+    "course": null
+   }
   },
-  "ms": 44
+  "ms": 90
  },
  {
   "id": 12,
@@ -106,7 +106,7 @@
   "kq": {
    "completed": true
   },
-  "ms": 991
+  "ms": 428
  },
  {
   "id": 13,
@@ -114,7 +114,7 @@
   "kq": {
    "completed": false
   },
-  "ms": 33
+  "ms": 42
  },
  {
   "id": 14,
@@ -123,7 +123,7 @@
    "location": "denied",
    "coarseLocation": "denied"
   },
-  "ms": 163
+  "ms": 216
  },
  {
   "id": 15,
@@ -132,7 +132,7 @@
    "message": "Location permission request was denied.",
    "code": "OS-PLUG-GLOC-0003"
   },
-  "ms": 26
+  "ms": 153
  },
  {
   "id": 16,
@@ -141,7 +141,7 @@
    "message": "TREO_20S",
    "code": null
   },
-  "ms": 20004
+  "ms": 20013
  },
  {
   "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
