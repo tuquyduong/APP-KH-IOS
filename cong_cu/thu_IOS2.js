@@ -94,7 +94,7 @@ ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256; cách IOS-1 — KHUON đề xuất K10:
 // mã native kiểm bằng chạy thật + băm bản đã chạy). Sửa bất kỳ tệp nào → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật MAC.
-const MAC = { luot: 'lượt 3 ĐẠT 1413 s', sha: '00166a1', bam: '542109c49274b7462b4ce8ccbcad34e8e4cd52b0f8983326bb39ea64e08ac59c' }; // luot = null: CHƯA có lượt Mac ĐẠT → ĐỎ
+const MAC = { luot: 'lượt 6 ĐẠT 1486 s', sha: '1196b27', bam: '46b7fd3b6926c91bd48e4cfb7c803cc73979c8fe902bdc57597dc76b89518892' }; // luot = null: CHƯA có lượt Mac ĐẠT → ĐỎ
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js',
   'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'ios/.gitignore', 'ios/debug.xcconfig',
