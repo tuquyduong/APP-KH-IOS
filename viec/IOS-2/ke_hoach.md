@@ -81,3 +81,14 @@ Swift ~200 · ky_goi.js ~80 · mac_dung.sh +~120 (3 kịch bản C/D dài hơn �
 - Hẹn 10 giây: tính khi App ở trước mặt — App đã vào nền trong lúc thử thì đếm lại 10 giây khi quay lại (thay câu "App vào nền giữa chừng vẫn đếm").
 - Cửa đổi gói: khoá ở `TQDRouter` (router của WebViewAssetHandler) thay cho đè plugin theo tên.
 - Tải: một hàm `layCoChan` (chặn cỡ trong lúc tải + hạn tổng) cho goi.json và mọi tệp.
+
+## Cập nhật sau soát vòng 3 (02.12)
+- **SAI ở dòng "B4 tắt App trước 10 giây" (bảng trên):** lý do "khách tắt sớm thì chỉ lỡ một gói (bản ký sau có sha mới)" sai với code — `sha` là sha commit main APP-KH
+  (`ci/ky_goi.js:53` đọc `goi_web.txt`), KÝ LẠI KHÔNG đổi sha. Gói tốt vào `hong` oan (`TQDGoi.swift:60`) thì máy đó không bao giờ tải lại, cả khi chủ quán ký lại
+  để quay về (B5) — tới khi APP-KH có commit mới. → **Câu hỏi 3** (gộp với Câu hỏi 1: cần dữ liệu đã ký để gỡ / xếp thứ tự).
+- **SAI ở dòng "B3 tải" + "Tải: một hàm layCoChan (… hạn tổng)":** hạn tổng chỉ kiểm mỗi 64 KB (`TQDGoi.swift:109`) → máy phục vụ nhỏ giọt giữ lượt tải lâu hơn hạn.
+  Cách sửa (1 dòng Swift: kiểm `Date() > han` mọi vòng) cần lượt `[mac]` → Câu hỏi 3.
+- Dòng "B3–B6 Swift … chặn plugin WebView" và đoạn "Cửa phụ phát hiện … đăng ký đè một plugin rỗng jsName WebView" (mục đọc code ở đầu tệp): CÁCH CŨ đã bỏ
+  từ vòng sửa 2 — nay là `TQDRouter` (mục "Cập nhật sau soát vòng 2").
+- Cổng "bản Mac ĐẠT" (thu_IOS1 + thu_IOS2): viết thẳng trong từng bài (không tách module chung) vì cổng A11 chỉ chép TỆP BÀI THỬ sang bản gốc — `require` tệp mới
+  sẽ làm bài sập trên gốc, không in dòng tổng.

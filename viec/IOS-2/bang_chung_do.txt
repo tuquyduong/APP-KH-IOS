@@ -29,3 +29,13 @@ Trên code đã vá (HEAD): 24 đạt · 0 hỏng. (Đỏ trên gốc là hợp 
 Swift (máy Mac lượt 3): `cong_cu/kiem_vec_swift/main.swift` 64 đạt · 0 hỏng (51 véc-tơ chung + 13 ca trạng thái); D 19/19 ca.
 SỐ CA cong_cu/thu_IOS2.js: 27
 SỐ CA cong_cu/thu_IOS1.js: 24
+
+== Chạy lại 02.12.2026 ~01:10 UTC sau Mac lượt 6 ĐẠT (1196b27) + vòng sửa 3 (cổng Mac thu_IOS1 / thu_IOS2 bắt buộc sha có trong kho)
+Gốc ba98ec6 (`git archive` vào nháp): thu_IOS2 6 đạt · 21 hỏng (y hệt trên, chữ hằng MAC = lượt 6 · 1196b27) · thu_IOS1 23 đạt · 1 hỏng (✗ B4/C1 … lượt 6 · 1196b27).
+Ca giả mạo (bản chép kho có .git, MAC.sha = 'deadbee' không có trong kho, băm thật dán sẵn, tự viết so_anh/gia/tom_tat.md "(deadbee," + "· ĐẠT"):
+  thu_IOS2 bản ad82cd4 (trước vòng sửa 3): ✓ B3–D1 … · deadbee → 27 đạt · 0 hỏng (LỌT)
+  thu_IOS2 bản 9c264d5: ✗ B3–D1 … — sha deadbee không có trong kho → 26 đạt · 1 hỏng
+  thu_IOS1 bản 9c264d5: ✗ B4/C1 … — sha deadbee không có trong kho → 23 đạt · 1 hỏng
+Trên code đã vá (HEAD): thu_IOS2 27 đạt · 0 hỏng · thu_IOS1 24 đạt · 0 hỏng. Đột biến tay: xem trang_thai.md.
+SỐ CA cong_cu/thu_IOS2.js: 27
+SỐ CA cong_cu/thu_IOS1.js: 24

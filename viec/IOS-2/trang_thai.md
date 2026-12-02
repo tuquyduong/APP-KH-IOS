@@ -290,3 +290,84 @@ ca487b9 IOS-2: Cau hoi 2 (ket qua Mac luot 6 khong ve), bai hoc + bao cao tam �
   chỉ kết tội 00:35:27.6 sau khi quay lại. Bản Swift cuối (sửa hẹn giờ khi ở nền) đã có lượt chạy thật.
 - `git diff --stat 1196b27 ad82cd4` ngoài `viec/IOS-2/` chỉ có 2 hằng MAC → hằng MAC thu_IOS1 / thu_IOS2 chốt theo 1196b27 (thu_IOS2 tự đối chiếu `git show 1196b27` + tom_tat ĐẠT).
 - `npm test` 22/0 · `npm test -- --day-du` 22/0 (thu_IOS1 27 ca, thu_IOS2 27 ca) · đột biến tay 31 bị bắt · 0 lọt. D3: 6/6 lượt `[mac]` (lượt 6 ĐẠT).
+
+## /ra-soat vòng 3 — HEAD 2b457f3 — KHÔNG ĐẠT (agent soát độc lập mới; chép nguyên)
+Soát vòng 3 nhánh viec/IOS-2, HEAD 2b457f3, so với ba98ec6^. Đã chạy: `npm test` cho 22 đạt · 0 hỏng; `node viec/IOS-2/dot_bien_tay.js` cho đối chứng xanh · 31 bị bắt · 0 lọt. Chưa chạy `--day-du`. `git diff --stat 1196b27 HEAD`: ngoài `viec/IOS-2/` chỉ đổi 2 hằng MAC (thu_IOS1.js, thu_IOS2.js).
+
+**Lỗi vòng 2 đã sửa chưa**
+- L1 đã kín: TQDKhung.swift:83-93 kèm :113. Mọi đường đổi gói đều qua WebViewAssetHandler.swift:16-17. Mac lượt 6 có ca D6b và nhật ký log_tu_cap_nhat.txt:62-63, :66-67.
+- L2 đã sửa: TQDGoi.swift:58, ca Swift main.swift:26-29, Mac D5c.
+- L3 mới sửa một phần (xem lỗi 3 bên dưới).
+- L4 mới sửa ở thu_IOS2 và còn lỗ. thu_IOS1 chưa sửa (lỗi 1, 2).
+- L5 mới sửa một phần: các tiêu đề "Giai đoạn" vẫn ghi giờ ước lượng sai thứ tự (trang_thai.md:16, 46, 83), chỉ có thêm lời ghi chú ở :198.
+- L6 đã sửa: ke_hoach.md:79-83.
+
+LỖI TÌM ĐƯỢC:
+1. cong_cu/thu_IOS2.js:113-117 — cổng "bản Mac ĐẠT" vẫn xanh được bằng marker suông. Nếu `MAC.sha` là một sha không có trong kho thì `coGit` = false (dòng 114), `bamSha` = null, và điều kiện `bamSha === null ||` cho qua. Khi đó chỉ cần dán băm hiện tại và tự viết một `so_anh/x/tom_tat.md` chứa "(<sha giả>," và "· ĐẠT" là xanh. Trong kho thật (có .git) phải bắt buộc `coGit`. Ngoài ra không có gì đối chiếu tom_tat.md với nhánh ket-qua-mac. — K3
+2. cong_cu/thu_IOS1.js:77 — đường song song của L4 chưa xử lý. Cổng Mac của thu_IOS1 vẫn chỉ là `bamGop === MAC.bam`: không đối chiếu tom_tat, không `git show`. Dán băm là xanh. — K4
+3. ci/mac_dung.sh:160 (`printf 'x' >> g_BAM/index.html`, chú thích "sai băm (và cỡ)") — ca D3 BAM đổi cả cỡ tệp. Vì vậy khung từ chối ở `toiDa: f.co` / `d.count == f.co` (TQDGoi.swift:109, :133) trước khi so băm. Đột biến VS-bo-kiem-bam (dot_bien_tay.js:21) không có ca hành vi nào bắt, cả trên Mac lẫn bộ véc-tơ (véc-tơ chỉ phủ goi.json). Nó chỉ bị băm gộp bắt. Phần "kiểm băm từng tệp" của B3 chưa có bằng chứng chạy thật. Cần một ca sai băm mà ĐÚNG cỡ. Ngoài ra VS-co-khong-dat-lai vẫn chỉ băm bắt (đã ghi CHƯA KIỂM). — K3
+4. trang_thai.md:289 — đọc sai nhật ký. log_tu_cap_nhat.txt:21 là dòng của bộ nghe "vào nền" (TQDKhung.swift:120), không phải hẹn giờ chạy lúc App ở nền. Dòng này ở 00:33:59.97, tức 10,5 giây sau khi mở (dòng 20: 49.42), không phải "3 giây sau khi mở" như kịch bản định (mac_dung.sh:210-211). Nghĩa là App vào nền đúng ngay sát lúc hết 10 giây, nên D8b xanh là nhờ thứ tự trong khoảng dưới 1 giây, chưa chứng minh được kịch bản. Nhật ký cũng không có dòng "quay lại", nên câu "chỉ kết tội sau khi quay lại" chỉ suy ra được, không đọc được từ log. Kết tội lúc 00:35:27.6 (dòng 22), khoảng 88 giây sau, cũng không khớp thời gian của kịch bản (khoảng 15 + 5 + ≤25 giây). — K1
+5. ke_hoach.md:32 — lý do chấp nhận rủi ro "khách tắt sớm thì chỉ lỡ một gói (bản ký sau có sha mới)" sai với code. `sha` là sha commit main APP-KH (ky_goi.js:53, lấy từ goi_web.txt), không đổi khi ký lại. Một gói tốt bị vào danh sách `hong` oan trên một máy (tắt App trong lúc thử: TQDGoi.swift:60; hoặc mất mạng nên chưa kịp goiSanSang) sẽ không bao giờ tải lại được trên máy đó, cho tới khi APP-KH có commit mới. B5 "quay về gói cũ bằng goi.json trỏ sha cũ" cũng hỏng với máy đó. — K1 + K5
+6. TQDGoi.swift:109 — "hạn TỔNG" (trang_thai.md:200) chỉ được kiểm khi `du.count % 65536 == 0`. Máy phục vụ nhỏ giọt (mỗi byte cách < 60 giây) có thể giữ lượt tải gần như vô hạn trước lần kiểm đầu, nên câu "hạn tổng 15 s / 60 s" là không đúng. Gọn hơn: kiểm `Date() > han` ở mọi vòng. — K1 + K4
+7. Nghiệm thu E3 thiếu: sau vòng sửa 2 (Swift đổi ở 4d601b4…1196b27) không có cổng `tinh` / `chay` và không có "HEAD ĐÃ KIỂM" mới. Dòng cuối cùng là c381ec7 (trang_thai.md:170), trước vòng sửa 2. Báo cáo 7 mục vẫn là "TẠM" (trang_thai.md:261, mục 5 vẫn ghi "1196b27 chưa có lượt Mac về"). bang_chung_do.txt:3, :20, :25, :29 vẫn ghi lượt 3 / 00166a1, chưa cập nhật sau vòng sửa 2. — K1, quy trình
+
+NGHI NGỜ:
+- TQDKhung.swift:134-135: trạng thái `.inactive` (kéo Trung tâm điều khiển, cuộc gọi đến, hộp hệ thống) được tính là "ở trước mặt". Gói chậm goiSanSang trong lúc đó sẽ bị kết tội.
+- Sau `daONen`, thời gian chờ thực tế là 10–20 giây chứ không phải "đủ 10 giây". Chưa có ca nào ra quyết định.
+- TQDRouter chặn router, nhưng CapacitorBridge.swift:181 vẫn đổi `config.appLocation` theo đường dẫn JS gửi. Sau một lần bị chặn, `getServerBasePath()` / `localURL(res:)` (CapacitorBridge.swift:749) trả thư mục sai. Không đổi nội dung đang phục vụ, nhưng trạng thái lệch.
+- Chỗ Swift khác Node: byte UTF-8 hỏng trong trường thừa thì Node vẫn parse được (ky_goi.js:25 toString), Swift ra DINH_DANG; tương tự với BOM. Không có véc-tơ cho hai trường hợp này. Không ảnh hưởng an toàn (chữ ký vẫn phủ mọi trường dùng tới).
+- Ca D8 lấy trang https://example.com từ Internet trên máy Mac (mac_dung.sh:211). Không phải POS, nhưng là một lệnh mạng ra ngoài.
+- Chưa có số phiên bản đã ký, nên "gốc mới thắng" chỉ đúng ở lần mở đầu (Câu hỏi 1 còn mở, không chặn).
+
+NGHIỆM THU: 17/21 mục có bằng chứng · mục thiếu hoặc chỉ có một phần:
+- B3: phần kiểm băm từng tệp không có ca hành vi (lỗi 3).
+- E1: bang_chung_do.txt cũ, trước vòng sửa 2.
+- E3: không có cổng tĩnh/chạy, không HEAD ĐÃ KIỂM sau vòng sửa 2, báo cáo 7 mục còn TẠM.
+- B7: chỉ có đọc code (TQDGoi.swift:104-105, 115) cùng may_goi.txt của lượt 3; lượt 6 không có may_goi.txt trong kho.
+(Các mục còn lại có bằng chứng: A1 thu_IOS2.js:22-31 · A2 :35-36 · A3 npm test K-IPHONE/K-ICON/K-GOI/K-TRANG-THU · B0 :45 + K-GOI · B1 51 véc-tơ Node, Mac 64/0 ·
+B2 :71-83 · B4 Mac D2a–2e, D5a–5c · B5 Mac D4a–b, D6b · B6 Mac D1c · C1 :92-93 · C2 ket_qua_cau_noi.json · D1, D2 luot6/tom_tat.md · D3 6/6 lượt · E2 31/0 ·
+E4 các mục Giai đoạn A–E (giờ sai thứ tự) · E5 không thấy việc IOS-3.) Đường tiền: không đụng. P1: gói dựng khớp, hằng MAC = 1196b27.
+
+ĐƠN GIẢN: TQDKhung.swift:119-121, 132-135 — thay cờ `daONen` + bộ nghe + hẹn lại mỗi 10 s bằng đếm 10 s từ lần `didBecomeActive` gần nhất (bỏ chỗ đua lúc vào nền) ·
+TQDGoi.swift:63 `!t.hong.contains(s)` trùng kiểm ở tai() :124 (giữ được nếu ghi rõ là lớp phòng thủ thứ hai) · ke_hoach.md:14-17 vẫn tả cách "plugin rỗng đè WebView" đã bỏ.
+
+CHƯA SOÁT ĐƯỢC: Không Swift / Mac ở đây (không chạy lại D8) · chưa chạy `--day-du` và `tu_chay/cong.js` · không xem GitHub Actions / không đối chiếu tom_tat lượt 6
+với bản gốc trên ket-qua-mac · iPhone thật / TestFlight.
+
+BÀI HỌC: KHOÁ — cổng "bản Mac ĐẠT": sha phải có trong kho + `git show` khớp, áp một hàm cho mọi thu_* có hằng MAC · KHOÁ — mỗi ca "sai X" trên Mac chỉ đổi đúng X;
+mỗi đột biến Swift ghi tên ca Mac bắt nó hoặc CHƯA KIỂM · NGUYÊN TẮC — ca có yếu tố thời gian chỉ là bằng chứng khi nhật ký ghi đủ mốc chuyển cảnh và cách xa ngưỡng ·
+NGUYÊN TẮC — khoá "danh sách hỏng" theo sha nguồn thì sha phải đổi được khi phát lại, không thì cần cách gỡ bằng dữ liệu đã ký · NGUYÊN TẮC — sau mỗi vòng sửa chạy lại
+cổng, ghi HEAD ĐÃ KIỂM, làm lại bằng chứng đỏ trước khi /ra-soat.
+
+## Vòng sửa 3/3 (vòng cuối được phép) — 02.12 ~01:10 UTC
+| Lỗi vòng 3 | Việc | Bằng chứng |
+|---|---|---|
+| 1 cổng Mac thu_IOS2 lọt sha giả | SỬA (9c264d5): kho thật (.git) → sha PHẢI có trong kho + băm `git show` = MAC.bam | bang_chung_do.txt: bản ad82cd4 LỌT ca `deadbee` (27/0), bản 9c264d5 ĐỎ |
+| 2 cổng Mac thu_IOS1 chỉ so băm | SỬA (9c264d5): cùng luật — tom_tat ĐẠT của sha + sha có trong kho + `git show` khớp (viết thẳng trong bài, lý do ở ke_hoach) | ca `deadbee` ĐỎ; gốc ba98ec6 vẫn 23/1 |
+| 3 D3 BAM đổi cả cỡ → VS-bo-kiem-bam chỉ băm bắt | **CHƯA SỬA — cần lượt `[mac]`** (sửa `ci/mac_dung.sh:160` đổi 1 byte giữ nguyên cỡ) | CHƯA KIỂM: "kiểm băm từng tệp" của B3 chưa có ca chạy thật |
+| 4 đọc sai nhật ký D8 | SỬA chữ (mục dưới) | — |
+| 5 gói tốt vào `hong` oan là vĩnh viễn | **Câu hỏi 3** (nghiệp vụ + đổi định dạng + Swift) | ke_hoach.md mục "Cập nhật sau soát vòng 3" |
+| 6 hạn tổng chỉ kiểm mỗi 64 KB | **CHƯA SỬA — cần lượt `[mac]`** (1 dòng Swift) | — |
+| 7 E3 thiếu cổng / HEAD ĐÃ KIỂM / bang_chung_do cũ | SỬA: bang_chung_do.txt chạy lại trên gốc (02.12) + ca giả mạo; cổng chạy + HEAD ĐÃ KIỂM ở cuối tệp | dưới |
+| L5 tiêu đề Giai đoạn giờ sai thứ tự | Giữ tiêu đề (lịch sử); mốc ĐÚNG là bảng "Vòng sửa 2/3" dòng L5 — tin bảng đó | — |
+| Đơn giản: ke_hoach:14-17 cách cũ | SỬA: ke_hoach mục "Cập nhật sau soát vòng 3" đánh dấu cách cũ đã bỏ | — |
+Không đổi tệp nào máy Mac đã chạy (băm gộp vẫn = 1196b27): sửa Swift / mac_dung.sh mà không có lượt Mac thì cổng "bản Mac ĐẠT" ĐỎ đúng thiết kế.
+
+**Đính chính "Câu hỏi 2 — ĐÃ GỠ" (lỗi 4):** `luot6/log_tu_cap_nhat.txt:21` là dòng của bộ nghe VÀO NỀN (TQDKhung.swift:120), không phải hẹn giờ chạy lúc ở nền.
+App vào nền lúc 00:33:59.97 = 10,5 s sau khi mở gói thử (dòng 20, 00:33:49.42), không phải ~3 s như kịch bản định → App vào nền SÁT ngưỡng 10 s; nhật ký không có dòng
+"quay lại"; kết tội lúc 00:35:27.6 (~88 s sau). D8b xanh nhưng **chưa chứng minh chắc** ca "vào nền giữa lúc thử" — ghi CHƯA KIỂM chắc chắn; cần ca D8 có mốc cách xa ngưỡng
++ nhật ký "quay lại" (lượt `[mac]`).
+
+## Câu hỏi (CHẶN VIỆC) — 02.12 ~01:15 UTC
+3. **Đã hết 6/6 lượt máy Mac và hết 3/3 vòng sửa; còn 3 lỗi chỉ sửa được bằng đổi Swift / kịch bản Mac.** Không có lượt Mac thì không được đổi (cổng "bản Mac ĐẠT" sẽ đỏ).
+   - (i) Hạn tải tổng chỉ kiểm mỗi 64 KB — máy phục vụ chậm cố ý giữ App tải lâu hơn hạn (lỗi 6, 1 dòng Swift).
+   - (ii) Ca thử "sai băm" đổi luôn cỡ tệp → phần "kiểm băm từng tệp" chưa có ca chạy thật (lỗi 3, 1 dòng kịch bản).
+   - (iii) Ca "App vào nền giữa lúc thử" chạy sát ngưỡng 10 giây → chưa chứng minh chắc (lỗi 4, kịch bản + 1 dòng nhật ký Swift "quay lại").
+   - (iv) **Nghiệp vụ — lỗi 5:** khách tắt App (hoặc mất mạng) trong 10 giây đầu thử gói mới → gói đó bị coi là HỎNG VĨNH VIỄN trên máy khách, kể cả khi gói tốt; chủ quán ký
+     lại cũng không gỡ được (sha là commit App web, ký lại không đổi). Máy đó kẹt ở gói cũ tới khi App web có bản mới; lệnh "quay về gói cũ" cũng không tới máy đó.
+     Phương án: **(a — đề xuất)** thêm vào `goi.json` một SỐ ĐÃ KÝ tăng dần mỗi lần ký (định dạng 1 → 2): danh sách hỏng ghi theo (sha, số) → ký lại (số mới) thì máy được
+     thử lại; khung chỉ nhận số lớn hơn số của gói gốc → giải luôn Câu hỏi 1 ("gốc mới thắng"). ~20 dòng Swift + Node + véc-tơ. (b) đếm số lần thử: chỉ coi hỏng khi tắt
+     giữa chừng 2 lần liền (gói làm sập App sẽ làm khách sập 2 lần). (c) giữ nguyên, ghi rủi ro cho IOS-3.
+   Xin chủ quán / chat: **cho thêm 1 lượt `[mac]` (lượt 7) + 1 vòng sửa** để làm (i)–(iii) và phương án đã chọn cho (iv) trong IOS-2 — hoặc chuyển cả bốn sang phiếu sau
+   (IOS-2 dừng ở đây với các mục trên ghi CHƯA KIỂM). Máy đề xuất: (i)–(iii) làm trong IOS-2 (nhỏ, cùng một lượt Mac); (iv) theo phương án (a), làm cùng IOS-2 nếu chủ quán
+   chọn (a), vì nó đổi định dạng gói đã ký trước khi App lên Store.
