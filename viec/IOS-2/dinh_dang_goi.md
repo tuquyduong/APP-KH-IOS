@@ -10,7 +10,11 @@ Người ký: `ci/ky_goi.js` (Node). Người kiểm: `ios/App/App/TQDGoi.swift`
   "chu_ky": "<base64 chuẩn, 88 ký tự, của 64 byte chữ ký Ed25519>" }
 ```
 - Tệp gói nằm CÙNG thư mục với `goi.json`: tệp `assets/a.js` tải ở `<thư mục của goi.json>/assets/a.js`.
-- `so` = SỐ ĐÃ KÝ, nguyên 1 … 2^53 − 1, người ký đưa vào (`--so`) và phải TĂNG mỗi lần ký (vd giờ Unix lúc ký). Ký lại cùng gói với số mới = gói mới với khung.
+- `so` = SỐ ĐÃ KÝ, nguyên 1 … 2^53 − 1, người ký đưa vào (`--so`). Ký lại cùng gói với số mới = gói mới với khung.
+- **RÀNG BUỘC (bắt buộc, không phải ví dụ):** `so` PHẢI lớn hơn giờ Unix (giây) lúc dựng MỌI bản App đang lưu hành, và phải TĂNG mỗi lần ký. Lý do: số gói gốc của
+  mỗi bản App = giờ Unix lúc dựng (`ci/lay_goi_web.sh:25` `date +%s > goi_so.txt`), khung bỏ (`CU`, không báo gì) mọi `goi.json` có `so` ≤ max(số gói đang chạy, số gói gốc)
+  (`TQDGoi.xet`, `ios/App/App/TQDGoi.swift:57`). **KHÔNG dùng bộ đếm 1, 2, 3…** — mọi gói sẽ bị bỏ lặng lẽ. Cách đơn giản: `--so $(date +%s)` lúc ký, ký SAU khi dựng
+  bản App mới nhất đang lưu hành.
 - `sha` lấy từ `goi_web.txt` của gói (ci/lay_goi_web.sh ghi); `cau_noi` lấy từ `cau_noi.json` của gói (hợp đồng cầu nối §1 — thiếu thì KHÔNG ký).
 - Trường lạ được bỏ qua (không ký, không dùng).
 
@@ -52,7 +56,11 @@ chữ có dấu). Dài ≤ 512. Không hai tệp trùng tên khi bỏ hoa thư�
 - `dung: true` (số mới) → ghi "về gốc": lần mở App sau chạy gói gốc, xoá mọi gói đã tải.
 - Bỏ qua (không tải) nếu `sha` = sha gói đang chạy, mã gói = gói đang chờ dùng, hoặc mã gói trong danh sách hỏng (ký lại số mới thì được thử lại).
 - Tải từng tệp vào `Library/NoCloud/tqd_tam_<ngẫu nhiên>` (NoCloud không sao lưu iCloud), mỗi tệp: HTTP 200, đúng `co`, đúng băm → đổi tên một lần thành
-  `Library/NoCloud/ionic_built_snapshots/<sha>` (chỗ Capacitor đọc `serverBasePath`) → "chờ dùng". Bước nào hỏng: xoá thư mục tạm, giữ nguyên, lần mở sau mới thử lại.
+  `Library/NoCloud/ionic_built_snapshots/<sha>-<so>` (= mã gói; chỗ Capacitor đọc `serverBasePath`) → "chờ dùng". Bước nào hỏng: xoá thư mục tạm, giữ nguyên, lần mở sau mới thử lại.
+- Hạn tải (`TQDGoi.layCoChan`, `ios/App/App/TQDGoi.swift:118-128`): `goi.json` hạn 15 s, mỗi tệp gói hạn 60 s (`gio`). GIỚI HẠN THẬT của bản IOS-2 (soát vòng 4 lỗi 4):
+  hạn chỉ được kiểm khi có byte thân tới; giai đoạn chờ ĐẦU trả lời (`phien.bytes(for:)`) chỉ có thời gian chờ giữa hai lần nhận (`timeoutInterval` = `gio`), không có hạn tổng
+  → máy chủ nhả đầu trả lời nhỏ giọt không bị chặn; byte thân cuối tới sát hạn rồi máy chủ im → chờ thêm tới `gio` nữa (~2×`gio`). Ca Mac D11 chỉ thử nhả chậm THÂN.
+  Sửa hẳn (`timeoutIntervalForResource` + ca nhả chậm đầu trả lời) chuyển IOS-3. Chú thích trong Swift (:116 "hạn TỔNG") nói quá — chưa sửa vì đổi băm bản Mac.
 - Lần mở sau: chạy gói "chờ dùng" ở chế độ THỬ — 10 giây LIÊN TỤC ở trước mặt (vào nền → dừng đếm, quay lại → đếm lại từ đầu) không `goiSanSang()` → về gói tốt trước (hoặc gốc), mã gói vào danh sách hỏng.
 
 ## Quay về gói cũ / dừng

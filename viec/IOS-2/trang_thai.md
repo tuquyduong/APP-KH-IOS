@@ -492,7 +492,7 @@ Ghi chú: kết quả lượt 9 lần 1 đã ghi ở mục "Máy Mac lượt 9 (
 ## Câu hỏi 6 — chủ quán trả lời 02.12: nhận 0c57683 bằng GỘP 2 lần chạy
 Lần chạy lại (lần 2, 08:19 UTC) chỉ hỏng D8a (vào nền 5,6 s > ngưỡng dàn cảnh 5 s); lần 1 chỉ hỏng `chup trang_chu_390`. Đã làm:
 (1) push b8989fd · (2) `so_anh/luot9b/tom_tat.md` = nguyên tom_tat lần 2 (bản Mac `ci/doc_ket_qua_mac.sh`, không sửa) · (3) `so_anh/luot9/tom_tat_gop.md` — gộp đọc từng dòng ✓/✗
-của 2 tệp: 46 ca, 0 ca chưa lần nào đạt → dòng cuối "· ĐẠT" · (4) không sửa bộ kiểm / Swift / ci/ (`git diff --stat 0c57683 HEAD` chỉ có tệp dưới viec/IOS-2/) ·
+của 2 tệp: 46 ca, 0 ca chưa lần nào đạt → dòng cuối "· ĐẠT" · (4) không sửa bộ kiểm / Swift / ci/ (`git diff --stat 0c57683 HEAD` = tệp dưới viec/IOS-2/ + 2 dòng hằng MAC của ý (5): cong_cu/thu_IOS1.js:66, cong_cu/thu_IOS2.js:102 — đính chính soát vòng 4 lỗi 6) ·
 (5) chốt hằng MAC thu_IOS1/thu_IOS2 theo 0c57683 (băm = "băm hiện tại" cổng in, khớp vì code không đổi từ 0c57683).
 
 ## Câu hỏi 7 (CHẶN VIỆC) — 02.12
@@ -610,3 +610,32 @@ Lệnh ra ngoài kho (chỉ ĐỌC): `bash ci/lay_goi_web.sh` qua `npm test -- -
 `git fetch origin viec/IOS-2` và nhánh ket-qua-mac của KHO NÀY qua `ci/doc_ket_qua_mac.sh`. Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật. Không dùng SĐT / dữ liệu khách.
 
 HEAD ĐÃ KIỂM: 696c5e2
+
+## Câu hỏi 8 — chủ quán trả lời 02.12: chọn (a) — 1 vòng sửa CHỈ CHỮ (vòng 5), chỉ tệp viec/IOS-2/ (dinh_dang_goi.md, ke_hoach.md, trang_thai.md, bang_chung_do.txt)
+Không sửa so_anh/**/tom_tat*.md, ios/, ci/, cong_cu/; không `[mac]`. Rồi npm test, cổng, /ra-soat vòng 5: ĐẠT → báo cáo 7 mục bản cuối, push, DỪNG; KHÔNG ĐẠT → Câu hỏi 9, DỪNG.
+
+## Vòng sửa 5 (chỉ chữ) — soát vòng 4
+| Lỗi | Sửa | Chỗ |
+|---|---|---|
+| 1 số đã ký | ghi RÀNG BUỘC: `so` PHẢI > giờ Unix lúc dựng MỌI bản App đang lưu hành, tăng mỗi lần ký; KHÔNG bộ đếm 1, 2, 3 (dẫn ci/lay_goi_web.sh:25, TQDGoi.swift:57) | dinh_dang_goi.md mục "Tệp" |
+| 2 thư mục gói | `ionic_built_snapshots/<sha>-<so>` (= mã gói) | dinh_dang_goi.md mục "Khung làm gì" |
+| 3 kế hoạch cũ | :104 thông báo CẢNH (TQDKhung.swift:124, :128) + kiểm `applicationState` (:148) · :105 "≤ 5 s" (mac_dung.sh:244) · :106 "trong 25 s" (mac_dung.sh:256-257) — số dòng mac_dung người soát dẫn (:211, :240) lệch, đã đọc lại | ke_hoach.md |
+| 4 (phần chữ) | ghi đúng GIỚI HẠN hạn tải: hạn chỉ kiểm khi có byte thân; chờ đầu trả lời không có hạn tổng; ~2×gio; D11 chỉ nhả chậm thân. Chú thích Swift TQDGoi.swift:116 KHÔNG sửa (đổi băm) | dinh_dang_goi.md mục "Khung làm gì" |
+| 6 | đính chính Câu hỏi 6 ý (4): + 2 dòng hằng MAC | trang_thai.md mục Câu hỏi 6 |
+| 7 | 31 ca = thêm 4 ca B2 `--so` (thu_IOS2.js:72-76); D10/D11 là ca Mac | bang_chung_do.txt dòng "Chạy lại … lượt 9 gộp" |
+Câu cũ "Cập nhật trong 15 s / hạn TỔNG" ở các mục lịch sử (Vòng sửa 4, Câu hỏi 3) giữ nguyên làm lịch sử — giới hạn đúng ghi ở dinh_dang_goi.md (tài liệu IOS-3 dùng).
+
+## Ghi chú kết quả lượt 9 lần 2 (luot9b) — không đổi kết quả gộp (chủ quán dặn ghi ở đây, không sửa tom_tat)
+- D2b lần 2: ca ✓ nhờ lời báo tên gói THỬ 1 (mac_dung.sh — ca chỉ kiểm lời báo JS), nhưng ảnh d2_ve_thu1.png lần 2 là màn TRẮNG ~52 KB (lần 1: 2,15 MB có nội dung); nhật ký khung
+  quay về đúng 11,5 s → nhiều khả năng chụp trước khi vẽ. CHƯA chứng minh màn thật sự hiện sau khi quay về — chuyển IOS-3 (ca kiểm cỡ ảnh).
+- D6b lần 2: dòng "thử đổi gói:" rỗng (luot9b/tom_tat.md:80) — lời báo `{cua}` không tới (nghi màn tải lại cắt mất); ca ✓ nhờ gói CUA báo lần 2 (N+2) = màn tải lại vẫn gói CUA.
+  Lần 1 dòng này có đường dẫn thử đặt (…/8888…-1796197461/assets).
+
+## Chuyển sang IOS-3 (chủ quán chốt 02.12 — KHÔNG làm trong IOS-2)
+1. Soát vòng 4 lỗi 4 phần Swift: hạn tải tổng phủ cả chờ đầu trả lời (`URLSessionConfiguration.timeoutIntervalForResource`), sửa chú thích TQDGoi.swift:116, + ca Mac nhả chậm ĐẦU trả lời.
+2. Soát vòng 4 lỗi 5: cổng "bản Mac ĐẠT" (cong_cu/thu_IOS1.js:80-87, thu_IOS2.js:116-124) so byte tom_tat.md với bản trên nhánh ket-qua-mac (gộp nhiều lần chạy → đọc từng
+   bản gốc, không nhận tệp viết tay); bỏ cờ `/m` ở mẫu "· ĐẠT".
+3. Ca D2b kiểm màn có nội dung sau khi quay về (cỡ ảnh như `chup` của IOS-1).
+4. Gỡ bộ nghe thông báo tích dần (TQDKhung.swift:124-131 thêm bộ nghe mỗi lần màn tạo lại).
+5. (đã có từ trước) Kịch bản Mac bền hơn ở bước mở đầu (chờ màn vẽ xong trước `chup trang_chu_390`; nới dàn cảnh D8a) · rủi ro phát lại goi.json cũ sau công tắc dung ·
+   lời nhắc `ci/ky_goi.js:46` còn ghi số "vd" — đổi thành ràng buộc như dinh_dang_goi.md.
