@@ -378,3 +378,32 @@ Việc DỪNG ở Câu hỏi 3 (chưa xong: lỗi vòng 3 số 3, 5, 6 và chứ
 ĐÃ có lượt Mac ĐẠT (lượt 6), nhưng thêm: kiểm băm từng tệp (B3) chưa có ca chạy thật · D8 chưa chứng minh chắc · hạn tải tổng chỉ kiểm mỗi 64 KB · gói tốt vào hong oan.
 
 HEAD ĐÃ KIỂM: 043be84
+
+## Phiên tiếp 02.12 (2) — đối chiếu bản chụp
+`git rev-parse --short HEAD FETCH_HEAD`: 0aa3564 0aa3564 (bằng nhau). `git log --oneline -3`:
+0aa3564 IOS-2: cong chay DAT sau vong sua 3, HEAD DA KIEM 043be84 — DUNG o Cau hoi 3
+043be84 IOS-2: soat vong 3 KHONG DAT — chep bao cao, vong sua 3, bang chung do moi, Cau hoi 3 (chan: het luot Mac + vong sua)
+9c264d5 IOS-2: cong ban Mac DAT — kho that bat buoc sha co trong kho + git show khop; thu_IOS1 cung luat (soat vong 3 loi 1, 2)
+
+## Câu hỏi 3 — chủ quán trả lời 02.12
+Thêm tối đa 2 lượt `[mac]` (7, 8 — lượt bị GitHub huỷ vì hết máy, không bước nào chạy, không tính) + 1 vòng sửa (vòng 4). Làm (i) hạn tải tổng mọi vòng đọc,
+(ii) D3 BAM giữ cỡ, (iii) D8 vào nền xa ngưỡng + nhật ký "quay lại", (iv) phương án (a) số đã ký (dinh_dang 2, hỏng theo (sha, số), chỉ nhận số > gói đang chạy và gói gốc).
+Gom vào MỘT lượt 7; lượt 8 chỉ khi 7 hỏng; 8 vẫn hỏng → dừng, Câu hỏi. Không làm IOS-3.
+
+## Vòng sửa 4/4 — giai đoạn sửa (trước lượt Mac 7)
+Kế hoạch: ke_hoach.md mục "Vòng sửa 4" (agent soát kế hoạch: nhận thêm D8 ≤ 5 s, D5 gốc số mới, `task.cancel()`, D3 chấm lý do loại, `goi_so.txt` phải là số ở bước cấu hình).
+| Chỗ vá | Tệp | Ca bắt (Linux / Mac lượt 7) | Đột biến |
+|---|---|---|---|
+| (iv) `so` trong goi.json + chuỗi ký, dinh_dang 2 | ci/ky_goi.js, TQDGoi.swift `kiem`/`chuoiKy`, dinh_dang_goi.md | véc-tơ chung 60 ca (Node npm test; Swift Mac) | VS-node-so-khong-ky, VS-node-nhan-dinh-dang-1, VS-node-bo-kiem-so, VS-so-khong-ky-swift |
+| (iv) `--so` bắt buộc | ci/ky_goi.js | thu_IOS2 B2 (thiếu / 0 / 1.5 → thoát ≠ 0; --so 42 → so 42) | VS-ky-goi-doan-so |
+| (iv) mã gói (sha, số), `xet` CU/BO_QUA/MOI | TQDGoi.swift, TQDKhung.swift | ca Swift xet ×11 (Mac) · D3 CU · D10 (sha từng hỏng ký lại → chạy) · D5c (ký trước gốc mới → không nhận) · D1c ma_goi_web = sha | VS-nhan-so-bang, VS-bo-so-goc, VS-dung-khong-xet-so, VS-hong-theo-sha, VS-ma-goi-web-kem-so |
+| (iv) số gói gốc | ci/lay_goi_web.sh `goi_so.txt`, TQDKhung `soGoc` | mac_dung bước "cau hinh sau cap sync" (goi_so.txt là số) · D5c | (băm) |
+| (i) hạn tổng mọi byte + huỷ tải | TQDGoi.swift `layCoChan` | D11 (nơi đặt gói nhả 1 byte/s → NGAT /goi.json trong 25 s) · D9 | VS-han-tong-64KB, VS-tai-khong-chan-co |
+| (ii) D3 BAM giữ cỡ | ci/mac_dung.sh | D3 BAM + "khung CÓ tải index.html" | VS-bo-kiem-bam (giờ có ca hành vi) |
+| (iii) đếm 10 s liên tục (`lanHen`), nhật ký vào nền / quay lại | TQDKhung.swift | D8a vào nền ≤ 5 s · D8b ở nền ≥ 10 s + có "quay lại" · D8c kết tội ≥ 9,5 s sau quay lại (chấm từ nhật ký) | VS-het-gio-khi-o-nen, VS-bo-hen-10-giay |
+Kiểm trên Linux: `npm test` 20/2 — chỉ 2 cổng "bản Mac ĐẠT" đỏ (đúng thiết kế, chờ lượt 7). Nơi đặt gói nhả chậm thử bằng bài nháp (đầu trả lời 26 ms, 3 byte / 4 s, NGAT khi
+khách bỏ) · bộ chấm nhật ký D8 thử trên nhật ký mẫu (ra 2.5 · 17.7 · 27.8, lấy đúng dòng "quay lại" SAU "vào nền"). Đột biến tay chạy sau lượt 7 (đối chứng cần cổng Mac xanh).
+Cổng tĩnh: chỉ `✗ [A19]` (HEAD ĐÃ KIỂM cũ — ghi sau lượt 7).
+
+## Máy Mac — lượt 7/8
+Lý do: vòng sửa 4 đổi Swift (số đã ký, mã gói, hạn tổng, đếm 10 giây) + kịch bản D (D3 BAM / CU, D5 gốc mới, D8 theo nhật ký, D10, D11) — gom (i)–(iv) một lượt.
