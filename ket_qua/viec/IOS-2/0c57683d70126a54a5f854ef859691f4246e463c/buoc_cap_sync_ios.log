@@ -1,7 +1,7 @@
-✔ Copying web assets from www to ios/App/App/public in 11.20ms
-✔ Creating capacitor.config.json in ios/App/App in 560.00μs
-✔ copy ios in 23.49ms
-✔ Updating iOS plugins in 1.25ms
+✔ Copying web assets from www to ios/App/App/public in 21.12ms
+✔ Creating capacitor.config.json in ios/App/App in 580.63μs
+✔ copy ios in 38.91ms
+✔ Updating iOS plugins in 531.04μs
 [info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
 [info] Writing Package.swift
 [info] Found 4 Capacitor plugins for ios:
@@ -9,5 +9,5 @@
        @capacitor/app-launcher@8.0.1
        @capacitor/geolocation@8.2.6
        @capacitor/local-notifications@8.3.1
-✔ update ios in 16.57ms
-[info] Sync finished in 0.054s
+✔ update ios in 23.14ms
+[info] Sync finished in 0.093s
