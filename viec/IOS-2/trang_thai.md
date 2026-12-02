@@ -835,3 +835,6 @@ Người soát vòng 6 chạy ở e95e8d1: `npm test` 22/0 · `npm test -- --day
 ## Ảnh hưởng tới POS / App KH: không
 Lệnh ra ngoài kho (chỉ ĐỌC): `npm test -- --day-du` / `bash ci/lay_goi_web.sh` (git fetch --depth 1 APP-KH main ab97385 vào thư mục tạm + npm ci từ registry npm); `git fetch origin
 viec/IOS-2` và nhánh ket-qua-mac của KHO NÀY (ci/doc_ket_qua_mac.sh). Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật. Không dùng SĐT / dữ liệu khách.
+
+Kiểm cuối ở e9d8e50 (cây sạch): `npm test` 22/0 · `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT. IOS-2 DỪNG — không merge, không PR, không làm việc IOS-3.
+HEAD ĐÃ KIỂM: e9d8e50
