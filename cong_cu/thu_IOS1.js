@@ -74,7 +74,19 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
 const sha = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
 const bamGop = sha(TEP_MAC.map((p) => { let b = null; try { b = fs.readFileSync(path.join(GOC, p)); } catch {} return p + ':' + (b ? sha(b) : 'THIEU'); }).join('\n'));
-ok(!!MAC.luot && bamGop === MAC.bam, `B4/C1 ${TEP_MAC.length} tệp khung + script dựng trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`));
+// Không tin hằng tự khai (cùng luật thu_IOS2 — soát IOS-2 vòng 3 lỗi 2): có tom_tat.md máy Mac ghi đúng sha + "· ĐẠT"; kho thật (.git) → sha có trong kho
+// và băm từ `git show <sha>:<tệp>` = MAC.bam.
+const { spawnSync } = require('child_process');
+const tomTat = (() => { try { return fs.readdirSync(path.join(GOC, 'viec'), { recursive: true }).filter((p) => /so_anh\/.*tom_tat\.md$/.test(p))
+  .map((p) => doc(path.join('viec', p)) || ''); } catch { return []; } })();
+const coLuotDat = !!MAC.sha && tomTat.some((s) => s.includes(`(${MAC.sha},`) && /· ĐẠT\s*$/m.test(s));
+const coKho = fs.existsSync(path.join(GOC, '.git'));
+const coGit = coKho && !!MAC.sha && spawnSync('git', ['cat-file', '-e', MAC.sha + '^{commit}'], { cwd: GOC }).status === 0;
+const bamSha = coGit ? sha(TEP_MAC.map((p) => { const r = spawnSync('git', ['show', `${MAC.sha}:${p}`], { cwd: GOC, maxBuffer: 1e8 });
+  return p + ':' + (r.status === 0 ? sha(r.stdout) : 'THIEU'); }).join('\n')) : null;
+ok(!!MAC.luot && coLuotDat && bamGop === MAC.bam && (coKho ? bamSha === MAC.bam : true),
+  `B4/C1 ${TEP_MAC.length} tệp khung + script dựng trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`)
+  + (coLuotDat ? '' : ' — không có tom_tat.md ĐẠT của sha này trong viec/*/so_anh/') + (!coKho || bamSha === MAC.bam ? '' : coGit ? ` — git show ${MAC.sha} ra băm ${bamSha}` : ` — sha ${MAC.sha} không có trong kho`));
 
 // A3 phần tĩnh — .gitignore, script dựng
 const gi = doc('.gitignore') || '';

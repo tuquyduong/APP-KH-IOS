@@ -114,8 +114,10 @@ const coLuotDat = !!MAC.sha && tomTat.some((s) => s.includes(`(${MAC.sha},`) && 
 const coGit = !!MAC.sha && spawnSync('git', ['cat-file', '-e', MAC.sha + '^{commit}'], { cwd: GOC }).status === 0;
 const bamSha = coGit ? sha(TEP_MAC.map((p) => { const r = spawnSync('git', ['show', `${MAC.sha}:${p}`], { cwd: GOC, maxBuffer: 1e8 });
   return p + ':' + (r.status === 0 ? sha(r.stdout) : 'THIEU'); }).join('\n')) : null;
-ok(!!MAC.luot && coLuotDat && bamGop === MAC.bam && (bamSha === null || bamSha === MAC.bam), `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha || '—'})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`)
-  + (coLuotDat ? '' : ' — không có tom_tat.md ĐẠT của sha này trong viec/IOS-2/so_anh/') + (bamSha === null || bamSha === MAC.bam ? '' : ` — git show ${MAC.sha} ra băm ${bamSha}`));
+// Kho thật (có .git) → sha PHẢI có trong kho và `git show` phải khớp (soát vòng 3 lỗi 1: sha không có trong kho → bamSha null → trước đây cho qua).
+const coKho = fs.existsSync(path.join(GOC, '.git'));
+ok(!!MAC.luot && coLuotDat && bamGop === MAC.bam && (coKho ? bamSha === MAC.bam : true), `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha || '—'})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`)
+  + (coLuotDat ? '' : ' — không có tom_tat.md ĐẠT của sha này trong viec/IOS-2/so_anh/') + (!coKho || bamSha === MAC.bam ? '' : coGit ? ` — git show ${MAC.sha} ra băm ${bamSha}` : ` — sha ${MAC.sha} không có trong kho`));
 const g = spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' });
 const ngoai = g.status === 0 ? g.stdout.split('\n').filter((p) => p && !TEP_MAC.includes(p)) : [];
 ok(ngoai.length === 0, 'B3–D1 mọi tệp theo dõi dưới ios/ nằm trong băm gộp' + (ngoai.length ? ' — thiếu ' + ngoai.join(', ') : ''));
