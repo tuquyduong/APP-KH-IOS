@@ -467,3 +467,18 @@ tom_tat. Không đổi Swift, không đổi ca khác. Lượt 9 ĐẠT → chố
 ## Máy Mac — lượt 9 (cuối)
 Đã sửa: `ci/mac_dung.sh` đầu ca D1 (+7 dòng): Safari mở `https://localhost:8791/` + chờ 8 s; sau 1a chờ ≤ 25 s lời gọi goi.json; không có → ghi "MỞ LẠI App 1 lần" + mở lại một lần;
 có → ghi "không mở lại". Linux: `npm test` 20/2 (chỉ 2 cổng "bản Mac ĐẠT", chờ lượt 9).
+
+## Máy Mac lượt 9 (cuối) — HỎNG 1 bước IOS-1 (0c57683, 02.12 07:34 UTC, 1475 s, mã thoát 1) — lưu `so_anh/luot9/`
+- ĐẠT: véc-tơ Swift 86/0 · MỌI ca D (34 dòng ✓ D/C2, gồm 1a "nơi đặt gói đã nhận lời gọi goi.json — không mở lại", 1b, 1c, D8 vào nền 3,1 · quay lại 26,0 · kết tội 36,6,
+  D11, D3 BAM, D10, D5c) · C2 16 lời gọi · IOS-1: dựng, cài, mở App, mất POS, `chup mat_mang` (2,27 MB, có nội dung).
+- HỎNG: **IOS-1 `chup trang_chu_390`** — 4 lần chụp / 40 s đều màn TRẮNG 65 KB (luot9/trang_chu_390.png; ngưỡng 1 MB). Bước này không đổi từ lượt 8 (lượt 8 ĐẠT bước này
+  với cùng Swift 0f55568; lượt 9 chỉ đổi `ci/mac_dung.sh` ở ca D1, chạy SAU bước này). Cùng App, cùng lượt, `mat_mang.png` sau đó có nội dung → nghi chập chờn lần mở đầu của
+  iPhone ảo (đã gặp ở IOS-1 lượt 2: màn trắng 52 KB) — chưa chứng minh.
+
+## Câu hỏi 5 (CHẶN VIỆC) — 02.12 08:12 UTC
+Hết lượt `[mac]` (9/9). Lượt 9: mọi ca IOS-2 (D, C2, véc-tơ Swift) ĐẠT; chỉ hỏng bước chụp Trang chủ của IOS-1 (màn trắng lần mở đầu, bước không đổi, lượt 8 đạt).
+Cổng "bản Mac ĐẠT" (thu_IOS1/thu_IOS2) chỉ nhận tom_tat "· ĐẠT" → `npm test` vẫn 20/2; máy không chốt hằng MAC, không /ra-soat, không báo cáo 7 mục bản cuối. Máy không sửa thêm.
+Phương án (chủ quán / chat chọn):
+- (a) thêm 1 lượt `[mac]` không đổi gì code (hoặc kèm: bước "mo App" chờ thêm tới khi Trang chủ vẽ xong trước khi chụp — đổi phần IOS-1 nên cần chủ quán cho phép).
+- (b) chấp nhận lượt 9 làm bản Mac của IOS-2 (mọi ca IOS-2 ĐẠT; bước IOS-1 hỏng là chập chờn) → cần chat sửa luật cổng / cho phép chốt hằng theo lượt 9 — máy không tự nới (K8).
+- (c) dừng IOS-2, chuyển phần còn lại sang phiếu sau.
