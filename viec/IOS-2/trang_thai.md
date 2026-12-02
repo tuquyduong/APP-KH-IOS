@@ -715,7 +715,7 @@ Làm TRƯỚC: grep toàn kho (trừ trang_thai.md) "vd giờ Unix|giờ Unix l�
 → 22 dòng trúng. Xử lý từng chỗ:
 | Chỗ | Việc |
 |---|---|
-| viec/IOS-2/dinh_dang_goi.md:8 ví dụ `"so": 1764633600` | SỬA → `1796300000` (> số gói gốc thật lượt 8–9: 1796190124 … 1796199555, so_anh/luot8/tom_tat.md:23, luot9b/tom_tat.md:23); ghi "chỉ ví dụ dạng số" (:17) |
+| viec/IOS-2/dinh_dang_goi.md:8 ví dụ `"so": 1764633600` | SỬA → `1796300000` (> số gói gốc thật lượt 8–9: 1796190124 … 1796199555, so_anh/luot8/tom_tat.md:23, luot9b/tom_tat.md:23); ghi "chỉ ví dụ dạng số" (:17-18) |
 | dinh_dang_goi.md:15 "không báo gì" | SỬA → "không báo khách — chỉ nhật ký máy TQDGoi.swift:145" |
 | dinh_dang_goi.md (thêm) | "Mỗi lần dựng bản App mới PHẢI ký lại goi.json" (:19-20) · "Tắt App lúc đang thử gói → gói vào danh sách hỏng (TQDGoi.swift:75), gỡ = ký lại số mới" (:70-71) · "vào nền" = UIScene.willDeactivate (Trung tâm điều khiển / hộp hỏi cũng dừng đếm), không .active → không kết tội (:68-69) |
 | dinh_dang_goi.md:59, :61, :63 | đúng (bản vòng 5) — giữ |
