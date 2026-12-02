@@ -705,3 +705,36 @@ viết sau khi ĐẠT). Nguyên nhân gốc: vòng 5 sửa đúng từng dòng �
   ke_hoach.md:31, :75, :83, :99, :102 đánh dấu "đã thay — xem dinh_dang_goi.md" · Chuyển IOS-3 thêm TQDGoi.swift:94, mac_dung.sh:255, may_goi_thu.js:19, ky_goi.js:3, số gốc = giờ dựng,
   ca tắt App khi đang thử · ghi chú D2b dẫn rõ "nhánh ket-qua-mac d53e065". Rồi npm test, cổng, /ra-soat vòng 6.
 - (b) nhận IOS-2 như hiện tại; chuyển toàn bộ các mục trên sang IOS-3.
+
+## Câu hỏi 9 — chủ quán trả lời 02.12: chọn (a) — VÒNG SỬA CUỐI (vòng 6), chỉ chữ, chỉ 4 tệp viec/IOS-2/
+Soát ĐẠT, hoặc KHÔNG ĐẠT mà chỉ còn lỗi chữ hồ sơ → ghi lỗi chữ sang "Chuyển sang IOS-3", báo cáo 7 mục bản cuối, commit + push, DỪNG (không Câu hỏi 10).
+Chỉ khi soát thấy lỗi code / bài thử / an toàn → Câu hỏi 10, DỪNG.
+
+## Vòng sửa 6 (chỉ chữ) — soát vòng 5
+Làm TRƯỚC: grep toàn kho (trừ trang_thai.md) "vd giờ Unix|giờ Unix lúc ký|tăng dần|hạn TỔNG|hạn tổng|snapshots/<sha>|thư mục `<sha>`|`<sha>`|1764633600|willEnterForeground|didEnterBackground"
+→ 22 dòng trúng. Xử lý từng chỗ:
+| Chỗ | Việc |
+|---|---|
+| viec/IOS-2/dinh_dang_goi.md:8 ví dụ `"so": 1764633600` | SỬA → `1796300000` (> số gói gốc thật lượt 8–9: 1796190124 … 1796199555, so_anh/luot8/tom_tat.md:23, luot9b/tom_tat.md:23); ghi "chỉ ví dụ dạng số" (:17) |
+| dinh_dang_goi.md:15 "không báo gì" | SỬA → "không báo khách — chỉ nhật ký máy TQDGoi.swift:145" |
+| dinh_dang_goi.md (thêm) | "Mỗi lần dựng bản App mới PHẢI ký lại goi.json" (:19-20) · "Tắt App lúc đang thử gói → gói vào danh sách hỏng (TQDGoi.swift:75), gỡ = ký lại số mới" (:70-71) · "vào nền" = UIScene.willDeactivate (Trung tâm điều khiển / hộp hỏi cũng dừng đếm), không .active → không kết tội (:68-69) |
+| dinh_dang_goi.md:59, :61, :63 | đúng (bản vòng 5) — giữ |
+| viec/IOS-2/ke_hoach.md | thêm khung "Đọc trước" ở đầu (tệp là LỊCH SỬ; hiện hành = dinh_dang_goi.md + bảng Vòng sửa 4) + đánh dấu **(đã thay — xem dinh_dang_goi.md)** ở 10 chỗ: B4 thư mục `<sha>` · lý do "bản ký sau có sha mới" · bỏ qua theo `sha`/`hong` · "App vào nền vẫn đếm" · thư mục `<sha>` có sẵn · rủi ro "không có số thứ tự" · B6 `ma = dangChay ?? goc` · "Tải: … hạn tổng" · (iv) "vd giờ Unix" (kèm ràng buộc) · (i) `Date() > han` mỗi byte (kèm giới hạn). :89 ("SAI … 64 KB") và :104 ("thay … willEnterForeground") đã là câu lịch sử / đính chính — giữ |
+| viec/IOS-2/dot_bien_tay.js:30 `didEnterBackground` | đúng (tên đột biến chủ ý thay lại cách cũ) — giữ (tệp ngoài 4 tệp được sửa) |
+| ios/App/App/TQDKhung.swift:122 `didEnterBackground` | đúng (chú thích nói vì sao bỏ) — giữ |
+| ci/ky_goi.js:3, :46 · ios/App/App/TQDGoi.swift:94, :116 · ci/mac_dung.sh:255 · cong_cu/may_goi_thu.js:19 | ngoài viec/IOS-2/ → "Chuyển sang IOS-3" (dưới) |
+| cong_cu/vec_thu_goi.json:6, :56, :57 `1764633600` | véc-tơ thử của `kiem` (không so với số gói gốc — `xet` thử riêng ở kiem_vec_swift) → không sai; ghi IOS-3 nên đổi sang số > giờ dựng để khỏi bị chép làm mẫu |
+| viec/IOS-2/phieu.md:37 "thư mục `<sha>`" | phiếu của chủ quán (máy KHÔNG sửa) — ghi IOS-3 / phiếu sau dùng `<sha>-<so>` |
+
+## Chuyển sang IOS-3 — bổ sung (vòng 6; nối tiếp danh sách mục "Chuyển sang IOS-3" ở trên)
+6. Chú thích / lời nhắc ngoài viec/IOS-2/ còn chữ cũ (đổi băm bản Mac → làm cùng lượt Mac IOS-3):
+   - ios/App/App/TQDGoi.swift:94 `ionic_built_snapshots/<sha>` → `<sha>-<so>`; TQDGoi.swift:116 "hạn TỔNG" (mục 1).
+   - ci/mac_dung.sh:255 và cong_cu/may_goi_thu.js:19 "ngắt theo hạn TỔNG" → "hạn tổng phần thân".
+   - ci/ky_goi.js:3 "số đã ký tăng dần" và :46 "vd giờ Unix" → ghi RÀNG BUỘC như dinh_dang_goi.md:14-20.
+   - cong_cu/vec_thu_goi.json:6, :56, :57 số mẫu 1764633600 → số > giờ dựng.
+   - viec/IOS-2/phieu.md:37 "thư mục `<sha>`" (phiếu chủ quán) — phiếu IOS-3 dùng `<sha>-<so>`.
+7. Số gói gốc = giờ dựng, không gắn nội dung (ci/lay_goi_web.sh:25) → mỗi lần dựng bản App mới phải ký lại goi.json (đã ghi tài liệu); IOS-3 cân nhắc quy trình ký sau dựng.
+8. Ca Mac "tắt App khi đang thử" (TQDGoi.swift:75) + cân nhắc đếm số lần thử (gói tốt bị khách vuốt tắt trong 10 s đầu → hỏng tới khi ký lại).
+9. Hồ sơ: ke_hoach nhiều lớp → một bảng hiện hành; tom_tat_gop.md và luot9_gop/tom_tat.md trùng (giữ một khi đổi cổng — mục 2).
+10. Ghi chú D2b lần 2 (trên): số liệu ảnh 51 918 byte và nhật ký 08:41:00.977 → 08:41:12.491 lấy từ nhánh ket-qua-mac `ket_qua/viec/IOS-2/0c57683…/` bản d53e065
+    (kho này chỉ lưu luot9b/tom_tat.md) — IOS-3 lưu kèm ảnh / nhật ký của ca dẫn chứng.
