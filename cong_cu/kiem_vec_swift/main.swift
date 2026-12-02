@@ -15,7 +15,8 @@ for c in bo.ca {
 }
 
 typealias T = TQDGoi.TrangThai
-let A = String(repeating: "a", count: 40), B = String(repeating: "b", count: 40)
+let SA = String(repeating: "a", count: 40), SB = String(repeating: "b", count: 40)
+let A = SA + "-5", B = SB + "-4" // mã gói = "<sha>-<số đã ký>"
 let mat: (String) -> Bool = { _ in false }
 func chon(_ t: T, ban: Bool = false, co: ((String) -> Bool)? = nil) -> (T, String?) { TQDGoi.chonKhiMo(t, banMoi: ban, coGoi: co ?? { _ in true }) }
 var r = chon(T()); ok(r.0 == T() && r.1 == nil, "trạng thái rỗng → gói gốc")
@@ -32,6 +33,24 @@ r = chon(T(tot: A), co: mat); ok(r.1 == nil && r.0.tot == nil, "gói tốt mất
 let s = TQDGoi.khiSanSang(T(tot: B, thu: A)); ok(s.tot == A && s.truoc == B && s.thu == nil, "goiSanSang khi đang thử → gói thử thành tốt, gói cũ thành liền trước")
 let h = TQDGoi.khiHetGio(T(tot: B, thu: A)); ok(h.tot == B && h.hong == [A] && h.thu == nil, "hết 10 giây → gói thử vào danh sách hỏng, giữ gói tốt")
 ok(TQDGoi.khiSanSang(T(tot: B)) == T(tot: B), "goiSanSang khi không thử (lần 2 / gói dự phòng) → không đổi gì")
+
+// Vòng sửa 4 — số đã ký: xet(goi, trạng thái, gói đang chạy, số gốc)
+func g(_ sha: String, _ so: Int, dung: Bool = false) -> TQDGoi.Goi { TQDGoi.Goi(dinh_dang: 2, so: so, sha: sha, cau_noi: 1, dung: dung, tep: [], chu_ky: "") }
+let GOC = String(repeating: "c", count: 40) + "-3"
+ok(TQDGoi.xet(g(SA, 6), T(), dangChay: B, soGoc: 3) == "MOI", "số 6 > gói đang chạy 4 và gốc 3 → nhận")
+ok(TQDGoi.xet(g(SA, 4), T(), dangChay: B, soGoc: 3) == "CU", "số 4 = số gói đang chạy → CU (không nhận bản cũ / phát lại)")
+ok(TQDGoi.xet(g(SA, 2), T(), dangChay: GOC, soGoc: 3) == "CU", "số 2 < số gói gốc 3 → CU (gói gốc mới thắng)")
+ok(TQDGoi.xet(g(SA, 3), T(), dangChay: GOC, soGoc: 3) == "CU", "số 3 = số gói gốc → CU")
+ok(TQDGoi.xet(g(SA, 9), T(), dangChay: SB + "-10", soGoc: 3) == "CU", "số 9 > gốc nhưng < gói đang chạy 10 → CU")
+ok(TQDGoi.xet(g(SA, 2, dung: true), T(), dangChay: B, soGoc: 3) == "CU", "công tắc dung số cũ → CU (không phát lại được)")
+ok(TQDGoi.xet(g(SA, 7, dung: true), T(hong: [SA + "-7"]), dangChay: B, soGoc: 3) == "MOI", "công tắc dung số mới → nhận")
+ok(TQDGoi.xet(g(SB, 7), T(), dangChay: B, soGoc: 3) == "BO_QUA", "cùng sha gói đang chạy, số mới → bỏ qua (không tải lại)")
+ok(TQDGoi.xet(g(SA, 7), T(cho: SA + "-7"), dangChay: B, soGoc: 3) == "BO_QUA", "đúng gói đang chờ dùng → bỏ qua")
+ok(TQDGoi.xet(g(SA, 7), T(hong: [SA + "-7"]), dangChay: B, soGoc: 3) == "BO_QUA", "mã gói trong danh sách hỏng → bỏ qua")
+ok(TQDGoi.xet(g(SA, 8), T(hong: [SA + "-7"]), dangChay: B, soGoc: 3) == "MOI", "cùng sha từng HỎNG, ký lại số mới → nhận lại (danh sách hỏng theo (sha, số))")
+ok(TQDGoi.laMaGoi(A) && !TQDGoi.laMaGoi(SA) && !TQDGoi.laMaGoi(SA + "-") && !TQDGoi.laMaGoi(SA + "-../x") && !TQDGoi.laMaGoi("../" + SA + "-1"),
+   "mã gói hợp lệ chỉ dạng <40 hex>-<chữ số> (tên thư mục an toàn)")
+ok(TQDGoi.shaCua(A) == SA && TQDGoi.soCua(A) == 5 && TQDGoi.soCua(GOC) == 3, "tách sha / số từ mã gói")
 
 print("\(dat) đạt · \(hong) hỏng")
 exit(hong == 0 ? 0 : 1)
