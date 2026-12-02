@@ -639,3 +639,8 @@ Câu cũ "Cập nhật trong 15 s / hạn TỔNG" ở các mục lịch sử (V�
 4. Gỡ bộ nghe thông báo tích dần (TQDKhung.swift:124-131 thêm bộ nghe mỗi lần màn tạo lại).
 5. (đã có từ trước) Kịch bản Mac bền hơn ở bước mở đầu (chờ màn vẽ xong trước `chup trang_chu_390`; nới dàn cảnh D8a) · rủi ro phát lại goi.json cũ sau công tắc dung ·
    lời nhắc `ci/ky_goi.js:46` còn ghi số "vd" — đổi thành ràng buộc như dinh_dang_goi.md.
+
+## Kiểm sau vòng sửa 5 — HEAD đã kiểm bên dưới, cây sạch
+`npm test` 22 đạt · 0 hỏng · `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT · ảnh D2b đối chiếu bản Mac: lần 1 2 150 624 byte, lần 2 51 918 byte.
+Vòng 5 chỉ đổi tệp viec/IOS-2/ → `--day-du` và đột biến tay không đổi đầu vào (lần chạy trước: 22/0, 44/0).
+HEAD ĐÃ KIỂM: 9b49216
