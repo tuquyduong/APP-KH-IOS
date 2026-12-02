@@ -459,3 +459,11 @@ Xin chọn:
   "· ĐẠT") — máy KHÔNG tự nới (K8).
 - (c) dừng IOS-2 tại đây, chuyển phần còn lại sang phiếu sau.
 Máy DỪNG, không đẩy `[mac]`, không sửa thêm.
+
+## Câu hỏi 4 — chủ quán trả lời 02.12: chọn (a)
+Thêm đúng 1 lượt `[mac]` (lượt 9, cuối). Chỉ sửa `ci/mac_dung.sh`: làm nóng https trước D1; 1a không thấy lời gọi goi.json ở nơi đặt gói → mở lại App đúng 1 lần, ghi trong
+tom_tat. Không đổi Swift, không đổi ca khác. Lượt 9 ĐẠT → chốt hằng MAC, npm test, cổng, /ra-soat, báo cáo 7 mục, DỪNG. Hỏng → Câu hỏi 5, DỪNG.
+
+## Máy Mac — lượt 9 (cuối)
+Đã sửa: `ci/mac_dung.sh` đầu ca D1 (+7 dòng): Safari mở `https://localhost:8791/` + chờ 8 s; sau 1a chờ ≤ 25 s lời gọi goi.json; không có → ghi "MỞ LẠI App 1 lần" + mở lại một lần;
+có → ghi "không mở lại". Linux: `npm test` 20/2 (chỉ 2 cổng "bản Mac ĐẠT", chờ lượt 9).

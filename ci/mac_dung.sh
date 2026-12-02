@@ -193,7 +193,14 @@ cho_tai() { # chờ App tải xong một gói (tệp cuối theo thứ tự tên
   for _ in $(seq 1 40); do [ "$(grep -c '^200 GET /sw.js' "$LOGG" || true)" -gt "$n" ] && break; sleep 1; done; sleep 3; }
 
 phuc THU1
+# Lượt 8: lần mở đầu, lời gọi https goi.json không tới nơi đặt gói (chứng chỉ THỬ vừa cài) → làm nóng https bằng Safari trước (Câu hỏi 4 (a)).
+xcrun simctl openurl "$UDID" "https://localhost:$GOI_CONG/" > /dev/null 2>&1; sleep 8
+G0=$(grep -c 'GET /goi.json' "$LOGG" || true)
 mo_cho; ca "1a lần đầu chạy gói gốc" la GOC
+for _ in $(seq 1 25); do [ "$(grep -c 'GET /goi.json' "$LOGG" || true)" -gt "$G0" ] && break; sleep 1; done
+if [ "$(grep -c 'GET /goi.json' "$LOGG" || true)" -le "$G0" ]; then # chỉ mở lại ĐÚNG 1 lần, ghi rõ
+  ghi "    · 1a: nơi đặt gói không thấy lời gọi goi.json trong 25 s → MỞ LẠI App 1 lần (Câu hỏi 4 (a))"; mo_cho
+else ghi "    · 1a: nơi đặt gói đã nhận lời gọi goi.json — không mở lại"; fi
 cho_tai; ca "1b tải gói THỬ 1 nền (goi.json + tệp)" test "$(tai_index)" -ge 1
 mo_cho; ca "1c mở lại → gói THỬ 1, ma_goi_web = sha THỬ 1" test "$GOI:$MA" = "THU1:$S1"
 anh d1_thu1.png
