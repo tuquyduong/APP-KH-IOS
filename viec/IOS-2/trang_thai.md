@@ -437,3 +437,25 @@ Chưa chạy được `bash -n ci/mac_dung.sh` (người gác chặn `bash` ngo�
 ## Máy Mac — lượt 8/8 (lượt CUỐI chủ quán cho)
 Lý do: lượt 7 hỏng vì 2 lỗi kịch bản (mở App ngay sau cài; nơi đặt gói thử sập) + 1 lỗi Swift (D8 không nhận thông báo vào nền của App kiểu cảnh). Đã sửa cả ba.
 Lượt 8 vẫn hỏng → DỪNG, Câu hỏi (theo trả lời Câu hỏi 3).
+
+## Máy Mac lượt 8/8 — HỎNG 2 ca (1b3310f, 02.12 05:41 UTC, mã thoát 1) — lưu `so_anh/luot8/`
+ĐẠT mọi ca còn lại: IOS-1 · véc-tơ Swift 86/0 · D1a, 1d, 2a–2e · **D8a–8d** (nhật ký: vào nền 3,9 s · quay lại 21,3 s · kết tội 31,8 s = 10,5 s sau quay lại — lỗi Swift lượt 7 đã sửa
+có bằng chứng chạy thật) · D9a–9b · **D11** (hạn tổng) · D3 KY/THIEU/**BAM có tải index.html rồi bị loại ở băm**/CAUNOI/CU · D4a–4b · D6a–6b · **D10** (sha từng hỏng ký lại số mới → chạy) ·
+D5a–5c (gốc mới thắng) · D7 · C2 16 lời gọi.
+HỎNG: D1b "tải gói THỬ 1 nền", D1c "mở lại → THỬ 1" (kéo theo từ 1b).
+Nguyên nhân (đọc nhật ký): lần mở 1a lúc 05:56:33 (luot8/log_tu_cap_nhat.txt:3) → khung gọi goi.json → 05:56:55 "không tải được goi.json" (:4); nơi đặt gói
+KHÔNG ghi lời gọi nào lúc đó (may_goi.log dòng 2 là lời gọi 05:59:04 — bản Mac trên nhánh ket-qua-mac) → yêu cầu không tới được tầng HTTP (nhiều khả năng bắt tay https lần
+đầu với chứng chỉ THỬ vừa `add-root-cert`, iPhone ảo chưa tin kịp — chưa chứng minh). Khung làm ĐÚNG B3: hỏng → giữ gói đang chạy, không thử lại ngay; lần mở sau (05:59:02, :5-7)
+tải + kiểm + nhận THỬ 1, các ca sau chạy trên đó. Lượt 6 ca này ĐẠT với cùng bước chuẩn bị → đây là chập chờn của môi trường thử ở lần mở đầu, không phải khung.
+
+## Câu hỏi 4 (CHẶN VIỆC) — 02.12 06:17 UTC
+Đã dùng hết 8/8 lượt máy Mac và vòng sửa 4. Lượt 8 chỉ hỏng D1b/D1c (lần mở ĐẦU sau khi cài, lời gọi https không tới nơi đặt gói; khung xử lý đúng).
+Mọi ca khác ĐẠT, gồm cả 4 việc chủ quán giao ở Câu hỏi 3 (hạn tổng D11, sai băm giữ cỡ D3 BAM, vào nền xa ngưỡng D8, số đã ký D10/D5c).
+Hệ quả: cổng "bản Mac ĐẠT" của thu_IOS1/thu_IOS2 vẫn ĐỎ (luật: chỉ chốt hằng MAC theo lượt có tom_tat "· ĐẠT") → `npm test` 20/2, chưa thể /ra-soat, chưa ghi HEAD ĐÃ KIỂM.
+Xin chọn:
+- **(a — đề xuất)** cho thêm 1 lượt `[mac]` (9): sửa kịch bản `ci/mac_dung.sh` — làm nóng https trước ca 1 (mở `https://localhost:8791/` bằng Safari như D8 rồi mới mở App),
+  và nếu 1a không thấy lời gọi goi.json ở nơi đặt gói thì mở App lại một lần (ghi rõ trong tom_tat). Không đổi Swift. ĐẠT → chốt hằng MAC 1b3310f→ lượt 9, cổng, /ra-soat, báo cáo.
+- (b) chấp nhận lượt 8 làm bản Mac của IOS-2 với 2 ca D1b/1c ghi "chập chờn môi trường lần mở đầu" → cần chủ quán/chat cho phép đổi luật cổng (thu_IOS1/thu_IOS2 chỉ nhận tom_tat
+  "· ĐẠT") — máy KHÔNG tự nới (K8).
+- (c) dừng IOS-2 tại đây, chuyển phần còn lại sang phiếu sau.
+Máy DỪNG, không đẩy `[mac]`, không sửa thêm.
