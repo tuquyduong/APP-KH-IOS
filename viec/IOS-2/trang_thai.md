@@ -488,3 +488,21 @@ Lượt 9 chỉ hỏng `chup trang_chu_390` ở lần mở đầu (WebContent kh
 Chat chạy lại lượt 9 trên GitHub đúng commit 0c57683 (không tính thêm lượt). Máy commit nhưng CHƯA push (push huỷ lượt chạy lại); chờ chủ quán báo xong rồi push + đọc lại
 tom_tat của 0c57683: ĐẠT → chốt hằng MAC theo 0c57683, npm test, cổng, /ra-soat, báo cáo 7 mục, DỪNG. HỎNG → Câu hỏi 6, DỪNG.
 Ghi chú: kết quả lượt 9 lần 1 đã ghi ở mục "Máy Mac lượt 9 (cuối)" + `so_anh/luot9/` (đã push baede9e và commit ảnh mat_mang TRƯỚC khi nhận trả lời này).
+
+## Câu hỏi 6 — chủ quán trả lời 02.12: nhận 0c57683 bằng GỘP 2 lần chạy
+Lần chạy lại (lần 2, 08:19 UTC) chỉ hỏng D8a (vào nền 5,6 s > ngưỡng dàn cảnh 5 s); lần 1 chỉ hỏng `chup trang_chu_390`. Đã làm:
+(1) push b8989fd · (2) `so_anh/luot9b/tom_tat.md` = nguyên tom_tat lần 2 (bản Mac `ci/doc_ket_qua_mac.sh`, không sửa) · (3) `so_anh/luot9/tom_tat_gop.md` — gộp đọc từng dòng ✓/✗
+của 2 tệp: 46 ca, 0 ca chưa lần nào đạt → dòng cuối "· ĐẠT" · (4) không sửa bộ kiểm / Swift / ci/ (`git diff --stat 0c57683 HEAD` chỉ có tệp dưới viec/IOS-2/) ·
+(5) chốt hằng MAC thu_IOS1/thu_IOS2 theo 0c57683 (băm = "băm hiện tại" cổng in, khớp vì code không đổi từ 0c57683).
+
+## Câu hỏi 7 (CHẶN VIỆC) — 02.12
+`npm test` 20/2: hai cổng báo "không có tom_tat.md ĐẠT của sha này" — cổng chỉ đọc tệp tên ĐÚNG `tom_tat.md` (thu_IOS2.js:116 `/tom_tat\.md$/`, thu_IOS1.js:80
+`/so_anh\/.*tom_tat\.md$/`); tệp chủ quán chỉ định `tom_tat_gop.md` không khớp. Băm đã khớp (cổng không còn in "băm hiện tại").
+Máy không sửa bộ kiểm (lệnh (4) + K8) và không tự đổi tên tệp khác lệnh. Phương án:
+- **(a — đề xuất)** chép NGUYÊN nội dung tom_tat_gop.md sang `viec/IOS-2/so_anh/luot9_gop/tom_tat.md` (giữ cả tệp gộp) — không sửa bộ kiểm; cổng nhận vì dòng đầu có "(0c57683," và dòng cuối "· ĐẠT".
+- (b) chat sửa mẫu tên trong cổng cho nhận cả `tom_tat_gop.md`.
+Chọn xong → npm test, cổng, /ra-soat, báo cáo 7 mục, DỪNG.
+
+## Phát hiện (chủ quán dặn — để IOS-3, KHÔNG làm trong IOS-2)
+Kịch bản Mac nên bền hơn ở bước mở đầu: chờ màn vẽ xong trước khi chụp `trang_chu_390` (lượt 9 lần 1: WebContent lần mở đầu chậm ~2 phút) và nới dàn cảnh D8a
+(lượt 9 lần 2: Safari đưa App xuống nền ở 5,6 s, ngưỡng 5 s).
