@@ -407,3 +407,33 @@ Cổng tĩnh: chỉ `✗ [A19]` (HEAD ĐÃ KIỂM cũ — ghi sau lượt 7).
 
 ## Máy Mac — lượt 7/8
 Lý do: vòng sửa 4 đổi Swift (số đã ký, mã gói, hạn tổng, đếm 10 giây) + kịch bản D (D3 BAM / CU, D5 gốc mới, D8 theo nhật ký, D10, D11) — gom (i)–(iv) một lượt.
+
+## Phiên tiếp 02.12 (3) — đối chiếu bản chụp
+`git rev-parse --short HEAD FETCH_HEAD`: de50d56 de50d56 (bằng nhau). `git log --oneline -3`:
+de50d56 IOS-2 [mac] luot 7/8: vong sua 4 — so da ky (dinh_dang 2), han tong moi byte, D3 BAM giu co, D8 theo nhat ky, D10, D11
+0b41bf0 IOS-2: dot bien tay vong sua 4
+bdcffa6 IOS-2: mac_dung — so ky theo thu tu dung, D3 BAM giu co + CU, D8 cham theo nhat ky, D10, D11, D5 goc moi
+
+## Máy Mac lượt 7/8 — HỎNG (de50d56, 02.12 04:50 UTC, 1792 s, mã thoát 1) — lưu `so_anh/luot7/`
+ĐẠT: IOS-1 · véc-tơ Swift 86/0 (số đã ký, dinh_dang 2) · D1d, 2a–2e, 8d, 9a–9b, 3 KY/THIEU/BAM/CAUNOI/CU, 3 CU không tải, 5a–5c (gốc mới thắng), 7 · C2 16 lời gọi.
+HỎNG và nguyên nhân (đọc nhật ký, không đoán):
+| Ca | Nguyên nhân | Bằng chứng | Loại |
+|---|---|---|---|
+| 1a, 1b, 1c | `simctl launch` ngay sau `simctl install` → "Application is unknown to FrontBoard" → lần mở 1a không xảy ra, ca 1 lệch một bước | luot7 log.txt:22-27 (bản Mac); log_tu_cap_nhat.txt:3-5 (lần mở đầu thật 05:03:36 = lần mở của 1c) | kịch bản |
+| 11, 3 BAM "có tải", 4a, 4b, 6a, 6b, 10 | nơi đặt gói thử `may_goi_thu.js` SẬP: kịch bản đổi thư mục phục vụ (`phuc CHAM`) khi App còn đang tải gói LON lần 2 → `createReadStream` ENOENT không bắt → mọi lần sau "không tải được goi.json" | may_goi.log cuối trên nhánh ket-qua-mac `ket_qua/viec/IOS-2/de50d56…/` (*.log không vào kho) (ENOENT …/assets/index-CuUyvu9w.css); log_tu_cap_nhat.txt:31-70 | kịch bản + công cụ thử |
+| 8a, 8b, 8c | **lỗi Swift thật**: App kiểu cảnh (UIScene — Info.plist:40) không nhận `UIApplication.didEnterBackgroundNotification` kịp: ảnh d8_o_nen.png (~5 s sau mở) Safari đã ở trước, nhưng nhật ký không có "vào nền" và khung KẾT TỘI gói NEN ở 10,7 s khi App còn ở nền | luot7/d8_o_nen.png; log_tu_cap_nhat.txt:19-22 | Swift |
+(Ca 3 KY/THIEU/CAUNOI/CU "không nhận" xanh nhưng sau lúc nơi đặt gói đã sập → chưa là bằng chứng; chạy lại ở lượt 8.)
+
+## Vòng sửa 4 (tiếp) — sửa sau lượt 7, trước lượt 8/8
+| Chỗ vá | Tệp | Ca bắt | Đột biến |
+|---|---|---|---|
+| Nghe thông báo của CẢNH (`UIScene.willDeactivateNotification` / `didActivateNotification`) thay thông báo App | ios/App/App/TQDKhung.swift | Mac D8a–8c (lượt 8) | VS-nghe-thong-bao-app-cu |
+| `hetGio`: App không `.active` → không kết tội, chờ didActivate đếm lại (lớp thứ hai) | ios/App/App/TQDKhung.swift | Mac D8b–8c (lượt 8) | VS-het-gio-bo-kiem-truoc-mat |
+| Nơi đặt gói thử không sập khi tệp bị thay giữa chừng | cong_cu/may_goi_thu.js | bài nháp thu_may.js (ép mở tệp không có): bản de50d56 ĐỎ "máy còn sống: false" · bản mới XANH | (công cụ thử) |
+| `mo` thử lại `simctl launch` ≤ 10 lần · chờ 12 s sau D9b | ci/mac_dung.sh | Mac D1a–1c, D11, D3, D4, D6, D10 (lượt 8) | (băm) |
+Linux: `npm test` 20/2 — chỉ 2 cổng "bản Mac ĐẠT" đỏ (đúng thiết kế, chờ lượt 8). Đột biến tay chạy sau lượt 8.
+Chưa chạy được `bash -n ci/mac_dung.sh` (người gác chặn `bash` ngoài `bash <tệp>`) — đã đọc lại hai chỗ sửa.
+
+## Máy Mac — lượt 8/8 (lượt CUỐI chủ quán cho)
+Lý do: lượt 7 hỏng vì 2 lỗi kịch bản (mở App ngay sau cài; nơi đặt gói thử sập) + 1 lỗi Swift (D8 không nhận thông báo vào nền của App kiểu cảnh). Đã sửa cả ba.
+Lượt 8 vẫn hỏng → DỪNG, Câu hỏi (theo trả lời Câu hỏi 3).
