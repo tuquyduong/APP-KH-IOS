@@ -1,15 +1,16 @@
-# Định dạng gói web tự cập nhật — `goi.json` bản 1 (IOS-2 B1; IOS-3 dùng lại)
+# Định dạng gói web tự cập nhật — `goi.json` bản 2 (IOS-2 B1, vòng sửa 4 thêm số đã ký; IOS-3 dùng lại)
 
 Người ký: `ci/ky_goi.js` (Node). Người kiểm: `ios/App/App/TQDGoi.swift` `TQDGoi.kiem` (khung) — cùng luật với `kiemGoi` của `ci/ky_goi.js`,
 đối chiếu bằng bộ véc-tơ chung `cong_cu/vec_thu_goi.json` (Node: `npm test`; Swift: máy Mac, `cong_cu/kiem_vec_swift/main.swift`).
 
 ## Tệp
 ```json
-{ "dinh_dang": 1, "sha": "<40 hex thường — commit main APP-KH>", "cau_noi": 1, "dung": false,
+{ "dinh_dang": 2, "so": 1764633600, "sha": "<40 hex thường — commit main APP-KH>", "cau_noi": 1, "dung": false,
   "tep": [ { "duong_dan": "index.html", "bam_sha256": "<64 hex thường>", "co": 1234 } ],
   "chu_ky": "<base64 chuẩn, 88 ký tự, của 64 byte chữ ký Ed25519>" }
 ```
 - Tệp gói nằm CÙNG thư mục với `goi.json`: tệp `assets/a.js` tải ở `<thư mục của goi.json>/assets/a.js`.
+- `so` = SỐ ĐÃ KÝ, nguyên 1 … 2^53 − 1, người ký đưa vào (`--so`) và phải TĂNG mỗi lần ký (vd giờ Unix lúc ký). Ký lại cùng gói với số mới = gói mới với khung.
 - `sha` lấy từ `goi_web.txt` của gói (ci/lay_goi_web.sh ghi); `cau_noi` lấy từ `cau_noi.json` của gói (hợp đồng cầu nối §1 — thiếu thì KHÔNG ký).
 - Trường lạ được bỏ qua (không ký, không dùng).
 
@@ -17,6 +18,7 @@ Người ký: `ci/ky_goi.js` (Node). Người kiểm: `ios/App/App/TQDGoi.swift`
 ```
 TQD-GOI
 dinh_dang=<dinh_dang>
+so=<so>
 sha=<sha>
 cau_noi=<cau_noi>
 dung=<1 nếu dung là true, 0 nếu false>
@@ -33,7 +35,7 @@ chữ có dấu). Dài ≤ 512. Không hai tệp trùng tên khi bỏ hoa thư�
 
 ## Thứ tự kiểm + mã lỗi (Swift = Node)
 1. `QUA_LON` — `goi.json` > 256 KB (khung đọc từng byte, dừng ở 256 KB).
-2. `DINH_DANG` — không phải JSON / thiếu trường / sai kiểu: `dinh_dang` ≠ 1; `sha` không 40 hex thường; `cau_noi` không nguyên ≥ 1; `dung` không phải true/false;
+2. `DINH_DANG` — không phải JSON / thiếu trường / sai kiểu: `dinh_dang` ≠ 2 (bản 1 cũ không có số → từ chối); `so` không nguyên 1 … 2^53 − 1; `sha` không 40 hex thường; `cau_noi` không nguyên ≥ 1; `dung` không phải true/false;
    `tep` không phải mảng; tệp thiếu trường, `bam_sha256` không 64 hex thường, `co` không nguyên ≥ 0 (≤ 2^53 − 1); `chu_ky` không đúng 88 ký tự base64 kết `==`.
 3. `DUONG_DAN` — một đường dẫn sai luật, hoặc trùng.
 4. `CHU_KY` — chữ ký không khớp khoá công khai của khung (khoá sai / thiếu cũng là `CHU_KY`).
@@ -44,13 +46,16 @@ chữ có dấu). Dài ≤ 512. Không hai tệp trùng tên khi bỏ hoa thư�
 9. `OK`.
 
 ## Khung làm gì sau khi `goi.json` qua luật (TQDGoi.tai)
-- `dung: true` → ghi "về gốc": lần mở App sau chạy gói gốc, xoá mọi gói đã tải.
-- Bỏ qua (không tải) nếu `sha` = gói đang chạy, đang chờ dùng, hoặc trong danh sách gói hỏng.
+- Mã gói = `<sha>-<so>` (tên thư mục gói, mọi ô trạng thái, danh sách hỏng). `ma_goi_web` của `thongTin` vẫn trả `sha`.
+- Số gói gốc = `public/goi_so.txt` của bản App (`ci/lay_goi_web.sh` ghi giờ Unix lúc dựng; thiếu → 0).
+- `TQDGoi.xet`: `so` ≤ max(số gói đang chạy, số gói gốc) → `CU`, bỏ hẳn (kể cả công tắc `dung`; không đụng trạng thái) — chặn phát lại bản cũ, gói gốc mới thắng.
+- `dung: true` (số mới) → ghi "về gốc": lần mở App sau chạy gói gốc, xoá mọi gói đã tải.
+- Bỏ qua (không tải) nếu `sha` = sha gói đang chạy, mã gói = gói đang chờ dùng, hoặc mã gói trong danh sách hỏng (ký lại số mới thì được thử lại).
 - Tải từng tệp vào `Library/NoCloud/tqd_tam_<ngẫu nhiên>` (NoCloud không sao lưu iCloud), mỗi tệp: HTTP 200, đúng `co`, đúng băm → đổi tên một lần thành
   `Library/NoCloud/ionic_built_snapshots/<sha>` (chỗ Capacitor đọc `serverBasePath`) → "chờ dùng". Bước nào hỏng: xoá thư mục tạm, giữ nguyên, lần mở sau mới thử lại.
-- Lần mở sau: chạy gói "chờ dùng" ở chế độ THỬ — 10 giây không `goiSanSang()` → về gói tốt trước (hoặc gốc), sha vào danh sách hỏng, không tải lại.
+- Lần mở sau: chạy gói "chờ dùng" ở chế độ THỬ — 10 giây LIÊN TỤC ở trước mặt (vào nền → dừng đếm, quay lại → đếm lại từ đầu) không `goiSanSang()` → về gói tốt trước (hoặc gốc), mã gói vào danh sách hỏng.
 
 ## Quay về gói cũ / dừng
-- Dừng cập nhật + về gốc: `node ci/ky_goi.js --dung <www> <ra>` rồi đặt `goi.json` đó lên nơi đặt gói.
-- Về một gói cũ hơn: ký lại gói của sha cũ (khác gói đang chạy → khung nhận).
-- Rủi ro đã biết: bản ký không có số thứ tự — ai chiếm được nơi đặt gói có thể đặt lại một `goi.json` ĐÃ KÝ cũ (chỉ hạ về gói đã ký thật). IOS-3 cân nhắc.
+- Dừng cập nhật + về gốc: `node ci/ky_goi.js --so <số mới> --dung <www> <ra>` rồi đặt `goi.json` đó lên nơi đặt gói.
+- Về một gói cũ hơn: ký lại gói của sha cũ với SỐ MỚI (số lớn hơn gói đang chạy → khung nhận).
+- Rủi ro còn: sau công tắc `dung` App về gốc → một `goi.json` đã ký cũ có số > số gốc vẫn phát lại được (luật chỉ so với gói đang chạy + gốc). IOS-3 cân nhắc.
