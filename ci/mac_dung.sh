@@ -24,8 +24,8 @@ trap 'kill $POS_PID 2>/dev/null; true' EXIT
 buoc "goi web" bash ci/lay_goi_web.sh www --pos-gia "$POS" || { ghi "DỪNG"; exit 1; }
 ghi "- Gói web: $(cat www/goi_web.txt) · $(du -sh www | cut -f1) · POS giả $POS"
 buoc "cap sync ios" npx cap sync ios || { ghi "DỪNG"; exit 1; }
-# Cấu hình THẬT mà App đọc (cap sync sinh) — không server.url, không CapacitorHttp; gói có goi_web.txt
-khong_server_url() { [ -f ios/App/App/public/goi_web.txt ] && node -e '
+# Cấu hình THẬT mà App đọc (cap sync sinh) — không server.url, không CapacitorHttp; gói có goi_web.txt + goi_so.txt là số (thiếu → khung coi số gốc = 0)
+khong_server_url() { [ -f ios/App/App/public/goi_web.txt ] && grep -Eq '^[1-9][0-9]*$' ios/App/App/public/goi_so.txt && node -e '
   const c = require(process.argv[1]); const h = (c.plugins || {}).CapacitorHttp || {};
   process.exit((c.server && c.server.url) || h.enabled || c.appId !== "com.tuquyduong.app" ? 1 : 0)' "$PWD/ios/App/App/capacitor.config.json"; }
 buoc "cau hinh sau cap sync" khong_server_url || { ghi "DỪNG"; exit 1; }
@@ -138,6 +138,10 @@ SHA_GOC=$(cat www/goi_web.txt)
 S1=1111111111111111111111111111111111111111; S2=2222222222222222222222222222222222222222; S3=3333333333333333333333333333333333333333
 S4=4444444444444444444444444444444444444444; S5=5555555555555555555555555555555555555555; S6=6666666666666666666666666666666666666666
 S7=7777777777777777777777777777777777777777; S8=8888888888888888888888888888888888888888; S9=9999999999999999999999999999999999999999
+SA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+# Số đã ký (vòng sửa 4): gói gốc = www/goi_so.txt (giờ dựng); gói thử ký SO0+n theo ĐÚNG thứ tự dùng (khung chỉ nhận số lớn hơn gói đang chạy + gốc).
+SOGOC=$(cat www/goi_so.txt); SO0=$(date +%s)
+ghi "- Số gói gốc (www/goi_so.txt): $SOGOC · gói thử ký từ $((SO0 + 1))"
 chuan_bi_d() {
   printf '[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=localhost\n[ext]\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,digitalSignature,keyCertSign,keyEncipherment\nextendedKeyUsage=serverAuth\n' > "$TAM2/tls.cnf"
   openssl req -x509 -newkey rsa:2048 -nodes -keyout "$TAM2/tls_khoa.pem" -out "$TAM2/tls.pem" -days 2 -config "$TAM2/tls.cnf" 2>/dev/null || return 1
@@ -145,26 +149,31 @@ chuan_bi_d() {
   node -e 'const c=require("crypto"),fs=require("fs");const k=c.generateKeyPairSync("ed25519");
     fs.writeFileSync(process.argv[1],k.privateKey.export({format:"der",type:"pkcs8"}).toString("base64"));
     fs.writeFileSync(process.argv[2],Buffer.from(k.publicKey.export({format:"jwk"}).x,"base64url").toString("base64"))' "$TAM2/rieng.b64" "$TAM2/cong.b64"
-  ky() { TQD_GOI_KHOA_RIENG=$(cat "$TAM2/rieng.b64") node ci/ky_goi.js "$@" > /dev/null; }
+  ky() { TQD_GOI_KHOA_RIENG=$(cat "$TAM2/rieng.b64") node ci/ky_goi.js --so "$@" > /dev/null; } # ky <số> [--dung] <www> <ra>
   node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 2 && node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 || return 1
-  ky "$TAM2/w1" "$TAM2/g_THU1" && ky "$TAM2/w2" "$TAM2/g_THU2" && ky "$TAM2/w3" "$TAM2/g_KY" && ky "$TAM2/w4" "$TAM2/g_THIEU" \
-    && ky "$TAM2/w5" "$TAM2/g_BAM" && ky "$TAM2/w6" "$TAM2/g_CAUNOI" && ky --dung "$TAM2/w1" "$TAM2/g_DUNG" \
-    && ky "$TAM2/w7" "$TAM2/g_NEN" && ky "$TAM2/w8" "$TAM2/g_CUA" && ky "$TAM2/w9" "$TAM2/g_LON" || return 1
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/wcu" CU $SA 1 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 || return 1
+  ky $((SO0 + 1)) "$TAM2/w1" "$TAM2/g_THU1" && ky $((SO0 + 2)) "$TAM2/w2" "$TAM2/g_THU2" && ky $((SO0 + 3)) "$TAM2/w7" "$TAM2/g_NEN" \
+    && ky $((SO0 + 4)) "$TAM2/w9" "$TAM2/g_LON" && ky $((SO0 + 5)) "$TAM2/w1" "$TAM2/g_CHAM" && ky $((SO0 + 6)) "$TAM2/w3" "$TAM2/g_KY" \
+    && ky $((SO0 + 7)) "$TAM2/w4" "$TAM2/g_THIEU" && ky $((SO0 + 8)) "$TAM2/w5" "$TAM2/g_BAM" && ky $((SO0 + 9)) "$TAM2/w6" "$TAM2/g_CAUNOI" \
+    && ky 1 "$TAM2/wcu" "$TAM2/g_CU" && ky $((SO0 + 10)) --dung "$TAM2/w1" "$TAM2/g_DUNG" && ky $((SO0 + 11)) "$TAM2/w8" "$TAM2/g_CUA" \
+    && ky $((SO0 + 12)) "$TAM2/w2b" "$TAM2/g_THU2B" && ky $((SO0 + 13)) "$TAM2/w1" "$TAM2/g_THU1B" || return 1
+  echo 1 > "$TAM2/g_CHAM/cham.txt"                      # ca D11: nơi đặt gói nhả 1 byte / giây
   head -c 52428800 /dev/zero > "$TAM2/g_LON/index.html"  # nơi đặt gói trả 50 MB cho tệp đã ký vài KB (khung phải ngắt sớm)
   node -e 'const fs=require("fs"),f=process.argv[1];const g=JSON.parse(fs.readFileSync(f));const b=Buffer.from(g.chu_ky,"base64");b[5]^=1;g.chu_ky=b.toString("base64");fs.writeFileSync(f,JSON.stringify(g))' "$TAM2/g_KY/goi.json"
   rm "$TAM2/g_THIEU/goi_web.txt"                        # thiếu một tệp (404)
-  printf 'x' >> "$TAM2/g_BAM/index.html"                 # sai băm (và cỡ) một tệp
+  printf 'X' | dd of="$TAM2/g_BAM/index.html" bs=1 seek=0 count=1 conv=notrunc 2>/dev/null # sai băm, GIỮ cỡ (chỉ phép so băm từ chối — soát vòng 3 lỗi 3)
   APP_D="$TAM2/d/App.app"; mkdir -p "$TAM2/d"; cp -R "$APP" "$APP_D"
   cp "$TAM2/w_goc/index.html" "$APP_D/public/index.html"
   /usr/libexec/PlistBuddy -c "Set :TQDGoiDiaChi https://localhost:$GOI_CONG/goi.json" -c "Set :TQDGoiKhoa $(cat "$TAM2/cong.b64")" "$APP_D/Info.plist" || return 1
   mkdir -p "$PV"; node cong_cu/may_goi_thu.js "$GOI_CONG" "$PV" "$TAM2/tls.pem" "$TAM2/tls_khoa.pem" > "$LOGG" 2>&1 & GOI_PID=$!
   sleep 1; cai_lai "$APP_D"
 }
-buoc "D chuan bi (khoa thu, https thu, 10 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
+buoc "D chuan bi (khoa thu, https thu, 15 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
 
 phuc() { rm -rf "$PV.moi"; cp -R "$TAM2/g_$1" "$PV.moi" && rm -rf "$PV/"* && cp -R "$PV.moi/." "$PV/"; }
 GOI=; MA=
@@ -201,30 +210,46 @@ sleep 5; I=$(tai_index); mo_cho; ca "2c mở lại → THỬ 1" la THU1
 sleep 8; ca "2d không tải lại gói THỬ 2 (gói hỏng)" test "$(tai_index)" = "$I"
 goi_tren_may() { ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/Library/NoCloud/ionic_built_snapshots" 2>/dev/null | tr '\n' ' '; }
 ghi "    · thư mục gói trên máy: $(goi_tren_may)"
-ca "2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)" test "$(goi_tren_may)" = "$S1 "
+ca "2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)" test "$(goi_tren_may)" = "$S1-$((SO0 + 1)) "
 
-# Gói thử NEN (không gọi goiSanSang): App vào nền ngay khi đang thử 15 s rồi quay lại → không kết tội NGAY lúc quay lại, ~10 s sau mới về THỬ 1
+# Gói thử NEN (không gọi goiSanSang): vào nền ~1–3 s sau khi mở (XA ngưỡng 10 s), ở nền ≥ 10 s, quay lại → chấm bằng NHẬT KÝ khung (soát vòng 3 lỗi 4):
+# hẹn cũ không được kết tội gói; chỉ kết tội sau ≥ 10 s ở trước mặt kể từ "quay lại". Safari làm nóng trước (lượt 6: Safari mở lạnh mất ~7 s); không ra Internet.
+xcrun simctl openurl "$UDID" "https://localhost:$GOI_CONG/" > /dev/null 2>&1; sleep 8
 phuc NEN; mo_cho; cho_tai
-# Lượt 4–5: vào nền quá muộn (sau 10 s, do hộp hỏi quyền sót từ bước C che màn — nay C chạy cuối) → đưa xuống nền 3 s sau khi mở, bằng Safari.
 bao_sau() { grep '^BAO {"goi"' "$LOGT" | tail -n +"$(( $1 + 1 ))" | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/' | tr '\n' ' '; }
-N=$(dem '^BAO {"goi"'); mo; sleep 3
-xcrun simctl openurl "$UDID" "https://example.com/" > /dev/null 2>&1; sleep 2; anh d8_o_nen.png; sleep 13
-xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 5
-SAU=$(bao_sau "$N"); ghi "    · gói báo từ lúc mở tới 5 s sau khi quay lại: $SAU"
-ca "8a gói thử NEN đã chạy (đang thử)" test "${SAU#*NEN}" != "$SAU"
-ca "8b quay lại sau ~15 s ở nền: CHƯA bị kết tội ngay (chưa về THỬ 1 trong 5 s)" test "${SAU#*THU1}" = "$SAU"
-for _ in $(seq 1 25); do SAU=$(bao_sau "$N"); [ "${SAU#*THU1}" != "$SAU" ] && break; sleep 1; done
-GOI=$(echo "$SAU" | awk '{print $NF}')
-ca "8c ~10 s ở trước mặt (sau khi quay lại) mà không goiSanSang → về THỬ 1" la THU1
+N=$(dem '^BAO {"goi"'); mo; sleep 1
+( xcrun simctl openurl "$UDID" "https://localhost:$GOI_CONG/" > /dev/null 2>&1 & ); sleep 4; anh d8_o_nen.png; sleep 12
+xcrun simctl launch "$UDID" "$APP_ID" > /dev/null
+for _ in $(seq 1 30); do SAU=$(bao_sau "$N"); [ "${SAU#*THU1}" != "$SAU" ] && break; sleep 1; done
+GOI=$(echo "$SAU" | awk '{print $NF}'); ghi "    · gói báo từ lúc mở: $SAU"
+xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep 'TQDKhung' > "$TAM2/log_d8.txt" || true
+# giây tính từ dòng "mở gói <S7>-… (đang thử)": vào nền · quay lại (dòng ĐẦU SAU vào nền) · hết giờ; thiếu → -1
+read -r NEN_S LAI_S HET_S < <(node -e 'const l=require("fs").readFileSync(process.argv[1],"utf8").split("\n");const t=(s)=>Date.parse(s.slice(0,23).replace(" ","T"));
+  let i=-1;l.forEach((s,k)=>{if(s.includes("mở gói "+process.argv[2]+"-")&&s.includes("(đang thử)"))i=k});
+  const tim=(tu,m)=>{for(let k=tu+1;k<l.length&&tu>=0;k++)if(l[k].includes(m))return k;return -1};
+  const a=tim(i,"vào nền khi đang thử"),b=tim(a,"quay lại khi đang thử"),c=tim(i,"không báo sẵn sàng");
+  const g=(k)=>k<0||i<0?-1:((t(l[k])-t(l[i]))/1000).toFixed(1);console.log(g(a),g(b),g(c))' "$TAM2/log_d8.txt" "$S7")
+ghi "    · nhật ký D8 (giây từ lúc mở gói NEN): vào nền $NEN_S · quay lại $LAI_S · hết giờ $HET_S"
+giua() { awk -v x="$1" -v a="$2" -v b="$3" 'BEGIN{exit !(x>=a && x<=b)}'; }
+ca "8a vào nền XA ngưỡng: ≤ 5 s sau khi mở gói thử" giua "$NEN_S" 0 5
+ca "8b ở nền ≥ 10 s (hẹn 10 s cũ đã quá hạn khi còn ở nền), nhật ký có 'quay lại'" awk -v n="$NEN_S" -v q="$LAI_S" 'BEGIN{exit !(n>=0 && q-n>=10)}'
+ca "8c kết tội ≥ 9,5 s SAU khi quay lại (không kết tội ngay)" awk -v q="$LAI_S" -v h="$HET_S" 'BEGIN{exit !(q>=0 && h-q>=9.5 && h-q<=16)}'
+ca "8d rồi về THỬ 1" la THU1
 
 # Gói LON: nơi đặt gói trả 50 MB cho index.html đã ký vài KB → khung ngắt tải ngay khi vượt `co` (không đọc hết vào bộ nhớ), không nhận gói
 phuc LON; mo_cho; sleep 12
 ca "9a khung NGẮT tải tệp lớn hơn co (nơi đặt gói thấy App bỏ giữa chừng)" grep -q '^NGAT /index.html' "$LOGG"
 mo_cho; ca "9b không nhận gói LON, vẫn THỬ 1" la THU1
 
-for X in KY THIEU BAM CAUNOI; do
-  phuc "$X"; mo_cho; sleep 8; mo_cho
-  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm / cau_noi 2): không nhận, vẫn THỬ 1" la THU1
+# Gói CHAM: nơi đặt gói nhả goi.json 1 byte / giây (mỗi lần nhận cách < 15 s chờ) → khung ngắt theo hạn TỔNG 15 s (soát vòng 3 lỗi 6)
+N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAM; mo_cho; sleep 25
+ca "11 goi.json nhả chậm: khung NGẮT trong ~15 s (App còn mở)" test "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N"
+
+for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
+  I=$(tai_index); phuc "$X"; mo_cho; sleep 8; mo_cho
+  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1" la THU1
+  case $X in BAM) ca "3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)" test "$(tai_index)" -gt "$I";;
+    CU) ca "3 CU: số 1 ≤ gói đang chạy → không tải tệp nào" test "$(tai_index)" = "$I";; esac
 done
 
 phuc DUNG
@@ -241,12 +266,16 @@ ghi "    · thử đổi gói: $(grep '^BAO {"cua"' "$LOGT" | tail -1 | cut -c5-
 ca "6b App web gọi setServerBasePath (WebView + tên lớp mã hoá): bị chặn, màn tải lại vẫn gói CUA (B5)" test "$(dem '^BAO {"goi":"CUA"')" = "$((N + 2))"
 anh d6_cua.png
 
-phuc THU1 # B4: bản App mới (đổi số phiên bản) → lần mở đầu chạy gói gốc mới, xoá gói đã tải; gói tốt cũ KHÔNG bị kết tội
-mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) lại chạy THỬ 1" la THU1
+# Gói THU2B = sha THỬ 2 (đã vào danh sách hỏng ở ca 2) ký lại SỐ MỚI, lần này báo sẵn sàng → khung tải + chạy (hỏng theo (sha, số) — soát vòng 3 lỗi 5)
+phuc THU2B; mo_cho; cho_tai; mo_cho; ca "10 sha từng hỏng ký lại số mới → tải lại, chạy" test "$GOI:$MA" = "THU2B:$S2"
+
+phuc THU1B # B4: bản App mới (đổi số phiên bản + gốc MỚI số lớn hơn) → lần mở đầu chạy gói gốc, xoá gói đã tải; goi.json ký TRƯỚC gốc mới bị loại
+mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) chạy THỬ 1 ký lại (số $((SO0 + 13)))" la THU1
+echo $((SO0 + 20)) > "$APP_D/public/goi_so.txt"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" "$APP_D/Info.plist" && xcrun simctl install "$UDID" "$APP_D"
 mo_cho; ca "5b bản App mới từ Store → chạy gói gốc" la GOC
-ghi "    · thư mục gói trên máy sau lần mở đầu của bản App mới (gốc tải lại ngay theo goi.json — có thể đã có lại THỬ 1): '$(goi_tren_may)'"
-cho_tai; mo_cho; ca "5c lần mở sau theo goi.json: tải lại THỬ 1 (gói tốt không bị kết tội — Câu hỏi IOS-3 về thứ tự)" la THU1
+ghi "    · thư mục gói trên máy sau lần mở đầu của bản App mới: '$(goi_tren_may)'"
+sleep 8; mo_cho; ca "5c goi.json ký trước gói gốc mới (số $((SO0 + 13)) < $((SO0 + 20))): không nhận, vẫn gốc (gốc mới thắng)" la GOC
 
 # B3: địa chỉ http: → khung không gọi tới (bản chép thứ 3, nơi đặt gói http cổng 8792 phục vụ cùng thư mục)
 APP_H="$TAM2/h/App.app"; mkdir -p "$TAM2/h"; cp -R "$APP_D" "$APP_H"
