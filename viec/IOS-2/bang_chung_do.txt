@@ -39,3 +39,10 @@ Ca giả mạo (bản chép kho có .git, MAC.sha = 'deadbee' không có trong k
 Trên code đã vá (HEAD): thu_IOS2 27 đạt · 0 hỏng · thu_IOS1 24 đạt · 0 hỏng. Đột biến tay: xem trang_thai.md.
 SỐ CA cong_cu/thu_IOS2.js: 27
 SỐ CA cong_cu/thu_IOS1.js: 24
+
+== Chạy lại 02.12.2026 sau Mac lượt 9 gộp 2 lần chạy (0c57683, chủ quán duyệt) + vòng sửa 4 (thu_IOS2 thêm ca số đã ký / D10 / D11 → 31 ca)
+Gốc ba98ec6 (`git archive ba98ec6` vào nháp, chạy bài thử của HEAD d3dbc2f): thu_IOS2 6 đạt · 25 hỏng (thoát 1) · thu_IOS1 23 đạt · 1 hỏng
+(✗ B4/C1 … lượt 9 gộp · 0c57683 — băm gốc ccd84d53… — không có tom_tat.md ĐẠT của sha này).
+Trên code đã vá (HEAD d3dbc2f, `npm test`): thu_IOS2 31 đạt · 0 hỏng · thu_IOS1 24 đạt · 0 hỏng. Đột biến tay 44 bị bắt · 0 lọt.
+SỐ CA cong_cu/thu_IOS2.js: 31
+SỐ CA cong_cu/thu_IOS1.js: 24
