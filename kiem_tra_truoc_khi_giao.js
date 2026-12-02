@@ -74,8 +74,33 @@ if (cauHinhTen && hop) {
   ok(long.length === 0, 'K-BAN phiên bản ghim (không ^ ~)', long.join(', '));
 }
 
-// T — mọi bài thử cong_cu/thu_*.js
-for (const f of fs.readdirSync(path.join(GOC, 'cong_cu')).filter((f) => /^thu_.*\.js$/.test(f)).sort()) {
+// K-IPHONE (IOS-2 A1) — chỉ iPhone, chỉ màn dọc, arm64 (đọc tệp thật)
+if (plist != null) {
+  const fam = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map((x) => x[1]);
+  const mang = (k) => { const x = plist.match(new RegExp('<key>' + k + '</key>\\s*<array>([\\s\\S]*?)</array>')); return x ? [...x[1].matchAll(/<string>([^<]*)<\/string>/g)].map((y) => y[1]).join(',') : ''; };
+  ok(fam.length >= 2 && fam.every((f) => f === '1') && mang('UISupportedInterfaceOrientations') === 'UIInterfaceOrientationPortrait'
+    && !/~ipad/.test(plist) && mang('UIRequiredDeviceCapabilities') === 'arm64',
+  'K-IPHONE chỉ iPhone (TARGETED_DEVICE_FAMILY = 1), chỉ màn dọc, arm64', `family ${fam.join('|')} · hướng ${mang('UISupportedInterfaceOrientations')} · máy ${mang('UIRequiredDeviceCapabilities')}`);
+  // K-GOI (IOS-2 B0) — địa chỉ gói + khoá công khai trong kho là chuỗi RỖNG (tự cập nhật TẮT; IOS-3 đưa giá trị thật lúc dựng bản nộp)
+  const goi = ['TQDGoiDiaChi', 'TQDGoiKhoa'].filter((k) => !new RegExp('<key>' + k + '</key>\\s*<string></string>').test(plist));
+  ok(goi.length === 0, 'K-GOI TQDGoiDiaChi + TQDGoiKhoa trong kho có và RỖNG', goi.join(', '));
+}
+// K-ICON (IOS-2 A2) — AppIcon 1024×1024, RGB không kênh trong suốt, trùng băm ảnh chủ quán đã xem
+const ICON = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
+if (fs.existsSync(path.join(GOC, ICON))) {
+  const b = fs.readFileSync(path.join(GOC, ICON));
+  const bam = (x) => require('crypto').createHash('sha256').update(x).digest('hex');
+  let goc = null; try { goc = fs.readFileSync(path.join(GOC, 'viec/IOS-2/bieu_tuong_1024.png')); } catch {}
+  ok(b.readUInt32BE(16) === 1024 && b.readUInt32BE(20) === 1024 && b[25] === 2 && !b.includes(Buffer.from('tRNS')) && !!goc && bam(b) === bam(goc),
+    'K-ICON AppIcon 1024×1024 RGB không trong suốt, trùng viec/IOS-2/bieu_tuong_1024.png', `${b.readUInt32BE(16)}×${b.readUInt32BE(20)} kiểu màu ${b[25]}`);
+}
+// K-TRANG-THU (IOS-2 C1) — trang thử cầu nối (cong_cu/trang_thu_cau_noi, dấu TRANG_THU_CAU_NOI) không lọt vào gói web thật
+const tepTrong = (d) => { try { return fs.readdirSync(path.join(GOC, d), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? tepTrong(path.join(d, e.name)) : [path.join(d, e.name)]); } catch { return []; } };
+const lot = ['www', 'ios/App/App/public'].flatMap(tepTrong).filter((p) => /\.(html|js)$/.test(p) && (doc(p) || '').includes('TRANG_THU_CAU_NOI'));
+ok(lot.length === 0, 'K-TRANG-THU trang thử cầu nối không có trong www/ hay ios/App/App/public/', lot.join(', '));
+
+// T — mọi bài thử cong_cu/thu_*.js (--khong-thu: bỏ — thu_IOS2 gọi bộ kiểm để đọc các dòng K-…)
+if (!process.argv.includes('--khong-thu')) for (const f of fs.readdirSync(path.join(GOC, 'cong_cu')).filter((f) => /^thu_.*\.js$/.test(f)).sort()) {
   const r = spawnSync(process.execPath, [path.join('cong_cu', f)].concat(DAY_DU ? ['--day-du'] : []), { cwd: GOC, encoding: 'utf8', timeout: 600000 });
   const cuoi = String(r.stdout || '').trim().split('\n').pop() || '';
   ok(r.status === 0, `T ${f} (${cuoi})`, r.status === 0 ? '' : String(r.stderr || r.stdout || '').split('\n').filter((d) => d.includes('✗')).slice(0, 5).join(' | '));

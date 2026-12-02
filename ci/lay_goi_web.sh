@@ -22,5 +22,6 @@ git -C "$TAM/app" checkout -q FETCH_HEAD
 [ -f "$TAM/app/dist/index.html" ] || { echo "✗ dựng xong nhưng không có dist/index.html"; exit 1; }
 rm -rf "$RA"; mkdir -p "$(dirname "$RA")"; cp -r "$TAM/app/dist" "$RA"
 echo "$SHA" > "$RA/goi_web.txt"
+date +%s > "$RA/goi_so.txt" # số đã ký của gói gốc (IOS-2 vòng sửa 4): goi.json tự cập nhật phải ký số LỚN HƠN mới được nhận
 if [ -n "$POS_GIA" ]; then echo "$POS_GIA" > "$RA/pos_gia.txt"; fi
 echo "✓ gói web $SHA → $RA ($(du -sh "$RA" | cut -f1))"

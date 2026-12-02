@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+// IOS-2 E1 — chỉ iPhone / màn dọc / biểu tượng (A1–A3), khoá rỗng trong kho (B0), luật goi.json bên Node qua bộ véc-tơ chung (B1), ci/ky_goi.js (B2),
+// trang thử cầu nối (C1), Swift + script Mac trùng bản máy Mac ĐẠT (B3–B7, C2, D1 — băm gộp).
+// node cong_cu/thu_IOS2.js [thư_mục_gốc]  (mặc định: thư mục đang đứng). Dòng cuối "n đạt · m hỏng".
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+const GOC = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) || '.');
+let dat = 0, hong = 0;
+const ok = (dk, ten) => { if (dk) { dat++; console.log('✓ ' + ten); } else { hong++; console.log('✗ ' + ten); } };
+const doc = (p) => { try { return fs.readFileSync(path.join(GOC, p), 'utf8'); } catch { return null; } };
+const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+const bamTep = (p) => { try { return sha(fs.readFileSync(path.join(GOC, p))); } catch { return 'THIEU'; } };
+const nap = (p) => { try { return require(path.join(GOC, p)); } catch { return null; } };
+
+// A1 — chỉ iPhone, chỉ màn dọc, arm64; không đổi khoá nào khác của Info.plist
+const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
+const fam = [...pbx.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map((m) => m[1]);
+ok(fam.length >= 2 && fam.every((f) => f === '1'), `A1 TARGETED_DEVICE_FAMILY = 1 ở mọi cấu hình (${fam.join(' | ') || 'không có'})`);
+const pl = doc('ios/App/App/Info.plist') || '';
+const mang = (k) => { const m = pl.match(new RegExp('<key>' + k.replace(/[~]/g, '\\$&') + '</key>\\s*<array>([\\s\\S]*?)</array>')); return m && [...m[1].matchAll(/<string>([^<]*)<\/string>/g)].map((x) => x[1]); };
+ok(JSON.stringify(mang('UISupportedInterfaceOrientations')) === '["UIInterfaceOrientationPortrait"]', 'A1 UISupportedInterfaceOrientations chỉ Portrait');
+ok(!!pl && !/UISupportedInterfaceOrientations~ipad/.test(pl), 'A1 không còn UISupportedInterfaceOrientations~ipad');
+ok(JSON.stringify(mang('UIRequiredDeviceCapabilities')) === '["arm64"]', 'A1 UIRequiredDeviceCapabilities = arm64 (không armv7)');
+// Bỏ 5 khoá IOS-2 đụng tới (3 khoá A1 + 2 khoá B0) → phần còn lại phải TRÙNG Info.plist của IOS-1 (băm sau khi gộp khoảng trắng).
+const conLai = pl.replace(/<key>(UISupportedInterfaceOrientations(~ipad)?|UIRequiredDeviceCapabilities)<\/key>\s*<array>[\s\S]*?<\/array>/g, '')
+  .replace(/<key>(TQDGoiDiaChi|TQDGoiKhoa)<\/key>\s*<string>[^<]*<\/string>/g, '').replace(/\s+/g, ' ');
+ok(sha(conLai) === '1e91c196d6fc4d52fb3b7c40c0893509321cd028d98eec5c452e45015a783e30', 'A1 các khoá khác của Info.plist giữ nguyên như IOS-1 (câu vị trí §8, tên, lối tắt…)');
+
+// A2 — biểu tượng: ĐÚNG tệp chủ quán đã xem (trùng băm), 1024×1024, RGB không kênh trong suốt (đọc đầu PNG)
+const ICON = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
+ok(bamTep(ICON) === bamTep('viec/IOS-2/bieu_tuong_1024.png') && bamTep(ICON) !== 'THIEU', 'A2 AppIcon trùng băm viec/IOS-2/bieu_tuong_1024.png');
+ok(/"filename" : "AppIcon-512@2x.png"[\s\S]*"size" : "1024x1024"/.test(doc('ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json') || ''), 'A2 AppIcon Contents.json trỏ đúng ảnh 1024');
+
+// A3 / B0 / C1 — bộ kiểm có K-IPHONE, K-ICON, K-GOI, K-TRANG-THU và chúng ĐẠT (--khong-thu: bỏ phần bài thử để không gọi lại chính mình)
+// Bộ kiểm chưa biết --khong-thu (bản gốc) thì KHÔNG gọi — nó sẽ chạy lại bài này mãi.
+const bk = (doc('kiem_tra_truoc_khi_giao.js') || '').includes("'--khong-thu'")
+  ? spawnSync(process.execPath, [path.join(GOC, 'kiem_tra_truoc_khi_giao.js'), '--khong-thu'], { cwd: GOC, encoding: 'utf8', timeout: 120000 }) : { stdout: '' };
+for (const k of ['K-IPHONE', 'K-ICON', 'K-GOI', 'K-TRANG-THU']) ok(new RegExp('^✓ ' + k + ' ', 'm').test(bk.stdout || ''), `A3 bộ kiểm có ${k} và đạt`);
+
+// B0 — địa chỉ + khoá gói trong kho là chuỗi RỖNG (tự cập nhật TẮT tới IOS-3)
+for (const k of ['TQDGoiDiaChi', 'TQDGoiKhoa']) ok(new RegExp('<key>' + k + '</key>\\s*<string></string>').test(pl), `B0 Info.plist ${k} có và RỖNG`);
+
+// B1 — luật goi.json bên Node (ci/ky_goi.js kiemGoi) ra ĐÚNG mã của bộ véc-tơ chung (Swift chạy cùng bộ trên máy Mac)
+const ky = nap('ci/ky_goi.js'), tao = nap('cong_cu/tao_vec_goi.js');
+let vec = null; try { vec = tao.taoVec(path.join(GOC, 'cong_cu/vec_thu_goi.json')); } catch (e) { console.log('  (không ký được bộ véc-tơ: ' + e.message + ')'); }
+const sai = [];
+if (vec && ky) for (const c of vec.ca) { const r = ky.kiemGoi(Buffer.from(c.du_b64, 'base64'), vec.khoa, vec.cau_noi_toi_da); if (r.ma !== c.mong) sai.push(`${c.ten}: ${r.ma} ≠ ${c.mong}`); }
+ok(!!vec && !!ky && vec.ca.length >= 40 && sai.length === 0, `B1 bộ véc-tơ chung: ${vec ? vec.ca.length : 0} ca, Node ra đúng mã` + (sai.length ? ' — ' + sai.slice(0, 4).join('; ') : ''));
+const ma = new Set(vec ? vec.ca.map((c) => c.mong) : []);
+ok(['OK', 'QUA_LON', 'DINH_DANG', 'DUONG_DAN', 'CHU_KY', 'CAU_NOI', 'QUA_CO', 'THIEU_INDEX'].every((m) => ma.has(m)), 'B1 bộ véc-tơ phủ đủ 8 mã');
+const dd = doc('viec/IOS-2/dinh_dang_goi.md') || '';
+ok(['TQD-GOI', 'dinh_dang=', 'so=', 'cau_noi=', 'dung=', 'tep=', 'QUA_LON', 'DUONG_DAN', 'THIEU_INDEX'].every((s) => dd.includes(s)), 'B1 viec/IOS-2/dinh_dang_goi.md viết rõ chuỗi ký + mã lỗi');
+
+// B2 — ci/ky_goi.js <www> <ra>: ký thư mục thật → kiểm OK, chép đủ tệp; thiếu khoá / thiếu cau_noi.json / tên tệp lạ → thoát ≠ 0; không in khoá riêng
+const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios2-ky-'));
+try {
+  const www = path.join(tam, 'www');
+  const viet = (p, s) => { fs.mkdirSync(path.dirname(path.join(www, p)), { recursive: true }); fs.writeFileSync(path.join(www, p), s); };
+  viet('index.html', '<!doctype html><title>t</title>'); viet('assets/index-A1.js', 'console.log(1)'); viet('cau_noi.json', '{ "cau_noi": 1 }');
+  viet('goi_web.txt', 'ab973852aee0d93be492e25ae0b41ed9acc526bd\n');
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const rieng = privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64');
+  const chay = (args, env) => spawnSync(process.execPath, [path.join(GOC, 'ci/ky_goi.js'), ...args], { encoding: 'utf8', env }); // môi trường CHỈ có biến khoá thử (không kế thừa)
+  const r = chay(['--so', '42', www, path.join(tam, 'ra')], { TQD_GOI_KHOA_RIENG: rieng });
+  const goi = (() => { try { return fs.readFileSync(path.join(tam, 'ra', 'goi.json')); } catch { return null; } })();
+  const kq = goi && ky ? ky.kiemGoi(goi, ky.khoaCongKhai(publicKey), 1) : {};
+  ok(r.status === 0 && kq.ma === 'OK' && kq.goi.sha === 'ab973852aee0d93be492e25ae0b41ed9acc526bd' && kq.goi.cau_noi === 1 && kq.goi.dung === false, 'B2 ký thư mục www → goi.json kiểm OK (sha từ goi_web.txt, cau_noi từ cau_noi.json)');
+  ok(!!kq.goi && kq.goi.dinh_dang === 2 && kq.goi.so === 42, 'B2 --so 42 → goi.json dinh_dang 2, so 42 (số đã ký — vòng sửa 4)');
+  for (const [a, ten] of [[[], 'thiếu --so'], [['--so', '0'], '--so 0'], [['--so', '1.5'], '--so 1.5']]) {
+    const x = chay([...a, www, path.join(tam, 'ra_so')], { TQD_GOI_KHOA_RIENG: rieng });
+    ok(x.status !== 0 && /--so/.test(x.stdout + x.stderr) && !fs.existsSync(path.join(tam, 'ra_so', 'goi.json')), `B2 ${ten} → thoát ≠ 0, nhắc --so, không ghi goi.json`);
+  }
+  const du = kq.goi ? kq.goi.tep.every((t) => { try { const b = fs.readFileSync(path.join(tam, 'ra', t.duong_dan)); return b.length === t.co && sha(b) === t.bam_sha256; } catch { return false; } }) && kq.goi.tep.length === 4 : false;
+  ok(du, 'B2 chép đủ 4 tệp, đúng cỡ + băm');
+  ok(!String(r.stdout + r.stderr).includes(rieng.slice(20, 60)), 'B2 không in khoá riêng');
+  const thieu = chay(['--so', '42', www, path.join(tam, 'ra2')], {});
+  ok(thieu.status !== 0 && /TQD_GOI_KHOA_RIENG/.test(thieu.stdout + thieu.stderr) && !fs.existsSync(path.join(tam, 'ra2', 'goi.json')), 'B2 thiếu biến khoá → thoát ≠ 0, câu dễ hiểu, không ghi goi.json');
+  const d = chay(['--so', '43', '--dung', www, path.join(tam, 'ra3')], { TQD_GOI_KHOA_RIENG: rieng });
+  const kd = (() => { try { return ky.kiemGoi(fs.readFileSync(path.join(tam, 'ra3', 'goi.json')), ky.khoaCongKhai(publicKey), 1); } catch { return {}; } })();
+  ok(d.status === 0 && kd.ma === 'OK' && kd.goi.dung === true && kd.goi.tep.length === 0 && kd.goi.so === 43, 'B2 --dung → goi.json công tắc dung: true, so 43, kiểm OK');
+  fs.rmSync(path.join(www, 'cau_noi.json'));
+  ok(chay(['--so', '42', www, path.join(tam, 'ra4')], { TQD_GOI_KHOA_RIENG: rieng }).status !== 0, 'B2 www thiếu cau_noi.json → thoát ≠ 0 (không đoán số cầu nối)');
+  viet('cau_noi.json', '{ "cau_noi": 1 }'); viet('a b.js', 'x');
+  ok(chay(['--so', '42', www, path.join(tam, 'ra5')], { TQD_GOI_KHOA_RIENG: rieng }).status !== 0, 'B2 tên tệp ngoài luật đường dẫn → thoát ≠ 0');
+} finally { fs.rmSync(tam, { recursive: true, force: true }); }
+
+// C1 — trang thử chỉ gọi ĐÚNG các cặp plugin/hàm của khối máy đọc (hàm 1–8, 13), và không lọt vào gói web thật
+const hd = doc('thiet_ke/HOP_DONG_CAU_NOI_IOS.md') || '';
+let hop = null; try { hop = JSON.parse(hd.match(/<!-- HOP_DONG_CAU_NOI_MAY_DOC -->\s*```json\s*([\s\S]*?)```/)[1]); } catch {}
+const can = hop ? [...new Set(hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).map((c) => c.join('.')))].sort() : ['?'];
+const tt = nap('cong_cu/trang_thu_cau_noi/thu.js');
+const coTrang = tt && Array.isArray(tt.CHO_PHEP) ? [...new Set(tt.CHO_PHEP.map((c) => c.join('.')))].sort() : [];
+ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1`);
+ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.html') || '') && (doc('cong_cu/trang_thu_cau_noi/thu.js') || '').includes('TRANG_THU_CAU_NOI'), 'C1 trang thử có index.html + thu.js mang dấu TRANG_THU_CAU_NOI');
+
+// B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256; cách IOS-1 — KHUON đề xuất K10:
+// mã native kiểm bằng chạy thật + băm bản đã chạy). Sửa bất kỳ tệp nào → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật MAC.
+const MAC = { luot: 'lượt 9 gộp 2 lần chạy, chủ quán duyệt', sha: '0c57683', bam: '467ac6769fbc502d62c2e9b877a84de4a9b5ab9ccb30e9dbc56bfbe930e705c0' }; // luot = null: CHƯA có lượt Mac ĐẠT → ĐỎ
+const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js',
+  'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
+  'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'ios/.gitignore', 'ios/debug.xcconfig',
+  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
+  'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist',
+  'ios/App/App/Base.lproj/LaunchScreen.storyboard', 'ios/App/App/Base.lproj/Main.storyboard',
+  'ios/App/App/Assets.xcassets/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json', ICON,
+  'ios/App/App/Assets.xcassets/Splash.imageset/Contents.json', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
+  'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
+  'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
+const bamGop = sha(TEP_MAC.map((p) => p + ':' + bamTep(p)).join('\n'));
+// Không tin hằng tự khai (soát vòng 2, L4): (a) trong kho phải có tom_tat.md của máy Mac ghi ĐÚNG sha này và kết "· ĐẠT";
+// (b) có git (kho thật) → băm tính lại từ `git show <sha>:<tệp>` phải bằng MAC.bam (tức tệp hiện tại = tệp ĐÃ chạy trên Mac).
+const tomTat = (() => { try { return fs.readdirSync(path.join(GOC, 'viec/IOS-2/so_anh'), { recursive: true }).filter((p) => /tom_tat\.md$/.test(p))
+  .map((p) => doc(path.join('viec/IOS-2/so_anh', p)) || ''); } catch { return []; } })();
+const coLuotDat = !!MAC.sha && tomTat.some((s) => s.includes(`(${MAC.sha},`) && /· ĐẠT\s*$/m.test(s));
+const coGit = !!MAC.sha && spawnSync('git', ['cat-file', '-e', MAC.sha + '^{commit}'], { cwd: GOC }).status === 0;
+const bamSha = coGit ? sha(TEP_MAC.map((p) => { const r = spawnSync('git', ['show', `${MAC.sha}:${p}`], { cwd: GOC, maxBuffer: 1e8 });
+  return p + ':' + (r.status === 0 ? sha(r.stdout) : 'THIEU'); }).join('\n')) : null;
+// Kho thật (có .git) → sha PHẢI có trong kho và `git show` phải khớp (soát vòng 3 lỗi 1: sha không có trong kho → bamSha null → trước đây cho qua).
+const coKho = fs.existsSync(path.join(GOC, '.git'));
+ok(!!MAC.luot && coLuotDat && bamGop === MAC.bam && (coKho ? bamSha === MAC.bam : true), `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha || '—'})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`)
+  + (coLuotDat ? '' : ' — không có tom_tat.md ĐẠT của sha này trong viec/IOS-2/so_anh/') + (!coKho || bamSha === MAC.bam ? '' : coGit ? ` — git show ${MAC.sha} ra băm ${bamSha}` : ` — sha ${MAC.sha} không có trong kho`));
+const g = spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' });
+const ngoai = g.status === 0 ? g.stdout.split('\n').filter((p) => p && !TEP_MAC.includes(p)) : [];
+ok(ngoai.length === 0, 'B3–D1 mọi tệp theo dõi dưới ios/ nằm trong băm gộp' + (ngoai.length ? ' — thiếu ' + ngoai.join(', ') : ''));
+
+console.log(`${dat} đạt · ${hong} hỏng`);
+process.exit(hong ? 1 : 0);

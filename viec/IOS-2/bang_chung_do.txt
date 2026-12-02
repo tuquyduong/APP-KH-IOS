@@ -1,0 +1,48 @@
+IOS-2 — bằng chứng đỏ trên gốc
+Gốc: ba98ec6 (PHIEU: IOS-2 = main sau IOS-1), lấy bằng `git archive ba98ec6` vào thư mục nháp, chạy `node cong_cu/<bài>.js <nháp>/goc` với bài thử của HEAD
+(như cổng A11: chỉ chép tệp bài thử, các tệp mới khác không có ở gốc). 01.12.2026 ~14:10 UTC (lượt 2 ĐẠT 6cc42ae); chạy lại ~14:50 UTC sau vòng sửa 1 + máy Mac lượt 3 ĐẠT (00166a1) — kết quả trên gốc y hệt, chỉ khác chữ hằng MAC.
+
+== cong_cu/thu_IOS2.js (bài MỚI) trên gốc: 6 đạt · 21 hỏng (thoát 1)
+✗ A1 TARGETED_DEVICE_FAMILY = 1 ở mọi cấu hình ("1,2" | "1,2")
+✗ A1 UISupportedInterfaceOrientations chỉ Portrait
+✗ A1 không còn UISupportedInterfaceOrientations~ipad
+✗ A1 UIRequiredDeviceCapabilities = arm64 (không armv7)
+✓ A1 các khoá khác của Info.plist giữ nguyên như IOS-1          ← ca phủ định; VS-doi-cau-vi-tri làm đỏ
+✗ A2 AppIcon trùng băm viec/IOS-2/bieu_tuong_1024.png
+✓ A2 AppIcon Contents.json trỏ đúng ảnh 1024                    ← giữ nguyên từ IOS-1 (phiếu: không đổi tên tệp); VS-icon-khac làm đỏ ca băm
+✗ A3 bộ kiểm có K-IPHONE / K-ICON / K-GOI / K-TRANG-THU và đạt (4 ca)
+✗ B0 Info.plist TQDGoiDiaChi / TQDGoiKhoa có và RỖNG (2 ca)
+✗ B1 bộ véc-tơ chung · phủ đủ 8 mã · dinh_dang_goi.md (3 ca)
+✗ B2 ký thư mục → kiểm OK · chép đủ tệp · thiếu biến khoá · --dung (4 ca)
+✓ B2 không in khoá riêng / thiếu cau_noi.json → thoát ≠ 0 / tên tệp lạ → thoát ≠ 0   ← ca phủ định (gốc không có ky_goi.js nên "thoát ≠ 0");
+                                                                                      VS-ky-goi-in-khoa-rieng, VS-ky-goi-doan-cau-noi làm đỏ
+✗ C1 trang thử gọi đúng 14 cặp · có dấu TRANG_THU_CAU_NOI (2 ca)
+✗ B3–D1 36 tệp Swift + script Mac trùng bản máy Mac ĐẠT (lượt 3 ĐẠT 1413 s · 00166a1) — băm gốc 8bd296c9…
+✓ B3–D1 mọi tệp theo dõi dưới ios/ nằm trong băm gộp
+Trên code đã vá (HEAD): 27 đạt · 0 hỏng.
+
+== cong_cu/thu_IOS1.js (bài CŨ, sửa hằng MAC theo bản Mac mới) trên gốc: 23 đạt · 1 hỏng (thoát 1)
+✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (IOS-2 lượt 3 ĐẠT 1413 s (gồm mọi bước IOS-1) · 00166a1)
+Trên code đã vá (HEAD): 24 đạt · 0 hỏng. (Đỏ trên gốc là hợp lệ: gốc là bản IOS-1, khác bản Mac IOS-2 vừa chạy.)
+
+Đột biến tay `node viec/IOS-2/dot_bien_tay.js`: đối chứng xanh · 31 bị bắt · 0 lọt (25 + 6 của vòng sửa 1).
+Swift (máy Mac lượt 3): `cong_cu/kiem_vec_swift/main.swift` 64 đạt · 0 hỏng (51 véc-tơ chung + 13 ca trạng thái); D 19/19 ca.
+SỐ CA cong_cu/thu_IOS2.js: 27
+SỐ CA cong_cu/thu_IOS1.js: 24
+
+== Chạy lại 02.12.2026 ~01:10 UTC sau Mac lượt 6 ĐẠT (1196b27) + vòng sửa 3 (cổng Mac thu_IOS1 / thu_IOS2 bắt buộc sha có trong kho)
+Gốc ba98ec6 (`git archive` vào nháp): thu_IOS2 6 đạt · 21 hỏng (y hệt trên, chữ hằng MAC = lượt 6 · 1196b27) · thu_IOS1 23 đạt · 1 hỏng (✗ B4/C1 … lượt 6 · 1196b27).
+Ca giả mạo (bản chép kho có .git, MAC.sha = 'deadbee' không có trong kho, băm thật dán sẵn, tự viết so_anh/gia/tom_tat.md "(deadbee," + "· ĐẠT"):
+  thu_IOS2 bản ad82cd4 (trước vòng sửa 3): ✓ B3–D1 … · deadbee → 27 đạt · 0 hỏng (LỌT)
+  thu_IOS2 bản 9c264d5: ✗ B3–D1 … — sha deadbee không có trong kho → 26 đạt · 1 hỏng
+  thu_IOS1 bản 9c264d5: ✗ B4/C1 … — sha deadbee không có trong kho → 23 đạt · 1 hỏng
+Trên code đã vá (HEAD): thu_IOS2 27 đạt · 0 hỏng · thu_IOS1 24 đạt · 0 hỏng. Đột biến tay: xem trang_thai.md.
+SỐ CA cong_cu/thu_IOS2.js: 27
+SỐ CA cong_cu/thu_IOS1.js: 24
+
+== Chạy lại 02.12.2026 sau Mac lượt 9 gộp 2 lần chạy (0c57683, chủ quán duyệt) + vòng sửa 4 (thu_IOS2 thêm 4 ca B2 `--so` — thiếu / 0 / 1.5 → thoát ≠ 0, --so 42 ghi đúng số — thu_IOS2.js:72-76 → 31 ca; D10 / D11 là ca máy Mac, không ở thu_IOS2)
+Gốc ba98ec6 (`git archive ba98ec6` vào nháp, chạy bài thử của HEAD d3dbc2f): thu_IOS2 6 đạt · 25 hỏng (thoát 1) · thu_IOS1 23 đạt · 1 hỏng
+(✗ B4/C1 … lượt 9 gộp · 0c57683 — băm gốc ccd84d53… — không có tom_tat.md ĐẠT của sha này).
+Trên code đã vá (HEAD d3dbc2f, `npm test`): thu_IOS2 31 đạt · 0 hỏng · thu_IOS1 24 đạt · 0 hỏng. Đột biến tay 44 bị bắt · 0 lọt.
+SỐ CA cong_cu/thu_IOS2.js: 31
+SỐ CA cong_cu/thu_IOS1.js: 24
