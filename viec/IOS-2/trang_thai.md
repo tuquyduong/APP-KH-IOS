@@ -742,3 +742,66 @@ Làm TRƯỚC: grep toàn kho (trừ trang_thai.md) "vd giờ Unix|giờ Unix l�
 ## Kiểm sau vòng sửa 6 — cây sạch
 `npm test` 22 đạt · 0 hỏng · `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT. Vòng 6 chỉ đổi 3 tệp viec/IOS-2/ (dinh_dang_goi.md, ke_hoach.md, trang_thai.md).
 HEAD ĐÃ KIỂM: babf1d9
+
+## /ra-soat vòng 6 — HEAD e95e8d1 — KHÔNG ĐẠT, mọi lỗi [CHỮ HỒ SƠ] (agent soát độc lập mới; chép nguyên)
+KHÔNG ĐẠT. Mọi lỗi tìm được đều là [CHỮ HỒ SƠ]. Không thấy lỗi [CODE], [BÀI THỬ] hay [AN TOÀN] mới. Theo lời chủ quán ở trang_thai.md:709-711, bước sau là ghi các lỗi chữ vào
+"Chuyển sang IOS-3", viết báo cáo 7 mục bản cuối, commit, push rồi DỪNG. Không cần Câu hỏi 10.
+Đã chạy (cây vẫn sạch): `npm test` 22/0 (thu_IOS1 24, thu_IOS2 31, thu_KHUNG 3) · `npm test -- --day-du` 22/0 (thu_IOS1 27) · `node viec/IOS-2/dot_bien_tay.js` 44 bị bắt · 0 lọt ·
+`cong.js chay` ✓ CỔNG CHẠY ĐẠT · `cong.js tinh` ✓ CỔNG TĨNH ĐẠT.
+(1) Phạm vi vòng 6 đúng: `git diff --stat 6952e3b HEAD` chỉ 3 tệp (dinh_dang_goi.md, ke_hoach.md, trang_thai.md); không đụng ios/, ci/, cong_cu/, so_anh/**/tom_tat*.md, không lượt Mac;
+e95e8d1 so với babf1d9 chỉ thêm 4 dòng trang_thai.md.
+(2) Lỗi vòng 5: 1 dinh_dang_goi.md:8 `1796300000` > 1796190124 (luot8/tom_tat.md:23) và 1796199555 (luot9b/tom_tat.md:23) · 2 ke_hoach.md:102 gắn dấu + ràng buộc · 3 ke_hoach.md:105, :86
+gắn dấu + giới hạn · 4 mục IOS-3 số 6 dẫn đúng TQDGoi.swift:94, :116, mac_dung.sh:255, may_goi_thu.js:19, ky_goi.js:3, :46, vec_thu_goi.json:6/:56/:57, phieu.md:37 · 5 dinh_dang_goi.md:68-71
+khớp TQDKhung.swift:124, :128, :148, TQDGoi.swift:75 · NGHI NGỜ vòng 5: ke_hoach.md:34, :78 gắn dấu; "không báo khách" dẫn TQDGoi.swift:145; ký lại sau dựng (dinh_dang_goi.md:19-20 + mục 7)
+khớp lay_goi_web.sh:25; D2b dẫn ket-qua-mac (mục 10) · số dòng mục 1–5 đúng (thu_IOS1.js:80-87, thu_IOS2.js:116-124, TQDKhung.swift:124-131, mac_dung.sh:244, :256-257).
+
+LỖI TÌM ĐƯỢC:
+1. viec/IOS-2/ke_hoach.md:3-4 cùng :86, :105, :45 — K1 — [CHỮ HỒ SƠ]: lời dặn đầu tệp nói mọi dòng có dấu "(đã thay…)" là "cách cũ, không còn đúng với code", nhưng :105
+   (`Date() > han` mỗi byte) và :86 (một hàm layCoChan cho goi.json và mọi tệp) vẫn là code hiện hành (TQDGoi.swift:118-128, :126, :133, :153) — chỉ phần "hạn tổng phủ hết" sai;
+   :45 "bỏ qua khi `sha` = gói đang chạy" vẫn đúng (TQDGoi.swift:59), chỉ hong/cho nay theo mã gói. Người đọc IOS-3 có thể tưởng phép kiểm hạn từng byte đã bị bỏ.
+2. viec/IOS-2/ke_hoach.md — K4 (cơ chế cũ không gắn dấu) — [CHỮ HỒ SƠ]: lời dặn :3-4 ngầm nói dòng không dấu là còn đúng, nhưng sai với code: :28 chuỗi ký không có `so=`
+   (TQDGoi.swift:24, ky_goi.js:16) · :33 "tệp `data(for:)` hẹn 60 s" (mọi tệp qua layCoChan/`bytes(for:)`, TQDGoi.swift:153) · :17-20 và :32 "plugin rỗng đè WebView" (TQDRouter,
+   TQDKhung.swift:86-96; có nói ở :94-95 nhưng dòng gốc không dấu) · :65 và :75 "bản App mới: XOÁ trạng thái… rỗng = gốc" (giữ danh sách hỏng, TQDGoi.swift:73; :83 có sửa nhưng
+   không dấu) · :90-91 "KÝ LẠI KHÔNG đổi sha… không bao giờ tải lại" hết đúng từ khi có mã gói `<sha>-<so>` (TQDGoi.swift:48, :59), kèm số dòng cũ ky_goi.js:53 (nay :55), TQDGoi.swift:60
+   (nay :59), :92 TQDGoi.swift:109 (nay :126) · :44 thứ tự kiểm không có `so`. Bảng vòng 6 (trang_thai.md:722) khai "10 chỗ" không nhắc các dòng này; IOS-3 mục 9 chỉ nói chung.
+3. ios/App/App/TQDGoi.swift:69 — K4 (cùng khuôn sha/mã gói với :94) — [CHỮ HỒ SƠ] (chú thích code): "coGoi(sha) = thư mục gói còn…" nhưng coGoi nhận MÃ GÓI (:103-104 `laMaGoi`);
+   không có trong IOS-3 mục 6 — grep vòng 6 không bắt cụm `coGoi(sha)`.
+4. viec/IOS-2/trang_thai.md:722 và :721 — K1 (số dòng lệch) — [CHỮ HỒ SƠ]: :722 dẫn ke_hoach ":89", ":104" — ở HEAD là :92, :107 (vòng 6 thêm 3 dòng đầu tệp); :721
+   "dinh_dang_goi.md:59, :61, :63 đúng" — ở HEAD :59 là dòng `dung: true`; thư mục gói :62, hạn tải :63-66.
+5. viec/IOS-2/dinh_dang_goi.md:75 — K1 (thiếu) — [CHỮ HỒ SƠ]: "Về một gói cũ hơn: … số lớn hơn gói đang chạy → khung nhận" thiếu: số còn phải > số gói GỐC (TQDGoi.swift:57);
+   sha cũ trùng sha gói đang chạy → BO_QUA (:59). Ràng buộc đúng có ở :14-16, :60 → lỗi nhỏ.
+6. viec/IOS-2/dinh_dang_goi.md:70 và IOS-3 mục 8 — K5 (đã biết) — [CHỮ HỒ SƠ]: "Tắt App lúc đang thử" chưa kể iOS tự đóng App đang ở nền trong lúc thử → `thu` còn → lần mở
+   sau gói vào danh sách hỏng (TQDGoi.swift:75) dù khách không làm gì. Hành vi đã chấp nhận, chuyển IOS-3; chỉ chữ chưa đủ.
+NGHI NGỜ:
+- dinh_dang_goi.md:8 `1796300000` = 03.12.2026 12:13 UTC — bản App dựng sau giờ đó có số gốc lớn hơn ví dụ; :17-18 ghi "chỉ là ví dụ" nhưng nên đổi sang chỗ trống `<giờ Unix lúc ký>`.
+- dinh_dang_goi.md:61 — thiếu điều kiện tệp cùng máy chủ + https (TQDGoi.swift:152); vô hại vì luật đường dẫn đã chặn.
+- TQDGoi.swift:5 "NSLog chỉ ghi mã lỗi + sha" — nay còn mã gói và số (:136, :145); không có dữ liệu khách.
+- Node / Swift có thể lệch khi chữ ký base64 có bit thừa ở ký tự cuối, hoặc JSON trùng khoá (Node dễ dãi, Swift chưa rõ); không khai thác được nếu không có khoá riêng.
+- Kiểm sau vòng 6 (trang_thai.md:742-744) chỉ ghi npm test + cổng chạy; E3 đòi cả `--day-du` và cổng tĩnh — người soát chạy lại, cả hai ĐẠT, hồ sơ chưa ghi.
+K3: vòng 6 không đổi bài thử; đột biến 44/0; lỗ cổng Mac (thu_IOS1.js:82, thu_IOS2.js:118, /m) ở IOS-3 mục 2; chưa có KHOÁ bắt ví dụ `so`.
+K4: grep "vd giờ Unix | tăng dần | hạn TỔNG | hạn tổng | snapshots/<sha> | thư mục `<sha>` | 1764633600 | willEnterForeground | didEnterBackground | data(for:)": mọi chỗ ngoài viec/IOS-2/
+có trong mục 6, trừ TQDGoi.swift:69 (lỗi 3); dot_bien_tay.js:30, TQDKhung.swift:122 dùng tên cũ chủ ý; ke_hoach.md:33 `data(for:)` không dấu (lỗi 2).
+K5: không luồng chặn mới; hetGio không kết tội khi không trước mặt (TQDKhung.swift:148), didActivate hẹn lại (:128); chặn oan đã chuyển: tắt App khi thử (:75), gói ký trước lần dựng App mới (mục 7).
+Đường tiền: không đụng. P1: không có client/; www/ trong .gitignore.
+NGHIỆM THU: 20/21 mục có bằng chứng · mục thiếu: E3 — báo cáo 7 mục bản cuối viết sau /ra-soat (mục duy nhất thiếu; phần chạy máy của E3 — npm test, --day-du, cổng tĩnh + chạy, HEAD ĐÃ KIỂM — đã đạt).
+A1–A3 K-IPHONE, K-ICON, thu_IOS2 · B0 K-GOI · B1 dinh_dang_goi.md + véc-tơ chung · B2 thu_IOS2 ca --so · B3–B7 ca Mac lượt 9 gộp (D3, D9, D11, D2a–e, D4–D6, D8, D10) + đọc code
+TQDGoi.swift:118-166, TQDKhung.swift:29 · C1 thu_IOS2 + K-TRANG-THU · C2 bản Mac · D1, D2 so_anh/luot9_gop · D3 9 lượt + 1 chạy lại, chủ quán duyệt · E1 bang_chung_do.txt · E2 44/0 ·
+E4 các mục Giai đoạn · E5 không thấy việc IOS-3.
+CHƯA SOÁT ĐƯỢC: Swift (JSONDecoder, Data(base64Encoded:) ca biên) · ca nhả chậm đầu trả lời · thứ tự thông báo cảnh lúc mở lạnh trên iPhone thật / TestFlight · không mở ket-qua-mac lần này.
+BÀI HỌC: NGUYÊN TẮC — dấu "đã thay" đúng phạm vi: cơ chế còn trong code mà chỉ một nhận xét sai thì ghi "(đính chính: …)" · NGUYÊN TẮC — dòng đặt LỊCH SỬ lên đầu tệp đổi nghĩa mọi dòng
+không dấu: soát hết hoặc dời cả tệp thành lịch sử + bảng hiện hành riêng · NGUYÊN TẮC — grep cùng khuôn theo KHÁI NIỆM (sha ↔ mã gói, hạn ↔ timeout), không chỉ cụm chữ người soát trích ·
+NGUYÊN TẮC — sửa tệp lệch số dòng thì cập nhật số dòng tự dẫn trong cùng vòng · KHOÁ (IOS-3) — bài thử đọc `"so"` mẫu trong dinh_dang_goi.md, đòi chỗ trống hoặc > số gói gốc mới nhất.
+(Agent soát: ảnh hưởng POS / App KH: không; chỉ `npm test -- --day-du` đọc bản nông APP-KH.)
+
+## Chuyển sang IOS-3 — bổ sung sau soát vòng 6 (lỗi [CHỮ HỒ SƠ] còn lại; chủ quán chốt: không sửa thêm trong IOS-2)
+11. viec/IOS-2/ke_hoach.md — tài liệu LỊCH SỬ, KHÔNG dùng làm nguồn cơ chế: lời dặn :3-4 chưa đúng phạm vi (:86, :105, :45 vẫn là code hiện hành, chỉ một nhận xét sai) và các dòng
+    sai mà không dấu: :17-20, :28, :32, :33, :44, :65, :75, :90-92 (soát vòng 6 lỗi 1, 2). Nguồn hiện hành DUY NHẤT cho IOS-3 = dinh_dang_goi.md + code. IOS-3: một bảng hiện hành.
+12. ios/App/App/TQDGoi.swift:69 chú thích "coGoi(sha)" → "coGoi(mã gói)" (lỗi 3; đổi băm → cùng lượt Mac IOS-3, chung mục 6).
+13. Số dòng dẫn lệch trong bảng "Vòng sửa 6" (trang_thai.md:721-722): ke_hoach ":89", ":104" nay là :92, :107; dinh_dang_goi ":59, :61, :63" nay là thư mục gói :62, hạn tải :63-66 (lỗi 4).
+14. dinh_dang_goi.md:75 "Về một gói cũ hơn": thêm điều kiện số > số gói GỐC (TQDGoi.swift:57) và sha trùng gói đang chạy → BO_QUA (:59) (lỗi 5).
+15. dinh_dang_goi.md:70: thêm "iOS tự đóng App ở nền lúc đang thử → gói vào danh sách hỏng" (TQDGoi.swift:75) — cùng mục 8 (lỗi 6).
+16. NGHI NGỜ vòng 6: ví dụ `"so"` dinh_dang_goi.md:8 → chỗ trống `<giờ Unix lúc ký>` (+ KHOÁ bài thử) · dinh_dang_goi.md:61 thêm "tệp cùng máy chủ + https" (TQDGoi.swift:152) ·
+    TQDGoi.swift:5 chú thích NSLog (mã gói + số) · véc-tơ Node/Swift cho base64 bit thừa và JSON trùng khoá.
+
+## Kiểm cuối (bổ sung theo NGHI NGỜ vòng 6) — HEAD babf1d9 → e95e8d1 chỉ đổi trang_thai.md
+Người soát vòng 6 chạy ở e95e8d1: `npm test` 22/0 · `npm test -- --day-du` 22/0 · đột biến tay 44/0 · `cong.js tinh` ✓ CỔNG TĨNH ĐẠT · `cong.js chay` ✓ CỔNG CHẠY ĐẠT.
