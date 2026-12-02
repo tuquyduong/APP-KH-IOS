@@ -738,3 +738,7 @@ Làm TRƯỚC: grep toàn kho (trừ trang_thai.md) "vd giờ Unix|giờ Unix l�
 9. Hồ sơ: ke_hoach nhiều lớp → một bảng hiện hành; tom_tat_gop.md và luot9_gop/tom_tat.md trùng (giữ một khi đổi cổng — mục 2).
 10. Ghi chú D2b lần 2 (trên): số liệu ảnh 51 918 byte và nhật ký 08:41:00.977 → 08:41:12.491 lấy từ nhánh ket-qua-mac `ket_qua/viec/IOS-2/0c57683…/` bản d53e065
     (kho này chỉ lưu luot9b/tom_tat.md) — IOS-3 lưu kèm ảnh / nhật ký của ca dẫn chứng.
+
+## Kiểm sau vòng sửa 6 — cây sạch
+`npm test` 22 đạt · 0 hỏng · `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT. Vòng 6 chỉ đổi 3 tệp viec/IOS-2/ (dinh_dang_goi.md, ke_hoach.md, trang_thai.md).
+HEAD ĐÃ KIỂM: babf1d9
