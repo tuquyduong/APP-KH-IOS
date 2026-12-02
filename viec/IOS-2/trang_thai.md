@@ -482,3 +482,9 @@ Phương án (chủ quán / chat chọn):
 - (a) thêm 1 lượt `[mac]` không đổi gì code (hoặc kèm: bước "mo App" chờ thêm tới khi Trang chủ vẽ xong trước khi chụp — đổi phần IOS-1 nên cần chủ quán cho phép).
 - (b) chấp nhận lượt 9 làm bản Mac của IOS-2 (mọi ca IOS-2 ĐẠT; bước IOS-1 hỏng là chập chờn) → cần chat sửa luật cổng / cho phép chốt hằng theo lượt 9 — máy không tự nới (K8).
 - (c) dừng IOS-2, chuyển phần còn lại sang phiếu sau.
+
+## Câu hỏi 5 — chủ quán trả lời 02.12
+Lượt 9 chỉ hỏng `chup trang_chu_390` ở lần mở đầu (WebContent không khởi động ~2 phút, iPhone ảo ì; Swift giống hệt lượt 8 đã đạt ca này). Không sửa gì.
+Chat chạy lại lượt 9 trên GitHub đúng commit 0c57683 (không tính thêm lượt). Máy commit nhưng CHƯA push (push huỷ lượt chạy lại); chờ chủ quán báo xong rồi push + đọc lại
+tom_tat của 0c57683: ĐẠT → chốt hằng MAC theo 0c57683, npm test, cổng, /ra-soat, báo cáo 7 mục, DỪNG. HỎNG → Câu hỏi 6, DỪNG.
+Ghi chú: kết quả lượt 9 lần 1 đã ghi ở mục "Máy Mac lượt 9 (cuối)" + `so_anh/luot9/` (đã push baede9e và commit ảnh mat_mang TRƯỚC khi nhận trả lời này).
