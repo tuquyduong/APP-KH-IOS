@@ -17,13 +17,16 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
     static var daSanSang = false
     static var dangThu = false
     static var daTai = false
-    static var dangChay: String? // sha gói TẢI đang chạy; nil = gói gốc mang sẵn
+    static var dangChay: String? // mã gói TẢI đang chạy ("<sha>-<so>"); nil = gói gốc mang sẵn
     static var thuMucChoPhep = "" // thư mục gói duy nhất TQDRouter nhận (khung đặt lúc mở / lúc quay về)
     static let shaGoc = (Bundle.main.url(forResource: "goi_web.txt", withExtension: nil, subdirectory: "public")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    // Số đã ký của gói gốc (ci/lay_goi_web.sh ghi giờ Unix lúc dựng) — goi.json phải có số LỚN HƠN mới được nhận. Thiếu → 0.
+    static let soGoc = Bundle.main.url(forResource: "goi_so.txt", withExtension: nil, subdirectory: "public")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
 
     @objc func thongTin(_ call: CAPPluginCall) {
-        let ma = TQDKhung.dangChay ?? TQDKhung.shaGoc
+        let ma = TQDKhung.dangChay.map(TQDGoi.shaCua) ?? TQDKhung.shaGoc // hợp đồng: ma_goi_web = sha (không kèm số)
         call.resolve([
             "cau_noi": TQDKhung.CAU_NOI,
             "phien_ban_app": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
@@ -55,9 +58,9 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
         daTai = true
         let i = Bundle.main.infoDictionary
         guard let dc = i?["TQDGoiDiaChi"] as? String, let k = i?["TQDGoiKhoa"] as? String, !dc.isEmpty, !k.isEmpty else { return }
-        let chay = dangChay ?? shaGoc
+        let chay = dangChay ?? "\(shaGoc)-\(soGoc)"
         // .utility: mức .background bị iOS hãm gần như đứng (máy Mac lượt 1: chỉ tải 1 tệp rồi dừng).
-        Task.detached(priority: .utility) { await TQDGoi.tai(diaChi: dc, khoa: k, dangChay: chay, cauNoi: TQDKhung.CAU_NOI) }
+        Task.detached(priority: .utility) { await TQDGoi.tai(diaChi: dc, khoa: k, dangChay: chay, soGoc: TQDKhung.soGoc, cauNoi: TQDKhung.CAU_NOI) }
     }
 
     // Lối tắt bấm giữ biểu tượng (Info.plist UIApplicationShortcutItems) → sự kiện `appUrlOpen` của plugin App (hợp đồng hàm 7).
@@ -115,9 +118,15 @@ class ManChinh: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TQDKhung())
         if TQDKhung.dangThu {
-            // App vào nền trong lúc thử (iOS treo App, hẹn giờ chạy ngay khi quay lại) → đếm lại 10 giây khi quay lại, không kết tội gói (soát vòng 2).
-            NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-                self?.daONen = true; NSLog("TQDKhung: App vào nền khi đang thử — đếm lại 10 giây khi quay lại")
+            // Đếm 10 giây LIÊN TỤC ở trước mặt (soát vòng 2–3): vào nền → hẹn đang chờ mất hiệu lực; quay lại → đếm lại từ đầu.
+            let nc = NotificationCenter.default
+            nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                guard TQDKhung.dangThu else { return }
+                self?.lanHen += 1; NSLog("TQDKhung: App vào nền khi đang thử — dừng đếm")
+            }
+            nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                guard TQDKhung.dangThu else { return }
+                NSLog("TQDKhung: App quay lại khi đang thử — đếm lại 10 giây"); self?.henGio()
             }
             henGio()
         } else if TQDKhung.dangChay == nil {
@@ -125,14 +134,15 @@ class ManChinh: CAPBridgeViewController {
         }
     }
 
-    var daONen = false
-    func henGio() { DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in self?.hetGio() } }
+    var lanHen = 0 // chỉ hẹn MỚI NHẤT được chạy
+    func henGio() {
+        lanHen += 1; let l = lanHen
+        DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in if self?.lanHen == l { self?.hetGio() } }
+    }
 
-    /// 10 giây (khi App ở trước mặt) mà gói đang thử chưa goiSanSang → sha vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
+    /// 10 giây liên tục ở trước mặt mà gói đang thử chưa goiSanSang → mã gói vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
     func hetGio() {
         guard TQDKhung.dangThu else { return }
-        if UIApplication.shared.applicationState == .background { henGio(); return } // còn ở nền: giữ cờ, chờ tiếp
-        if daONen { daONen = false; henGio(); return } // đã quay lại: đếm đủ 10 giây ở trước mặt
         TQDKhung.dangThu = false
         let t = TQDGoi.khiHetGio(TQDGoi.docTT())
         TQDGoi.ghiTT(t)
