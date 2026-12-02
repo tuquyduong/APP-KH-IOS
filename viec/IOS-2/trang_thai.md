@@ -506,3 +506,12 @@ Chọn xong → npm test, cổng, /ra-soat, báo cáo 7 mục, DỪNG.
 ## Phát hiện (chủ quán dặn — để IOS-3, KHÔNG làm trong IOS-2)
 Kịch bản Mac nên bền hơn ở bước mở đầu: chờ màn vẽ xong trước khi chụp `trang_chu_390` (lượt 9 lần 1: WebContent lần mở đầu chậm ~2 phút) và nới dàn cảnh D8a
 (lượt 9 lần 2: Safari đưa App xuống nền ở 5,6 s, ngưỡng 5 s).
+
+## Câu hỏi 7 — chủ quán trả lời 02.12: chọn (a)
+Chép NGUYÊN `so_anh/luot9/tom_tat_gop.md` → `so_anh/luot9_gop/tom_tat.md` (`cmp` giống hệt; giữ tệp gộp cũ), d3dbc2f. Không sửa bộ kiểm.
+
+## Kiểm sau lượt 9 gộp — HEAD 84cf5c7, cây sạch
+`npm test` 22 đạt · 0 hỏng (thu_IOS1 24/0, thu_IOS2 31/0) · `npm test -- --day-du` 22/0 · đột biến tay 44 bị bắt · 0 lọt (đối chứng xanh 31/0) ·
+bang_chung_do.txt chạy lại trên gốc ba98ec6 (thu_IOS2 6/25, thu_IOS1 23/1) + SỐ CA 31 / 24 ·
+`node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT
+HEAD ĐÃ KIỂM: 84cf5c7
