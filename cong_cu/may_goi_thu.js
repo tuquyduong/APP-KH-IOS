@@ -17,11 +17,11 @@ https.createServer({ cert: fs.readFileSync(chungChi), key: fs.readFileSync(khoa)
   res.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
   res.on('close', () => { if (!res.writableFinished) console.log(`NGAT ${p} — App bỏ tải giữa chừng`); }); // IOS-2 ca D9: tệp lớn hơn co
   if (fs.existsSync(path.join(GOC, 'cham.txt'))) { // ca D11: nhả 1 byte / giây (mỗi lần nhận cách < hạn chờ) → khung phải ngắt theo hạn TỔNG
-    const b = fs.readFileSync(f); let i = 0;
+    let b; try { b = fs.readFileSync(f); } catch { return res.destroy(); } let i = 0;
     res.flushHeaders(); // gửi đầu trả lời ngay — App vào vòng đọc từng byte
     const t = setInterval(() => { if (i >= b.length) { clearInterval(t); return res.end(); } res.write(b.subarray(i, ++i)); }, 1000);
     res.on('close', () => clearInterval(t));
     return;
   }
-  fs.createReadStream(f).pipe(res);
+  fs.createReadStream(f).on('error', () => res.destroy()).pipe(res); // tệp bị thay giữa chừng (kịch bản đổi gói) → ngắt, không sập (lượt Mac 7)
 }).listen(Number(cong), '127.0.0.1', () => console.log(`nơi đặt gói THỬ https://localhost:${cong} → ${GOC}`));

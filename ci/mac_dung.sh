@@ -90,7 +90,10 @@ dem() { grep -c "$1" "$LOGT" 2>/dev/null || true; }
 cho_dong() { # cho_dong <mẫu grep> <số dòng phải vượt> <giây>
   for _ in $(seq 1 "$3"); do [ "$(dem "$1")" -gt "$2" ] && return 0; sleep 1; done; return 1; }
 cai_lai() { xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1; xcrun simctl uninstall "$UDID" "$APP_ID" > /dev/null 2>&1; xcrun simctl install "$UDID" "$1"; }
-mo() { xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1; sleep 1; xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; }
+mo() { # lượt 7: mở ngay sau `simctl install` → "unknown to FrontBoard" (cài chưa xong) → thử lại ≤ 10 lần
+  xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1; sleep 1
+  for _ in $(seq 1 10); do xcrun simctl launch "$UDID" "$APP_ID" > /dev/null 2>&1 && return 0; sleep 2; done
+  echo "✗ không mở được App sau 10 lần" >&2; return 1; }
 anh() { xcrun simctl io "$UDID" screenshot "$KQ/$1" > /dev/null 2>&1 || true; }
 
 # ---- C2: trang thử cầu nối (bản chép App.app, public/index.html = trang thử) ----
@@ -240,6 +243,7 @@ ca "8d rồi về THỬ 1" la THU1
 phuc LON; mo_cho; sleep 12
 ca "9a khung NGẮT tải tệp lớn hơn co (nơi đặt gói thấy App bỏ giữa chừng)" grep -q '^NGAT /index.html' "$LOGG"
 mo_cho; ca "9b không nhận gói LON, vẫn THỬ 1" la THU1
+sleep 12 # để lượt tải LON lần 2 kết thúc trước khi đổi thư mục phục vụ (lượt 7: đổi giữa chừng)
 
 # Gói CHAM: nơi đặt gói nhả goi.json 1 byte / giây (mỗi lần nhận cách < 15 s chờ) → khung ngắt theo hạn TỔNG 15 s (soát vòng 3 lỗi 6)
 N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAM; mo_cho; sleep 25

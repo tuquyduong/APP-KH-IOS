@@ -118,13 +118,14 @@ class ManChinh: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TQDKhung())
         if TQDKhung.dangThu {
-            // Đếm 10 giây LIÊN TỤC ở trước mặt (soát vòng 2–3): vào nền → hẹn đang chờ mất hiệu lực; quay lại → đếm lại từ đầu.
+            // Đếm 10 giây LIÊN TỤC ở trước mặt (soát vòng 2–3): rời trước mặt → hẹn đang chờ mất hiệu lực; quay lại → đếm lại từ đầu.
+            // App dùng cảnh (UIScene): nghe thông báo của CẢNH — lượt Mac 7 thông báo UIApplication.didEnterBackground không tới kịp.
             let nc = NotificationCenter.default
-            nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            nc.addObserver(forName: UIScene.willDeactivateNotification, object: nil, queue: .main) { [weak self] _ in
                 guard TQDKhung.dangThu else { return }
                 self?.lanHen += 1; NSLog("TQDKhung: App vào nền khi đang thử — dừng đếm")
             }
-            nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            nc.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { [weak self] _ in
                 guard TQDKhung.dangThu else { return }
                 NSLog("TQDKhung: App quay lại khi đang thử — đếm lại 10 giây"); self?.henGio()
             }
@@ -143,6 +144,8 @@ class ManChinh: CAPBridgeViewController {
     /// 10 giây liên tục ở trước mặt mà gói đang thử chưa goiSanSang → mã gói vào danh sách hỏng, về gói tốt trước (hoặc gốc), tải lại màn.
     func hetGio() {
         guard TQDKhung.dangThu else { return }
+        // Lớp thứ hai: hết giờ mà App không ở trước mặt (thông báo rời trước mặt tới trễ) → không kết tội; didActivate sẽ đếm lại.
+        if UIApplication.shared.applicationState != .active { NSLog("TQDKhung: hết 10 giây khi App không ở trước mặt — chờ quay lại"); return }
         TQDKhung.dangThu = false
         let t = TQDGoi.khiHetGio(TQDGoi.docTT())
         TQDGoi.ghiTT(t)

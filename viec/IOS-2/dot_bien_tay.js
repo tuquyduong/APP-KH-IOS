@@ -26,6 +26,8 @@ const DOT_BIEN = [
   ['VS-dung-xoa-hong', G, 'if banMoi || t0.ve_goc { return (TrangThai(hong: t0.hong), nil) }', 'if banMoi || t0.ve_goc { return (TrangThai(), nil) }'],
   ['VS-tai-khong-chan-co', G, 'if du.count > toiDa || Date() > han { return nil }', '_ = toiDa; _ = han'],
   ['VS-het-gio-khi-o-nen', K, 'self?.lanHen += 1; NSLog("TQDKhung: App vào nền', 'NSLog("TQDKhung: App vào nền'],
+  ['VS-het-gio-bo-kiem-truoc-mat', K, 'if UIApplication.shared.applicationState != .active {', 'if false {'],
+  ['VS-nghe-thong-bao-app-cu', K, 'UIScene.willDeactivateNotification', 'UIApplication.didEnterBackgroundNotification'],
   ['VS-co-khong-dat-lai', K, '        TQDKhung.daSanSang = false\n', ''],
   ['VS-nhan-cau-noi-2', G, 'guard g.cau_noi <= cauNoi else', 'guard g.cau_noi <= cauNoi + 1 else'],
   ['VS-bo-hen-10-giay', K, 'DispatchQueue.main.asyncAfter(deadline: .now() + TQDKhung.CHO_SAN_SANG) { [weak self] in if self?.lanHen == l { self?.hetGio() } }', '_ = l'],
