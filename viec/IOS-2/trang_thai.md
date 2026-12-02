@@ -276,3 +276,17 @@ Lý do: sửa logic hẹn giờ khi ở nền (trên) + kịch bản C/D8. Khôn
 ## Ảnh hưởng tới POS / App KH: không
 Lệnh ra ngoài kho (chỉ ĐỌC): `bash ci/lay_goi_web.sh` ×3 trên Linux (git fetch --depth 1 APP-KH main ab97385 vào thư mục tạm + npm ci từ registry npm) + mỗi lượt Mac;
 `git fetch origin ket-qua-mac` (kho này). Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật (chỉ POS giả localhost). Không dùng SĐT / dữ liệu khách.
+
+## Phiên tiếp 02.12 — đối chiếu bản chụp
+`git rev-parse --short HEAD FETCH_HEAD`: ca487b9 ca487b9 (bằng nhau). `git log --oneline -3`:
+ca487b9 IOS-2: Cau hoi 2 (ket qua Mac luot 6 khong ve), bai hoc + bao cao tam — DUNG
+1196b27 IOS-2 [mac] luot 6/6: het gio khi con o nen giu co; C2 chay cuoi; D8 dua App xuong nen bang Safari
+59e0376 IOS-2 [mac] luot 5/6: ca D8 dua App xuong nen chac chan (openurl Safari) + nhat ky khung khi vao nen; ket qua luot 4
+
+## Câu hỏi 2 — ĐÃ GỠ: kết quả Mac lượt 6/6 đã về
+`bash ci/doc_ket_qua_mac.sh` → `tom_tat.md` "(1196b27, 02.12.2026 00:20 UTC)" · Tổng 1486 s · ĐẠT (mã thoát 0). Lưu `so_anh/luot6/`.
+- ĐẠT mọi ca: IOS-1 · véc-tơ Swift 64/0 · D 1a–2e, 8a–8c, 9a–9b, 3 ×4, 4a–4b, 6a–6b, 5a–5c, 7 · C2 16 lời gọi (chạy cuối).
+- D8b xanh: `luot6/log_tu_cap_nhat.txt:20-22` — mở gói thử 00:33:49.4 → hẹn giờ chạy lúc App ở nền 00:33:59.9 ("đếm lại 10 giây khi quay lại", giữ cờ) →
+  chỉ kết tội 00:35:27.6 sau khi quay lại. Bản Swift cuối (sửa hẹn giờ khi ở nền) đã có lượt chạy thật.
+- `git diff --stat 1196b27 ad82cd4` ngoài `viec/IOS-2/` chỉ có 2 hằng MAC → hằng MAC thu_IOS1 / thu_IOS2 chốt theo 1196b27 (thu_IOS2 tự đối chiếu `git show 1196b27` + tom_tat ĐẠT).
+- `npm test` 22/0 · `npm test -- --day-du` 22/0 (thu_IOS1 27 ca, thu_IOS2 27 ca) · đột biến tay 31 bị bắt · 0 lọt. D3: 6/6 lượt `[mac]` (lượt 6 ĐẠT).
