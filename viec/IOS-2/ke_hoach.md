@@ -92,3 +92,23 @@ Swift ~200 · ky_goi.js ~80 · mac_dung.sh +~120 (3 kịch bản C/D dài hơn �
   từ vòng sửa 2 — nay là `TQDRouter` (mục "Cập nhật sau soát vòng 2").
 - Cổng "bản Mac ĐẠT" (thu_IOS1 + thu_IOS2): viết thẳng trong từng bài (không tách module chung) vì cổng A11 chỉ chép TỆP BÀI THỬ sang bản gốc — `require` tệp mới
   sẽ làm bài sập trên gốc, không in dòng tổng.
+
+## Vòng sửa 4 (chủ quán duyệt 02.12: Câu hỏi 3 — (i)–(iv), tối đa 2 lượt `[mac]` 7–8, gom vào MỘT lượt 7)
+| Phần | A (chọn) | B (bỏ) | Lý do |
+|---|---|---|---|
+| (iv) số đã ký | `goi.json` **dinh_dang 2** thêm `so` (nguyên 1…2^53−1), dòng `so=<so>` trong chuỗi ký ngay sau `dinh_dang=`. `ky_goi.js --so <N>` BẮT BUỘC (người ký đưa số tăng dần, vd giờ Unix). Gói gốc: `ci/lay_goi_web.sh` ghi `www/goi_so.txt` = giờ Unix lúc dựng; khung đọc `public/goi_so.txt` (thiếu → 0). | số tự lấy giờ trong ky_goi | Mac ký 13 gói trong cùng giây → trùng số; số do người ký đưa vào thì thử được thứ tự |
+| (iv) gói = (sha, số) | Mã gói `"<sha>-<so>"` dùng cho MỌI chỗ của trạng thái (tot/truoc/cho/thu/hong) + tên thư mục `ionic_built_snapshots/<mã>`; `ma_goi_web` (hợp đồng) vẫn trả sha (`shaCua`) | thêm trường số riêng cho từng ô trạng thái | ít dòng nhất: chonKhiMo / khiSanSang / khiHetGio không đổi logic |
+| (iv) luật nhận | hàm THUẦN `TQDGoi.xet(g, t, dangChay:, soGoc:)` → `CU` (so ≤ max(số gói đang chạy, số gói gốc) — áp cả công tắc dung) · `BO_QUA` (cùng sha gói đang chạy / cùng mã gói chờ / mã trong `hong`) · `MOI`. `CU` không đụng `ve_goc`. | so sánh rải trong `tai()` | hàm thuần → ca Swift trong kiem_vec_swift (Mac) |
+| (i) hạn tổng | `layCoChan`: `if du.count > toiDa \|\| Date() > han` mỗi byte | hẹn Task huỷ | 1 dòng; tốn ~1 phép đọc giờ / byte (gói 1,8 MB) |
+| (ii) D3 BAM | `dd` ghi đè 1 byte đầu `index.html` (giữ cỡ) | — | chỉ băm sai → chỉ phép so băm từ chối |
+| (iii) hết giờ | đếm 10 giây LIÊN TỤC ở trước mặt: bộ đếm `lanHen`; vào nền → `lanHen += 1` (hẹn cũ vô hiệu) + nhật ký; quay lại (`willEnterForeground`) → nhật ký "quay lại" + hẹn mới. Bỏ cờ `daONen` + vòng hẹn lại. | giữ `daONen` | gọn hơn (gợi ý ĐƠN GIẢN soát vòng 3), hết chỗ đua |
+| (iii) ca D8 | Safari làm nóng trước (mở `https://localhost:8791/` — không ra Internet); `mo; sleep 1; openurl &`; 15 s sau mở lại App; chấm bằng NHẬT KÝ: vào nền ≤ 7 s sau "mở gói NEN"; ở nền ≥ 10 s; "hết giờ" ≥ 9,5 s sau "quay lại" | chấm bằng sleep cố định | lượt 6 chỉ đúng nhờ thứ tự < 1 s |
+| (i) ca Mac mới | D11: nơi đặt gói nhả `goi.json` 1 byte / giây khi có tệp `cham.txt` → khung NGẮT trong ~15 s (`NGAT /goi.json` trong 30 s) | chỉ đọc code | bằng chứng chạy thật |
+| (iv) ca Mac mới | D3 thêm gói CU (ký `--so 1` < số gốc) → không nhận · D10: ký lại sha THỬ 2 (gói từng HỎNG) với số mới, gói này báo sẵn sàng → tải + chạy (danh sách hỏng theo (sha, số)) · số ký các gói thử tăng theo thứ tự dùng; THỬ 1 ký lại (THU1B) cho D5 | — | — |
+
+Ca thử ↔ nghiệm thu (thêm vào bảng cũ): B1 véc-tơ chung thêm `so` (thiếu / 0 / lẻ / chuỗi / > 2^53 / sửa sau ký) + đổi ca dinh_dang (1 cũ, 3) · B2 `--so` (thiếu → thoát ≠ 0, ghi đúng số) ·
+B3 D3 BAM giữ cỡ, D11 · B4 ca Swift `xet` + D10 + D3 CU · B5/B6 D8 theo nhật ký · đột biến tay mới (Node + Swift, ghi ca bắt).
+Đường song song (K4): mọi chỗ dùng sha làm khoá trạng thái / thư mục (`coGoi`, `donGoi`, `instanceDescriptor`, `hetGio`, `batDauTai`, `thongTin`, `goi_tren_may` của mac_dung).
+Luồng hợp lệ KHÔNG bị chặn (K5): gói mới ký sau (số lớn hơn) · quay về gói cũ = ký lại sha cũ với số MỚI · công tắc dung ký mới · bản App mới (trạng thái xoá, gốc số mới) ·
+gói từng hỏng được ký lại số mới · goi.json trùng gói đang chạy (bỏ qua, không tải lại).
+Rủi ro còn (ghi Phát hiện, không làm — ngoài lời chủ quán): sau công tắc dung App về gốc, một goi.json cũ có số > số gốc phát lại được (luật chỉ so với gói đang chạy + gốc).
