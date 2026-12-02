@@ -371,3 +371,10 @@ App vào nền lúc 00:33:59.97 = 10,5 s sau khi mở gói thử (dòng 20, 00:3
    Xin chủ quán / chat: **cho thêm 1 lượt `[mac]` (lượt 7) + 1 vòng sửa** để làm (i)–(iii) và phương án đã chọn cho (iv) trong IOS-2 — hoặc chuyển cả bốn sang phiếu sau
    (IOS-2 dừng ở đây với các mục trên ghi CHƯA KIỂM). Máy đề xuất: (i)–(iii) làm trong IOS-2 (nhỏ, cùng một lượt Mac); (iv) theo phương án (a), làm cùng IOS-2 nếu chủ quán
    chọn (a), vì nó đổi định dạng gói đã ký trước khi App lên Store.
+
+## Cổng — sau vòng sửa 3 — 02.12 ~01:20 UTC
+HEAD 043be84, cây sạch: `npm test` 22/0 · `npm test -- --day-du` 22/0 · đột biến tay 31 bị bắt · 0 lọt · `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT
+Việc DỪNG ở Câu hỏi 3 (chưa xong: lỗi vòng 3 số 3, 5, 6 và chứng minh D8 chờ quyết định). Báo cáo 7 mục ở trên vẫn là bản TẠM; sửa mục 5 CHƯA KIỂM: bản Swift 1196b27
+ĐÃ có lượt Mac ĐẠT (lượt 6), nhưng thêm: kiểm băm từng tệp (B3) chưa có ca chạy thật · D8 chưa chứng minh chắc · hạn tải tổng chỉ kiểm mỗi 64 KB · gói tốt vào hong oan.
+
+HEAD ĐÃ KIỂM: 043be84
