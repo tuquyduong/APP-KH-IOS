@@ -53,7 +53,7 @@ ok(!!vec && !!ky && vec.ca.length >= 40 && sai.length === 0, `B1 bộ véc-tơ c
 const ma = new Set(vec ? vec.ca.map((c) => c.mong) : []);
 ok(['OK', 'QUA_LON', 'DINH_DANG', 'DUONG_DAN', 'CHU_KY', 'CAU_NOI', 'QUA_CO', 'THIEU_INDEX'].every((m) => ma.has(m)), 'B1 bộ véc-tơ phủ đủ 8 mã');
 const dd = doc('viec/IOS-2/dinh_dang_goi.md') || '';
-ok(['TQD-GOI', 'dinh_dang=', 'cau_noi=', 'dung=', 'tep=', 'QUA_LON', 'DUONG_DAN', 'THIEU_INDEX'].every((s) => dd.includes(s)), 'B1 viec/IOS-2/dinh_dang_goi.md viết rõ chuỗi ký + mã lỗi');
+ok(['TQD-GOI', 'dinh_dang=', 'so=', 'cau_noi=', 'dung=', 'tep=', 'QUA_LON', 'DUONG_DAN', 'THIEU_INDEX'].every((s) => dd.includes(s)), 'B1 viec/IOS-2/dinh_dang_goi.md viết rõ chuỗi ký + mã lỗi');
 
 // B2 — ci/ky_goi.js <www> <ra>: ký thư mục thật → kiểm OK, chép đủ tệp; thiếu khoá / thiếu cau_noi.json / tên tệp lạ → thoát ≠ 0; không in khoá riêng
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios2-ky-'));
@@ -65,22 +65,27 @@ try {
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
   const rieng = privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64');
   const chay = (args, env) => spawnSync(process.execPath, [path.join(GOC, 'ci/ky_goi.js'), ...args], { encoding: 'utf8', env }); // môi trường CHỈ có biến khoá thử (không kế thừa)
-  const r = chay([www, path.join(tam, 'ra')], { TQD_GOI_KHOA_RIENG: rieng });
+  const r = chay(['--so', '42', www, path.join(tam, 'ra')], { TQD_GOI_KHOA_RIENG: rieng });
   const goi = (() => { try { return fs.readFileSync(path.join(tam, 'ra', 'goi.json')); } catch { return null; } })();
   const kq = goi && ky ? ky.kiemGoi(goi, ky.khoaCongKhai(publicKey), 1) : {};
   ok(r.status === 0 && kq.ma === 'OK' && kq.goi.sha === 'ab973852aee0d93be492e25ae0b41ed9acc526bd' && kq.goi.cau_noi === 1 && kq.goi.dung === false, 'B2 ký thư mục www → goi.json kiểm OK (sha từ goi_web.txt, cau_noi từ cau_noi.json)');
+  ok(!!kq.goi && kq.goi.dinh_dang === 2 && kq.goi.so === 42, 'B2 --so 42 → goi.json dinh_dang 2, so 42 (số đã ký — vòng sửa 4)');
+  for (const [a, ten] of [[[], 'thiếu --so'], [['--so', '0'], '--so 0'], [['--so', '1.5'], '--so 1.5']]) {
+    const x = chay([...a, www, path.join(tam, 'ra_so')], { TQD_GOI_KHOA_RIENG: rieng });
+    ok(x.status !== 0 && /--so/.test(x.stdout + x.stderr) && !fs.existsSync(path.join(tam, 'ra_so', 'goi.json')), `B2 ${ten} → thoát ≠ 0, nhắc --so, không ghi goi.json`);
+  }
   const du = kq.goi ? kq.goi.tep.every((t) => { try { const b = fs.readFileSync(path.join(tam, 'ra', t.duong_dan)); return b.length === t.co && sha(b) === t.bam_sha256; } catch { return false; } }) && kq.goi.tep.length === 4 : false;
   ok(du, 'B2 chép đủ 4 tệp, đúng cỡ + băm');
   ok(!String(r.stdout + r.stderr).includes(rieng.slice(20, 60)), 'B2 không in khoá riêng');
-  const thieu = chay([www, path.join(tam, 'ra2')], {});
+  const thieu = chay(['--so', '42', www, path.join(tam, 'ra2')], {});
   ok(thieu.status !== 0 && /TQD_GOI_KHOA_RIENG/.test(thieu.stdout + thieu.stderr) && !fs.existsSync(path.join(tam, 'ra2', 'goi.json')), 'B2 thiếu biến khoá → thoát ≠ 0, câu dễ hiểu, không ghi goi.json');
-  const d = chay(['--dung', www, path.join(tam, 'ra3')], { TQD_GOI_KHOA_RIENG: rieng });
+  const d = chay(['--so', '43', '--dung', www, path.join(tam, 'ra3')], { TQD_GOI_KHOA_RIENG: rieng });
   const kd = (() => { try { return ky.kiemGoi(fs.readFileSync(path.join(tam, 'ra3', 'goi.json')), ky.khoaCongKhai(publicKey), 1); } catch { return {}; } })();
-  ok(d.status === 0 && kd.ma === 'OK' && kd.goi.dung === true && kd.goi.tep.length === 0, 'B2 --dung → goi.json công tắc dung: true, kiểm OK');
+  ok(d.status === 0 && kd.ma === 'OK' && kd.goi.dung === true && kd.goi.tep.length === 0 && kd.goi.so === 43, 'B2 --dung → goi.json công tắc dung: true, so 43, kiểm OK');
   fs.rmSync(path.join(www, 'cau_noi.json'));
-  ok(chay([www, path.join(tam, 'ra4')], { TQD_GOI_KHOA_RIENG: rieng }).status !== 0, 'B2 www thiếu cau_noi.json → thoát ≠ 0 (không đoán số cầu nối)');
+  ok(chay(['--so', '42', www, path.join(tam, 'ra4')], { TQD_GOI_KHOA_RIENG: rieng }).status !== 0, 'B2 www thiếu cau_noi.json → thoát ≠ 0 (không đoán số cầu nối)');
   viet('cau_noi.json', '{ "cau_noi": 1 }'); viet('a b.js', 'x');
-  ok(chay([www, path.join(tam, 'ra5')], { TQD_GOI_KHOA_RIENG: rieng }).status !== 0, 'B2 tên tệp ngoài luật đường dẫn → thoát ≠ 0');
+  ok(chay(['--so', '42', www, path.join(tam, 'ra5')], { TQD_GOI_KHOA_RIENG: rieng }).status !== 0, 'B2 tên tệp ngoài luật đường dẫn → thoát ≠ 0');
 } finally { fs.rmSync(tam, { recursive: true, force: true }); }
 
 // C1 — trang thử chỉ gọi ĐÚNG các cặp plugin/hàm của khối máy đọc (hàm 1–8, 13), và không lọt vào gói web thật
