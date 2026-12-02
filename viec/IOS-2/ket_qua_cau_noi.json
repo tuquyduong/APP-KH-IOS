@@ -3,23 +3,23 @@
   "id": 1,
   "ten": "TQDKhung.thongTin",
   "kq": {
-   "cau_noi": 1,
    "phien_ban_app": "1.0.0",
-   "ma_goi_web": "ab973852aee0d93be492e25ae0b41ed9acc526bd"
+   "ma_goi_web": "ab973852aee0d93be492e25ae0b41ed9acc526bd",
+   "cau_noi": 1
   },
-  "ms": 36
+  "ms": 31
  },
  {
   "id": 2,
   "ten": "TQDKhung.goiSanSang",
   "kq": {},
-  "ms": 3
+  "ms": 15
  },
  {
   "id": 3,
   "ten": "TQDKhung.goiSanSang",
   "kq": {},
-  "ms": 1
+  "ms": 10
  },
  {
   "id": 4,
@@ -27,7 +27,7 @@
   "kq": {
    "display": "prompt"
   },
-  "ms": 44
+  "ms": 48
  },
  {
   "id": 5,
@@ -35,61 +35,61 @@
   "kq": {
    "notifications": []
   },
-  "ms": 23
+  "ms": 17
  },
  {
   "id": 7,
   "ten": "LocalNotifications.cancel",
   "kq": null,
-  "ms": 166
+  "ms": 17
  },
  {
   "id": 8,
   "ten": "Geolocation.checkPermissions",
   "kq": {
-   "coarseLocation": "prompt",
-   "location": "prompt"
+   "location": "prompt",
+   "coarseLocation": "prompt"
   },
-  "ms": 35
+  "ms": 6
  },
  {
   "id": 9,
   "ten": "Geolocation.checkPermissions",
   "kq": {
-   "coarseLocation": "granted",
-   "location": "granted"
+   "location": "granted",
+   "coarseLocation": "granted"
   },
-  "ms": 21
+  "ms": 52
  },
  {
   "id": 10,
   "ten": "Geolocation.requestPermissions",
   "kq": {
-   "coarseLocation": "granted",
-   "location": "granted"
+   "location": "granted",
+   "coarseLocation": "granted"
   },
-  "ms": 15
+  "ms": 11
  },
  {
   "id": 11,
   "ten": "Geolocation.getCurrentPosition",
   "kq": {
-   "timestamp": 1796135014496.565,
    "coords": {
-    "altitudeAccuracy": -1,
-    "headingAccuracy": null,
-    "latitude": 21.0285,
-    "magneticHeading": null,
     "course": null,
-    "altitude": 0,
-    "speed": -1,
+    "latitude": 21.0285,
     "longitude": 105.8542,
-    "accuracy": 5,
+    "speed": -1,
     "heading": null,
-    "trueHeading": null
-   }
+    "headingAccuracy": null,
+    "magneticHeading": null,
+    "altitudeAccuracy": -1,
+    "trueHeading": null,
+    "altitude": 0,
+    "accuracy": 5
+   },
+   "timestamp": 1796172183705.2178
   },
-  "ms": 59
+  "ms": 65
  },
  {
   "id": 12,
@@ -97,7 +97,7 @@
   "kq": {
    "completed": true
   },
-  "ms": 939
+  "ms": 808
  },
  {
   "id": 13,
@@ -105,7 +105,7 @@
   "kq": {
    "completed": false
   },
-  "ms": 28
+  "ms": 11
  },
  {
   "id": 14,
@@ -114,7 +114,7 @@
    "coarseLocation": "denied",
    "location": "denied"
   },
-  "ms": 152
+  "ms": 81
  },
  {
   "id": 15,
@@ -123,7 +123,7 @@
    "message": "Location permission request was denied.",
    "code": "OS-PLUG-GLOC-0003"
   },
-  "ms": 57
+  "ms": 24
  },
  {
   "id": 6,
