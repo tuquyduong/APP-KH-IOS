@@ -805,3 +805,33 @@ NGUYÊN TẮC — sửa tệp lệch số dòng thì cập nhật số dòng t�
 
 ## Kiểm cuối (bổ sung theo NGHI NGỜ vòng 6) — HEAD babf1d9 → e95e8d1 chỉ đổi trang_thai.md
 Người soát vòng 6 chạy ở e95e8d1: `npm test` 22/0 · `npm test -- --day-du` 22/0 · đột biến tay 44/0 · `cong.js tinh` ✓ CỔNG TĨNH ĐẠT · `cong.js chay` ✓ CỔNG CHẠY ĐẠT.
+
+## Báo cáo 7 mục — BẢN CUỐI (02.12) — IOS-2 dừng theo lệnh chủ quán (Câu hỏi 9: soát vòng 6 chỉ còn lỗi chữ hồ sơ → chuyển IOS-3)
+1. **VIỆC**: IOS-2 — tự cập nhật gói web an toàn (Ed25519 + số đã ký, quay về gói trước, công tắc dừng), chỉ iPhone / màn dọc / arm64, biểu tượng 1024, thử hàm cầu nối v1 trên iPhone ảo.
+2. **ĐÃ SỬA**: ios/App/App/ (Info.plist, project.pbxproj, AppIcon, TQDGoi.swift mới, TQDKhung.swift) · ci/ (ky_goi.js mới, mac_dung.sh, lay_goi_web.sh goi_so.txt) ·
+   cong_cu/ (thu_IOS2 mới, thu_IOS1 hằng MAC, vec_thu_goi.json, tao_vec_goi, tao_goi_thu, may_goi_thu, pos_gia /thu/*, kiem_vec_swift/main.swift, trang_thu_cau_noi/) ·
+   kiem_tra_truoc_khi_giao.js (K-IPHONE, K-ICON, K-GOI, K-TRANG-THU) · viec/IOS-2/ (kế hoạch, định dạng gói, đột biến tay, bằng chứng đỏ, kết quả Mac so_anh/).
+3. **BÀI THỬ**: `npm test` 22 đạt · 0 hỏng (thu_IOS2 31 ca — gốc ba98ec6 6/25; thu_IOS1 24 — gốc 23/1) · `--day-du` 22/0 · véc-tơ chung Node 60 ca = Swift 86/0 (Mac) ·
+   đột biến tay 44 bị bắt · 0 lọt · máy Mac lượt 9 (0c57683) gộp 2 lần chạy (chủ quán duyệt): 46 ca, mọi ca đạt ≥ 1 lần · cổng tĩnh + chạy ĐẠT.
+4. **ĐÃ RÀ K4**: mọi lối đổi thư mục gói → TQDRouter · bộ nghe trạng thái App 3 chỗ (TQDKhung.swift:124, :128, :148) · hạn tải 1 hàm, 2 chỗ gọi · chuỗi ký Node = Swift ·
+   cổng Mac 2 bài · may_goi_thu 2 đường đọc tệp · grep chữ cùng khuôn toàn kho (vòng 6) — chỗ ngoài viec/IOS-2/ ghi IOS-3 mục 6, 12.
+5. **CHƯA KIỂM**: hạn tải khi máy chủ nhả chậm ĐẦU trả lời · màn có nội dung sau khi quay về gói (D2b chỉ kiểm lời báo) · tắt App / iOS đóng App khi đang thử (chỉ đọc code) ·
+   cổng Mac chưa đối chiếu ket-qua-mac · iPhone thật / TestFlight: hộp hỏi quyền nhắc việc, schedule khi có quyền, chạm nhắc, lối tắt, Universal Link, tắt Định vị cả máy,
+   mất mạng thật, thứ tự thông báo cảnh lúc mở lạnh · B7 chỉ đọc code · so ảnh WebKit 375/430 (ngoài IOS-2). Tất cả → "Chuyển sang IOS-3" mục 1–16.
+6. **GIT**: nhánh viec/IOS-2; `[mac]` 9 lượt (6 phiếu + 2 Câu hỏi 3 + 1 Câu hỏi 4) + 1 lần chạy lại lượt 9 do chat; vòng sửa 1–3 + 4 (Câu hỏi 3) + 5 chữ (Câu hỏi 8) + 6 chữ (Câu hỏi 9);
+   không merge, không PR.
+7. **BÀI HỌC**: các mục "## Bài học" (tạm + bổ sung 02.12) + dòng BÀI HỌC của soát vòng 4, 5, 6. Đề xuất ngoài Phạm vi (KHOÁ cổng Mac so ket-qua-mac, K-mới UIScene, NGUYÊN TẮC
+   grep theo khái niệm / ví dụ phải theo ràng buộc / một bảng hiện hành) — chat soát duyệt, gom vào IOS-3 hoặc phiếu HOC.
+
+**Nghiệm thu — đếm từng mục (21):**
+- A1 thu_IOS2.js:22-31 + K-IPHONE ✓ · A2 thu_IOS2.js:35-36 + K-ICON ✓ · A3 npm test K-IPHONE / K-ICON / K-GOI / K-TRANG-THU ✓
+- B0 thu_IOS2.js:45 + K-GOI ✓ · B1 dinh_dang_goi.md + 60 véc-tơ Node + Swift 86/0 ✓ · B2 thu_IOS2.js:68-88 (gồm --so) ✓ · B3 Mac D3 ×5 (BAM giữ cỡ), D7, D9, D11 ✓ ·
+  B4 Mac D2a–2e, D5a–5c, D10 ✓ · B5 Mac D4a–4b, D6b ✓ · B6 TQDKhung.swift:29 + Mac D1c ✓ · B7 chỉ đọc code TQDGoi.swift:119-120, :132 (CHƯA KIỂM chạy thật — ghi rõ)
+- C1 thu_IOS2.js:97-98 + K-TRANG-THU ✓ · C2 ket_qua_cau_noi.json 16 lời gọi (cả 2 lần lượt 9) ✓
+- D1, D2 so_anh/luot9, luot9b, luot9_gop (chủ quán duyệt gộp) ✓ · D3 9 lượt + 1 chạy lại, chủ quán duyệt (Câu hỏi 3–6) ✓
+- E1 bang_chung_do.txt:43-48 ✓ · E2 44/0 ✓ · E3 npm test, --day-du, cổng tĩnh + chạy, HEAD ĐÃ KIỂM, báo cáo này; /ra-soat vòng 6 KHÔNG ĐẠT chỉ lỗi chữ — chủ quán cho dừng ✓ ·
+  E4 các mục Giai đoạn ✓ · E5 không làm việc IOS-3 ✓
+
+## Ảnh hưởng tới POS / App KH: không
+Lệnh ra ngoài kho (chỉ ĐỌC): `npm test -- --day-du` / `bash ci/lay_goi_web.sh` (git fetch --depth 1 APP-KH main ab97385 vào thư mục tạm + npm ci từ registry npm); `git fetch origin
+viec/IOS-2` và nhánh ket-qua-mac của KHO NÀY (ci/doc_ket_qua_mac.sh). Không commit / push / PR / issue ở APP-KH hay POS. Không gọi POS thật. Không dùng SĐT / dữ liệu khách.
