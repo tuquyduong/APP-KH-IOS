@@ -644,3 +644,64 @@ Câu cũ "Cập nhật trong 15 s / hạn TỔNG" ở các mục lịch sử (V�
 `npm test` 22 đạt · 0 hỏng · `node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2`: ✓ CỔNG CHẠY ĐẠT · ảnh D2b đối chiếu bản Mac: lần 1 2 150 624 byte, lần 2 51 918 byte.
 Vòng 5 chỉ đổi tệp viec/IOS-2/ → `--day-du` và đột biến tay không đổi đầu vào (lần chạy trước: 22/0, 44/0).
 HEAD ĐÃ KIỂM: 9b49216
+
+## /ra-soat vòng 5 — HEAD 0f69718 — KHÔNG ĐẠT (agent soát độc lập mới; chép nguyên)
+KHÔNG ĐẠT (lỗi đều là chữ trong viec/IOS-2/, sửa được trong phạm vi vòng 5; code, bài thử và bản Mac không có lỗi mới)
+Đã chạy: `npm test` 22/0 (thu_IOS1 24, thu_IOS2 31) · `npm test -- --day-du` 22/0 (thu_IOS1 27, thu_IOS2 31) · `node viec/IOS-2/dot_bien_tay.js` 44 bị bắt, 0 lọt ·
+`node tu_chay/cong.js chay . ba98ec6^ HEAD viec/IOS-2` ✓ CỔNG CHẠY ĐẠT · cây sạch, kể cả sau `--day-du`.
+- Phạm vi vòng 5 đúng lời chủ quán: `git diff --stat 696c5e2 HEAD` chỉ 4 tệp (bang_chung_do.txt, dinh_dang_goi.md, ke_hoach.md, trang_thai.md); không đụng ios/, ci/, cong_cu/,
+  so_anh/**/tom_tat*.md. 0f69718 chỉ thêm 5 dòng trang_thai so với 9b49216.
+- Lỗi vòng 4 đã sửa đúng với code: 1 dinh_dang_goi.md:14-17 khớp ci/lay_goi_web.sh:25, TQDGoi.swift:57 · 2 dinh_dang_goi.md:59 khớp TQDGoi.swift:160 · 3 ke_hoach.md:104-106 khớp
+  TQDKhung.swift:124, :128, :148, mac_dung.sh:244, :256-257 (vòng 4 dẫn :211, :240 lệch; vòng 5 dẫn đúng) · 4 (chữ) dinh_dang_goi.md:60-63 khớp TQDGoi.swift:118-128 (han :121, kiểm
+  chỉ trong vòng đọc thân :126; :133 15 s, :153 60 s) · 6 trang_thai.md:495 đúng (`git diff 0c57683 HEAD -- cong_cu` chỉ thu_IOS1.js:66, thu_IOS2.js:102) · 7 bang_chung_do.txt:43 đúng
+  (thu_IOS2.js:72 + vòng :73-76 = 4 ca; diff từ 2b457f3 khớp).
+- Ghi chú lượt 9 lần 2 đúng bản Mac: d2_ve_thu1.png 2 150 624 byte ở 9c961ff, 51 918 byte ở d53e065; nhật ký d53e065 08:41:00.977 → 08:41:12.491 = 11,5 s; luot9b/tom_tat.md:80 rỗng.
+
+LỖI TÌM ĐƯỢC:
+1. viec/IOS-2/dinh_dang_goi.md:8 — ví dụ mẫu `"so": 1764633600` (02.12.2025) NHỎ HƠN số gói gốc thật bản App IOS-2 (so_anh/luot9*/tom_tat.md: 1796197451, 1796200529…) — trái
+   ràng buộc vòng 5 ở dòng 14; IOS-3 chép theo ví dụ → gói bị bỏ lặng lẽ (CU, TQDGoi.swift:57). — K4 (song song lỗi 1) + K1
+2. viec/IOS-2/ke_hoach.md:99 — "(iv) số đã ký" vẫn "người ký đưa số tăng dần, vd giờ Unix" — đúng câu "vd" của lỗi 1; cùng bảng với :104-106 vừa sửa; chưa sửa, chưa ghi lịch sử,
+   không có trong mục Chuyển IOS-3. — K4
+3. viec/IOS-2/ke_hoach.md:102 (và :83) — "(i) hạn tổng: … `Date() > han` mỗi byte" vẫn như đã đủ, không kèm giới hạn; trang_thai.md:626 ("giữ nguyên làm lịch sử") chỉ nói mục
+   trang_thai, không nói ke_hoach. Không nhất quán. — K4
+4. trang_thai.md:634-641 (Chuyển sang IOS-3) — thiếu 4 chỗ cùng khuôn ở tệp vòng 5 không được sửa: TQDGoi.swift:94 chú thích `ionic_built_snapshots/<sha>` (lỗi 2 trong code) ·
+   ci/mac_dung.sh:255 "khung ngắt theo hạn TỔNG 15 s" (lỗi 4) · cong_cu/may_goi_thu.js:19 "ngắt theo hạn TỔNG" (lỗi 4) · ci/ky_goi.js:3 "số đã ký tăng dần" không nêu ràng
+   buộc (ky_goi.js:46 đã có ở mục 5). Mục 1 chỉ nêu TQDGoi.swift:116. — K4
+5. viec/IOS-2/dinh_dang_goi.md:64 — tả chưa đủ đường gói vào danh sách hỏng: còn kết tội khi App bị TẮT lúc đang thử (TQDGoi.swift:75: `thu` ≠ nil lúc mở → `hong`) — khách vuốt
+   tắt trong 10 s đầu thì gói tốt bị loại oan tới khi ký lại số mới; "vào nền" thực là `UIScene.willDeactivateNotification` (TQDKhung.swift:124): kéo Trung tâm điều khiển / hộp hỏi
+   hệ thống cũng dừng đếm. — K1 (thiếu) + K5 (đã biết ở ke_hoach :88, chưa ghi ở tài liệu định dạng)
+
+NGHI NGỜ:
+- ke_hoach.md:31 và :75 vẫn ghi `ionic_built_snapshots/<sha>` / "thư mục `<sha>`" không dấu "đã thay" (:100 mới đúng `<mã>`) — lớp cũ chồng lớp, đọc lướt dễ hiểu sai.
+- dinh_dang_goi.md:15 "khung bỏ (`CU`, không báo gì)": có NSLog ở TQDGoi.swift:145 — chỉ không báo cho khách; chữ hơi quá.
+- K5 chưa có trong Chuyển IOS-3: số gói gốc = giờ dựng (lay_goi_web.sh:25) → MỖI lần dựng bản App mới thì mọi goi.json ký trước thành CU với bản đó, tới khi ký lại;
+  dinh_dang_goi.md:16-17 chỉ nói ngầm ("ký SAU khi dựng"), không nói "phải ký lại sau mỗi lần dựng bản App". NGHI NGỜ vòng 4 ("số gói gốc không gắn nội dung") không được ghi chuyển.
+- Ghi chú D2b lần 2 (trang_thai.md:629-630) dẫn số liệu chỉ có trên ket-qua-mac (d53e065), không dẫn tệp/dòng; so_anh/luot9b/ chỉ có tom_tat.md — đối chiếu thấy đúng, nhưng hồ sơ không tự chứng minh.
+K3: thu_IOS2 trên gốc 6/25 (bang_chung_do.txt:44); thu_IOS1 gốc đỏ đúng 1 ca cổng Mac; đột biến 44/0; lỗ cổng Mac (thu_IOS2.js:118, thu_IOS1.js:82) đã ghi IOS-3 mục 2.
+K4: 7 chỗ chưa xử lý — ke_hoach.md:99, :102 (+:83), :31/:75; TQDGoi.swift:94; mac_dung.sh:255; may_goi_thu.js:19; ky_goi.js:3; + dinh_dang_goi.md:8 tự mâu thuẫn.
+"willEnterForeground" chỉ còn ở ke_hoach.md:104 trong câu "thay …" (đúng) và chú thích TQDKhung.swift:122 (đúng).
+K5: vòng 5 không thêm luồng chặn oan; hetGio không kết tội khi không .active (TQDKhung.swift:148) rồi didActivate (:128) hẹn lại — không kẹt. Loại oan còn: tắt App khi đang thử
+(TQDGoi.swift:75), số ký ≤ giờ dựng (đã ghi), gói ký trước khi dựng bản App mới.
+Đường tiền: không đụng. P1: không có client/.
+NGHIỆM THU: 20/21 mục có bằng chứng · mục thiếu: E3 (báo cáo 7 mục bản cuối — viết sau /ra-soat ĐẠT; mục duy nhất thiếu). A1 thu_IOS2.js + K-IPHONE · A2 K-ICON · A3 npm test ·
+B0 K-GOI · B1 dinh_dang_goi.md + véc-tơ chung, Swift trên Mac · B2 thu_IOS2.js:68-88 · B3 D3 ×5, D9, D11 (mac_dung.sh:250-263) · B4 D2a–2e, D5 · B5 D4, D6 · B6 TQDKhung.swift:29 + D1c ·
+B7 chỉ đọc code (TQDGoi.swift:119-120, :132) · C1 thu_IOS2.js:97-98 + K-TRANG-THU · C2 16 lời gọi hai lần · D1, D2 luot9 / luot9b / luot9_gop khớp byte ket-qua-mac 9c961ff, d53e065 ·
+D3 9 lượt + 1 chạy lại, chủ quán duyệt (Câu hỏi 3–6) · E1 bang_chung_do.txt:43-48 · E2 44/0 · E4 các mục Giai đoạn · E5 không thấy việc IOS-3.
+ĐƠN GIẢN: ke_hoach.md:77-111 bốn lớp chồng → một bảng "hiện hành" + khối lịch sử đánh dấu rõ · dinh_dang_goi.md:8 thay ví dụ bằng `"so": <giờ Unix lúc ký, > giờ dựng mọi bản App>`
+hoặc số ≥ 1796200000 · tom_tat_gop.md và luot9_gop/tom_tat.md trùng (đã duyệt, để IOS-3).
+CHƯA SOÁT ĐƯỢC: Swift / Mac · nhả chậm đầu trả lời · `git ls-tree` bị chặn (cỡ ảnh qua `git show --stat`) · iPhone thật / TestFlight · ảnh trắng D2b lần 2 chụp sớm hay hỏng thật.
+BÀI HỌC: NGUYÊN TẮC — sửa ràng buộc thì soát luôn VÍ DỤ / mẫu cùng tệp (có thể KHOÁ: B1 thu_IOS2 đọc `so` trong json mẫu, đòi > mốc) · NGUYÊN TẮC — vòng "chỉ chữ" kèm grep
+TOÀN kho các cụm vừa sửa ("vd giờ Unix", "hạn TỔNG", "snapshots/<sha>"), mỗi chỗ sửa hoặc ghi chuyển có file:dòng · NGUYÊN TẮC — kế hoạch nhiều vòng giữ MỘT bảng hiện hành,
+lịch sử tách riêng · KHOÁ IOS-3 — ca "tắt App khi đang thử" + ghi luật vào tài liệu định dạng.
+(Agent soát: ảnh hưởng POS / App KH: không; chỉ `npm test -- --day-du` fetch nông APP-KH để đọc.)
+
+## Câu hỏi 9 (CHẶN VIỆC) — 02.12
+Soát vòng 5 KHÔNG ĐẠT; vòng sửa chữ chủ quán cho đã dùng — máy KHÔNG sửa thêm. Lỗi còn đều là CHỮ trong viec/IOS-2/ (code, bài thử, bản Mac: không lỗi mới; nghiệm thu 20/21, chỉ thiếu E3
+viết sau khi ĐẠT). Nguyên nhân gốc: vòng 5 sửa đúng từng dòng được chỉ mà không grep toàn kho các cụm cùng khuôn.
+Đề xuất:
+- **(a — đề xuất)** 1 vòng sửa CHỈ CHỮ nữa (vòng 6), vẫn chỉ 4 tệp viec/IOS-2/, LÀM TRƯỚC: grep toàn kho "vd giờ Unix|tăng dần|hạn TỔNG|snapshots/<sha>|thư mục `<sha>`|willEnterForeground"
+  → mỗi chỗ trúng: sửa (nếu trong viec/IOS-2/) hoặc ghi vào mục Chuyển IOS-3 kèm file:dòng. Cụ thể: dinh_dang_goi.md:8 ví dụ số → mẫu `<giờ Unix lúc ký, > giờ dựng mọi bản App>`;
+  :15 "không báo khách (chỉ NSLog)"; :64 thêm tắt App khi đang thử → hỏng + willDeactivate gồm Trung tâm điều khiển / hộp hỏi; thêm "PHẢI ký lại sau mỗi lần dựng bản App mới" ·
+  ke_hoach.md:31, :75, :83, :99, :102 đánh dấu "đã thay — xem dinh_dang_goi.md" · Chuyển IOS-3 thêm TQDGoi.swift:94, mac_dung.sh:255, may_goi_thu.js:19, ky_goi.js:3, số gốc = giờ dựng,
+  ca tắt App khi đang thử · ghi chú D2b dẫn rõ "nhánh ket-qua-mac d53e065". Rồi npm test, cổng, /ra-soat vòng 6.
+- (b) nhận IOS-2 như hiện tại; chuyển toàn bộ các mục trên sang IOS-3.
