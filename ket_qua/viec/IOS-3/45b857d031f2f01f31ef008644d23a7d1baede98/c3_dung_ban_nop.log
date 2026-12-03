@@ -1,0 +1,57 @@
+[33m[esbuild css minify]
+▲ [WARNING] Expected ")" to end URL token [css-syntax-error]
+
+    <stdin>:1103:110:
+      1103 │ ...,url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/...
+           ╵                                   ^
+
+  The unbalanced "(" is here:
+
+    <stdin>:1103:83:
+      1103 │ ...vg) center/cover no-repeat,url(data:image/svg+xml,%3Csvg xmln...
+           ╵                                  ^
+
+[39m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+✓ gói web ab973852aee0d93be492e25ae0b41ed9acc526bd → www (1.8M)
+✔ Copying web assets from www to ios/App/App/public in 25.88ms
+✔ Creating capacitor.config.json in ios/App/App in 448.54μs
+✔ copy ios in 44.85ms
+✔ Updating iOS plugins in 1.38ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 4 Capacitor plugins for ios:
+       @capacitor/app@8.1.2
+       @capacitor/app-launcher@8.0.1
+       @capacitor/geolocation@8.2.6
+       @capacitor/local-notifications@8.3.1
+✔ update ios in 31.15ms
+[info] Sync finished in 0.112s
+✓ có gói web (public/index.html)
+✓ không có public/pos_gia.txt (gói POS giả)
+✓ không có trang thử cầu nối
+✓ gói web không chứa "localhost"
+✓ gói web không chứa "127.0.0.1"
+✓ gói web không chứa "8791"
+✓ gói web không chứa "pos_gia"
+✓ goi_web.txt = sha goi_web.json (ab97385)
+✓ gói web có địa chỉ POS thật https://www.pos-tuquyduong.io.vn
+✓ goi_so.txt là số nguyên (số đã ký của gói gốc)
+✓ không có tệp nạp máy mẫu chụp ảnh (anh_may_mau.js)
+✓ capacitor.config.json (gốc App) đọc được, không có server.appStartPath / server.url
+✓ ci/goi_that.json có khoá công khai thật (base64 32 byte) — chưa có: chủ quán tạo khoá theo hướng dẫn chat iPhone
+✓ Info.plist TQDGoiDiaChi = ci/goi_that.json dia_chi
+✓ Info.plist TQDGoiKhoa = ci/goi_that.json khoa_cong_khai (khác rỗng)
+✓ mã định danh com.tuquyduong.app
+✓ tên hiển thị "Tứ Quý Đường"
+✓ câu xin vị trí đúng nguyên văn CLAUDE.md §8
+✓ không xin vị trí nền (không NSLocationAlways…, không UIBackgroundModes location)
+✓ chỉ iPhone (UIDeviceFamily = [1])
+✓ chỉ màn dọc
+✓ có PrivacyInfo.xcprivacy
+✓ BẢN NỘP ĐẠT
+✓ bản nộp: /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.Ji3oDowbWn/nop/App.xcarchive (số bản dựng 1, phiên bản 1.0.0, KHÔNG ký)
