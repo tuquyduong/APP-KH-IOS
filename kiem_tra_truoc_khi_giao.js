@@ -99,6 +99,28 @@ const tepTrong = (d) => { try { return fs.readdirSync(path.join(GOC, d), { withF
 const lot = ['www', 'ios/App/App/public'].flatMap(tepTrong).filter((p) => /\.(html|js)$/.test(p) && (doc(p) || '').includes('TRANG_THU_CAU_NOI'));
 ok(lot.length === 0, 'K-TRANG-THU trang thử cầu nối không có trong www/ hay ios/App/App/public/', lot.join(', '));
 
+// K-RIENGTU (IOS-3 D) — PrivacyInfo.xcprivacy: không theo dõi, 7 loại dữ liệu gắn với khách chỉ để App chạy, không sức khoẻ / quảng cáo / phân tích, có trong target App
+const RIENG = 'ios/App/App/PrivacyInfo.xcprivacy';
+if (plist != null) {
+  let pv = null; try { pv = require(path.join(GOC, 'ci/doc_plist.js')).docPlist(doc(RIENG)); } catch {}
+  const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent'].map((x) => 'NSPrivacyCollectedDataType' + x).sort();
+  const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
+  const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
+  const res = (pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?\};/) || [''])[0];
+  const loi = [];
+  if (!pv) loi.push('không đọc được ' + RIENG);
+  else {
+    if (pv.NSPrivacyTracking !== false || !Array.isArray(pv.NSPrivacyTrackingDomains) || pv.NSPrivacyTrackingDomains.length) loi.push('theo dõi phải false, không tên miền');
+    if (JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) !== JSON.stringify(LOAI)) loi.push('loại dữ liệu khác 7 loại đã duyệt');
+    if (!ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
+      && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]')) loi.push('mỗi loại: Linked true, Tracking false, chỉ AppFunctionality');
+    if (/Health|Fitness|Advertising|Analytics/.test(doc(RIENG))) loi.push('có khai sức khoẻ / quảng cáo / phân tích');
+    if (!Array.isArray(pv.NSPrivacyAccessedAPITypes)) loi.push('thiếu NSPrivacyAccessedAPITypes');
+  }
+  if (!/PrivacyInfo\.xcprivacy in Resources/.test(res)) loi.push('chưa trong Resources của target App (pbxproj)');
+  ok(loi.length === 0, 'K-RIENGTU PrivacyInfo.xcprivacy đúng khai báo đã duyệt, trong target App', loi.join('; '));
+}
+
 // T — mọi bài thử cong_cu/thu_*.js (--khong-thu: bỏ — thu_IOS2 gọi bộ kiểm để đọc các dòng K-…)
 if (!process.argv.includes('--khong-thu')) for (const f of fs.readdirSync(path.join(GOC, 'cong_cu')).filter((f) => /^thu_.*\.js$/.test(f)).sort()) {
   const r = spawnSync(process.execPath, [path.join('cong_cu', f)].concat(DAY_DU ? ['--day-du'] : []), { cwd: GOC, encoding: 'utf8', timeout: 600000 });

@@ -111,6 +111,8 @@ const can = ['bash ci/lay_goi_web.sh www', 'npx cap sync ios', 'xcodebuild', 'ar
 const thieuDb = can.filter((s) => !db.includes(s));
 ok(thieuDb.length === 0 && !/--pos-gia|POS_GIA|server\.url/.test(db) && !/echo[^\n]*\$\{?(ASC_|TEAM_ID)/.test(db), 'C1 dung_ban_nop.sh: gói thật (không POS giả) → cap sync → archive Release iPhone thật, ký tự động bằng khoá ASC / không ký, số bản dựng, kiểm bản nộp'
   + (thieuDb.length ? ' — thiếu ' + thieuDb.join(', ') : ''));
+const lg = doc('ci/lay_goi_web.sh') || '';
+ok(/if \[ -z "\$POS_GIA" \] && \[ "\$TRON" -eq 0 \]; then POS_GIA=http:\/\/localhost:8790;/.test(lg), 'C1 lay_goi_web.sh chạy trơn (thử Linux) LUÔN POS giả, kể cả khi goi_web.json có POS thật');
 const gw = json('goi_web.json');
 ok(!!gw && gw.vite_pos_api === POS && gw.vite_nd_api == null && /Cloudflare/.test(gw.ghi_chu || '') && /02\.12/.test(gw.ghi_chu || '') && /^[0-9a-f]{40}$/.test(gw.sha || ''),
   'C1 goi_web.json: vite_pos_api = ' + POS + ', vite_nd_api không đặt, ghi chú nguồn (Cloudflare 02.12)');
@@ -200,9 +202,9 @@ ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`)
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = []; // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',
+const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',
   'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
-  'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'cong_cu/anh_app_store/may_mau.json', 'cong_cu/anh_app_store/png_rgb.js',
+  'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'cong_cu/anh_app_store/may_mau.json', 'cong_cu/anh_app_store/hat_giong.js', 'cong_cu/anh_app_store/png_rgb.js',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
 const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC) : { dat: false, loi: ['không nạp được cong_mac.js'] };
 ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (k.dat ? '' : ' — ' + k.loi.slice(0, 3).join('; ')));
