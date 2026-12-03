@@ -146,7 +146,8 @@ const kiemBan = (ten, sua = {}, goiThat = { dia_chi: DIA_CHI, khoa_cong_khai: KH
   const info = Object.assign({}, INFO, sua.info || {}); for (const k of sua.bo || []) delete info[k];
   viet(path.join(app, 'Info.plist'), plist(info));
   if (PRIV != null && !sua.khongRiengTu) viet(path.join(app, 'PrivacyInfo.xcprivacy'), PRIV);
-  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n' },
+  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n',
+    'cau_noi.json': '{ "cau_noi": 1 }\n', 'cau_noi.js': 'window.goiSanSang=1;' }, // IOS-4 A2: bản nộp BẮT BUỘC có cầu nối
     sua.tep || {});
   for (const [p, s] of Object.entries(tep)) if (s != null) viet(path.join(app, 'public', p), s);
   const goc = Object.assign({ 'capacitor.config.json': '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDir":"www"}' }, sua.goc || {}); // Capacitor đọc ở GỐC App
@@ -161,7 +162,7 @@ const HONG = [
   ['có trang thử cầu nối', { tep: { 'thu.js': '/* TRANG_THU_CAU_NOI */' } }],
   ['chuỗi localhost', { tep: { 'assets/b.js': 'fetch("http://localhost:8790")' } }],
   ['chuỗi 127.0.0.1', { tep: { 'assets/b.js': 'x="127.0.0.1"' } }],
-  ['chuỗi 8791', { tep: { 'assets/b.css': 'a{b:8791}' } }],
+  ['chuỗi localhost:8791', { tep: { 'assets/b.css': 'a{b:url(//localhost:8791/x)}' } }], // IOS-4 A1: 8791 trần không còn chặn (chặn oan) — chỉ localhost:879x
   ['chuỗi pos_gia', { tep: { 'index.html': '<!-- pos_gia -->' } }],
   ['goi_web.txt khác sha goi_web.json', { tep: { 'goi_web.txt': '1'.repeat(40) + '\n' } }],
   ['thiếu địa chỉ POS thật', { tep: { 'assets/a.js': 'const P="https://example.com";' } }],
@@ -192,12 +193,13 @@ ok(xr.status !== 0 && /khoá công khai/.test(xr.s), 'C2 ci/goi_that.json khoá 
 // ---- D1–D4 — PrivacyInfo.xcprivacy
 const dp = nap('ci/doc_plist.js');
 let pv = null; try { pv = dp.docPlist(PRIV); } catch {}
-const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent'].map((x) => 'NSPrivacyCollectedDataType' + x);
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo']
+  .map((x) => 'NSPrivacyCollectedDataType' + x); // IOS-4 A4: 7 → 9 loại (ngày sinh, ví)
 const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
 ok(!!pv && pv.NSPrivacyTracking === false && Array.isArray(pv.NSPrivacyTrackingDomains) && pv.NSPrivacyTrackingDomains.length === 0, 'D1 PrivacyInfo: NSPrivacyTracking false, NSPrivacyTrackingDomains rỗng');
 ok(JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
   && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
-    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 7 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
+    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 9 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
 ok(!/Health|Fitness|Advertising|Analytics|ThirdPartyAdvertising|DeveloperAdvertising/.test(PRIV || 'Health'), 'D2 không khai Health / Fitness / quảng cáo / phân tích');
 ok(!!pv && Array.isArray(pv.NSPrivacyAccessedAPITypes) && pv.NSPrivacyAccessedAPITypes.length === 0 && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || ''),
   'D3 NSPrivacyAccessedAPITypes rỗng (code kho không gọi API required reason — bảng trong ke_hoach.md)');
