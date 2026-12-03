@@ -56,7 +56,13 @@ ghi "✓ ký + kiểm đạt: $(tail -n +1 "$OUT.log" | head -1)"
 printf '/goi.json\n  Cache-Control: no-cache, max-age=0\n' > "$OUT/_headers"
 printf 'không có\n' > "$OUT/404.html" # tắt trả index.html cho đường dẫn lạ (Pages)
 
-# 6. phát
+# 6. dự án Cloudflare Pages tqd-goi (tạo một lần, chạy lại vô hại) — cả chế độ thử, để chủ quán gắn tên miền goi.tuquyduong.com trước ngày phát
+if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+  if npx --yes wrangler@4 pages project list 2>/dev/null | grep -q "tqd-goi"; then ghi "✓ Cloudflare: dự án tqd-goi đã có"
+  else npx --yes wrangler@4 pages project create tqd-goi --production-branch main > "$OUT.tao.log" 2>&1 && ghi "✓ Cloudflare: đã tạo dự án tqd-goi" \
+    || { tail -8 "$OUT.tao.log"; dung "Cloudflare: không tạo được dự án tqd-goi (xem quyền API token: Account › Cloudflare Pages › Edit)"; }; fi
+else ghi "· chưa có CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID"; fi
+# 7. phát
 if [ "$CHE_DO" = thu ]; then ghi "✓ chế độ thử: KHÔNG phát"; exit 0; fi
 [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] || dung "chưa có CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID trong GitHub Secrets — chưa phát"
 npx --yes wrangler@4 pages deploy "$OUT" --project-name tqd-goi --branch main --commit-dirty=true > "$OUT.phat.log" 2>&1 || { tail -20 "$OUT.phat.log"; dung "phát lên Cloudflare hỏng"; }
