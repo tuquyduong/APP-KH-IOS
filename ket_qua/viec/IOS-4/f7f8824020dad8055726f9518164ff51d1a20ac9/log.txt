@@ -1,0 +1,16 @@
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (2 s)
+- ✓ goi web (15 s)
+- Gói web: ab973852aee0d93be492e25ae0b41ed9acc526bd · 1.8M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (0 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (D29C2212-332C-43C6-9AD2-286FFED853EB)
+- ✓ xcodebuild (90 s)
+- (phần nop: bỏ mở / chụp App IOS-1 — phần goi chạy đủ; dành giờ cho 12 ảnh App Store + bản nộp, lượt 2 sát 39 phút)
+## IOS-3 bản nộp + ảnh App Store
+ci/mac_nop.sh: line 10:  1387 Terminated: 15          node cong_cu/pos_gia.js "$CONG" > "$KQ/pos_gia.log" 2>&1
+- ✗ C3 ban nop khong ky + kiem (dat) + 6 ban hong (79 s) — log: buoc_C3_ban_nop_khong_ky_+_kiem_(dat)_+_6_ban_hong.log
+- (khong anh: bỏ chụp ảnh App Store lượt này)
+ci/mac_nop.sh: line 153:  4368 Terminated: 15          node cong_cu/pos_gia.js "$CONG" --anh > "$LOGA" 2>&1
+- Tổng: 200 s · HỎNG
