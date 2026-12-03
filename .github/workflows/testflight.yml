@@ -1,0 +1,93 @@
+# testflight.yml — chat iPhone viết 03.12 (IOS-TF). Máy KHÔNG sửa (.github/** là file cấm).
+# Dựng BẢN NỘP đã ký (ci/dung_ban_nop.sh) trên máy Mac rồi tải lên App Store Connect (TestFlight) — chỉ khi commit lên MAIN có dòng đầu chứa "[testflight]".
+# Bí mật (chủ quán dán, máy / chat không đọc): ASC_KEY_P8 (nội dung tệp AuthKey_….p8), ASC_KEY_ID, ASC_ISSUER_ID, TEAM_ID. Số bản dựng = số lần chạy workflow này.
+# Kết quả tóm tắt (đã che bí mật) → nhánh ket-qua-mac, ket_qua/testflight/<sha>/.
+name: TestFlight
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+jobs:
+  nop:
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[testflight]')
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chọn Xcode 26 trở lên
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || { echo "✗ máy Mac không có Xcode 26"; exit 1; }
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Dựng bản nộp đã ký + tải lên TestFlight
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          SO_BAN_DUNG: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          mkdir -p ket_qua; TT=ket_qua/tom_tat.txt
+          for v in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID TEAM_ID; do [ -n "${!v}" ] || { echo "✗ thiếu GitHub Secret $v" | tee "$TT"; exit 1; }; done
+          K=$(mktemp -d); export ASC_KEY_PATH="$K/AuthKey_${ASC_KEY_ID}.p8"; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"; trap 'rm -rf "$K"' EXIT
+          che() { node -e "let s=require('fs').readFileSync(0,'utf8');for(const v of ['ASC_KEY_ID','ASC_ISSUER_ID','TEAM_ID','ASC_KEY_PATH'])if(process.env[v])s=s.split(process.env[v]).join('<'+v+'>');process.stdout.write(s)"; }
+          bash ci/dung_ban_nop.sh "$K/ra" 2>&1 | che | tee ket_qua/dung.txt
+          [ "${PIPESTATUS[0]}" = 0 ] || { echo "✗ dựng bản nộp hỏng" | tee -a "$TT"; exit 1; }
+          cat > "$K/xuat.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$K/ra/App.xcarchive" -exportOptionsPlist "$K/xuat.plist" -exportPath "$K/xuat" \
+            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$K/xuat.log" 2>&1 || { tail -40 "$K/xuat.log" | che | tee -a ket_qua/dung.txt; echo "✗ tải lên App Store Connect hỏng" | tee -a "$TT"; exit 1; }
+          tail -15 "$K/xuat.log" | che >> ket_qua/dung.txt
+          echo "✓ đã tải lên TestFlight: số bản dựng $SO_BAN_DUNG, phiên bản 1.0.0, gói web $(node -p "require('./goi_web.json').sha")" | tee "$TT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ket-qua-tf
+          path: ket_qua
+          retention-days: 7
+  ghi:
+    needs: nop
+    if: always() && needs.nop.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ket-qua-tf
+          path: kq
+      - name: Ghi vào nhánh ket-qua-mac
+        env:
+          KHO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KET: ${{ needs.nop.result }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q o && cd o
+          git config user.email "may-mac@users.noreply.github.com"; git config user.name "may-mac"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${KHO}.git"
+          if git fetch -q --depth 1 origin ket-qua-mac; then git checkout -q -b ket-qua-mac FETCH_HEAD; else git checkout -q --orphan ket-qua-mac; fi
+          D="ket_qua/testflight/${SHA}"; mkdir -p "$D"; cp -r ../kq/. "$D/"; echo "$KET" > "$D/ket_qua_job.txt"
+          git add -A ket_qua && git commit -q -m "ket qua testflight ${SHA} (${KET})" && git push -q origin ket-qua-mac

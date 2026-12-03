@@ -21,7 +21,7 @@ MAIN=$(git ls-remote https://github.com/tuquyduong/APP-KH refs/heads/main | cut 
 [[ "$MAIN" =~ ^[0-9a-f]{40}$ ]] || dung "không đọc được main APP-KH"
 SHA=$MAIN
 if [ "$CHE_DO" = thu ] && [ -n "$SHA_THU" ]; then
-  SHA=$(git ls-remote https://github.com/tuquyduong/APP-KH | awk -v s="$SHA_THU" 'index($1,s)==1{print $1; exit}')
+  SHA=$(git ls-remote https://github.com/tuquyduong/APP-KH | awk -v s="$SHA_THU" 'index($1,s)==1 && !f {print $1; f=1}')
   [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || dung "không thấy SHA $SHA_THU trong APP-KH"
 fi
 DANG=$(curl -fsS --max-time 20 "$DIA" 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const g=JSON.parse(s);process.stdout.write((g.dung?'DUNG ':'')+g.sha)}catch{}})" || true)
