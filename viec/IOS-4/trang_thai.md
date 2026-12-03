@@ -71,3 +71,16 @@ Trong lúc chờ, máy làm A + B + thu_IOS4 + lượt A5 (đủ để chạy, k
    bộ dò A3 không bắt; nằm ngoài phiếu (A3 nói c3) + trong băm thu_IOS1/2 → việc sau.
 3. `kiem_ban_nop.sh` chỉ đòi `cau_noi ≥ 1` (đúng phiếu); CLAUDE.md §3 (d) còn đòi `cau_noi.json ≤ số khung hỗ trợ` (TQDKhung.CAU_NOI = 1) — chưa kiểm ở bản nộp. Việc sau.
 4. `viec/IOS-3/dot_bien_tay.js` đột biến `VS-kiem-bo-localhost` không còn khớp chữ (danh sách mẫu đổi) — tệp việc cũ, không chạy trong `npm test`; máy không sửa.
+
+## Máy Mac — lượt 1/3 KẾT QUẢ (f7f8824, `[mac] nop khong anh`, job success, Tổng 200 s · HỎNG — đúng ý) — `viec/IOS-4/so_anh/luot1/tom_tat.md`
+- Bản thật (goi_web ab97385): `c3_dung_ban_nop.log` HỎNG đúng 2 điều kiện: `public/cau_noi.json …` và `goiSanSang …` ("chờ App KH gộp KH-IOS-WEB-1"); không điều kiện nào khác.
+- `c3_ban_nop.txt`: CFBundleVersion 1, `./PrivacyInfo.xcprivacy` có OtherDataTypes + OtherFinancialInfo (9 loại).
+- Bản đủ (bản thật + cầu nối giả): ✓ BẢN NỘP ĐẠT. 6 bản hỏng HỎNG đúng chỗ: pos_gia (3 điều kiện), khoa_rong, cau_vi_tri, co_map, capacitor_http (1), ban_chup_anh (2).
+- Không chụp ảnh. "- ✗ C3 …" chỉ do bản thật chưa có cầu nối (bước cuối `[ "$THAT" = 0 ]`).
+- thu_IOS4 `MAC_A5` = f7f8824 → **48 đạt · 0 hỏng**; đột biến tay 19 bị bắt · 0 lọt (đối chứng xanh hẳn).
+
+## Giai đoạn A — hoàn tất A5 (03.12)
+- A1–A5 có bằng chứng (thu_IOS4 A1 ×9, A2 ×5, A3 ×3, A4 ×5, A5 log ket-qua-mac). Lượt Mac đã dùng: 1/3.
+- `npm test`: 23 đạt · 2 hỏng — chỉ cổng băm Mac của thu_IOS2 + thu_IOS3 (Câu hỏi 03.12: cần (a) duyệt "Bài thử cũ sửa" + (b) một lượt `[mac] goi`). thu_IOS3 còn đỏ thêm
+  tới C2 vì lượt A5 có "- ✗ C3" (đúng ý: bản nộp thật chưa đạt).
+- **DỪNG** chờ trả lời Câu hỏi 03.12 và lời nhắn "làm khối C". Không làm khối C.

@@ -111,7 +111,7 @@ const bay = PRIV.replace(/\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType<\/ke
 ok(bay !== PRIV && /^✗ K-RIENGTU /m.test(boKiem([], { 'ios/App/App/PrivacyInfo.xcprivacy': bay })), 'A4 K-RIENGTU với PrivacyInfo 7 loại cũ → hỏng');
 
 // ---- A5 — lượt Mac `[mac] nop khong anh`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại
-const MAC_A5 = []; // [{ nhanh: 'viec/IOS-4', sha: '<7 ký tự>' }] — trống: CHƯA chạy lượt A5 → ĐỎ
+const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }]; // lượt 1/3 [mac] nop khong anh (03.12) — bản chép tom_tat: viec/IOS-4/so_anh/luot1/tom_tat.md
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
   'ios/App/App.xcodeproj/project.pbxproj'];
