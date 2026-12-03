@@ -1,0 +1,112 @@
+2026-12-03 04:25:18.810 Df App[6354:6018] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:39:50.285 Df App[29363:13d27] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:40:05.116 Df App[29363:13d41] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:41:18.963 Df App[29363:13d43] (Foundation) TQDGoi: tải xong gói 1111111111111111111111111111111111111111-1796272748 — dùng ở lần mở App sau
+2026-12-03 04:41:42.756 Df App[31069:150dd] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748 (đang thử)
+2026-12-03 04:41:43.289 Df App[31069:150dd] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:41:46.281 Df App[31069:150dd] (Foundation) TQDKhung: gói 1111111111111111111111111111111111111111-1796272748 báo sẵn sàng — giữ
+2026-12-03 04:41:47.667 Df App[31069:1510a] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:41:47.669 Df App[31069:1510a] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1796272748 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-03 04:42:55.186 Df App[32737:16ba1] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:42:58.318 Df App[32737:16bba] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1796272749
+2026-12-03 04:43:00.294 Df App[32737:16bb9] (Foundation) TQDGoi: tải xong gói 2222222222222222222222222222222222222222-1796272749 — dùng ở lần mở App sau
+2026-12-03 04:43:17.634 Df App[33994:1762d] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1796272749 (đang thử)
+2026-12-03 04:43:18.167 Df App[33994:1762d] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:43:28.293 Df App[33994:1762d] (Foundation) TQDKhung: gói thử không báo sẵn sàng trong 10 giây — về gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:43:30.280 Df App[33994:17645] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1796272749
+2026-12-03 04:43:41.161 Df App[35443:17d83] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:43:44.201 Df App[35443:17d87] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1796272749
+2026-12-03 04:44:28.140 Df App[37603:19284] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:44:32.002 Df App[37603:192b1] (Foundation) TQDGoi: goi.json hợp lệ — gói 7777777777777777777777777777777777777777-1796272750
+2026-12-03 04:44:35.221 Df App[37603:192b1] (Foundation) TQDGoi: tải xong gói 7777777777777777777777777777777777777777-1796272750 — dùng ở lần mở App sau
+2026-12-03 04:44:44.470 Df App[38053:197d6] (Foundation) TQDKhung: mở gói 7777777777777777777777777777777777777777-1796272750 (đang thử)
+2026-12-03 04:44:44.862 Df App[38053:197d6] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:44:46.288 Df App[38053:197d6] (Foundation) TQDKhung: App vào nền khi đang thử — dừng đếm
+2026-12-03 04:45:03.246 Df App[38053:197d6] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:45:13.769 Df App[38053:197d6] (Foundation) TQDKhung: gói thử không báo sẵn sàng trong 10 giây — về gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:45:15.917 Df App[38053:1a1b1] (Foundation) TQDGoi: goi.json hợp lệ — gói 7777777777777777777777777777777777777777-1796272750
+2026-12-03 04:45:43.095 Df App[39962:1abf1] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:45:45.957 Df App[39962:1ac62] (Foundation) TQDGoi: goi.json hợp lệ — gói 9999999999999999999999999999999999999999-1796272751
+2026-12-03 04:45:48.251 Df App[39962:1ac61] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 9999999999999999999999999999999999999999-1796272751
+2026-12-03 04:46:01.462 Df App[40846:1b43f] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:46:04.479 Df App[40846:1b450] (Foundation) TQDGoi: goi.json hợp lệ — gói 9999999999999999999999999999999999999999-1796272751
+2026-12-03 04:46:08.073 Df App[40846:1b45c] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 9999999999999999999999999999999999999999-1796272751
+2026-12-03 04:46:20.864 Df App[41433:1b9ca] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:46:38.753 Df App[41433:1b9d9] (Foundation) TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)
+2026-12-03 04:46:52.764 Df App[42391:1c301] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:47:11.445 Df App[42391:1c320] (Foundation) TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)
+2026-12-03 04:47:16.617 Df App[42916:1c837] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:47:24.422 Df App[43428:1cd30] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:47:32.349 Df App[43428:1cd36] (Foundation) TQDGoi: từ chối goi.json — CHU_KY
+2026-12-03 04:47:38.094 Df App[43998:1d2ba] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:47:40.704 Df App[43998:1d2ce] (Foundation) TQDGoi: từ chối goi.json — CHU_KY
+2026-12-03 04:47:44.476 Df App[44217:1d531] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:47:47.789 Df App[44217:1d56a] (Foundation) TQDGoi: goi.json hợp lệ — gói 4444444444444444444444444444444444444444-1796272754
+2026-12-03 04:48:32.765 Df App[44217:1d56c] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 4444444444444444444444444444444444444444-1796272754
+2026-12-03 04:48:42.927 Df App[45030:1de7e] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:48:46.116 Df App[45030:1de9d] (Foundation) TQDGoi: goi.json hợp lệ — gói 4444444444444444444444444444444444444444-1796272754
+2026-12-03 04:48:47.071 Df App[45030:1de9d] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 4444444444444444444444444444444444444444-1796272754
+2026-12-03 04:48:53.132 Df App[45183:1e07f] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:48:56.544 Df App[45183:1e08e] (Foundation) TQDGoi: goi.json hợp lệ — gói 5555555555555555555555555555555555555555-1796272755
+2026-12-03 04:48:59.715 Df App[45183:1e084] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 5555555555555555555555555555555555555555-1796272755
+2026-12-03 04:49:07.903 Df App[45777:1e634] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:49:11.002 Df App[45777:1e659] (Foundation) TQDGoi: từ chối goi.json — CAU_NOI
+2026-12-03 04:49:14.023 Df App[45932:1e7c2] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:49:19.653 Df App[45932:1e7c9] (Foundation) TQDGoi: từ chối goi.json — CAU_NOI
+2026-12-03 04:49:34.542 Df App[46271:1eb71] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:49:37.723 Df App[46271:1eb79] (Foundation) TQDGoi: từ chối goi.json — CAU_NOI
+2026-12-03 04:49:42.160 Df App[46823:1f091] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:49:45.148 Df App[46823:1f0a4] (Foundation) TQDGoi: goi.json hợp lệ — gói aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1
+2026-12-03 04:49:45.164 Df App[46823:1f0a4] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-03 04:50:18.194 Df App[47495:1f873] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272748
+2026-12-03 04:50:23.572 Df App[47495:1f881] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272757 (công tắc dừng)
+2026-12-03 04:50:23.629 Df App[47495:1f899] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-03 04:50:35.596 Df App[48097:1fe52] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:50:36.866 Df App[48097:1fe71] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272757 (công tắc dừng)
+2026-12-03 04:50:36.876 Df App[48097:1fe71] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-03 04:50:46.517 Df App[48190:1ffd7] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:50:46.800 Df App[48190:1fff3] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272757 (công tắc dừng)
+2026-12-03 04:50:46.894 Df App[48190:1ffe1] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-03 04:50:57.221 Df App[48665:20458] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:50:58.377 Df App[48665:2045e] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272757 (công tắc dừng)
+2026-12-03 04:50:58.387 Df App[48665:2045e] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-03 04:51:14.629 Df App[48937:20743] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:51:15.495 Df App[48937:2074e] (Foundation) TQDGoi: goi.json hợp lệ — gói 8888888888888888888888888888888888888888-1796272758
+2026-12-03 04:51:16.514 Df App[48937:20749] (Foundation) TQDGoi: tải xong gói 8888888888888888888888888888888888888888-1796272758 — dùng ở lần mở App sau
+2026-12-03 04:51:25.600 Df App[49250:20ab7] (Foundation) TQDKhung: mở gói 8888888888888888888888888888888888888888-1796272758 (đang thử)
+2026-12-03 04:51:25.801 Df App[49250:20ab7] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:51:27.968 Df App[49250:20ab7] (Foundation) TQDKhung: gói 8888888888888888888888888888888888888888-1796272758 báo sẵn sàng — giữ
+2026-12-03 04:51:28.157 Df App[49250:20aca] (Foundation) TQDGoi: goi.json hợp lệ — gói 8888888888888888888888888888888888888888-1796272758
+2026-12-03 04:51:28.158 Df App[49250:20aca] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1796272758 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-03 04:51:29.501 Df App[49250:20aca] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-03 04:51:29.502 Df App[49250:20aca] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-03 04:51:51.010 Df App[50328:21498] (Foundation) TQDKhung: mở gói 8888888888888888888888888888888888888888-1796272758
+2026-12-03 04:51:54.070 Df App[50328:214bf] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1796272759
+2026-12-03 04:51:55.485 Df App[50328:214a8] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-03 04:51:55.485 Df App[50328:214a8] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-03 04:51:58.278 Df App[50328:2149d] (Foundation) TQDGoi: tải xong gói 2222222222222222222222222222222222222222-1796272759 — dùng ở lần mở App sau
+2026-12-03 04:52:09.362 Df App[50889:21a5e] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1796272759 (đang thử)
+2026-12-03 04:52:09.596 Df App[50889:21a5e] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:52:12.419 Df App[50889:21a5e] (Foundation) TQDKhung: gói 2222222222222222222222222222222222222222-1796272759 báo sẵn sàng — giữ
+2026-12-03 04:52:12.703 Df App[50889:21a69] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1796272759
+2026-12-03 04:52:12.705 Df App[50889:21a6c] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1796272759 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-03 04:52:30.889 Df App[51559:2213e] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1796272759
+2026-12-03 04:52:33.650 Df App[51559:2214e] (Foundation) TQDGoi: goi.json hợp lệ — gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1796272761
+2026-12-03 04:52:36.028 Df App[51559:22147] (Foundation) TQDGoi: tải xong gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1796272761 — dùng ở lần mở App sau
+2026-12-03 04:52:43.943 Df App[51923:2250c] (Foundation) TQDKhung: mở gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1796272761 (đang thử)
+2026-12-03 04:52:44.465 Df App[51923:2250c] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:52:52.740 Df App[52147:227f1] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1796272759
+2026-12-03 04:52:55.863 Df App[52147:227fb] (Foundation) TQDGoi: goi.json hợp lệ — gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1796272761
+2026-12-03 04:53:09.068 Df App[52640:22cd0] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1796272759
+2026-12-03 04:53:11.710 Df App[52640:22cd8] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272760
+2026-12-03 04:53:13.985 Df App[52640:22cd8] (Foundation) TQDGoi: tải xong gói 1111111111111111111111111111111111111111-1796272760 — dùng ở lần mở App sau
+2026-12-03 04:53:24.015 Df App[53076:23134] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1796272760 (đang thử)
+2026-12-03 04:53:24.670 Df App[53076:23134] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-03 04:53:33.444 Df App[53380:23496] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:53:35.925 Df App[53380:234a3] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272760
+2026-12-03 04:53:35.928 Df App[53380:234a9] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1796272760 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-03 04:53:52.657 Df App[54064:23d24] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:53:55.128 Df App[54064:23d35] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1796272760
+2026-12-03 04:53:55.191 Df App[54064:23d35] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1796272760 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-03 04:54:02.604 Df App[54506:24009] (Foundation) TQDKhung: mở gói gốc
+2026-12-03 04:54:19.732 Df App[55248:24735] (Foundation) TQDKhung: mở gói gốc

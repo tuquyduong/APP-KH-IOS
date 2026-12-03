@@ -61,9 +61,10 @@ ok(/static let CAU_NOI = 1\b/.test(sw) && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw
 ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.includes(`"${loaiLoiTat}": "https://tuquyduong.com/mathanhvien"`), 'B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien');
 // …còn việc DỊCH + MỞ App + VẼ Trang chủ do máy Mac chứng minh (thongTin / goiSanSang / lối tắt CHƯA ai gọi lúc chạy — CHƯA KIỂM ở IOS-1).
 // Mọi tệp theo dõi dưới ios/ + cấu hình Capacitor + gói + script dựng phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256).
-// Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, rồi cập nhật BAM + LUOT. Xem khác gì: git diff <sha lượt> -- <tệp>.
+// Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
-const MAC = { luot: 'IOS-2 lượt 9 gộp 2 lần chạy, chủ quán duyệt (gồm mọi bước IOS-1)', sha: '0c57683', bam: 'a7c94f9a6178899622557e750c834469d42d6d54f27f00d84328b75a5e619614' }; // luot = null: CHƯA có lượt Mac ĐẠT trên đúng bản này → ca ĐỎ
+// IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
+const MAC = [{ nhanh: 'viec/IOS-3', sha: 'c7b01e2', ban: 'viec/IOS-3/so_anh/luot5/tom_tat.md' }]; // IOS-3 lượt 5 [mac] goi: IOS-1 chạy đủ
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ios/.gitignore', 'ios/debug.xcconfig',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
   'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/Info.plist',
@@ -72,21 +73,10 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'ios/App/App/Assets.xcassets/Splash.imageset/Contents.json', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
   'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
   'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
-const sha = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
-const bamGop = sha(TEP_MAC.map((p) => { let b = null; try { b = fs.readFileSync(path.join(GOC, p)); } catch {} return p + ':' + (b ? sha(b) : 'THIEU'); }).join('\n'));
-// Không tin hằng tự khai (cùng luật thu_IOS2 — soát IOS-2 vòng 3 lỗi 2): có tom_tat.md máy Mac ghi đúng sha + "· ĐẠT"; kho thật (.git) → sha có trong kho
-// và băm từ `git show <sha>:<tệp>` = MAC.bam.
-const { spawnSync } = require('child_process');
-const tomTat = (() => { try { return fs.readdirSync(path.join(GOC, 'viec'), { recursive: true }).filter((p) => /so_anh\/.*tom_tat\.md$/.test(p))
-  .map((p) => doc(path.join('viec', p)) || ''); } catch { return []; } })();
-const coLuotDat = !!MAC.sha && tomTat.some((s) => s.includes(`(${MAC.sha},`) && /· ĐẠT\s*$/m.test(s));
-const coKho = fs.existsSync(path.join(GOC, '.git'));
-const coGit = coKho && !!MAC.sha && spawnSync('git', ['cat-file', '-e', MAC.sha + '^{commit}'], { cwd: GOC }).status === 0;
-const bamSha = coGit ? sha(TEP_MAC.map((p) => { const r = spawnSync('git', ['show', `${MAC.sha}:${p}`], { cwd: GOC, maxBuffer: 1e8 });
-  return p + ':' + (r.status === 0 ? sha(r.stdout) : 'THIEU'); }).join('\n')) : null;
-ok(!!MAC.luot && coLuotDat && bamGop === MAC.bam && (coKho ? bamSha === MAC.bam : true),
-  `B4/C1 ${TEP_MAC.length} tệp khung + script dựng trùng bản máy Mac ĐẠT (${MAC.luot || 'CHƯA có lượt ĐẠT'} · ${MAC.sha})` + (bamGop === MAC.bam ? '' : ` — băm hiện tại ${bamGop}`)
-  + (coLuotDat ? '' : ' — không có tom_tat.md ĐẠT của sha này trong viec/*/so_anh/') + (!coKho || bamSha === MAC.bam ? '' : coGit ? ` — git show ${MAC.sha} ra băm ${bamSha}` : ` — sha ${MAC.sha} không có trong kho`));
+const cm = (() => { try { return require(path.join(GOC, "cong_cu/cong_mac.js")); } catch { return null; } })();
+const CAN_CA = [/^- ✓ xcodebuild /, /^- ✓ mo App /, /^- ✓ chup trang_chu_390 /, /^- ✓ chup mat_mang /]; // IOS-3: ca IOS-1 phải thật sự chạy (lượt `nop` bỏ mở / chụp)
+const km = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ["không nạp được cong_cu/cong_mac.js"] };
+ok(km.dat, `B4/C1 ${TEP_MAC.length} tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (km.dat ? "" : " — " + km.loi.slice(0, 3).join("; ")));
 
 // A3 phần tĩnh — .gitignore, script dựng
 const gi = doc('.gitignore') || '';
@@ -98,7 +88,7 @@ ok(/bash ci\/lay_goi_web\.sh www --pos-gia/.test(md) && /npx cap sync ios/.test(
   && /buoc "cau hinh sau cap sync" khong_server_url/.test(md) && /trang_chu_390\.png/.test(md) && /mat_mang\.png/.test(md),
   'C1 ci/mac_dung.sh: POS giả → cap sync → soát cấu hình sau sync → dựng KHÔNG ký → 2 ảnh');
 
-// A3 — --day-du: dựng gói web thật (ci/lay_goi_web.sh trơn = POS giả khi goi_web.json chưa có VITE_*) rồi soát www/
+// A3 — --day-du: dựng gói web thật (ci/lay_goi_web.sh trơn = LUÔN POS giả, IOS-3) rồi soát www/
 if (process.argv.includes('--day-du')) {
   const r = require('child_process').spawnSync('bash', ['ci/lay_goi_web.sh'], { cwd: GOC, encoding: 'utf8', timeout: 600000 });
   ok(r.status === 0 && !!doc('www/index.html'), 'A3 dựng được gói web từ goi_web.json' + (r.status === 0 ? '' : ' — ' + String(r.stdout + r.stderr).slice(-300)));

@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# ci/kiem_ban_nop.sh <App.app | App.xcarchive> — IOS-3 C2: soát BẢN NỘP trước khi gửi Apple. In từng dòng ✓ / ✗; có ✗ → thoát 1.
+# Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost / 127.0.0.1 / 8791 / pos_gia; goi_web.txt = sha goi_web.json; có địa chỉ POS thật
+# (goi_web.json vite_pos_api); goi_so.txt là số nguyên. Info.plist: TQDGoiDiaChi / TQDGoiKhoa = ci/goi_that.json (khoá khác rỗng), mã định danh, tên hiển thị,
+# câu xin vị trí (CLAUDE.md §8, nguyên văn), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy. Không phải bản chép chụp ảnh App Store
+# (không anh_may_mau.js; capacitor.config.json ở gốc App không có server.appStartPath / server.url).
+# Chạy được trên Linux (Info.plist XML) và Mac (plist nhị phân → đổi sang XML bằng plutil vào thư mục tạm). Đọc ci/goi_that.json + goi_web.json cạnh script.
+set -euo pipefail
+GOC=$(cd "$(dirname "$0")/.." && pwd)
+[ -n "${1:-}" ] || { echo "✗ thiếu đường dẫn: bash ci/kiem_ban_nop.sh <App.app | App.xcarchive>"; exit 1; }
+VAO=${1%/}; APP=$VAO
+case "$VAO" in *.xcarchive) APP=$(ls -d "$VAO"/Products/Applications/*.app 2>/dev/null | head -1 || true);; esac
+[ -n "$APP" ] && [ -d "$APP" ] || { echo "✗ không thấy App.app trong $VAO"; exit 1; }
+TAM=$(mktemp -d); trap 'rm -rf "$TAM"' EXIT
+for f in Info.plist PrivacyInfo.xcprivacy; do
+  [ -f "$APP/$f" ] || continue
+  cp "$APP/$f" "$TAM/$f"
+  if command -v plutil > /dev/null; then plutil -convert xml1 "$TAM/$f" > /dev/null || true; fi
+done
+node - "$GOC" "$APP" "$TAM" <<'JS'
+const fs = require('fs'); const path = require('path');
+const [GOC, APP, TAM] = process.argv.slice(2);
+const { docPlist } = require(path.join(GOC, 'ci/doc_plist.js'));
+const CAU = 'Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.';
+let hong = 0;
+const ok = (dk, ten) => { console.log((dk ? '✓ ' : '✗ ') + ten); if (!dk) hong++; };
+const json = (p) => { try { return JSON.parse(fs.readFileSync(path.join(GOC, p), 'utf8')); } catch { return {}; } };
+const gw = json('goi_web.json'), gt = json('ci/goi_that.json');
+const PUB = path.join(APP, 'public');
+const tep = (d) => { try { return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? tep(path.join(d, e.name)) : [path.join(d, e.name)]); } catch { return []; } };
+const ds = tep(PUB);
+const chu = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
+const VAN = ds.filter((p) => /\.(html|js|mjs|css|json|txt|map|webmanifest|svg)$/i.test(p));
+const rel = (p) => path.relative(APP, p);
+
+ok(ds.length > 0 && fs.existsSync(path.join(PUB, 'index.html')), 'có gói web (public/index.html)');
+ok(!fs.existsSync(path.join(PUB, 'pos_gia.txt')), 'không có public/pos_gia.txt (gói POS giả)');
+const thu = VAN.filter((p) => chu(p).includes('TRANG_THU_CAU_NOI'));
+ok(thu.length === 0, 'không có trang thử cầu nối' + (thu.length ? ' — ' + thu.map(rel).join(', ') : ''));
+for (const s of ['localhost', '127.0.0.1', '8791', 'pos_gia']) {
+  const co = VAN.filter((p) => chu(p).includes(s));
+  ok(co.length === 0, `gói web không chứa "${s}"` + (co.length ? ' — ' + co.slice(0, 3).map(rel).join(', ') : ''));
+}
+ok(/^[0-9a-f]{40}$/.test(gw.sha || '') && chu(path.join(PUB, 'goi_web.txt')).trim() === gw.sha, 'goi_web.txt = sha goi_web.json (' + String(gw.sha || '?').slice(0, 7) + ')');
+ok(!!gw.vite_pos_api && /^https:\/\//.test(gw.vite_pos_api) && VAN.some((p) => chu(p).includes(gw.vite_pos_api)), 'gói web có địa chỉ POS thật ' + (gw.vite_pos_api || '(goi_web.json thiếu vite_pos_api)'));
+ok(/^[1-9][0-9]*$/.test(chu(path.join(PUB, 'goi_so.txt')).trim()), 'goi_so.txt là số nguyên (số đã ký của gói gốc)');
+// IOS-3 (chủ quán 03.12): bản chép CHỤP ẢNH App Store (ci/mac_nop.sh) không được lọt thành bản nộp
+const anh = ds.filter((p) => path.basename(p) === 'anh_may_mau.js' || (VAN.includes(p) && chu(p).includes('anh_may_mau')));
+ok(anh.length === 0, 'không có tệp nạp máy mẫu chụp ảnh (anh_may_mau.js)' + (anh.length ? ' — ' + anh.map(rel).join(', ') : ''));
+const CF = [path.join(APP, 'capacitor.config.json'), path.join(PUB, 'capacitor.config.json')].filter((p) => fs.existsSync(p)); // Capacitor đọc ở gốc App
+const cf = CF.map((p) => { try { return JSON.parse(chu(p)); } catch { return null; } });
+const sv = cf.map((c) => (c && c.server) || {});
+ok(fs.existsSync(CF[0] || '') && CF[0] === path.join(APP, 'capacitor.config.json') && cf.every(Boolean) && !sv.some((s) => 'appStartPath' in s || 'url' in s),
+  'capacitor.config.json (gốc App) đọc được, không có server.appStartPath / server.url');
+
+let info = null; try { info = docPlist(chu(path.join(TAM, 'Info.plist'))); } catch (e) { console.log('  (Info.plist: ' + e.message + ')'); }
+info = info || {};
+const k32 = (k) => typeof k === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(k) && Buffer.from(k, 'base64').length === 32;
+ok(k32(gt.khoa_cong_khai), 'ci/goi_that.json có khoá công khai thật (base64 32 byte) — chưa có: chủ quán tạo khoá theo hướng dẫn chat iPhone');
+ok(!!gt.dia_chi && info.TQDGoiDiaChi === gt.dia_chi, 'Info.plist TQDGoiDiaChi = ci/goi_that.json dia_chi');
+ok(k32(info.TQDGoiKhoa) && info.TQDGoiKhoa === gt.khoa_cong_khai, 'Info.plist TQDGoiKhoa = ci/goi_that.json khoa_cong_khai (khác rỗng)');
+ok(info.CFBundleIdentifier === 'com.tuquyduong.app', 'mã định danh com.tuquyduong.app');
+ok(info.CFBundleDisplayName === 'Tứ Quý Đường', 'tên hiển thị "Tứ Quý Đường"');
+ok(info.NSLocationWhenInUseUsageDescription === CAU, 'câu xin vị trí đúng nguyên văn CLAUDE.md §8');
+ok(!('NSLocationAlwaysAndWhenInUseUsageDescription' in info) && !('NSLocationAlwaysUsageDescription' in info)
+  && !(info.UIBackgroundModes || []).includes('location'), 'không xin vị trí nền (không NSLocationAlways…, không UIBackgroundModes location)');
+ok(JSON.stringify(info.UIDeviceFamily) === '[1]', 'chỉ iPhone (UIDeviceFamily = [1])');
+const huong = [].concat(info.UISupportedInterfaceOrientations || [], info['UISupportedInterfaceOrientations~iphone'] || []);
+ok(huong.length > 0 && huong.every((h) => h === 'UIInterfaceOrientationPortrait'), 'chỉ màn dọc');
+ok(fs.existsSync(path.join(APP, 'PrivacyInfo.xcprivacy')), 'có PrivacyInfo.xcprivacy');
+console.log(hong ? `✗ BẢN NỘP HỎNG — ${hong} điều kiện sai` : '✓ BẢN NỘP ĐẠT');
+process.exit(hong ? 1 : 0);
+JS

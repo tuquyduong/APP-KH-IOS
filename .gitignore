@@ -17,3 +17,5 @@ dist/
 __pycache__/
 # Gói web dựng từ APP-KH (ci/lay_goi_web.sh) — không commit
 www/
+# Bản chép tạm kết quả máy Mac (ci/doc_ket_qua_mac.sh trơn) — chỉ chép tay tom_tat.md / ảnh cần giữ sang so_anh/luot<n>/
+viec/*/so_anh/mac/
