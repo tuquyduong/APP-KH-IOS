@@ -39,3 +39,18 @@
 
 ## Máy Mac — lượt 1 `[mac] nop` (đẩy 03.12 07:4x)
 - Phần chạy: IOS-1 (dựng, cài, chụp) + E3 ảnh App Store 6 màn × 2 cỡ + C3 bản nộp không ký. Trong lúc chạy không đẩy gì (mac.yml huỷ lượt đang chạy khi có lần đẩy mới).
+- Người gác lúc dừng nhắc "còn commit chưa đẩy" — không đẩy khi máy Mac đang chạy (đẩy = huỷ lượt); đẩy ngay khi lượt xong.
+
+## Chủ quán chốt — 03.12 (trả lời 3 điểm báo trong chat)
+1. `ci/lay_goi_web.sh` chạy trơn LUÔN dùng POS giả; chỉ bản nộp (`bash ci/lay_goi_web.sh www` trong dung_ban_nop) dùng POS thật — ĐỒNG Ý.
+2. Ảnh 4 (Kết quả thể trạng): bản chép chụp ảnh bấm hộ "Xem kết" ở Trang chủ một lần — ĐỒNG Ý.
+3. Ảnh 6: màn Mã thành viên (`/mathanhvien`) thay màn danh sách Tài khoản — ĐỒNG Ý.
+- Việc thêm (chủ quán giao): `ci/kiem_ban_nop.sh` chặn bản nộp có `anh_may_mau.js` trong `public/` (tệp hoặc chuỗi trong html/js) hoặc có `server.appStartPath` (kèm
+  `server.url`) trong `capacitor.config.json` ở gốc App. Đã làm: thu_IOS3 C2 thêm 5 ca hỏng (tệp, index.html nạp, appStartPath, server.url, thiếu cấu hình gốc) · ca Mac C3
+  thêm bản chép hỏng thứ 4 giống bản chép chụp ảnh (`hong_ban ban_chup_anh`) · đột biến tay `VS-kiem-nhan-anh-may-mau`, `VS-kiem-nhan-appStartPath`. Thử trên Mac ở lượt `[mac]` sau.
+
+## Phát hiện — 03.12 (trong lúc chờ lượt Mac 1)
+- `ci/mac_nop.sh` (lượt 1, sha dadf04f) đặt `server.appStartPath` vào `public/capacitor.config.json` — SAI CHỖ: Capacitor đọc cấu hình ở GỐC App
+  (node_modules/@capacitor/ios/Capacitor/Capacitor/CAPInstanceDescriptor.m:18 — `[NSBundle mainBundle] URLForResource:@"capacitor.config"`). Lượt 1 nhiều khả năng
+  hỏng phần ảnh (không có tệp đó trong public/ → bản chép dừng) → đã sửa sang `App.app/capacitor.config.json` + bài thử tĩnh + đột biến `VS-mac-nop-sua-config-public`.
+  Bài thử C2 giả .app cũng đã đặt cấu hình ở gốc App cho đúng thật. Lượt 1 vẫn có ích cho C3 (bản nộp) và IOS-1.

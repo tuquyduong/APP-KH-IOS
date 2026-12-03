@@ -2,7 +2,8 @@
 # ci/kiem_ban_nop.sh <App.app | App.xcarchive> — IOS-3 C2: soát BẢN NỘP trước khi gửi Apple. In từng dòng ✓ / ✗; có ✗ → thoát 1.
 # Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost / 127.0.0.1 / 8791 / pos_gia; goi_web.txt = sha goi_web.json; có địa chỉ POS thật
 # (goi_web.json vite_pos_api); goi_so.txt là số nguyên. Info.plist: TQDGoiDiaChi / TQDGoiKhoa = ci/goi_that.json (khoá khác rỗng), mã định danh, tên hiển thị,
-# câu xin vị trí (CLAUDE.md §8, nguyên văn), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy.
+# câu xin vị trí (CLAUDE.md §8, nguyên văn), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy. Không phải bản chép chụp ảnh App Store
+# (không anh_may_mau.js; capacitor.config.json ở gốc App không có server.appStartPath / server.url).
 # Chạy được trên Linux (Info.plist XML) và Mac (plist nhị phân → đổi sang XML bằng plutil vào thư mục tạm). Đọc ci/goi_that.json + goi_web.json cạnh script.
 set -euo pipefail
 GOC=$(cd "$(dirname "$0")/.." && pwd)
@@ -43,6 +44,14 @@ for (const s of ['localhost', '127.0.0.1', '8791', 'pos_gia']) {
 ok(/^[0-9a-f]{40}$/.test(gw.sha || '') && chu(path.join(PUB, 'goi_web.txt')).trim() === gw.sha, 'goi_web.txt = sha goi_web.json (' + String(gw.sha || '?').slice(0, 7) + ')');
 ok(!!gw.vite_pos_api && /^https:\/\//.test(gw.vite_pos_api) && VAN.some((p) => chu(p).includes(gw.vite_pos_api)), 'gói web có địa chỉ POS thật ' + (gw.vite_pos_api || '(goi_web.json thiếu vite_pos_api)'));
 ok(/^[1-9][0-9]*$/.test(chu(path.join(PUB, 'goi_so.txt')).trim()), 'goi_so.txt là số nguyên (số đã ký của gói gốc)');
+// IOS-3 (chủ quán 03.12): bản chép CHỤP ẢNH App Store (ci/mac_nop.sh) không được lọt thành bản nộp
+const anh = ds.filter((p) => path.basename(p) === 'anh_may_mau.js' || (VAN.includes(p) && chu(p).includes('anh_may_mau')));
+ok(anh.length === 0, 'không có tệp nạp máy mẫu chụp ảnh (anh_may_mau.js)' + (anh.length ? ' — ' + anh.map(rel).join(', ') : ''));
+const CF = [path.join(APP, 'capacitor.config.json'), path.join(PUB, 'capacitor.config.json')].filter((p) => fs.existsSync(p)); // Capacitor đọc ở gốc App
+const cf = CF.map((p) => { try { return JSON.parse(chu(p)); } catch { return null; } });
+const sv = cf.map((c) => (c && c.server) || {});
+ok(fs.existsSync(CF[0] || '') && CF[0] === path.join(APP, 'capacitor.config.json') && cf.every(Boolean) && !sv.some((s) => 'appStartPath' in s || 'url' in s),
+  'capacitor.config.json (gốc App) đọc được, không có server.appStartPath / server.url');
 
 let info = null; try { info = docPlist(chu(path.join(TAM, 'Info.plist'))); } catch (e) { console.log('  (Info.plist: ' + e.message + ')'); }
 info = info || {};

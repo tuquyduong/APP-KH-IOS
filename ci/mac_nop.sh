@@ -4,7 +4,8 @@
 #     server.appStartPath = màn cần chụp + public/anh_may_mau.js (cong_cu/anh_app_store/hat_giong.js: nạp localStorage máy mẫu, bấm hộ nút nếu cần).
 #     Ảnh → cong_cu/anh_app_store/png_rgb.js (RGB không alpha, đúng cỡ) → $KQ/anh/<cỡ>/<số>_<tên>.png. Không sửa ảnh.
 # C3: ci/dung_ban_nop.sh --khong-ky với khoá THỬ ghi TẠM vào ci/goi_that.json (tạo lúc chạy, KHÔNG commit, chép lại bản gốc khi xong) → kiem ĐẠT;
-#     3 bản chép hỏng (public/pos_gia.txt · TQDGoiKhoa rỗng · câu vị trí sai một chữ) → kiem HỎNG; liệt kê *.xcprivacy trong App.
+#     4 bản chép hỏng (public/pos_gia.txt · TQDGoiKhoa rỗng · câu vị trí sai một chữ · bản như bản chép chụp ảnh: anh_may_mau.js + server.appStartPath)
+#     → kiem HỎNG; liệt kê *.xcprivacy trong App.
 ghi "## IOS-3 bản nộp + ảnh App Store"
 kill ${POS2_PID:-} ${GOI_PID:-} 2>/dev/null; sleep 1
 TAM3=$(mktemp -d)
@@ -26,12 +27,13 @@ chon_may() { # chon_may <tên ưu tiên…> → "udid tên"
 ban_chep() { # ban_chep <đường dẫn màn> <chữ nút> → $TAM3/m/App.app
   rm -rf "$TAM3/m"; mkdir -p "$TAM3/m"; cp -R "$APP" "$TAM3/m/App.app"; local P="$TAM3/m/App.app/public"
   node cong_cu/anh_app_store/hat_giong.js "$P/anh_may_mau.js" "$2" || return 1
+  # cấu hình Capacitor đọc ở GỐC App (CAPInstanceDescriptor.m:18 — mainBundle "capacitor.config.json"), không phải public/
   node -e '
-    const fs = require("fs"); const [p, dich] = process.argv.slice(1);
-    const c = JSON.parse(fs.readFileSync(p + "/capacitor.config.json", "utf8")); c.server = Object.assign({}, c.server, { appStartPath: dich });
-    fs.writeFileSync(p + "/capacitor.config.json", JSON.stringify(c));
+    const fs = require("fs"); const [p, cf, dich] = process.argv.slice(1);
+    const c = JSON.parse(fs.readFileSync(cf, "utf8")); c.server = Object.assign({}, c.server, { appStartPath: dich });
+    fs.writeFileSync(cf, JSON.stringify(c));
     const h = fs.readFileSync(p + "/index.html", "utf8"); if (!/<head>/.test(h)) process.exit(1);
-    fs.writeFileSync(p + "/index.html", h.replace("<head>", "<head><script src=\"/anh_may_mau.js\"></script>"));' "$P" "$1"
+    fs.writeFileSync(p + "/index.html", h.replace("<head>", "<head><script src=\"/anh_may_mau.js\"></script>"));' "$P" "$TAM3/m/App.app/capacitor.config.json" "$1"
 }
 chup_anh() { # chup_anh <udid> <cỡ WxH> <tên> <đường dẫn> <chữ nút>
   local U=$1 W=${2%x*} H=${2#*x} ra="$KQ/anh/$2/$3.png" n
@@ -87,10 +89,16 @@ c3() ( # chạy trong vỏ con: ci/goi_that.json luôn được chép lại bả
   khoa_rong() { plutil -replace TQDGoiKhoa -string "" "$1/Info.plist"; }
   cau_sai() { local v; v=$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$1/Info.plist"); [ "${v/đúng phí/đúng giá}" != "$v" ]
     plutil -replace NSLocationWhenInUseUsageDescription -string "${v/đúng phí/đúng giá}" "$1/Info.plist"; }
+  ban_chup_anh() { # như bản chép chụp ảnh E3: anh_may_mau.js + server.appStartPath ở capacitor.config.json gốc App (chủ quán 03.12)
+    node cong_cu/anh_app_store/hat_giong.js "$1/public/anh_may_mau.js" ""
+    node -e 'const fs = require("fs"); const f = process.argv[1]; const c = JSON.parse(fs.readFileSync(f, "utf8"));
+      c.server = Object.assign({}, c.server, { appStartPath: "menu" }); fs.writeFileSync(f, JSON.stringify(c));' "$1/capacitor.config.json"; }
   hong_ban pos_gia them_pos_gia
   hong_ban khoa_rong khoa_rong
   hong_ban cau_vi_tri cau_sai
+  hong_ban ban_chup_anh ban_chup_anh
+  grep -q '✗ không có tệp nạp máy mẫu' "$KQ/c3_hong_ban_chup_anh.log"; grep -q '✗ capacitor.config.json (gốc App)' "$KQ/c3_hong_ban_chup_anh.log"
 )
-buoc "C3 ban nop khong ky + kiem (dat) + 3 ban hong" c3
+buoc "C3 ban nop khong ky + kiem (dat) + 4 ban hong" c3
 [ -f "$KQ/c3_ban_nop.txt" ] && sed 's/^/    · /' "$KQ/c3_ban_nop.txt" >> "$TT"
 rm -rf "$TAM3"

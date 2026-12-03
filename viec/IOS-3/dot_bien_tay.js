@@ -35,6 +35,10 @@ const DOT_BIEN = [
   ['VS-dung-pos-gia', DB, 'bash ci/lay_goi_web.sh www\n', 'bash ci/lay_goi_web.sh www --pos-gia http://localhost:8790\n'],
   ['VS-cong-mac-co-m', CM, "!/^- Tổng: .* · ĐẠT$/.test(cuoi)", "!/· ĐẠT$/m.test(String(ban))"],
   ['VS-rieng-tu-ngoai-target', 'ios/App/App.xcodeproj/project.pbxproj', '\t\t\t\t7A0C00052F0E000100A1B201 /* PrivacyInfo.xcprivacy in Resources */,\n', ''],
+  // chủ quán 03.12 — chặn bản chép chụp ảnh lọt thành bản nộp; E3 sửa cấu hình đúng chỗ Capacitor đọc
+  ['VS-kiem-nhan-anh-may-mau', KB, 'ok(anh.length === 0,', 'ok(true,'],
+  ['VS-kiem-nhan-appStartPath', KB, "!sv.some((s) => 'appStartPath' in s || 'url' in s)", "!sv.some((s) => 'url' in s)"],
+  ['VS-mac-nop-sua-config-public', 'ci/mac_nop.sh', '"$P" "$TAM3/m/App.app/capacitor.config.json" "$1"', '"$P" "$P/capacitor.config.json" "$1"'],
   ['VS-mac-nop-khoa-thu-khong-tra', 'ci/mac_nop.sh', `trap 'cp "$TAM3/goi_that.goc" ci/goi_that.json' EXIT`, 'true'],
 ];
 const chep = () => {

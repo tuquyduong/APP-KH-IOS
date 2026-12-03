@@ -135,9 +135,11 @@ const kiemBan = (ten, sua = {}, goiThat = { dia_chi: DIA_CHI, khoa_cong_khai: KH
   const info = Object.assign({}, INFO, sua.info || {}); for (const k of sua.bo || []) delete info[k];
   viet(path.join(app, 'Info.plist'), plist(info));
   if (PRIV != null && !sua.khongRiengTu) viet(path.join(app, 'PrivacyInfo.xcprivacy'), PRIV);
-  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n',
-    'capacitor.config.json': '{"appId":"com.tuquyduong.app"}' }, sua.tep || {});
+  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n' },
+    sua.tep || {});
   for (const [p, s] of Object.entries(tep)) if (s != null) viet(path.join(app, 'public', p), s);
+  const goc = Object.assign({ 'capacitor.config.json': '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDir":"www"}' }, sua.goc || {}); // Capacitor đọc ở GỐC App
+  for (const [p, s] of Object.entries(goc)) if (s != null) viet(path.join(app, p), s);
   const x = bash(r, ['ci/kiem_ban_nop.sh', archive ? path.join(r, 'ra/App.xcarchive') : app]);
   return { ...x, s: x.stdout + x.stderr };
 };
@@ -165,6 +167,12 @@ const HONG = [
   ['thiếu PrivacyInfo.xcprivacy', { khongRiengTu: true }],
   ['goi_so.txt không phải số nguyên', { tep: { 'goi_so.txt': '17964abc\n' } }],
   ['thiếu goi_so.txt', { tep: { 'goi_so.txt': null } }],
+  // chủ quán 03.12: bản chép chụp ảnh App Store không lọt thành bản nộp
+  ['có public/anh_may_mau.js', { tep: { 'anh_may_mau.js': '(function(){localStorage.setItem("kh_token","x")})();' } }],
+  ['index.html nạp anh_may_mau.js', { tep: { 'index.html': '<!doctype html><head><script src="/anh_may_mau.js"></script></head>' } }],
+  ['server.appStartPath ở gốc App', { goc: { 'capacitor.config.json': '{"appId":"com.tuquyduong.app","server":{"appStartPath":"menu"}}' } }],
+  ['server.url ở gốc App', { goc: { 'capacitor.config.json': '{"appId":"com.tuquyduong.app","server":{"url":"https://example.com"}}' } }],
+  ['thiếu capacitor.config.json ở gốc App', { goc: { 'capacitor.config.json': null } }],
 ];
 for (const [ten, sua] of HONG) { const x = kiemBan(ten.replace(/\W+/g, '_'), sua); ok(x.status !== 0 && /✗/.test(x.s), `C2 ${ten} → kiem_ban_nop HỎNG`); }
 const xr = kiemBan('goi_that_rong', {}, { dia_chi: DIA_CHI, khoa_cong_khai: '' });
@@ -205,7 +213,7 @@ const xem = doc('viec/IOS-3/anh_app_store/xem.html') || '';
 ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`))) && ['Trang chủ', 'Menu', 'Trắc nghiệm', 'Kế hoạch', 'Tài khoản'].every((t) => xem.includes(t)),
   'E2 xem.html hiện đủ 12 ảnh, tên màn dưới mỗi ảnh');
 
-// ---- E3 / C3 — script Mac: cú pháp bash đúng; mac_nop.sh chụp đủ 6 màn × 2 cỡ, khoá THỬ chỉ ghi tạm (chép lại goi_that.json), 3 bản hỏng
+// ---- E3 / C3 — script Mac: cú pháp bash đúng; mac_nop.sh chụp đủ 6 màn × 2 cỡ, khoá THỬ chỉ ghi tạm (chép lại goi_that.json), 4 bản hỏng
 const cuPhap = fs.readdirSync(path.join(GOC, 'ci')).filter((f) => f.endsWith('.sh')).filter((f) => spawnSync('bash', ['-n', path.join(GOC, 'ci', f)]).status !== 0);
 ok(cuPhap.length === 0, 'ci/*.sh đúng cú pháp bash (bash -n)' + (cuPhap.length ? ' — ' + cuPhap.join(', ') : ''));
 const mn = doc('ci/mac_nop.sh') || '';
@@ -213,7 +221,9 @@ ok(/source ci\/mac_nop\.sh/.test(md) && MAN.every((m) => mn.includes(`"${m}|`)) 
   && /status_bar "\$U3" override --time 9:41 [^\n]*--batteryLevel 100/.test(mn) && /png_rgb\.js "\$TAM3\/tho\.png" "\$ra" "\$W" "\$H"/.test(mn)
   && /cong_cu\/pos_gia\.js "\$CONG" --anh/.test(mn), 'E3 mac_nop.sh: 6 màn × 2 cỡ, 9:41 pin đầy, POS giả --anh, đổi RGB đúng cỡ');
 ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_BAN_DUNG=1 bash ci\/dung_ban_nop\.sh "\$TAM3\/nop" --khong-ky/.test(mn)
-  && ['hong_ban pos_gia', 'hong_ban khoa_rong', 'hong_ban cau_vi_tri'].every((s) => mn.includes(s)) && !/git (add|commit)/.test(mn), 'C3 mac_nop.sh: khoá THỬ ghi tạm + chép lại, dựng --khong-ky, 3 bản hỏng, không commit');
+  && ['hong_ban pos_gia', 'hong_ban khoa_rong', 'hong_ban cau_vi_tri', 'hong_ban ban_chup_anh'].every((s) => mn.includes(s)) && !/git (add|commit)/.test(mn)
+  && /"\$TAM3\/m\/App\.app\/capacitor\.config\.json"/.test(mn), 'C3 mac_nop.sh: khoá THỬ ghi tạm + chép lại, dựng --khong-ky, 4 bản hỏng (có bản chép chụp ảnh), không commit; '
+  + 'E3 sửa capacitor.config.json ở GỐC App (chỗ Capacitor đọc)');
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = []; // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
