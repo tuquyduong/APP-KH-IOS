@@ -74,7 +74,8 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
   'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
 const cm = (() => { try { return require(path.join(GOC, "cong_cu/cong_mac.js")); } catch { return null; } })();
-const km = cm ? cm.kiemMac(GOC, MAC, TEP_MAC) : { dat: false, loi: ["không nạp được cong_cu/cong_mac.js"] };
+const CAN_CA = [/^- ✓ xcodebuild /, /^- ✓ mo App /, /^- ✓ chup trang_chu_390 /, /^- ✓ chup mat_mang /]; // IOS-3: ca IOS-1 phải thật sự chạy (lượt `nop` bỏ mở / chụp)
+const km = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ["không nạp được cong_cu/cong_mac.js"] };
 ok(km.dat, `B4/C1 ${TEP_MAC.length} tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (km.dat ? "" : " — " + km.loi.slice(0, 3).join("; ")));
 
 // A3 phần tĩnh — .gitignore, script dựng

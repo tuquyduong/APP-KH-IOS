@@ -111,7 +111,9 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
   'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
 const cm = nap('cong_cu/cong_mac.js');
-const km = cm ? cm.kiemMac(GOC, MAC, TEP_MAC) : { dat: false, loi: ['không nạp được cong_cu/cong_mac.js'] };
+const CAN_CA = [/^- ✓ swift vec /, /^- ✓ D chuan bi /, /^- ✓ D 1c /, /^- ✓ D 2b /, /^- ✓ D 2e /, /^- ✓ D 3 CU/, /^- ✓ D 4b /, /^- ✓ D 5c /, /^- ✓ D 6b /, /^- ✓ D 7 /,
+  /^- ✓ D 8d /, /^- ✓ D 9b /, /^- ✓ D 10 /, /^- ✓ D 11 /, /^- ✓ C2 trang thu cau noi /]; // IOS-3: ca IOS-2 phải thật sự chạy (lượt `nop` không chạy phần này)
+const km = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ['không nạp được cong_cu/cong_mac.js'] };
 ok(km.dat, `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (km.dat ? '' : ' — ' + km.loi.slice(0, 3).join('; ')));
 const g = spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' });
 const ngoai = g.status === 0 ? g.stdout.split('\n').filter((p) => p && !TEP_MAC.includes(p)) : [];

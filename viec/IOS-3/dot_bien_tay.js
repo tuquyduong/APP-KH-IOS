@@ -42,6 +42,7 @@ const DOT_BIEN = [
   ['VS-mac-nop-khong-chon-man', 'ci/mac_nop.sh', 'hat_giong.js "$P/anh_may_mau.js" "$1" "$2"', 'hat_giong.js "$P/anh_may_mau.js" "" "$2"'],
   ['VS-hat-giong-bo-doi-duong', 'cong_cu/anh_app_store/hat_giong.js', "if(location.pathname!==d)history.replaceState(null,'',d);", ''],
   ['VS-mac-nop-nhan-app-khong-chay', 'ci/mac_nop.sh', `[ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] || {`, 'true || {'],
+  ['VS-cong-mac-bo-ca-bat-buoc', CM, 'const thieu = canCa.filter((m) => !tick.some((s) => m.test(s)));', 'const thieu = [];'],
   ['VS-mac-nop-khoa-thu-khong-tra', 'ci/mac_nop.sh', `trap 'cp "$TAM3/goi_that.goc" ci/goi_that.json' EXIT`, 'true'],
 ];
 const chep = () => {

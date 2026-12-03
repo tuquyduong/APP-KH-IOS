@@ -59,6 +59,8 @@ ok(!km([L(ban('tay.md', ttDat.replace('9 s', '8 s')))]).dat, 'A3 tom_tat viết 
 const kGiua = km([L(ban('giua.md', ttGiua))]);
 ok(!kGiua.dat && kGiua.loi.some((l) => /dòng cuối/.test(l)), 'A3 "· ĐẠT" ở dòng giữa, dòng cuối HỎNG (cờ /m cũ) — bản trùng byte ket-qua-mac → KHÔNG qua vì dòng cuối');
 ok(!km([L(ban('hong.md', ttHong))]).dat, 'A3 một lần chạy HỎNG → KHÔNG qua');
+const kCa = (ca) => (cm ? cm.kiemMac(kho, [L(ban('ca.md', ttDat))], ['a.txt'], ca) : { dat: false });
+ok(kCa([/^- ✓ D 1b /]).dat && !kCa([/^- ✓ D 1b /, /^- ✓ D 9z /]).dat, 'A3 ca bắt buộc: lượt ĐẠT nhưng KHÔNG chạy ca bắt buộc → KHÔNG qua (lượt 3 `nop` không chạy ca A)');
 ok(km([L(ban('g1.md', ttHong)), L(ban('g2.md', ttBu))]).dat, 'A3 gộp 2 lần chạy (đọc từng bản gốc): mỗi ca đạt ≥ 1 lần → qua');
 ok(!km([L(ban('g3.md', ttHong)), L(ban('g4.md', ttHong))]).dat, 'A3 gộp 2 lần cùng hỏng một ca → KHÔNG qua');
 fs.writeFileSync(path.join(kho, 'a.txt'), 'B\n');
@@ -234,12 +236,16 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 'C3 mac_nop.sh: khoá THỬ ghi tạm + chép lại, dựng --khong-ky, 4 bản hỏng (có bản chép chụp ảnh), không commit');
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
-const MAC = []; // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
+const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
+  { nhanh: 'viec/IOS-3', sha: '61f1c39', ban: 'viec/IOS-3/so_anh/luot3/tom_tat.md' }, // lượt 3 [mac] nop: C3 + 12 ảnh App Store
+];
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',
   'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'cong_cu/anh_app_store/may_mau.json', 'cong_cu/anh_app_store/hat_giong.js', 'cong_cu/anh_app_store/png_rgb.js',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
-const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC) : { dat: false, loi: ['không nạp được cong_mac.js'] };
+const CAN_CA = [/^- ✓ D 2b2 /, /^- ✓ D 8c /, /^- ✓ D 8d /, /^- ✓ D 11 /, /^- ✓ D 11b /, /^- ✓ D 11c /, /^- ✓ D 12b /, /^- ✓ D 12c /, /^- ✓ C3 ban nop /]
+  .concat(Object.keys(CO).flatMap((co) => MAN.map((m) => new RegExp(`^- ✓ N ảnh ${co} ${m} `)))); // A1 D11b, A2 D8, A4 D2b/D12, C3, E — mỗi ca phải ✓ ở một lượt
+const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ['không nạp được cong_mac.js'] };
 ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (k.dat ? '' : ' — ' + k.loi.slice(0, 3).join('; ')));
 // E1b (lượt Mac 2: 6 ảnh màn hình chính iPhone vẫn đúng cỡ / đủ dung lượng) — mỗi ảnh trong kho TRÙNG BYTE ảnh máy Mac ghi trên ket-qua-mac (không sửa, không ảnh
 // ngoài), và tom_tat của lượt đó ghi POS giả nhận ≥ 1 lời gọi lúc chụp ảnh ấy (App có chạy)

@@ -21,7 +21,9 @@ function bamGop(GOC, tep, sha) { // sha = null → tệp đang có
   }).join('\n'));
 }
 
-function kiemMac(GOC, lan, tep) {
+// canCa (IOS-3 lượt 3): mẫu các ca BẮT BUỘC — mỗi mẫu phải khớp một dòng "- ✓ …" ở ít nhất một lần chạy (lượt `nop` ĐẠT nhưng không chạy ca IOS-2 / A →
+// trước đây cổng vẫn qua chỉ nhờ dòng Tổng + băm tệp).
+function kiemMac(GOC, lan, tep, canCa = []) {
   const loi = [];
   if (!Array.isArray(lan) || !lan.length) return { dat: false, loi: ['chưa có lượt Mac nào'] };
   if (!fs.existsSync(path.join(GOC, '.git'))) return { dat: false, loi: ['không phải kho git — không đối chiếu được ket-qua-mac'] };
@@ -46,6 +48,11 @@ function kiemMac(GOC, lan, tep) {
     const bs = bamGop(GOC, tep, du);
     if (bs !== hienTai) loi.push(`tệp ở ${l.sha.slice(0, 7)} khác tệp hiện tại (băm ${bs.slice(0, 12)} ≠ ${hienTai.slice(0, 12)})`);
     dongs.push(d);
+  }
+  if (dongs.length === lan.length) {
+    const tick = dongs.flat().filter((s) => s.startsWith('- ✓ '));
+    const thieu = canCa.filter((m) => !tick.some((s) => m.test(s)));
+    if (thieu.length) loi.push(`ca bắt buộc chưa có "- ✓" ở lần chạy nào: ${thieu.slice(0, 4).map(String).join('; ')}${thieu.length > 4 ? ` (+${thieu.length - 4})` : ''}`);
   }
   if (lan.length > 1 && dongs.length === lan.length) {
     const dat = new Set(dongs.flat().filter((s) => s.startsWith('- ✓ ')).map(tenCa));
