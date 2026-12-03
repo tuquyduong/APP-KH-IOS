@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 const GOC = path.resolve(__dirname, '..', '..');
 const TEP = ['kiem_tra_truoc_khi_giao.js', 'thiet_ke/HOP_DONG_CAU_NOI_IOS.md', 'viec/IOS-2/bieu_tuong_1024.png', 'viec/IOS-3/dinh_dang_goi.md', 'viec/IOS-3/ke_hoach.md',
   'capacitor.config.json', 'package.json', 'package-lock.json', 'goi_web.json']
-  .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu', 'viec/IOS-3/anh_app_store', 'viec/IOS-*/so_anh'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
+  .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu', 'viec/IOS-3/anh_app_store', 'viec/IOS-3/so_anh'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
 const G = 'ios/App/App/TQDGoi.swift', K = 'ios/App/App/TQDKhung.swift', PL = 'ios/App/App/Info.plist', PV = 'ios/App/App/PrivacyInfo.xcprivacy';
 const KB = 'ci/kiem_ban_nop.sh', DB = 'ci/dung_ban_nop.sh', CM = 'cong_cu/cong_mac.js';
 const DOT_BIEN = [
