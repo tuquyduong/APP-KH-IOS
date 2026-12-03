@@ -1,0 +1,25 @@
+# IOS-4 — bằng chứng bài thử ĐỎ trên code gốc (03.12, cây 48a7769 + bài thử mới cong_cu/thu_IOS4.js ở 7957b47, TRƯỚC khi sửa code)
+
+## cong_cu/thu_IOS4.js (bài MỚI) — 8 đạt · 40 hỏng trên gốc
+Lệnh: node cong_cu/thu_IOS4.js (không --day-du).
+8 ca xanh trên gốc (hồi quy, đúng ý): A1 bản đủ ĐẠT · A1 không SO_BAN_DUNG vẫn ĐẠT · A1 localhost:8791 / :8790 HỎNG (đã chặn bằng "localhost") ·
+A3 bộ dò tự thử · A4 không Health · A4 K-RIENGTU đạt trên PrivacyInfo gốc · B1 không menu → mẫu IOS-3.
+Ca đỏ (40):
+✗ A1 số 8791 trần trong css / js (mã băm, hằng) → ĐẠT, không chặn oan — ✗ gói web không chứa "8791"
+✗ A1 CapacitorHttp bật (gốc App, public) ×2 · CFBundleVersion khác SO_BAN_DUNG · có sourcemap .map — đều ĐẠT trên gốc
+✗ A2 thiếu cau_noi.json · cau_noi = 0 · cau_noi chuỗi · cau_noi.json hỏng · không .js có goiSanSang — đều ĐẠT trên gốc
+✗ A3 không hàm nào trong ci/*.sh dựa `set -e` — mac_nop.sh:c3()
+✗ A3 mac_nop.sh c3(): MỖI bước `|| exit 1` — thiếu: set -e | cp ci/goi_that.json …
+✗ A4 PrivacyInfo đúng 9 loại · K-RIENGTU khi THIẾU Info.plist → hỏng · K-RIENGTU với PrivacyInfo 7 loại → hỏng
+✗ A5 lượt Mac nop không ảnh — chưa có lượt Mac A5
+✗ B1/B2 menu đúng dạng (mm.docMenu is not a function — chưa có cong_cu/anh_app_store/menu.js) · B1 menu sai ×14 · B2 webp · B1 không phải JSON
+✗ B1 POS giả --anh với menu sai → DỪNG — vẫn chạy · B1 /api/kh/menu = menu thật · B2 ảnh món
+✗ B3 màn 2 / màn 3 · B3 không menu / menu sai · B3 máy mẫu với menu thật · B3 mac_nop lấy màn từ menu.js
+(B4 chỉ chạy với --day-du — không tính trong số ca dưới.)
+
+## cong_cu/thu_IOS3.js (bài cũ sửa — phiếu ## Bài thử cũ sửa: D2 7 → 9 loại, mẫu 8791; + C2 bản giả có cầu nối — Câu hỏi 03.12)
+Trên gốc bản sửa vẫn XANH ở các ca đổi (bản gốc: ca D2 xanh với 7 loại) — miễn A11 theo mục Bài thử cũ sửa. Bản GỐC thu_IOS3 chạy trên code đã vá ĐỎ ở D2 (7 loại) +
+cổng băm Mac (tệp đổi) — ngoại lệ HOC-1(d) phiếu D3 đã báo trước; ghi trong trang_thai.md.
+
+SỐ CA cong_cu/thu_IOS4.js: 48
+SỐ CA cong_cu/thu_IOS3.js: 73
