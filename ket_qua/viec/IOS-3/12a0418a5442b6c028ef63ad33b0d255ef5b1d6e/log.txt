@@ -1,0 +1,56 @@
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (2 s)
+- ✓ goi web (14 s)
+- Gói web: ab973852aee0d93be492e25ae0b41ed9acc526bd · 1.8M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (0 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (D29C2212-332C-43C6-9AD2-286FFED853EB)
+- ✓ xcodebuild (64 s)
+- ✓ bat iPhone ao (108 s)
+- ✓ cai App (33 s)
+- ✓ mo App (33 s)
+- ✓ chup trang_chu_390 (115 s)
+- POS giả nhận 25 lời gọi /api
+- ✓ mo lai App khi mat POS (13 s)
+- ✓ chup mat_mang (18 s)
+## IOS-3 bản nộp + ảnh App Store
+- ✓ C3 ban nop khong ky + kiem (dat) + 4 ban hong (583 s)
+- iPhone ảo ảnh 1206x2622: iPhone 17 Pro · iOS-26-2 (40A21894-B2EA-46E8-86C3-96B6C28B749F) · bật 101 s
+ci/mac_dung.sh: line 15: 31846 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 18: 33527 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 49: 34162 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 42: 37435 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 1_trang_chu (/trangchu)
+ci/mac_nop.sh: line 18: 38229 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 49: 38424 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 42: 41145 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 2_menu (/menu)
+ci/mac_nop.sh: line 18: 41503 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 49: 41585 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 42: 44789 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 3_mon (/mon/tra-pho-nhi-minh-muc)
+ci/mac_nop.sh: line 18: 45589 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 49: 45654 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 42: 49027 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 4_trac_nghiem (/trangchu → bấm "Xem kết")
+ci/mac_nop.sh: line 18: 49720 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 49: 49882 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 42: 53421 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 5_ke_hoach (/kehoach)
+ci/mac_nop.sh: line 18: 54434 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 49: 54494 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 42: 57800 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 6_tai_khoan (/mathanhvien)
+ci/mac_nop.sh: line 65: 58357 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- iPhone ảo ảnh 1320x2868: iPhone 17 Pro Max · iOS-26-2 (85B533C6-5D15-486A-BF97-1163A179744D) · bật 106 s
+ci/mac_dung.sh: line 15: 58630 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✗ N ảnh 1320x2868 1_trang_chu: bỏ qua — sắp hết 45 phút máy Mac
+ci/mac_dung.sh: line 15: 59770 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✗ N ảnh 1320x2868 2_menu: bỏ qua — sắp hết 45 phút máy Mac
+- ✗ N ảnh 1320x2868 3_mon: bỏ qua — sắp hết 45 phút máy Mac
+- ✗ N ảnh 1320x2868 4_trac_nghiem: bỏ qua — sắp hết 45 phút máy Mac
+- ✗ N ảnh 1320x2868 5_ke_hoach: bỏ qua — sắp hết 45 phút máy Mac
+- ✗ N ảnh 1320x2868 6_tai_khoan: bỏ qua — sắp hết 45 phút máy Mac
+ci/mac_nop.sh: line 121: 15319 Terminated: 15          node cong_cu/pos_gia.js "$CONG" --anh > "$LOGA" 2>&1
+- Tổng: 2376 s · HỎNG

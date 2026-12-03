@@ -1,0 +1,26 @@
+POS giả http://localhost:8790
+GET /api/nd/ban-dang-chay
+OPTIONS /api/kh/menu
+GET /api/kh/menu
+OPTIONS /api/kh/gio-hoat-dong
+GET /api/kh/gio-hoat-dong
+OPTIONS /api/kh/gio-vang
+OPTIONS /api/kh/hang
+GET /api/kh/gio-vang
+OPTIONS /api/kh/chuong-trinh
+GET /api/kh/chuong-trinh
+OPTIONS /api/kh/quang-cao
+GET /api/kh/hang
+GET /api/kh/quang-cao
+OPTIONS /api/kh/gio-hoat-dong
+OPTIONS /api/kh/hang
+OPTIONS /api/kh/gio-vang
+GET /api/kh/gio-hoat-dong
+GET /api/kh/hang
+GET /api/kh/gio-vang
+OPTIONS /api/kh/gio-hoat-dong
+OPTIONS /api/kh/hang
+OPTIONS /api/kh/gio-vang
+GET /api/kh/gio-hoat-dong
+GET /api/kh/hang
+GET /api/kh/gio-vang
