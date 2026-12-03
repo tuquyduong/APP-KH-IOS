@@ -29,8 +29,8 @@ const DOT_BIEN = [
   ['VS-go-bo-nghe-thanh-chu-thich', K, '            boNghe.forEach { nc.removeObserver($0) }\n', '            // boNghe.forEach { nc.removeObserver($0) }\n'],
   ['VS-deinit-thanh-chu-thich', K, '    deinit { boNghe.forEach', '    // deinit { boNghe.forEach'],
   ['VS-han-tong-thanh-chu-thich', G, '        cf.timeoutIntervalForResource = gio\n', '        // cf.timeoutIntervalForResource = gio\n'],
-  ['VS-goi-that-khoa-khac', 'ci/goi_that.json', '"1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I="', '"2LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I="'],
-  ['VS-goi-that-khoa-rong', 'ci/goi_that.json', '"1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I="', '""'],
+  ['VS-goi-that-khoa-khac', 'ci/goi_that.json', '"zoRMEeg/I2vGd/QUWtOutKqMLElEMO8abzX/n+pv9OI="', '"AoRMEeg/I2vGd/QUWtOutKqMLElEMO8abzX/n+pv9OI="'],
+  ['VS-goi-that-khoa-rong', 'ci/goi_that.json', '"zoRMEeg/I2vGd/QUWtOutKqMLElEMO8abzX/n+pv9OI="', '""'],
   ['VS-info-plist-dia-chi-that', PL, '<key>TQDGoiDiaChi</key>\n\t<string></string>', '<key>TQDGoiDiaChi</key>\n\t<string>https://goi.tuquyduong.com/goi.json</string>'],
   // thêm (chỗ vá khác của IOS-3)
   ['VS-lay-goi-web-tron-pos-that', 'ci/lay_goi_web.sh', 'if [ -z "$POS_GIA" ] && [ "$TRON" -eq 0 ]; then', 'if [ -z "$POS_GIA" ] && [ "$TRON" -eq 0 ] && [ -z "$(doc vite_pos_api)" ]; then'],

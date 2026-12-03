@@ -91,7 +91,7 @@ ok(['ios/App/App/TQDGoi.swift', 'ci/ky_goi.js'].every((p) => (doc(p) || '').incl
 
 // ---- B1–B3 — ci/goi_that.json; Info.plist kho rỗng; khoá rỗng / sai dạng → dựng bản nộp dừng
 const gt = json('ci/goi_that.json');
-const KHOA_THAT = '1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I='; // chủ quán tạo + chốt 03.12 (khoá CÔNG KHAI; khoá riêng ở GitHub Secrets, máy không đụng)
+const KHOA_THAT = 'zoRMEeg/I2vGd/QUWtOutKqMLElEMO8abzX/n+pv9OI='; // chủ quán tạo + chốt 03.12 (khoá CÔNG KHAI; khoá riêng ở GitHub Secrets, máy không đụng)
 ok(!!gt && Object.keys(gt).sort().join() === 'dia_chi,khoa_cong_khai' && gt.dia_chi === DIA_CHI && gt.khoa_cong_khai === KHOA_THAT
   && Buffer.from(KHOA_THAT, 'base64').length === 32, 'B1 ci/goi_that.json: địa chỉ thật + khoá công khai THẬT chủ quán chốt 03.12 (base64 32 byte)');
 const pl = doc('ios/App/App/Info.plist') || '';

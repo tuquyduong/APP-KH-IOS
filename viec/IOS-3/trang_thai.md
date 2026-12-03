@@ -252,3 +252,21 @@ push / PR / issue ở APP-KH hay POS. Không gọi POS thật (POS giả cổng 
 Kiểm cuối ở 4f70178 (cây sạch): `npm test` 24/0 · `npm test -- --day-du` 24/0 · `node viec/IOS-3/dot_bien_tay.js` 31/0 · cổng tĩnh chỉ thiếu dòng dưới · cổng chạy đỏ A11/HOC-1(d)
 (Câu hỏi 12:26). IOS-3 DỪNG — không merge, không PR, không làm việc sau.
 HEAD ĐÃ KIỂM: 4f70178
+
+## Chat iPhone — soát cuối + trả lời 2 điểm chờ (03.12 13:20 giờ VN)
+1. **Khoá công khai (rà soát lỗi 3):** chat XÁC NHẬN chủ quán cho máy điền trong phiên. NHƯNG chủ quán đã tạo lại cặp khoá lúc 11:18 (cặp `1LR4…j1I=` BỎ, khoá riêng
+   của nó không dùng). Chat sửa bằng commit riêng (đúng phiếu B1): `ci/goi_that.json`, `cong_cu/thu_IOS3.js` (KHOA_THAT), `viec/IOS-3/dot_bien_tay.js` (2 đột biến khoá)
+   → `zoRMEeg/I2vGd/QUWtOutKqMLElEMO8abzX/n+pv9OI=` (base64 32 byte, đã kiểm). `ci/goi_that.json` KHÔNG nằm trong danh sách băm Mac (TEP_MAC thu_IOS1/2/3) → lượt 5–6
+   vẫn giữ giá trị. Sau sửa: `node kiem_tra_truoc_khi_giao.js` 24 đạt · 0 hỏng (thu_IOS3 73/0); `dot_bien_tay.js` 31 bị bắt · 0 lọt (VS-goi-that-khoa-khac / -rong bị bắt).
+   Các dòng cũ ghi `1LR4…` ở trên (Chủ quán trả lời 10:32, rà soát) giữ làm dấu vết — khoá hiện hành là `zoRMEe…9OI=`.
+2. **Cổng chạy A11 / HOC-1(d) (Câu hỏi 12:26):** chat DUYỆT TAY ngoại lệ khi gộp — bản gốc thu_IOS1 / thu_IOS2 chỉ đỏ ở dòng băm tệp mà phiếu IOS-3 BẮT sửa / thêm
+   (A1, A2, A4, D4); bản mới không yếu hơn (băm + trùng byte ket-qua-mac + ca bắt buộc; lượt 5 ĐẠT đủ ca IOS-1 + IOS-2). Việc sau: sửa luật cổng trong tu_chay (bộ khung
+   đóng băng tới khai trương → làm sau 07.12).
+3. **Chuyển sang IOS-4 (nộp, có lượt Mac chụp lại ảnh sáng 07.12) — PHẢI làm trước khi dựng bản nộp:**
+   - `ci/kiem_ban_nop.sh:40` mẫu `8791` trần → `localhost:8791` (gói App web mới có thể bị chặn oan đúng sáng nộp); thêm kiểm CapacitorHttp + CFBundleVersion.
+   - `ci/mac_nop.sh` `c3()` thêm `|| exit 1` mỗi bước.
+   - **PrivacyInfo + nhãn App Store thiếu NGÀY SINH:** App web thu ngày sinh (APP-KH `src/pages/HoSo.jsx:77-81`, quà sinh nhật), Chính sách đã duyệt có ghi (Điều 2.1)
+     → thêm `NSPrivacyCollectedDataTypeOtherDataTypes` (Linked, không theo dõi, AppFunctionality); chat sửa nhãn App Store (Doc mục 4).
+   - Còn lại (Swift 6 deinit, hạn 60 s / tệp, đo lần tải đầu, ca Mac gỡ bộ nghe, chế độ ký thật) → việc sau / IOS-TF.
+4. Ảnh App Store lượt 6: chủ quán đã xem bố cục (6 màn, thứ tự giữ). Ảnh dùng để NỘP sẽ chụp lại ở IOS-4 sau khi App KH sửa vùng tai thỏ (thư
+   `YEU_CAU_IOS_GUI_APPKH_03122026d.md`) + menu thật chủ quán gửi.
