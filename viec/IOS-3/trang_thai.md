@@ -41,6 +41,13 @@
 - Phần chạy: IOS-1 (dựng, cài, chụp) + E3 ảnh App Store 6 màn × 2 cỡ + C3 bản nộp không ký. Trong lúc chạy không đẩy gì (mac.yml huỷ lượt đang chạy khi có lần đẩy mới).
 - Người gác lúc dừng nhắc "còn commit chưa đẩy" — không đẩy khi máy Mac đang chạy (đẩy = huỷ lượt); đẩy ngay khi lượt xong.
 
+## Máy Mac — lượt 1 KẾT QUẢ (dadf04f, job `cancelled` lúc 01:37 UTC = hết 45 phút) — `viec/IOS-3/so_anh/luot1/tom_tat.md`
+- IOS-1 xanh hết (dựng, cài, Trang chủ có nội dung, mất POS). Xcode 26.3, iPhone ảo có sẵn: iPhone 17 Pro + iPhone 17 Pro Max (iOS 26.2) — đúng cỡ cần.
+- E3: 6 ảnh 1206×2622 hỏng ngay (đúng Phát hiện bên dưới: sửa `public/capacitor.config.json` — tệp không có). Rồi KẸT ở bật iPhone 17 Pro Max tới hết giờ → C3 không chạy,
+  không có dòng Tổng (lượt này không dùng cho cổng).
+- Sửa (cùng lượt 2): mọi lệnh máy ảo có hạn (`han <giây>`; bật máy ≤ 300 s), tắt máy ảo IOS-1 trước, C3 chạy TRƯỚC E3, còn < 7 phút thì bỏ phần còn lại để luôn ghi dòng Tổng.
+- Đã dùng 1/4 lượt `[mac]`. Kế hoạch: lượt 2 `[mac] nop` (C3 + E + chặn bản chép chụp ảnh), lượt 3 `[mac] goi` (A), lượt 4 dự phòng.
+
 ## Chủ quán chốt — 03.12 (trả lời 3 điểm báo trong chat)
 1. `ci/lay_goi_web.sh` chạy trơn LUÔN dùng POS giả; chỉ bản nộp (`bash ci/lay_goi_web.sh www` trong dung_ban_nop) dùng POS thật — ĐỒNG Ý.
 2. Ảnh 4 (Kết quả thể trạng): bản chép chụp ảnh bấm hộ "Xem kết" ở Trang chủ một lần — ĐỒNG Ý.

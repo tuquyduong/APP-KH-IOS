@@ -63,7 +63,8 @@ Geolocation (IONGeolocationLib, tải bằng SPM trên Mac) — lượt Mac ghi 
 ## Mac — tối đa 4 lượt
 `mac_dung.sh` chọn phần theo dòng đầu commit: `[mac] goi` = IOS-1 + IOS-2 + A1/A2/A4 (≈ 35 phút như lượt 9) · `[mac] nop` = IOS-1 (dựng, cài) + C3 + E (≈ 25 phút) ·
 không chữ nào → cả hai (có thể quá 45 phút — không dùng). Hai lần chạy cùng băm tệp → cổng A3 gộp (mỗi ca đạt ≥ 1 lần, mỗi lần chạy đủ dòng Tổng).
-Dự kiến: lượt 1 `nop` (E cần đẩy sớm), lượt 2 `goi`, lượt 3–4 dự phòng sửa. mac.yml `concurrency: cancel-in-progress` theo nhánh → trong lúc máy Mac chạy KHÔNG đẩy gì
+Dự kiến: lượt 1 `nop` (E cần đẩy sớm), lượt 2 `goi`, lượt 3–4 dự phòng sửa. THỰC TẾ: lượt 1 hết giờ (xem trang_thai) → lượt 2 `nop`, lượt 3 `goi`, lượt 4 dự phòng.
+Trong `nop`: C3 trước E3; lệnh máy ảo có hạn (`han`), quá 38 phút thì bỏ phần còn lại. mac.yml `concurrency: cancel-in-progress` theo nhánh → trong lúc máy Mac chạy KHÔNG đẩy gì
 lên `viec/IOS-3` (đẩy mới huỷ lượt đang chạy); báo cáo giai đoạn đẩy CÙNG commit `[mac]`. Mọi tệp trong TEP_MAC phải giữ nguyên giữa hai lượt (cổng so băm từng lượt).
 
 ## Ca thử ↔ nghiệm thu
