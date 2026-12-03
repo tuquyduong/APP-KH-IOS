@@ -103,6 +103,17 @@ Trong lúc chờ: đã sửa xong mã + bài thử trên Linux (npm test chỉ c
   lượt 5. Khoá riêng ở GitHub Secrets `TQD_GOI_KHOA_RIENG` — máy không đụng. Info.plist trong kho vẫn RỖNG (K-GOI, B2 giữ nguyên). Ca C3 vẫn ghi khoá THỬ tạm rồi trả lại
   đúng bản có khoá thật (trap chép lại `ci/goi_that.json`).
 
+## Máy Mac — lượt 5 KẾT QUẢ (c7b01e2, `[mac] goi`, Tổng 2326 s · ĐẠT, không ca nào ✗) — `viec/IOS-3/so_anh/luot5/`
+- Xanh đủ: IOS-1 (mở, chụp, mất POS) · IOS-2 · A1 D11 + D11b (App ngắt 17 s sau khi chạy) · A2 D8a–d · A4 D2b2 + D12 (chuẩn bị), 12a–c · D1b.
+- Đã ghi vào thu_IOS1, thu_IOS2 (MAC = lượt 5) và thu_IOS3 (lượt 5; lượt 3 bỏ vì tệp đổi — lượt 6 `nop` thay). Tổng 2326 s ≈ 39 phút — sát 45 phút.
+
+## Phát hiện — 03.12 (lượt 5) — tải gói thử vẫn chậm, chưa rõ nguyên nhân (không chặn: các ca đều đạt)
+- Từ "goi.json hợp lệ" tới "tải xong gói" (log_tu_cap_nhat.txt): IOS-2 lượt 2–9: 1–8 s · IOS-3 lượt 4 (phiên mới mỗi tệp): ~94 s · lượt 5 (một phiên chung, như IOS-2): ~74 s
+  (04:40:05 → 04:41:18). Cùng Xcode 26.3, cùng iPhone 16e iOS 26.2, cùng gói web, nơi đặt gói chỉ thêm nhánh `cham_dau.txt`. Khác biệt còn lại với mã IOS-2:
+  `timeoutIntervalForResource` (hạn tổng A1) thay cho kiểm `Date() > han` mỗi byte; và phiên riêng cho goi.json. Chưa đo được nguyên nhân (hết lượt Mac).
+- Đề xuất việc sau: một lượt Mac đo riêng (bật / tắt `timeoutIntervalForResource`, đọc theo khối thay vì từng byte) trước khi có gói thật trên goi.tuquyduong.com.
+  Ảnh hưởng khách: chỉ thời gian TẢI NỀN gói mới (App vẫn chạy gói đang có); chưa có gói thật nên hiện chưa ai bị.
+
 ## Bài thử cũ sửa (IOS-3)
 - `cong_cu/thu_IOS1.js`, `cong_cu/thu_IOS2.js`: cổng Mac qua `cong_cu/cong_mac.js` (A3) + ca bắt buộc `CAN_CA` (lượt `nop` không chạy ca IOS-1 / IOS-2).
 - `cong_cu/thu_IOS3.js` B1 (bài của việc này): trước nhận khoá rỗng HOẶC base64 32 byte → nay đòi ĐÚNG khoá thật chủ quán chốt (khoá rỗng / khoá khác → đỏ; đột biến
