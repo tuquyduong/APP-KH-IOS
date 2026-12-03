@@ -2,7 +2,7 @@
 # ci/mac_dung.sh <thư_mục_kết_quả> — IOS-1 C1 + IOS-2 (véc-tơ Swift, C2 trang thử cầu nối, D1 tự cập nhật). Chạy trên macos-15 của .github/workflows/mac.yml: KHÔNG bí mật, KHÔNG ký.
 # npm ci → POS giả (cong_cu/pos_gia.js) → gói web (ci/lay_goi_web.sh --pos-gia) → cap sync ios → xcodebuild iPhone ảo (không ký)
 # → bật iPhone ảo → cài + mở App → chụp trang_chu_390.png → dừng POS giả → mở lại App → chụp mat_mang.png. Ghi tom_tat.md. Bước nào hỏng → thoát ≠ 0.
-# IOS-3: chọn PHẦN theo dòng đầu commit (máy Mac ~45 phút / lượt): "[mac] goi" = IOS-1 + tự cập nhật (IOS-2 + IOS-3 A1/A2/A4) · "[mac] nop" = IOS-1 +
+# IOS-3: chọn PHẦN theo dòng đầu commit (máy Mac ~45 phút / lượt): "[mac] goi" = IOS-1 + tự cập nhật (IOS-2 + IOS-3 A1/A2/A4) · "[mac] nop" = IOS-1 (chỉ dựng) +
 # bản nộp + ảnh App Store (ci/mac_nop.sh, IOS-3 C3/E) · không chữ nào → cả hai. Cổng (cong_cu/cong_mac.js) gộp các lần chạy cùng băm tệp.
 set -uo pipefail
 [ -n "${1:-}" ] || { echo "✗ thiếu thư mục kết quả"; exit 1; }
@@ -47,6 +47,7 @@ ghi "- iPhone ảo: $TEN ($UDID)"
 buoc "xcodebuild" xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
   -destination "id=$UDID" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO build || { ghi "DỪNG"; exit 1; }
 APP="$DD/Build/Products/Debug-iphonesimulator/App.app"
+if [ "$PHAN" = nop ]; then ghi "- (phần nop: bỏ mở / chụp App IOS-1 — phần goi chạy đủ; dành giờ cho 12 ảnh App Store + bản nộp, lượt 2 sát 39 phút)"; else
 buoc "bat iPhone ao" xcrun simctl bootstatus "$UDID" -b || { ghi "DỪNG"; exit 1; }
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 --cellularBars 4 > /dev/null 2>&1 || true
 buoc "cai App" xcrun simctl install "$UDID" "$APP" || { ghi "DỪNG"; exit 1; }
@@ -72,6 +73,7 @@ buoc "mo lai App khi mat POS" xcrun simctl launch "$UDID" "$APP_ID" && sleep 20
 buoc "chup mat_mang" chup mat_mang.png
 
 xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact > "$KQ/log_app.txt" 2>&1 || true
+fi
 
 if [ "$PHAN" != nop ]; then
 # ===================== IOS-2 (thêm; phần IOS-1 ở trên giữ nguyên) =====================

@@ -1,13 +1,13 @@
 # ci/mac_nop.sh — IOS-3 phần "nop" của ci/mac_dung.sh (nạp bằng `source`, dùng chung ghi / buoc / HONG / KQ / TT / APP / APP_ID của mac_dung.sh).
 # E3: ảnh App Store — 6 màn × 2 cỡ (1206×2622: iPhone 17 Pro / 17 / 16 Pro · 1320×2868: iPhone 17 Pro Max / 16 Pro Max), thanh trạng thái 9:41 pin đầy,
 #     App web cùng gói (POS giả --anh: dữ liệu mẫu từ bản demo, khách mẫu 0900 000 000). Mỗi màn = BẢN CHÉP App.app (Debug, phần IOS-1) có:
-#     server.appStartPath = màn cần chụp + public/anh_may_mau.js (cong_cu/anh_app_store/hat_giong.js: nạp localStorage máy mẫu, bấm hộ nút nếu cần).
+#     public/anh_may_mau.js nạp đầu <head> (cong_cu/anh_app_store/hat_giong.js: nạp localStorage máy mẫu, đổi đường dẫn sang màn cần chụp, bấm hộ nút nếu cần).
 #     Ảnh → cong_cu/anh_app_store/png_rgb.js (RGB không alpha, đúng cỡ) → $KQ/anh/<cỡ>/<số>_<tên>.png. Không sửa ảnh.
 # C3: ci/dung_ban_nop.sh --khong-ky với khoá THỬ ghi TẠM vào ci/goi_that.json (tạo lúc chạy, KHÔNG commit, chép lại bản gốc khi xong) → kiem ĐẠT;
 #     4 bản chép hỏng (public/pos_gia.txt · TQDGoiKhoa rỗng · câu vị trí sai một chữ · bản như bản chép chụp ảnh: anh_may_mau.js + server.appStartPath)
 #     → kiem HỎNG; liệt kê *.xcprivacy trong App.
 ghi "## IOS-3 bản nộp + ảnh App Store"
-kill ${POS2_PID:-} ${GOI_PID:-} 2>/dev/null; sleep 1
+kill ${POS_PID:-} ${POS2_PID:-} ${GOI_PID:-} 2>/dev/null; sleep 2 # POS giả IOS-1 còn chạy ở phần nop (bỏ bước "mất POS") → nhả cổng $CONG cho POS giả --anh
 TAM3=$(mktemp -d)
 LOGA="$KQ/pos_gia_anh.log"
 node cong_cu/pos_gia.js "$CONG" --anh > "$LOGA" 2>&1 & POS3_PID=$!
@@ -16,7 +16,7 @@ nop_ca() { local ten=$1; shift; if "$@"; then ghi "- ✓ N $ten"; else ghi "- �
 han() { # han <giây> <lệnh…> — chạy lệnh, quá hạn thì giết (macOS không có `timeout`); trả mã của lệnh (bị giết: ≠ 0)
   local g=$1; shift; "$@" & local p=$!; ( sleep "$g"; kill "$p" 2> /dev/null ) & local w=$!
   wait "$p"; local r=$?; kill "$w" 2> /dev/null; return $r; }
-con_gio() { [ $(( $(date +%s) - BAT )) -lt 2280 ]; } # 38 phút từ đầu script: còn chỗ cho dòng Tổng + chép kết quả (job 45 phút)
+con_gio() { [ $(( $(date +%s) - BAT )) -lt 2340 ]; } # 39 phút từ đầu script: một ảnh ≤ ~90 s → còn chỗ cho dòng Tổng + chép kết quả (job 45 phút)
 
 # ---------- E3 ảnh App Store ----------
 MAN=("1_trang_chu|trangchu|" "2_menu|menu|" "3_mon|mon/tra-pho-nhi-minh-muc|" "4_trac_nghiem|trangchu|Xem kết" "5_ke_hoach|kehoach|" "6_tai_khoan|mathanhvien|")
@@ -28,17 +28,18 @@ chon_may() { # chon_may <tên ưu tiên…> → "udid tên"
     const d = process.argv.slice(2).map((n) => ds.filter((x) => x.name === n).pop()).find(Boolean);
     if (d) console.log(d.udid, d.name + " · " + d.rt.split(".").pop());' "$KQ/may_ao.json" "$@"
 }
-ban_chep() { # ban_chep <đường dẫn màn> <chữ nút> → $TAM3/m/App.app
+ban_chep() { # ban_chep <đường dẫn màn> <chữ nút> → $TAM3/m/App.app — chỉ THÊM public/anh_may_mau.js + một dòng nạp nó đầu <head>; cấu hình Capacitor giữ nguyên
+  # (lượt 2: server.appStartPath = "trangchu" → Capacitor đòi TỆP public/trangchu, không có → App tắt ngay, CAPBridgeViewController.swift:172)
   rm -rf "$TAM3/m"; mkdir -p "$TAM3/m"; cp -R "$APP" "$TAM3/m/App.app"; local P="$TAM3/m/App.app/public"
-  node cong_cu/anh_app_store/hat_giong.js "$P/anh_may_mau.js" "$2" || return 1
-  # cấu hình Capacitor đọc ở GỐC App (CAPInstanceDescriptor.m:18 — mainBundle "capacitor.config.json"), không phải public/
+  node cong_cu/anh_app_store/hat_giong.js "$P/anh_may_mau.js" "$1" "$2" || return 1
   node -e '
-    const fs = require("fs"); const [p, cf, dich] = process.argv.slice(1);
-    const c = JSON.parse(fs.readFileSync(cf, "utf8")); c.server = Object.assign({}, c.server, { appStartPath: dich });
-    fs.writeFileSync(cf, JSON.stringify(c));
+    const fs = require("fs"); const p = process.argv[1];
     const h = fs.readFileSync(p + "/index.html", "utf8"); if (!/<head>/.test(h)) process.exit(1);
-    fs.writeFileSync(p + "/index.html", h.replace("<head>", "<head><script src=\"/anh_may_mau.js\"></script>"));' "$P" "$TAM3/m/App.app/capacitor.config.json" "$1"
+    fs.writeFileSync(p + "/index.html", h.replace("<head>", "<head><script src=\"/anh_may_mau.js\"></script>"));' "$P"
 }
+thanh_trang_thai() { # 9:41 pin đầy; lượt 2: bộ cờ dài không ăn (ảnh 2:09) → thử lại đúng bộ cờ phần IOS-1 (ảnh trang_chu_390 có 9:41)
+  han 30 xcrun simctl status_bar "$1" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 > /dev/null 2>&1 && return 0
+  han 30 xcrun simctl status_bar "$1" override --time 9:41 --batteryLevel 100 --cellularBars 4 > /dev/null 2>&1; }
 chup_anh() { # chup_anh <udid> <cỡ WxH> <tên> <đường dẫn> <chữ nút>
   local U=$1 W=${2%x*} H=${2#*x} ra="$KQ/anh/$2/$3.png" n
   ban_chep "$4" "$5" || return 1
@@ -46,7 +47,11 @@ chup_anh() { # chup_anh <udid> <cỡ WxH> <tên> <đường dẫn> <chữ nút>
   han 120 xcrun simctl install "$U" "$TAM3/m/App.app" || return 1
   n=$(grep -c ' /api/' "$LOGA" || true)
   for _ in $(seq 1 10); do han 30 xcrun simctl launch "$U" "$APP_ID" > /dev/null 2>&1 && break; sleep 2; done
-  for _ in $(seq 1 45); do [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] && break; sleep 1; done; sleep 12
+  for _ in $(seq 1 45); do [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] && break; sleep 1; done
+  # lượt 2: POS giả nhận 0 lời gọi = App không chạy (ảnh ra màn hình chính iPhone) → hỏng, không chụp
+  [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] || { echo "    · $2/$3: App không gọi POS giả trong 45 s (App không chạy?)" >> "$TT"; return 1; }
+  thanh_trang_thai "$U" || echo "    · $2/$3: không đặt được thanh trạng thái 9:41" >> "$TT"
+  sleep 10
   rm -f "$TAM3/tho.png"
   for lan in 1 2 3; do
     han 60 xcrun simctl io "$U" screenshot --type=png --mask=ignored "$TAM3/tho.png" > /dev/null 2>&1 && [ "$(stat -f %z "$TAM3/tho.png")" -gt 300000 ] && break; sleep 8
@@ -69,7 +74,6 @@ e3() { # lượt 1 (dadf04f): kẹt ở bước bật iPhone 17 Pro Max tới h�
     if ! han 300 xcrun simctl bootstatus "$U3" -b > /dev/null 2>&1; then ghi "- ✗ N ảnh $KC: $TEN3 không bật xong trong 300 s"; HONG=1
       han 60 xcrun simctl shutdown "$U3" > /dev/null 2>&1; continue; fi
     ghi "- iPhone ảo ảnh $KC: $TEN3 ($U3) · bật $(( $(date +%s) - t0 )) s"
-    han 30 xcrun simctl status_bar "$U3" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi > /dev/null 2>&1 || true
     for m in "${MAN[@]}"; do
       IFS='|' read -r TEN DUONG BAM <<< "$m"
       if ! con_gio; then ghi "- ✗ N ảnh $KC $TEN: bỏ qua — sắp hết 45 phút máy Mac"; HONG=1; continue; fi
