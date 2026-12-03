@@ -58,6 +58,22 @@
   Đột biến tay 24/24 bị bắt (thêm 3: không chọn màn, bỏ đổi đường dẫn, nhận App không chạy).
 - Đã dùng 2/4 lượt. Lượt 3 `[mac] nop` (lần nữa, vì mac_nop.sh đổi → băm khác), lượt 4 `[mac] goi`. Nếu lượt 3 hỏng: KHÔNG còn lượt dự phòng → ghi Câu hỏi.
 
+## Giai đoạn E — 03.12 09:53 (máy Mac lượt 3, 61f1c39, `[mac] nop`, Tổng 1330 s · ĐẠT — `viec/IOS-3/so_anh/luot3/tom_tat.md`)
+- **Xem ảnh: `viec/IOS-3/anh_app_store/xem.html`** — 12 ảnh (6 màn × 1206×2622 iPhone 17 Pro, 1320×2868 iPhone 17 Pro Max), chép NGUYÊN từ ket-qua-mac (không sửa).
+  Mỗi ảnh: App có chạy (POS giả nhận 17–27 lời gọi lúc chụp), giờ 9:41, dữ liệu mẫu "Khách Tứ Quý", không chữ "thử" / lỗi / màn trắng.
+- C3 lần 2 vẫn ĐẠT (kiem đạt + 4 bản hỏng bị chặn).
+- Xanh: thu_IOS3 E1, E1b (trùng byte ket-qua-mac + App có gọi POS giả), E2, E3. Đột biến tay 25 (thêm: cổng bỏ ca bắt buộc).
+- Cổng Mac siết thêm (cong_mac.js `canCa`): lượt `nop` ĐẠT nhưng không chạy ca IOS-1 / IOS-2 / khối A → trước đây thu_IOS3 vẫn xanh hết chỉ nhờ dòng Tổng + băm.
+  Nay mỗi bài kê ca bắt buộc phải "- ✓" ở một lượt (thu_IOS1 4 ca, thu_IOS2 15 ca, thu_IOS3 9 ca + 12 ảnh). → thu_IOS3 đỏ đúng chỗ cho tới lượt `goi`.
+- Chủ quán xem giúp (không chặn việc, App web — không sửa ở đây):
+  - Tiêu đề trang nằm sát tai thỏ ("Chào Khách Tứ Quý!", "Kế Hoạch và Nhắc Việc", "Kết quả thể trạng") — App web lo vùng an toàn; ảnh IOS-1 cũng vậy.
+  - Biểu tượng pin có tia sét (đang sạc, 100%) — bộ cờ "pin đầy không sạc" không ăn, đã dùng bộ cờ IOS-1.
+  - Món không có ảnh thật (dữ liệu mẫu theo bản demo không có ảnh) → App web hiện biểu tượng chung. Ảnh 4 có khung cảnh báo "Có từ 3 nhóm … nên được tư vấn trực tiếp".
+- Câu hỏi mới: không. Phát hiện: 3 điểm trên (App web).
+
+## Máy Mac — lượt 4 (cuối) `[mac] goi` — đẩy 03.12 ~09:55
+- Phần chạy: IOS-1 đủ + IOS-2 + khối A (D2b2, D8, D11, D11b, D12). Tệp băm giữ nguyên từ lượt 3 (gộp 2 lượt). Không đẩy gì khi đang chạy.
+
 ## Chủ quán chốt — 03.12 (trả lời 3 điểm báo trong chat)
 1. `ci/lay_goi_web.sh` chạy trơn LUÔN dùng POS giả; chỉ bản nộp (`bash ci/lay_goi_web.sh www` trong dung_ban_nop) dùng POS thật — ĐỒNG Ý.
 2. Ảnh 4 (Kết quả thể trạng): bản chép chụp ảnh bấm hộ "Xem kết" ở Trang chủ một lần — ĐỒNG Ý.
