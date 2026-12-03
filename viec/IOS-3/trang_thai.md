@@ -48,6 +48,16 @@
 - Sửa (cùng lượt 2): mọi lệnh máy ảo có hạn (`han <giây>`; bật máy ≤ 300 s), tắt máy ảo IOS-1 trước, C3 chạy TRƯỚC E3, còn < 7 phút thì bỏ phần còn lại để luôn ghi dòng Tổng.
 - Đã dùng 1/4 lượt `[mac]`. Kế hoạch: lượt 2 `[mac] nop` (C3 + E + chặn bản chép chụp ảnh), lượt 3 `[mac] goi` (A), lượt 4 dự phòng.
 
+## Máy Mac — lượt 2 KẾT QUẢ (12a0418, job `success`, Tổng 2376 s · HỎNG) — `viec/IOS-3/so_anh/luot2/tom_tat.md`
+- IOS-1 xanh. **C3 ĐẠT** (583 s): bản nộp không ký dựng được, kiem_ban_nop ĐẠT, 4 bản hỏng (pos_gia.txt · TQDGoiKhoa rỗng · câu vị trí sai · bản chép chụp ảnh) đều HỎNG;
+  số bản dựng 1, phiên bản 1.0.0, TQDGoiDiaChi đúng; `*.xcprivacy` trong App: `./PrivacyInfo.xcprivacy` (của App) + Capacitor.framework + Cordova.framework (D3 — không khai trùng).
+- E3: 6 ảnh 1206×2622 "đạt" nhưng là MÀN HÌNH CHÍNH iPhone (App tắt ngay khi mở; POS giả nhận 0 lời gọi; giờ 2:09). Nguyên nhân: `server.appStartPath` đòi TỆP có thật
+  trong public/ (node_modules/@capacitor/ios/Capacitor/Capacitor/CAPBridgeViewController.swift:172 → fatalLoadError). 6 ảnh 1320×2868 bỏ qua vì hết giờ (cơ chế bỏ qua chạy đúng).
+- Sửa: bỏ appStartPath, hat_giong đổi đường dẫn bằng `history.replaceState` (dò Linux: mở "/" → đúng 6 màn) · ảnh chỉ nhận khi App có gọi POS giả · thanh trạng thái đặt
+  ngay trước khi chụp (thử lại bộ cờ của IOS-1) · bài thử E1b mới: ảnh trong kho trùng byte ảnh ket-qua-mac + lúc chụp POS giả nhận ≥ 1 lời gọi (lượt 2 sẽ bị E1b chặn).
+  Đột biến tay 24/24 bị bắt (thêm 3: không chọn màn, bỏ đổi đường dẫn, nhận App không chạy).
+- Đã dùng 2/4 lượt. Lượt 3 `[mac] nop` (lần nữa, vì mac_nop.sh đổi → băm khác), lượt 4 `[mac] goi`. Nếu lượt 3 hỏng: KHÔNG còn lượt dự phòng → ghi Câu hỏi.
+
 ## Chủ quán chốt — 03.12 (trả lời 3 điểm báo trong chat)
 1. `ci/lay_goi_web.sh` chạy trơn LUÔN dùng POS giả; chỉ bản nộp (`bash ci/lay_goi_web.sh www` trong dung_ban_nop) dùng POS thật — ĐỒNG Ý.
 2. Ảnh 4 (Kết quả thể trạng): bản chép chụp ảnh bấm hộ "Xem kết" ở Trang chủ một lần — ĐỒNG Ý.

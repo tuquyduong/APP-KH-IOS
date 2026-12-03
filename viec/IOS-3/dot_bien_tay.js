@@ -38,7 +38,10 @@ const DOT_BIEN = [
   // chủ quán 03.12 — chặn bản chép chụp ảnh lọt thành bản nộp; E3 sửa cấu hình đúng chỗ Capacitor đọc
   ['VS-kiem-nhan-anh-may-mau', KB, 'ok(anh.length === 0,', 'ok(true,'],
   ['VS-kiem-nhan-appStartPath', KB, "!sv.some((s) => 'appStartPath' in s || 'url' in s)", "!sv.some((s) => 'url' in s)"],
-  ['VS-mac-nop-sua-config-public', 'ci/mac_nop.sh', '"$P" "$TAM3/m/App.app/capacitor.config.json" "$1"', '"$P" "$P/capacitor.config.json" "$1"'],
+  // lượt Mac 2: appStartPath làm App tắt, ảnh ra màn hình chính mà vẫn "đạt"
+  ['VS-mac-nop-khong-chon-man', 'ci/mac_nop.sh', 'hat_giong.js "$P/anh_may_mau.js" "$1" "$2"', 'hat_giong.js "$P/anh_may_mau.js" "" "$2"'],
+  ['VS-hat-giong-bo-doi-duong', 'cong_cu/anh_app_store/hat_giong.js', "if(location.pathname!==d)history.replaceState(null,'',d);", ''],
+  ['VS-mac-nop-nhan-app-khong-chay', 'ci/mac_nop.sh', `[ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] || {`, 'true || {'],
   ['VS-mac-nop-khoa-thu-khong-tra', 'ci/mac_nop.sh', `trap 'cp "$TAM3/goi_that.goc" ci/goi_that.json' EXIT`, 'true'],
 ];
 const chep = () => {

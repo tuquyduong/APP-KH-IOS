@@ -218,12 +218,20 @@ const cuPhap = fs.readdirSync(path.join(GOC, 'ci')).filter((f) => f.endsWith('.s
 ok(cuPhap.length === 0, 'ci/*.sh đúng cú pháp bash (bash -n)' + (cuPhap.length ? ' — ' + cuPhap.join(', ') : ''));
 const mn = doc('ci/mac_nop.sh') || '';
 ok(/source ci\/mac_nop\.sh/.test(md) && MAN.every((m) => mn.includes(`"${m}|`)) && /1206x2622\|iPhone 17 Pro\|/.test(mn) && /1320x2868\|iPhone 17 Pro Max\|/.test(mn)
-  && /status_bar "\$U3" override --time 9:41 [^\n]*--batteryLevel 100/.test(mn) && /png_rgb\.js "\$TAM3\/tho\.png" "\$ra" "\$W" "\$H"/.test(mn)
+  && /status_bar "\$1" override --time 9:41 [^\n]*--batteryLevel 100/.test(mn) && /png_rgb\.js "\$TAM3\/tho\.png" "\$ra" "\$W" "\$H"/.test(mn)
   && /cong_cu\/pos_gia\.js "\$CONG" --anh/.test(mn), 'E3 mac_nop.sh: 6 màn × 2 cỡ, 9:41 pin đầy, POS giả --anh, đổi RGB đúng cỡ');
+const bc = (mn.match(/\nban_chep\(\) \{[\s\S]*?\n\}\n/) || [''])[0];
+ok(/hat_giong\.js "\$P\/anh_may_mau\.js" "\$1" "\$2"/.test(bc) && !/appStartPath|capacitor\.config/.test(bc.replace(/#[^\n]*/g, ''))
+  && /POS giả nhận 0 lời gọi|App không gọi POS giả/.test(mn) && /\[ "\$\(grep -c ' \/api\/' "\$LOGA" \|\| true\)" -gt "\$n" \] \|\| \{/.test(mn),
+'E3 bản chép chụp ảnh KHÔNG sửa cấu hình Capacitor (appStartPath đòi tệp có thật → App tắt, lượt Mac 2); màn chọn bằng hat_giong; App không gọi POS giả → ca hỏng');
+const hg = path.join(tam, 'hg.js'), xh = spawnSync(process.execPath, [path.join(GOC, 'cong_cu/anh_app_store/hat_giong.js'), hg, 'mon/tra-pho-nhi', 'Xem kết'], { encoding: 'utf8' });
+const hgs = xh.status === 0 ? fs.readFileSync(hg, 'utf8') : '';
+const xh2 = spawnSync(process.execPath, [path.join(GOC, 'cong_cu/anh_app_store/hat_giong.js'), hg + '2', 'a"b']);
+ok(/var d="\/mon\/tra-pho-nhi";if\(location\.pathname!==d\)history\.replaceState\(null,'',d\);/.test(hgs) && hgs.includes('"Xem kết"') && /localStorage\.setItem/.test(hgs) && xh2.status !== 0,
+  'E3 hat_giong.js: nạp máy mẫu, đổi đường dẫn bằng history.replaceState, bấm hộ nút; đường dẫn lạ → từ chối');
 ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_BAN_DUNG=1 bash ci\/dung_ban_nop\.sh "\$TAM3\/nop" --khong-ky/.test(mn)
-  && ['hong_ban pos_gia', 'hong_ban khoa_rong', 'hong_ban cau_vi_tri', 'hong_ban ban_chup_anh'].every((s) => mn.includes(s)) && !/git (add|commit)/.test(mn)
-  && /"\$TAM3\/m\/App\.app\/capacitor\.config\.json"/.test(mn), 'C3 mac_nop.sh: khoá THỬ ghi tạm + chép lại, dựng --khong-ky, 4 bản hỏng (có bản chép chụp ảnh), không commit; '
-  + 'E3 sửa capacitor.config.json ở GỐC App (chỗ Capacitor đọc)');
+  && ['hong_ban pos_gia', 'hong_ban khoa_rong', 'hong_ban cau_vi_tri', 'hong_ban ban_chup_anh'].every((s) => mn.includes(s)) && !/git (add|commit)/.test(mn),
+'C3 mac_nop.sh: khoá THỬ ghi tạm + chép lại, dựng --khong-ky, 4 bản hỏng (có bản chép chụp ảnh), không commit');
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = []; // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
@@ -233,6 +241,23 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
 const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC) : { dat: false, loi: ['không nạp được cong_mac.js'] };
 ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (k.dat ? '' : ' — ' + k.loi.slice(0, 3).join('; ')));
+// E1b (lượt Mac 2: 6 ảnh màn hình chính iPhone vẫn đúng cỡ / đủ dung lượng) — mỗi ảnh trong kho TRÙNG BYTE ảnh máy Mac ghi trên ket-qua-mac (không sửa, không ảnh
+// ngoài), và tom_tat của lượt đó ghi POS giả nhận ≥ 1 lời gọi lúc chụp ảnh ấy (App có chạy)
+const gB = (a) => spawnSync('git', a, { cwd: GOC, maxBuffer: 1e8 });
+const loiNguon = [];
+for (const co of Object.keys(CO)) for (const m of MAN) {
+  let b = null; try { b = fs.readFileSync(path.join(GOC, `viec/IOS-3/anh_app_store/${co}/${m}.png`)); } catch {}
+  const co1 = b && MAC.some((l) => {
+    const du = String(gB(['rev-parse', '-q', '--verify', `${l.sha}^{commit}`]).stdout || '').trim();
+    let tt = ''; try { tt = fs.readFileSync(path.join(GOC, l.ban), 'utf8'); } catch {}
+    if (!du || !new RegExp(`· ${co}/${m}\\.png: \\d+ byte · POS giả nhận [1-9]\\d* lời gọi`).test(tt)) return false;
+    const p = `ket_qua/${l.nhanh}/${du}/anh/${co}/${m}.png`;
+    return String(gB(['log', '--format=%H', 'refs/remotes/origin/ket-qua-mac', '--', p]).stdout || '').split('\n').filter(Boolean)
+      .some((c) => { const x = gB(['show', `${c}:${p}`]); return x.status === 0 && Buffer.compare(x.stdout, b) === 0; });
+  });
+  if (!co1) loiNguon.push(`${co}/${m}`);
+}
+ok(loiNguon.length === 0, 'E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả' + (loiNguon.length ? ' — chưa: ' + loiNguon.slice(0, 3).join(', ') + (loiNguon.length > 3 ? ` (+${loiNguon.length - 3})` : '') : ''));
 
 fs.rmSync(tam, { recursive: true, force: true });
 console.log(`${dat} đạt · ${hong} hỏng`);

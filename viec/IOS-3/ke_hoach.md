@@ -49,9 +49,10 @@ Geolocation (IONGeolocationLib, tải bằng SPM trên Mac) — lượt Mac ghi 
   (APP-KH, chỉ đọc) — khách mẫu "Khách Tứ Quý", 0900 000 000; mọi đường khác trả rỗng hợp lệ (không "Máy chủ đang bận").
 - Dò trên Linux: Playwright 390×844 với gói web + POS giả `--anh`, bấm thật qua các màn (đăng nhập, trắc nghiệm, kế hoạch, giỏ) → lưu `localStorage` thành
   `cong_cu/anh_app_store/may_mau.json` (trạng thái máy mẫu) + thứ tự 6 màn (đường dẫn).
-- Mac (`ci/mac_nop.sh`): bản chép App.app cho mỗi màn — `public/capacitor.config.json` thêm `server.appStartPath` = đường dẫn màn (Capacitor 8:
-  CAPInstanceDescriptor.swift:152); `public/index.html` nạp trước `anh_may_mau.js` (`cong_cu/anh_app_store/hat_giong.js`: đặt localStorage từ may_mau.json) — CHỈ ở bản chép
-  chụp ảnh, giao diện là của App thật. iPhone 17 Pro (1206×2622) + iPhone 17 Pro Max (1320×2868) (không có → iPhone 17 / 16 Pro; 16 Pro Max — cùng cỡ),
+- Mac (`ci/mac_nop.sh`): bản chép App.app cho mỗi màn — CHỈ thêm `public/anh_may_mau.js` + một dòng nạp nó đầu `<head>` (`cong_cu/anh_app_store/hat_giong.js`: đặt
+  localStorage từ may_mau.json, `history.replaceState` sang đường dẫn màn trước khi App web chạy, bấm hộ nút nếu cần); cấu hình Capacitor GIỮ NGUYÊN — giao diện là của App thật.
+  (Bỏ: `server.appStartPath` — lượt Mac 1–2 cho thấy cấu hình nằm ở gốc App, và appStartPath đòi một TỆP có thật trong public/, CAPBridgeViewController.swift:172 → App tắt.)
+  Ảnh chỉ nhận khi POS giả có nhận lời gọi lúc mở (App có chạy); E1b: ảnh trong kho trùng byte ảnh trên ket-qua-mac. iPhone 17 Pro (1206×2622) + iPhone 17 Pro Max (1320×2868) (không có → iPhone 17 / 16 Pro; 16 Pro Max — cùng cỡ),
   thanh trạng thái 9:41 pin đầy, chụp `simctl io screenshot --mask=ignored`, `cong_cu/anh_app_store/png_rgb.js` (Node thuần, không thư viện): bỏ kênh alpha CHỈ khi mọi điểm
   đục 255, đúng cỡ, không sửa / cắt / co (dò Linux: so điểm ảnh trước / sau trùng 100%). Phương án bỏ: `sips` (không chắc bỏ alpha, khó kiểm trên Linux).
 - 6 màn chọn (đọc App web, dò Linux bằng Playwright): 1 `/trangchu` · 2 `/menu` · 3 `/mon/tra-pho-nhi-minh-muc` (giỏ 1 món) · 4 Kết quả thể trạng — màn này KHÔNG mở thẳng
