@@ -1,0 +1,4 @@
+chế độ: thu · giờ: 2026-12-03T10:04:36Z
+main APP-KH: 0393fdda8e5a7b62e7c26a309b24d3a3ff7751e7 · đang phát: (chưa có) · dựng: 510d42141bf592f15c6b2b130fa188d247d6db69
+✓ ký + kiểm đạt: ✓ goi.json 41 tệp · số 1796292286 · sha 510d42141bf592f15c6b2b130fa188d247d6db69 · cau_noi 1 → /tmp/tmp.f4efDK1lGC/ra
+✓ chế độ thử: KHÔNG phát
