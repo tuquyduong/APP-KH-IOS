@@ -44,8 +44,10 @@ const TT = (s7, ket, ca) => `# Máy Mac — thử (${s7}, 01.01)\n${ca.join('\n'
 const ttDat = TT(S1.slice(0, 7), 'ĐẠT', ['- ✓ D 1a mở', '- ✓ D 1b tải (3 s)']);
 const ttHong = TT(S1.slice(0, 7), 'HỎNG', ['- ✗ D 1a mở (gói X)', '- ✓ D 1b tải']);
 const ttBu = TT(S1.slice(0, 7), 'HỎNG', ['- ✓ D 1a mở', '- ✗ D 1b tải (4 s) — log: x.log']);
+const ttGiua = TT(S1.slice(0, 7), 'HỎNG', ['- ✓ D 1a mở · ĐẠT', '- ✓ D 1b tải']); // có trên ket-qua-mac (trùng byte) — chỉ dòng cuối quyết định
 g(kho, 'checkout', '-q', '--orphan', 'kq'); g(kho, 'rm', '-rq', '--cached', '.');
-const dKq = path.join(kho, 'ket_qua/viec/T', S1); viet(path.join(dKq, 'tom_tat.md'), ttHong); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan1');
+const dKq = path.join(kho, 'ket_qua/viec/T', S1); viet(path.join(dKq, 'tom_tat.md'), ttGiua); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan0');
+viet(path.join(dKq, 'tom_tat.md'), ttHong); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan1');
 viet(path.join(dKq, 'tom_tat.md'), ttBu); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan2');
 viet(path.join(dKq, 'tom_tat.md'), ttDat); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan3');
 g(kho, 'update-ref', 'refs/remotes/origin/ket-qua-mac', 'HEAD'); g(kho, 'checkout', '-q', '-f', 'chinh'); fs.rmSync(path.join(kho, 'ket_qua'), { recursive: true, force: true });
@@ -54,7 +56,8 @@ const km = (lan) => (cm ? cm.kiemMac(kho, lan, ['a.txt']) : { dat: false, loi: [
 const L = (b) => ({ nhanh: 'viec/T', sha: S1.slice(0, 7), ban: b });
 ok(km([L(ban('dat.md', ttDat))]).dat, 'A3 bản chép trùng byte tom_tat ĐẠT trên ket-qua-mac → qua');
 ok(!km([L(ban('tay.md', ttDat.replace('9 s', '8 s')))]).dat, 'A3 tom_tat viết tay (khác một chữ so với ket-qua-mac) → KHÔNG qua');
-ok(!km([L(ban('giua.md', TT(S1.slice(0, 7), 'HỎNG', ['- Tổng: 1 s · ĐẠT'])))]).dat, 'A3 "· ĐẠT" ở dòng giữa, dòng cuối HỎNG (cờ /m cũ) → KHÔNG qua');
+const kGiua = km([L(ban('giua.md', ttGiua))]);
+ok(!kGiua.dat && kGiua.loi.some((l) => /dòng cuối/.test(l)), 'A3 "· ĐẠT" ở dòng giữa, dòng cuối HỎNG (cờ /m cũ) — bản trùng byte ket-qua-mac → KHÔNG qua vì dòng cuối');
 ok(!km([L(ban('hong.md', ttHong))]).dat, 'A3 một lần chạy HỎNG → KHÔNG qua');
 ok(km([L(ban('g1.md', ttHong)), L(ban('g2.md', ttBu))]).dat, 'A3 gộp 2 lần chạy (đọc từng bản gốc): mỗi ca đạt ≥ 1 lần → qua');
 ok(!km([L(ban('g3.md', ttHong)), L(ban('g4.md', ttHong))]).dat, 'A3 gộp 2 lần cùng hỏng một ca → KHÔNG qua');
@@ -100,6 +103,8 @@ ok(xa.status !== 0 && /dia_chi/.test(xa.s) && !xa.www, 'B3 địa chỉ không h
 const ASC = { ASC_KEY_PATH: '/khong/co/tep_gia', ASC_KEY_ID: 'GIAKEYID99', ASC_ISSUER_ID: 'gia-issuer-0000', TEAM_ID: 'GIATEAM999', SO_BAN_DUNG: '12' };
 const xk = dungDung({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, [], { SO_BAN_DUNG: '12' });
 ok(xk.status !== 0 && /ASC_KEY_PATH/.test(xk.s) && !xk.www, 'C1 chế độ ký thiếu biến ASC_* / TEAM_ID → dừng, nêu tên biến');
+const xk2 = dungDung({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, [], { SO_BAN_DUNG: '12', ASC_KEY_PATH: path.join(GOC, 'goi_web.json') }); // tệp có thật, không phải khoá
+ok(xk2.status !== 0 && ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'TEAM_ID'].every((v) => xk2.s.includes(v)) && !xk2.www, 'C1 chế độ ký chỉ có ASC_KEY_PATH → dừng, nêu đủ 3 biến còn thiếu');
 const xs = dungDung({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, [], Object.assign({}, ASC, { SO_BAN_DUNG: 'x1' }));
 ok(xs.status !== 0 && /SO_BAN_DUNG/.test(xs.s) && !xs.www && !Object.values(ASC).slice(1, 4).some((v) => xs.s.includes(v)), 'C1 SO_BAN_DUNG không phải số → dừng; không in giá trị biến ký');
 
