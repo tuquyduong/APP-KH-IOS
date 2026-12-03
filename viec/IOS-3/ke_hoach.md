@@ -20,10 +20,11 @@ Nguồn cơ chế tự cập nhật: `viec/IOS-2/dinh_dang_goi.md` + code (`ios/
 
 ## C. Dựng + kiểm bản nộp
 - C1 `ci/dung_ban_nop.sh <ra> [--khong-ky]` (~60 dòng): kiểm goi_that → (ký: đủ 4 biến ASC_* / TEAM_ID, không in) → `bash ci/lay_goi_web.sh www` (bản thật, không `--pos-gia`) →
-  `npx cap sync ios` → Info.plist bản dựng → `xcodebuild archive` Release `generic/platform=iOS`, `CURRENT_PROJECT_VERSION=$SO_BAN_DUNG` (thiếu: khong-ky → 1, ký → dừng),
-  `MARKETING_VERSION=1.0.0` → `bash ci/kiem_ban_nop.sh <ra>/App.xcarchive`.
-- `goi_web.json`: `vite_pos_api` = `https://www.pos-tuquyduong.io.vn`, `vite_nd_api` = null (không đặt), `ghi_chu` nguồn. Hệ quả: `bash ci/lay_goi_web.sh` trơn nay dựng BẢN THẬT
-  (đúng ý script: POS giả chỉ khi chưa có vite_pos_api); mac_dung.sh vẫn `--pos-gia`.
+  `npx cap sync ios` → Info.plist bản dựng → `xcodebuild archive` Release `generic/platform=iOS`, `CURRENT_PROJECT_VERSION=$SO_BAN_DUNG` (bắt buộc cả hai chế độ, số nguyên
+  dương — một luật, ít nhánh), `MARKETING_VERSION=1.0.0` → `bash ci/kiem_ban_nop.sh <ra>/App.xcarchive`. Chế độ ký: log xcodebuild thô để ở thư mục tạm; hỏng → in 40 dòng cuối
+  đã che giá trị 4 biến ký.
+- `goi_web.json`: `vite_pos_api` = `https://www.pos-tuquyduong.io.vn`, `vite_nd_api` = null (không đặt), `ghi_chu` nguồn. Hệ quả cần chặn: `bash ci/lay_goi_web.sh` trơn (lệnh
+  thử trên Linux, `--day-du` của thu_IOS1) sẽ dựng bản gọi POS THẬT → sửa: chạy trơn LUÔN POS giả; bản thật chỉ khi ghi rõ `www` (dung_ban_nop). mac_dung.sh vẫn `--pos-gia`.
 - C2 `ci/kiem_ban_nop.sh <.app|.xcarchive>` (~70 dòng): bash đổi plist nhị phân sang XML bằng `plutil` nếu có (Mac), rồi một khối node kiểm đủ danh sách C2; in từng ✗ câu dễ hiểu, thoát 1.
   Đọc `ci/goi_that.json` + `goi_web.json` cạnh script (`$(dirname $0)/..`) → bài thử chép script vào kho tạm có goi_that khoá thử (một cơ chế, không cờ riêng cho bài thử).
 - C3 trên Mac (`mac_dung.sh` phần `nop`): sao lưu `ci/goi_that.json`, ghi khoá THỬ, `bash ci/dung_ban_nop.sh … --khong-ky`, trả lại (trap); rồi 3 ca đỏ trên BẢN CHÉP .app:
@@ -48,15 +49,22 @@ Geolocation (IONGeolocationLib, tải bằng SPM trên Mac) — lượt Mac ghi 
   (APP-KH, chỉ đọc) — khách mẫu "Khách Tứ Quý", 0900 000 000; mọi đường khác trả rỗng hợp lệ (không "Máy chủ đang bận").
 - Dò trên Linux: Playwright 390×844 với gói web + POS giả `--anh`, bấm thật qua các màn (đăng nhập, trắc nghiệm, kế hoạch, giỏ) → lưu `localStorage` thành
   `cong_cu/anh_app_store/may_mau.json` (trạng thái máy mẫu) + thứ tự 6 màn (đường dẫn).
-- Mac: bản chép App.app cho mỗi màn — `public/capacitor.config.json` thêm `server.appStartPath` = đường dẫn màn; `public/index.html` nạp trước `anh_may_mau.js` (đặt localStorage
-  từ may_mau.json) — CHỈ ở bản chép chụp ảnh, giao diện là của App thật. iPhone 17 Pro (1206×2622) + iPhone 17 Pro Max (1320×2868) (không có → máy cùng cỡ điểm 402×874 / 440×956),
-  thanh trạng thái 9:41 pin đầy, chụp `simctl io screenshot`, kiểm cỡ điểm ảnh + > ngưỡng nội dung; `sips` đổi sang RGB không alpha nếu cần.
+- Mac (`ci/mac_nop.sh`): bản chép App.app cho mỗi màn — `public/capacitor.config.json` thêm `server.appStartPath` = đường dẫn màn (Capacitor 8:
+  CAPInstanceDescriptor.swift:152); `public/index.html` nạp trước `anh_may_mau.js` (`cong_cu/anh_app_store/hat_giong.js`: đặt localStorage từ may_mau.json) — CHỈ ở bản chép
+  chụp ảnh, giao diện là của App thật. iPhone 17 Pro (1206×2622) + iPhone 17 Pro Max (1320×2868) (không có → iPhone 17 / 16 Pro; 16 Pro Max — cùng cỡ),
+  thanh trạng thái 9:41 pin đầy, chụp `simctl io screenshot --mask=ignored`, `cong_cu/anh_app_store/png_rgb.js` (Node thuần, không thư viện): bỏ kênh alpha CHỈ khi mọi điểm
+  đục 255, đúng cỡ, không sửa / cắt / co (dò Linux: so điểm ảnh trước / sau trùng 100%). Phương án bỏ: `sips` (không chắc bỏ alpha, khó kiểm trên Linux).
+- 6 màn chọn (đọc App web, dò Linux bằng Playwright): 1 `/trangchu` · 2 `/menu` · 3 `/mon/tra-pho-nhi-minh-muc` (giỏ 1 món) · 4 Kết quả thể trạng — màn này KHÔNG mở thẳng
+  bằng đường dẫn (App web: `tracnghiemketqua` cần `H.hien` do `xemBanLuu()` đặt, không có → về `/tracnghiem`) → mở `/trangchu` rồi hat_giong bấm hộ "Xem kết" một lần
+  (như khách bấm) · 5 `/kehoach` · 6 `/mathanhvien` (Tài khoản → Mã thành viên: mã QR + SĐT che "090 xxx 0000"; màn `/taikhoan` chỉ là danh sách mục — chọn màn có nội
+  dung riêng, ghi để chủ quán duyệt).
 - `viec/IOS-3/anh_app_store/<cỡ>/<số>_<tên>.png` + `xem.html`.
 
 ## Mac — tối đa 4 lượt
 `mac_dung.sh` chọn phần theo dòng đầu commit: `[mac] goi` = IOS-1 + IOS-2 + A1/A2/A4 (≈ 35 phút như lượt 9) · `[mac] nop` = IOS-1 (dựng, cài) + C3 + E (≈ 25 phút) ·
 không chữ nào → cả hai (có thể quá 45 phút — không dùng). Hai lần chạy cùng băm tệp → cổng A3 gộp (mỗi ca đạt ≥ 1 lần, mỗi lần chạy đủ dòng Tổng).
-Dự kiến: lượt 1 `goi`, lượt 2 `nop`, lượt 3–4 dự phòng sửa.
+Dự kiến: lượt 1 `nop` (E cần đẩy sớm), lượt 2 `goi`, lượt 3–4 dự phòng sửa. mac.yml `concurrency: cancel-in-progress` theo nhánh → trong lúc máy Mac chạy KHÔNG đẩy gì
+lên `viec/IOS-3` (đẩy mới huỷ lượt đang chạy); báo cáo giai đoạn đẩy CÙNG commit `[mac]`. Mọi tệp trong TEP_MAC phải giữ nguyên giữa hai lượt (cổng so băm từng lượt).
 
 ## Ca thử ↔ nghiệm thu
 | Nghiệm thu | Ca |
