@@ -215,3 +215,40 @@ TÀI LIỆU; lỗi trong tệp băm chuyển việc sau (dưới).
 - Đo lần tải gói ĐẦU (74 s lượt 5 vs 1–8 s IOS-2).
 - Câu cho chủ quán: App web có thu `ngay_sinh` không → nếu có, PrivacyInfo có thể cần "OtherDataTypes"; ảnh 4 (kết quả sức khoẻ) soát theo App Store 1.4.1; pin ảnh đang sạc.
 - Cổng tu_chay A11 / HOC-1(d) (Câu hỏi 12:26).
+
+## Bài học (IOS-3)
+- Đọc ĐÚNG nơi khung đọc trước khi sửa cấu hình: Capacitor đọc `capacitor.config.json` ở GỐC App (CAPInstanceDescriptor.m:18) và `appStartPath` đòi một TỆP có thật
+  (CAPBridgeViewController.swift:172) — đoán sai tốn 2 lượt Mac. → NGUYÊN TẮC: tính năng Capacitor dùng lần đầu phải trích file:dòng mã Capacitor trong ke_hoach trước lượt Mac.
+- Bài thử ảnh / ca Mac phải chứng minh App CHẠY (POS giả nhận lời gọi), không chỉ cỡ tệp: lượt 2 "đạt" 6 ảnh màn hình chính. → KHOÁ: E1b + "App không gọi POS giả → hỏng".
+- Cổng Mac phải đòi CA BẮT BUỘC, không chỉ dòng Tổng + băm (lượt `nop` ĐẠT làm xanh cả phần `goi` chưa chạy) và đọc log ca con thay vì dòng ✓ gộp (set -e bị tắt
+  trong `if`). → KHOÁ: `canCa` (cong_mac.js), C3b.
+- Đổi cách tải mạng phải so thời gian tải với bản trước TRÊN CÙNG loại lần đo (lần đầu với lần đầu) trước khi ghi Phát hiện.
+- Tốn phút Mac: tính trước thời gian mỗi phần (45 phút / lượt), có cơ chế "sắp hết giờ thì bỏ phần còn lại" để luôn có dòng Tổng; mac.yml huỷ lượt đang chạy khi có đẩy mới.
+
+## Báo cáo 7 mục — BẢN CUỐI (03.12) — IOS-3 DỪNG chờ 2 điểm (Câu hỏi 12:26 cổng A11/HOC-1(d); chat xác nhận khoá công khai — rà soát vòng 1 lỗi 3)
+1. **VIỆC**: IOS-3 — A: hạn tải tổng (một phiên chung), gỡ bộ nghe, cổng Mac đối chiếu ket-qua-mac + ca bắt buộc, ca Mac D11b/D2b/D12, chữ cũ · B: địa chỉ + khoá công khai thật
+   vào bản dựng (Info.plist kho rỗng) · C: dựng + kiểm bản nộp App Store (ký tự động bằng khoá ASC / không ký) · D: PrivacyInfo.xcprivacy · E: 12 ảnh App Store
+   (`viec/IOS-3/anh_app_store/xem.html`) · F: bài thử, đột biến, cổng, báo cáo.
+2. **ĐÃ SỬA**: ios/App/App/ (TQDGoi.swift, TQDKhung.swift, PrivacyInfo.xcprivacy mới, project.pbxproj) · ci/ (dung_ban_nop.sh, kiem_ban_nop.sh, mac_nop.sh, doc_plist.js,
+   goi_that.json mới; mac_dung.sh, lay_goi_web.sh, ky_goi.js) · cong_cu/ (cong_mac.js, thu_IOS3.js, anh_app_store/{hat_giong,png_rgb}.js + may_mau.json mới; thu_IOS1/2.js,
+   pos_gia.js --anh, may_goi_thu.js, vec_thu_goi.json) · goi_web.json (POS thật) · kiem_tra_truoc_khi_giao.js (K-RIENGTU) · .gitignore · viec/IOS-3/**.
+3. **BÀI THỬ**: `npm test` 24 đạt · 0 hỏng; `npm test -- --day-du` 24/0 (gói web dựng lại = POS giả). thu_IOS3 73 ca (đỏ trên gốc eacce59 — bang_chung_do.txt), thu_IOS1 24,
+   thu_IOS2 31. Đột biến tay 31 bị bắt · 0 lọt (chỉ tính khi đỏ NGOÀI cổng băm), đối chứng xanh. Máy Mac 6/6 lượt (chủ quán cho thêm 2): lượt 5 `goi` c7b01e2 ĐẠT đủ ca,
+   lượt 6 `nop` 45b857d ĐẠT (bản nộp + 12 ảnh). Cổng tĩnh: chỉ thiếu dòng HEAD ĐÃ KIỂM (ghi dưới). Cổng chạy: ĐỎ 2 lý do A11 / HOC-1(d) — xung đột phiếu ↔ luật cổng
+   (Câu hỏi 12:26), máy không sửa tu_chay.
+4. **ĐÃ RÀ K4**: mọi chỗ gọi layCoChan (2) + tạo phiên (phienHan 2 chỗ) · bộ nghe (2 addObserver + deinit) · mọi đường đặt TQDGoiDiaChi/Khoa (kho rỗng · mac_dung bản thử ·
+   dung_ban_nop bản nộp) · mọi chỗ đọc tom_tat Mac (thu_IOS1/2/3 → cong_mac) · mọi đường dựng gói web (trơn = POS giả · `--pos-gia` · `www` = POS thật chỉ trong dung_ban_nop).
+5. **CHƯA KIỂM**: chế độ ký thật + tải lên App Store (cần Secrets — workflow chat) · ca Mac thử riêng việc GỠ bộ nghe · lần tải gói đầu 74 s chưa rõ nguyên nhân ·
+   PrivacyInfo của IONGeolocationLib · danh sách "Chuyển sang việc sau" ở trên (mac_nop `set -e`, mẫu `8791`, Swift 6 deinit, hạn 60 s mạng yếu, ngay_sinh).
+6. **GIT**: nhánh `viec/IOS-3` (đã đẩy); `[mac]` 6 lượt (4 phiếu + 2 chủ quán cho); không merge, không PR, không đụng main. Rà soát vòng 1 KHÔNG ĐẠT → vòng sửa 1 (bài thử +
+   tài liệu); lỗi còn lại nằm trong tệp băm Mac → chuyển việc sau.
+7. **BÀI HỌC**: mục "## Bài học (IOS-3)" ở trên + dòng BÀI HỌC của rà soát vòng 1.
+
+## Ảnh hưởng tới POS / App KH: không
+Lệnh ra ngoài kho (chỉ ĐỌC): `bash ci/lay_goi_web.sh` / `npm test -- --day-du` (git fetch --depth 1 APP-KH ab97385 vào thư mục tạm + npm ci từ registry); agent đọc trang
+công khai raw.githubusercontent.com của APP-KH (thiet_ke/app_kh_demo.html, mã App web); `git fetch` nhánh `ket-qua-mac` của KHO NÀY (ci/doc_ket_qua_mac.sh). Không commit /
+push / PR / issue ở APP-KH hay POS. Không gọi POS thật (POS giả cổng 8790; bản nộp C3 dựng với POS thật nhưng không mở). Không dùng SĐT / dữ liệu khách (khách mẫu 0900 000 000).
+
+Kiểm cuối ở 4f70178 (cây sạch): `npm test` 24/0 · `npm test -- --day-du` 24/0 · `node viec/IOS-3/dot_bien_tay.js` 31/0 · cổng tĩnh chỉ thiếu dòng dưới · cổng chạy đỏ A11/HOC-1(d)
+(Câu hỏi 12:26). IOS-3 DỪNG — không merge, không PR, không làm việc sau.
+HEAD ĐÃ KIỂM: 4f70178
