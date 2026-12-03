@@ -72,25 +72,16 @@ for (const [ten, sua, dk, n = 1] of CA) {
 }
 
 // ---- A3 — không hàm nào trong ci/*.sh dựa `set -e` (bị tắt khi hàm chạy trong `if` / `&&` / `||`, vd `buoc` mac_dung.sh); c3 mỗi bước `|| exit 1`
-const thanHam = (s) => { // [{ ten, than }] — hàm bắt đầu `ten() {` / `ten() (`, hết ở dòng `}` / `)` cùng thụt lề (hoặc cùng dòng)
-  const d = s.split('\n'), ra = [];
-  d.forEach((l, i) => {
-    const m = /^(\s*)([\w-]+)\(\)\s*([({])/.exec(l); if (!m) return;
-    const dong = m[3] === '{' ? '}' : ')', het = new RegExp('^' + m[1] + '\\' + dong + '\\s*(#.*)?$');
-    let j = i; if (!/[})]\s*(#.*)?$/.test(l.replace(/#[^'"]*$/, '')) || i === j) { j = i + 1; while (j < d.length && !het.test(d[j])) j++; }
-    ra.push({ ten: m[2], than: d.slice(i, j + 1).filter((x) => !/^\s*#/.test(x)).join('\n') });
-  });
-  return ra;
-};
-const coSetE = (than) => /(^|[;&|({]\s*|\n\s*)set\s+(-[a-z]*e[a-z]*|-o\s+errexit)\b/.test(than);
-const mau = 'f() (\n  set -e\n  false\n  echo x\n)\ng() { set -euo pipefail; true; }\nh() {\n  true || return 1\n}\n';
-const tm = thanHam(mau);
-ok(tm.map((h) => h.ten + ':' + coSetE(h.than)).join(',') === 'f:true,g:true,h:false', 'A3 bộ dò `set -e` trong hàm tự thử: bắt hàm vỏ con + hàm một dòng, bỏ qua hàm không có');
+// `set -e` chỉ được là câu lệnh CẤP NGOÀI CÙNG của script (đầu dòng, cột 0); trong hàm / vỏ con / hàm một dòng → bắt, báo tệp:dòng
+const setE = (s) => s.split('\n').map((l, i) => [l, i + 1]).filter(([l]) => !/^\s*#/.test(l) && /(^|[;&|({]\s*|\s)set\s+(-[a-z]*e[a-z]*|-o\s+errexit)\b/.test(l.replace(/\s#.*$/, ''))
+  && !/^set\s/.test(l)).map(([, n]) => n);
+const mau = '#!/usr/bin/env bash\nset -euo pipefail\nf() (\n  set -e\n  false\n)\ng() { set -euo pipefail; true; }\nh() {\n  true || return 1  # set -e ở chú thích\n}\n';
+ok(setE(mau).join() === '4,7', 'A3 bộ dò `set -e` trong hàm tự thử: bắt vỏ con + hàm một dòng, bỏ qua cấp ngoài cùng + chú thích (' + setE(mau).join() + ')');
 const ciSh = fs.readdirSync(path.join(GOC, 'ci')).filter((f) => f.endsWith('.sh'));
-const dungSetE = ciSh.flatMap((f) => thanHam(fs.readFileSync(path.join(GOC, 'ci', f), 'utf8')).filter((h) => coSetE(h.than)).map((h) => `${f}:${h.ten}()`));
+const dungSetE = ciSh.flatMap((f) => setE(fs.readFileSync(path.join(GOC, 'ci', f), 'utf8')).map((n) => `${f}:${n}`));
 ok(dungSetE.length === 0, 'A3 không hàm nào trong ci/*.sh dựa `set -e` (tắt khi gọi qua if / && / ||)' + (dungSetE.length ? ' — ' + dungSetE.join(', ') : ''));
 const mn = doc('ci/mac_nop.sh') || '';
-const c3 = (thanHam(mn).find((h) => h.ten === 'c3') || { than: '' }).than.split('\n').slice(1, -1).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+const c3 = ((/\nc3\(\) \([^\n]*\n([\s\S]*?)\n\)\n/.exec(mn) || [])[1] || '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 const thieuExit = c3.filter((l) => !/^trap /.test(l) && !/\|\| exit 1$/.test(l) && !/\bexit 1; \}$/.test(l) && !/\|\| THAT=\$\?$/.test(l));
 ok(c3.length >= 10 && thieuExit.length === 0 && c3.filter((l) => /\|\| THAT=\$\?$/.test(l)).length === 1 && c3[c3.length - 1] === '[ "$THAT" = 0 ] || exit 1'
   && /buoc "C3 ban nop [^"]*" c3\n/.test(mn), 'A3 mac_nop.sh c3(): MỖI bước `|| exit 1`, kết luận bản thật (THAT) ở bước cuối' + (thieuExit.length ? ' — thiếu: ' + thieuExit.slice(0, 2).join(' | ') : ''));
