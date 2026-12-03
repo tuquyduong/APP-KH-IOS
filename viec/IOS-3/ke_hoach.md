@@ -1,0 +1,80 @@
+# IOS-3 — kế hoạch (bảng HIỆN HÀNH; sửa thì sửa tại chỗ, lịch sử ghi trang_thai.md)
+
+Nguồn cơ chế tự cập nhật: `viec/IOS-2/dinh_dang_goi.md` + code (`ios/App/App/TQDGoi.swift`, `TQDKhung.swift`). `viec/IOS-2/ke_hoach.md` chỉ là lịch sử.
+
+## A. Việc IOS-2 chuyển sang
+| Mục | Phương án chọn (ít dòng) | Phương án bỏ | Rủi ro |
+|---|---|---|---|
+| A1 hạn tổng | `layCoChan` tự tạo phiên `.ephemeral` RIÊNG mỗi lần gọi, `timeoutIntervalForResource = gio` (phủ cả chờ đầu trả lời + thân), `invalidateAndCancel` khi rời; bỏ tham số `phien` + biến `han` (~ +3 / −4 dòng) | B: hẹn giờ `Task.sleep` huỷ task (+8 dòng, hai đường huỷ) | Phiên mỗi tệp: tốn vài ms — không đáng kể (gói ~10 tệp) |
+| A1 ca Mac D11b | `cong_cu/may_goi_thu.js`: có `cham_dau.txt` → ghi dòng trạng thái + đầu trả lời 1 byte / giây thẳng vào socket (không bao giờ xong đầu) · `mac_dung.sh` ca "11b": nơi đặt gói thấy `NGAT /goi.json` trong ≤ 25 s, rồi mở lại App vẫn THỬ 1 | — | Trước sửa ca này treo (đỏ đúng) |
+| A2 bộ nghe | `ManChinh` giữ `boNghe: [NSObjectProtocol]`; gỡ hết trước khi thêm lại; `deinit` gỡ (~ +4 dòng) | B: `NotificationCenter.publisher` + Combine (thêm import, nhiều dòng) | Không đổi hành vi D8 (cùng hai thông báo, cùng `lanHen`) |
+| A3 cổng Mac | MỘT mô-đun `cong_cu/cong_mac.js` (thu_IOS1/2/3 dùng chung): mỗi lần chạy khai `{ sha, ban }` — `ban` = bản chép tom_tat.md trong kho, phải TRÙNG BYTE một phiên bản của `ket_qua/<nhánh>/<sha đủ>/tom_tat.md` trong lịch sử nhánh `origin/ket-qua-mac` (`git log` + `git show`, đọc sau `bash ci/doc_ket_qua_mac.sh`); dòng CUỐI đúng mẫu `- Tổng: … · ĐẠT` (không cờ /m); nhiều lần chạy: mọi ca `- ✗` của lần này phải `- ✓` ở lần khác; `git show <sha>:<tệp>` của MỌI lần chạy = băm tệp hiện tại | B: chép logic vào từng bài (3 chỗ — K4) | Kho không có `origin/ket-qua-mac` → ĐỎ (đúng: không có bằng chứng) |
+| A4 D2b | ca 2b thêm `chup d2_ve_thu1.png` (> 1 MB, chụp lại ≤ 4 lần / 10 s như IOS-1) · ca mới "12 tắt App khi đang thử": gói TAT (không goiSanSang), mở → tắt App sau ~3 s → mở lại: chạy THỬ 1, gói TAT không tải lại (vào danh sách hỏng) | — | Cần mã gói thứ 15; số ký SO0+14 |
+| A5 chữ cũ | TQDGoi.swift:5, :69, :94, :116 · mac_dung.sh:255 · may_goi_thu.js:19 · ky_goi.js:3, :46 · vec_thu_goi.json số mẫu → 1796300000 · dinh_dang_goi.md: KHÔNG sửa (tệp viec/IOS-2/ ngoài Phạm vi) → bản tài liệu HIỆN HÀNH chép sang `viec/IOS-3/dinh_dang_goi.md` (sửa ví dụ `"so"` → `<giờ Unix lúc ký>`, thêm hai câu phiếu A5, hạn tổng mới) | sửa tệp IOS-2 (ngoài Phạm vi) | Hai bản tài liệu — bản IOS-3 ghi rõ "thay bản IOS-2" |
+
+## B. Địa chỉ + khoá THẬT
+- `ci/goi_that.json` = `{ "dia_chi": "https://goi.tuquyduong.com/goi.json", "khoa_cong_khai": "" }` (B1). Info.plist trong kho giữ rỗng (K-GOI giữ nguyên, B2).
+- `ci/dung_ban_nop.sh` đọc tệp này; khoá rỗng / không phải base64 32 byte → DỪNG ngay, trước mọi bước dựng, câu "chưa có khoá công khai thật — chủ quán tạo khoá theo
+  hướng dẫn chat iPhone" (B3). Đặt giá trị vào Info.plist của BẢN DỰNG: chép Info.plist ra thư mục tạm → PlistBuddy đặt hai khoá → `xcodebuild archive` → `trap` trả bản gốc
+  (phải đặt TRƯỚC khi ký: sửa .app đã ký làm hỏng chữ ký). Phương án bỏ: biến `$(TQD_…)` trong Info.plist (đổi K-GOI + băm A1 của thu_IOS2, nhiều chỗ hơn).
+
+## C. Dựng + kiểm bản nộp
+- C1 `ci/dung_ban_nop.sh <ra> [--khong-ky]` (~60 dòng): kiểm goi_that → (ký: đủ 4 biến ASC_* / TEAM_ID, không in) → `bash ci/lay_goi_web.sh www` (bản thật, không `--pos-gia`) →
+  `npx cap sync ios` → Info.plist bản dựng → `xcodebuild archive` Release `generic/platform=iOS`, `CURRENT_PROJECT_VERSION=$SO_BAN_DUNG` (thiếu: khong-ky → 1, ký → dừng),
+  `MARKETING_VERSION=1.0.0` → `bash ci/kiem_ban_nop.sh <ra>/App.xcarchive`.
+- `goi_web.json`: `vite_pos_api` = `https://www.pos-tuquyduong.io.vn`, `vite_nd_api` = null (không đặt), `ghi_chu` nguồn. Hệ quả: `bash ci/lay_goi_web.sh` trơn nay dựng BẢN THẬT
+  (đúng ý script: POS giả chỉ khi chưa có vite_pos_api); mac_dung.sh vẫn `--pos-gia`.
+- C2 `ci/kiem_ban_nop.sh <.app|.xcarchive>` (~70 dòng): bash đổi plist nhị phân sang XML bằng `plutil` nếu có (Mac), rồi một khối node kiểm đủ danh sách C2; in từng ✗ câu dễ hiểu, thoát 1.
+  Đọc `ci/goi_that.json` + `goi_web.json` cạnh script (`$(dirname $0)/..`) → bài thử chép script vào kho tạm có goi_that khoá thử (một cơ chế, không cờ riêng cho bài thử).
+- C3 trên Mac (`mac_dung.sh` phần `nop`): sao lưu `ci/goi_that.json`, ghi khoá THỬ, `bash ci/dung_ban_nop.sh … --khong-ky`, trả lại (trap); rồi 3 ca đỏ trên BẢN CHÉP .app:
+  thêm `public/pos_gia.txt` · `TQDGoiKhoa` rỗng · câu vị trí sai một chữ → `kiem_ban_nop.sh` phải thoát ≠ 0. Ghi tên các tệp `*.xcprivacy` trong .app (D3).
+
+## D. PrivacyInfo.xcprivacy
+- D1/D2 đúng bảng phiếu (7 loại, Linked true, Tracking false, AppFunctionality). D4: pbxproj thêm tệp vào nhóm App + Resources (2 mã mới `7A0C0005…`, `7A0C0006…`);
+  bộ kiểm K-RIENGTU (bộ đọc plist XML nhỏ trong node — sai cú pháp → ✗; Mac thêm `plutil -lint` trong kiem_ban_nop).
+- D3 bảng "API → chỗ gọi → lý do" (đọc code thật):
+
+| API "required reason" (Apple) | Code của KHO NÀY | Kết luận |
+|---|---|---|
+| UserDefaults | không gọi (grep `UserDefaults` ios/App/App/*.swift: 0). `KeyValueStore.standard` của Capacitor = `.persistent(suiteName:)` lưu TỆP (node_modules/@capacitor/ios/Capacitor/Capacitor/KeyValueStore.swift:177, :203-247), không phải UserDefaults | không khai |
+| File timestamp (creationDate, modificationDate, stat…) | không đọc mốc giờ tệp; TQDGoi.swift chỉ `fileExists` (:104), `contentsOfDirectory` (:111-112), `createDirectory`, `removeItem`, `moveItem`, `setResourceValues(isExcludedFromBackup)` (:98) | không khai |
+| System boot time (`systemUptime`, `mach_absolute_time`) | không gọi trực tiếp (`DispatchQueue.asyncAfter` dùng DispatchTime — API hệ thống, không thuộc danh sách gọi trực tiếp) | không khai |
+| Disk space / Active keyboard | không gọi | không khai |
+→ `NSPrivacyAccessedAPITypes` = mảng rỗng. Capacitor có tệp riêng: `Capacitor/PrivacyInfo.xcprivacy`, `CapacitorCordova/PrivacyInfo.xcprivacy` (đều rỗng, node_modules/@capacitor/ios); thư viện
+Geolocation (IONGeolocationLib, tải bằng SPM trên Mac) — lượt Mac ghi tên mọi `*.xcprivacy` có trong .app; không khai trùng.
+
+## E. Ảnh App Store
+- POS giả `--anh` (cong_cu/pos_gia.js): trả đúng hợp đồng `/api/kh` (đăng nhập mật khẩu, `/toi`, `/menu`, giờ hoạt động, hạng…) với dữ liệu MẪU từ `thiet_ke/app_kh_demo.html`
+  (APP-KH, chỉ đọc) — khách mẫu "Khách Tứ Quý", 0900 000 000; mọi đường khác trả rỗng hợp lệ (không "Máy chủ đang bận").
+- Dò trên Linux: Playwright 390×844 với gói web + POS giả `--anh`, bấm thật qua các màn (đăng nhập, trắc nghiệm, kế hoạch, giỏ) → lưu `localStorage` thành
+  `cong_cu/anh_app_store/may_mau.json` (trạng thái máy mẫu) + thứ tự 6 màn (đường dẫn).
+- Mac: bản chép App.app cho mỗi màn — `public/capacitor.config.json` thêm `server.appStartPath` = đường dẫn màn; `public/index.html` nạp trước `anh_may_mau.js` (đặt localStorage
+  từ may_mau.json) — CHỈ ở bản chép chụp ảnh, giao diện là của App thật. iPhone 17 Pro (1206×2622) + iPhone 17 Pro Max (1320×2868) (không có → máy cùng cỡ điểm 402×874 / 440×956),
+  thanh trạng thái 9:41 pin đầy, chụp `simctl io screenshot`, kiểm cỡ điểm ảnh + > ngưỡng nội dung; `sips` đổi sang RGB không alpha nếu cần.
+- `viec/IOS-3/anh_app_store/<cỡ>/<số>_<tên>.png` + `xem.html`.
+
+## Mac — tối đa 4 lượt
+`mac_dung.sh` chọn phần theo dòng đầu commit: `[mac] goi` = IOS-1 + IOS-2 + A1/A2/A4 (≈ 35 phút như lượt 9) · `[mac] nop` = IOS-1 (dựng, cài) + C3 + E (≈ 25 phút) ·
+không chữ nào → cả hai (có thể quá 45 phút — không dùng). Hai lần chạy cùng băm tệp → cổng A3 gộp (mỗi ca đạt ≥ 1 lần, mỗi lần chạy đủ dòng Tổng).
+Dự kiến: lượt 1 `goi`, lượt 2 `nop`, lượt 3–4 dự phòng sửa.
+
+## Ca thử ↔ nghiệm thu
+| Nghiệm thu | Ca |
+|---|---|
+| A1 | thu_IOS3 tĩnh: `layCoChan` có `timeoutIntervalForResource = gio`, không còn tham số phiên chung · Mac D11 + D11b |
+| A2 | thu_IOS3 tĩnh: `boNghe` gỡ trước khi thêm + deinit · Mac D8a–d không đổi |
+| A3 | thu_IOS3: cong_mac nhận bản đúng; từ chối tom_tat viết tay (không trùng ket-qua-mac), dòng "· ĐẠT" ở giữa tệp (cờ /m cũ), băm lệch · thu_IOS1/2 dùng cong_mac |
+| A4 | Mac 2b ảnh > 1 MB · Mac 12 tắt App khi đang thử |
+| A5 | thu_IOS3: không còn 9 chuỗi cũ ở các tệp đã liệt kê; vec_thu_goi.json mẫu `so` > 1796200529 |
+| B1–B3 | thu_IOS3: goi_that.json đúng dạng + khoá rỗng trong kho · Info.plist kho rỗng (K-GOI) · dung_ban_nop khoá rỗng / sai dạng → dừng câu dễ hiểu |
+| C1 | thu_IOS3 tĩnh dung_ban_nop (Release, generic/platform=iOS, -allowProvisioningUpdates + 3 cờ khoá, không `--pos-gia`, SO_BAN_DUNG) · Mac C3 |
+| C2 | thu_IOS3: .app giả đạt + mỗi điều kiện một ca hỏng (≥ 14 ca) · Mac C3 3 ca đỏ |
+| C3 | Mac phần `nop` |
+| D1–D4 | K-RIENGTU (bộ kiểm) + thu_IOS3 (7 loại, cấm Health/Fitness/quảng cáo, Tracking false, pbxproj) |
+| E1–E4 | Mac phần `nop` (cỡ ảnh, 12 ảnh) + thu_IOS3: xem.html liệt kê đủ 12 ảnh, ảnh đúng cỡ / RGB (đọc đầu PNG) — chạy khi đã có ảnh |
+| F2 | viec/IOS-3/dot_bien_tay.js ≥ 10 đột biến |
+
+Đường song song cần canh (K4): mọi chỗ đọc tom_tat (thu_IOS1, thu_IOS2 → cong_mac); mọi chỗ gọi `layCoChan` (2: goi.json, tệp gói); mọi chỗ thêm bộ nghe (2 + LOI_TAT đã tự gỡ);
+mọi đường đặt TQDGoiDiaChi/Khoa (kho rỗng · bản thử mac_dung PlistBuddy · bản nộp dung_ban_nop).
+Luồng hợp lệ KHÔNG bị chặn (K5): App dùng gói gốc khi Info.plist rỗng (như cũ); kiem_ban_nop không bắt nhầm gói thật (đã grep www bản POS giả: chỉ chuỗi localhost là địa chỉ POS giả);
+tải gói chậm nhưng < 15 s / 60 s vẫn nhận.
