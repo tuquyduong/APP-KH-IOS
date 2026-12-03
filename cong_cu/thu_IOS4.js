@@ -124,7 +124,7 @@ const MAC_A5 = []; // [{ nhanh: 'viec/IOS-4', sha: '<7 ký tự>' }] — trống
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
   'ios/App/App.xcodeproj/project.pbxproj'];
-const HONG_A5 = { pos_gia: ['không có public/pos_gia.txt', 1], khoa_rong: ['Info.plist TQDGoiKhoa', 1], cau_vi_tri: ['câu xin vị trí', 1], ban_chup_anh: ['anh_may_mau.js', 2],
+const HONG_A5 = { pos_gia: ['không có public/pos_gia.txt', 3], khoa_rong: ['Info.plist TQDGoiKhoa', 1], cau_vi_tri: ['câu xin vị trí', 1], ban_chup_anh: ['anh_may_mau.js', 2],
   co_map: ['.map', 1], capacitor_http: ['CapacitorHttp', 1] };
 const cm = nap('cong_cu/cong_mac.js');
 const gB = (a) => spawnSync('git', a, { cwd: GOC, maxBuffer: 1e8 });
@@ -198,8 +198,8 @@ const posGia = (cong, ...a) => new Promise((ok1) => { const p = spawn(process.ex
   let ra = ''; const xong = (v) => { clearTimeout(t); ok1(v); }; const t = setTimeout(() => xong({ p, ra, song: false }), 8000);
   p.stdout.on('data', (b) => { ra += b; if (/POS giả http/.test(ra)) xong({ p, ra, song: true }); }); p.stderr.on('data', (b) => { ra += b; });
   p.on('exit', (c) => xong({ p, ra, song: false, ma: c })); });
-const lay = (u) => new Promise((ok1) => http.get(u, (r) => { const b = []; r.on('data', (c) => b.push(c)); r.on('end', () => ok1({ st: r.statusCode, kieu: r.headers['content-type'], b: Buffer.concat(b) })); })
-  .on('error', () => ok1({ st: 0, b: Buffer.alloc(0) })));
+const lay = (u) => new Promise((ok1) => { try { http.get(u, (r) => { const b = []; r.on('data', (c) => b.push(c)); r.on('end', () => ok1({ st: r.statusCode, kieu: r.headers['content-type'], b: Buffer.concat(b) })); })
+  .on('error', () => ok1({ st: 0, b: Buffer.alloc(0) })); } catch { ok1({ st: 0, b: Buffer.alloc(0) }); } });
 const CONG = 18790 + Math.floor(Math.random() * 500);
 
 (async () => {
@@ -257,7 +257,7 @@ async function b4() {
   const p = await posGia(8790, '--menu', t, '--phuc-vu', WWW);
   if (!p.song) { ok(false, 'B4 POS giả cổng 8790 không chạy — ' + p.ra.slice(0, 80)); await tr.close(); return; }
   const MAN = [['1_trang_chu', 'trangchu', '', '/trangchu'], ['2_menu', manMenu, '', '/' + manMenu], ['3_mon', manMon, '', '/' + manMon],
-    ['4_trac_nghiem', 'trangchu', 'Xem kết', '/tracnghiemketqua'], ['5_ke_hoach', 'kehoach', '', '/kehoach'], ['6_tai_khoan', 'mathanhvien', '', '/mathanhvien']];
+    ['4_trac_nghiem', 'trangchu', 'Xem kết', '/tracnghiem/ketqua'], ['5_ke_hoach', 'kehoach', '', '/kehoach'], ['6_tai_khoan', 'mathanhvien', '', '/mathanhvien']];
   const ketQua = {};
   for (const [ten, duong, bam, cho] of MAN) {
     const hg = path.join(tam, ten + '.js');
