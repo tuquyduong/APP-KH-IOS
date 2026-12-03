@@ -97,6 +97,17 @@ trên Mac (Linux không dịch được Swift); và vì tệp đổi, lượt 3 
 - (c) dừng IOS-3 ở đây, chuyển phần còn lại sang việc sau.
 Trong lúc chờ: đã sửa xong mã + bài thử trên Linux (npm test chỉ còn đỏ cổng Mac), không đẩy `[mac]` nào.
 
+## Chủ quán trả lời Câu hỏi 03.12 10:32 — chọn (a)
+- Cho thêm 2 lượt `[mac]` (tổng 6): lượt 5 `[mac] goi` rồi lượt 6 `[mac] nop`, KHÔNG thêm nữa; hỏng tiếp → `## Câu hỏi` và dừng. Không đẩy gì khi máy Mac đang chạy.
+- Khoá công khai THẬT (chủ quán tạo 03.12, base64 32 byte — đã kiểm): `ci/goi_that.json` `khoa_cong_khai` = `1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I=`, điền CÙNG lần đẩy
+  lượt 5. Khoá riêng ở GitHub Secrets `TQD_GOI_KHOA_RIENG` — máy không đụng. Info.plist trong kho vẫn RỖNG (K-GOI, B2 giữ nguyên). Ca C3 vẫn ghi khoá THỬ tạm rồi trả lại
+  đúng bản có khoá thật (trap chép lại `ci/goi_that.json`).
+
+## Bài thử cũ sửa (IOS-3)
+- `cong_cu/thu_IOS1.js`, `cong_cu/thu_IOS2.js`: cổng Mac qua `cong_cu/cong_mac.js` (A3) + ca bắt buộc `CAN_CA` (lượt `nop` không chạy ca IOS-1 / IOS-2).
+- `cong_cu/thu_IOS3.js` B1 (bài của việc này): trước nhận khoá rỗng HOẶC base64 32 byte → nay đòi ĐÚNG khoá thật chủ quán chốt (khoá rỗng / khoá khác → đỏ; đột biến
+  `VS-goi-that-khoa-khac`, `VS-goi-that-khoa-rong`). B2 (Info.plist kho rỗng) giữ nguyên. B3 / C2 vẫn thử khoá rỗng trên kho tạm.
+
 ## Chủ quán chốt — 03.12 (trả lời 3 điểm báo trong chat)
 1. `ci/lay_goi_web.sh` chạy trơn LUÔN dùng POS giả; chỉ bản nộp (`bash ci/lay_goi_web.sh www` trong dung_ban_nop) dùng POS thật — ĐỒNG Ý.
 2. Ảnh 4 (Kết quả thể trạng): bản chép chụp ảnh bấm hộ "Xem kết" ở Trang chủ một lần — ĐỒNG Ý.

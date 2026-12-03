@@ -26,6 +26,8 @@ const DOT_BIEN = [
   ['VS-bo-han-tai-tong', G, '        cf.timeoutIntervalForResource = gio\n', ''],
   ['VS-phien-moi-moi-tep', G, 'guard let d = await layCoChan(u, toiDa: f.co, phien: pTep)', 'let pMoi = phienHan(60); defer { pMoi.invalidateAndCancel() }\n            guard let d = await layCoChan(u, toiDa: f.co, phien: pMoi)'],
   ['VS-khong-go-bo-nghe', K, '            boNghe.forEach { nc.removeObserver($0) }\n', ''],
+  ['VS-goi-that-khoa-khac', 'ci/goi_that.json', '"1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I="', '"2LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I="'],
+  ['VS-goi-that-khoa-rong', 'ci/goi_that.json', '"1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I="', '""'],
   ['VS-info-plist-dia-chi-that', PL, '<key>TQDGoiDiaChi</key>\n\t<string></string>', '<key>TQDGoiDiaChi</key>\n\t<string>https://goi.tuquyduong.com/goi.json</string>'],
   // thêm (chỗ vá khác của IOS-3)
   ['VS-lay-goi-web-tron-pos-that', 'ci/lay_goi_web.sh', 'if [ -z "$POS_GIA" ] && [ "$TRON" -eq 0 ]; then', 'if [ -z "$POS_GIA" ] && [ "$TRON" -eq 0 ] && [ -z "$(doc vite_pos_api)" ]; then'],

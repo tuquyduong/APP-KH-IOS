@@ -89,8 +89,9 @@ ok(['ios/App/App/TQDGoi.swift', 'ci/ky_goi.js'].every((p) => (doc(p) || '').incl
 
 // ---- B1–B3 — ci/goi_that.json; Info.plist kho rỗng; khoá rỗng / sai dạng → dựng bản nộp dừng
 const gt = json('ci/goi_that.json');
-ok(!!gt && Object.keys(gt).sort().join() === 'dia_chi,khoa_cong_khai' && gt.dia_chi === DIA_CHI && typeof gt.khoa_cong_khai === 'string'
-  && (gt.khoa_cong_khai === '' || Buffer.from(gt.khoa_cong_khai, 'base64').length === 32), 'B1 ci/goi_that.json đúng dạng (địa chỉ thật, khoá rỗng hoặc base64 32 byte)');
+const KHOA_THAT = '1LR4+EebzmTSa/h7jgWkdY4Omv883us3TgHkitraj1I='; // chủ quán tạo + chốt 03.12 (khoá CÔNG KHAI; khoá riêng ở GitHub Secrets, máy không đụng)
+ok(!!gt && Object.keys(gt).sort().join() === 'dia_chi,khoa_cong_khai' && gt.dia_chi === DIA_CHI && gt.khoa_cong_khai === KHOA_THAT
+  && Buffer.from(KHOA_THAT, 'base64').length === 32, 'B1 ci/goi_that.json: địa chỉ thật + khoá công khai THẬT chủ quán chốt 03.12 (base64 32 byte)');
 const pl = doc('ios/App/App/Info.plist') || '';
 ok(['TQDGoiDiaChi', 'TQDGoiKhoa'].every((k) => new RegExp('<key>' + k + '</key>\\s*<string></string>').test(pl)), 'B2 Info.plist trong kho giữ RỖNG TQDGoiDiaChi / TQDGoiKhoa');
 const KHOA = Buffer.from(crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x, 'base64url').toString('base64'); // khoá THỬ, chỉ trong bài
