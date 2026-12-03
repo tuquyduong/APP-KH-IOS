@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ci/kiem_ban_nop.sh <App.app | App.xcarchive> — IOS-3 C2: soát BẢN NỘP trước khi gửi Apple. In từng dòng ✓ / ✗; có ✗ → thoát 1.
-# Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost / 127.0.0.1 / 8791 / pos_gia; goi_web.txt = sha goi_web.json; có địa chỉ POS thật
+# Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost / 127.0.0.1 / localhost:879x / pos_gia, không .map; CÓ cầu nối (cau_noi.json + goiSanSang — IOS-4); goi_web.txt = sha goi_web.json; có địa chỉ POS thật
 # (goi_web.json vite_pos_api); goi_so.txt là số nguyên. Info.plist: TQDGoiDiaChi / TQDGoiKhoa = ci/goi_that.json (khoá khác rỗng), mã định danh, tên hiển thị,
 # câu xin vị trí (CLAUDE.md §8, nguyên văn), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy. Không phải bản chép chụp ảnh App Store
 # (không anh_may_mau.js; capacitor.config.json ở gốc App không có server.appStartPath / server.url).
@@ -37,10 +37,20 @@ ok(ds.length > 0 && fs.existsSync(path.join(PUB, 'index.html')), 'có gói web (
 ok(!fs.existsSync(path.join(PUB, 'pos_gia.txt')), 'không có public/pos_gia.txt (gói POS giả)');
 const thu = VAN.filter((p) => chu(p).includes('TRANG_THU_CAU_NOI'));
 ok(thu.length === 0, 'không có trang thử cầu nối' + (thu.length ? ' — ' + thu.map(rel).join(', ') : ''));
-for (const s of ['localhost', '127.0.0.1', '8791', 'pos_gia']) {
-  const co = VAN.filter((p) => chu(p).includes(s));
+// IOS-4 A1: số 8791 TRẦN khớp mọi đoạn 4 chữ số trong js / css đã nén (chặn oan) → chỉ khớp đủ ngữ cảnh localhost:879x (POS giả 8790, nơi đặt gói thử 8791)
+for (const [s, m] of [['localhost', /localhost/], ['127.0.0.1', /127\.0\.0\.1/], ['localhost:879x', /localhost:879[0-9]/], ['pos_gia', /pos_gia/]]) {
+  const co = VAN.filter((p) => m.test(chu(p)));
   ok(co.length === 0, `gói web không chứa "${s}"` + (co.length ? ' — ' + co.slice(0, 3).map(rel).join(', ') : ''));
 }
+const map = ds.filter((p) => /\.map$/i.test(p));
+ok(map.length === 0, 'không mang sourcemap (.map) vào bản nộp' + (map.length ? ' — ' + map.slice(0, 3).map(rel).join(', ') : ''));
+// IOS-4 A2: BẮT BUỘC App web có cầu nối iPhone (hợp đồng cầu nối: cau_noi.json + goiSanSang)
+const CN = ' — App web chưa có cầu nối iPhone — chờ App KH gộp KH-IOS-WEB-1';
+let cn = null; try { cn = JSON.parse(chu(path.join(PUB, 'cau_noi.json'))); } catch {}
+const coCn = !!cn && Number.isInteger(cn.cau_noi) && cn.cau_noi >= 1;
+ok(coCn, 'public/cau_noi.json có { "cau_noi": <số nguyên ≥ 1> }' + (coCn ? '' : CN));
+const coGoi = ds.some((p) => /\.js$/i.test(p) && chu(p).includes('goiSanSang'));
+ok(coGoi, 'gói web có goiSanSang trong một tệp .js' + (coGoi ? '' : CN));
 ok(/^[0-9a-f]{40}$/.test(gw.sha || '') && chu(path.join(PUB, 'goi_web.txt')).trim() === gw.sha, 'goi_web.txt = sha goi_web.json (' + String(gw.sha || '?').slice(0, 7) + ')');
 ok(!!gw.vite_pos_api && /^https:\/\//.test(gw.vite_pos_api) && VAN.some((p) => chu(p).includes(gw.vite_pos_api)), 'gói web có địa chỉ POS thật ' + (gw.vite_pos_api || '(goi_web.json thiếu vite_pos_api)'));
 ok(/^[1-9][0-9]*$/.test(chu(path.join(PUB, 'goi_so.txt')).trim()), 'goi_so.txt là số nguyên (số đã ký của gói gốc)');
@@ -52,6 +62,7 @@ const cf = CF.map((p) => { try { return JSON.parse(chu(p)); } catch { return nul
 const sv = cf.map((c) => (c && c.server) || {});
 ok(fs.existsSync(CF[0] || '') && CF[0] === path.join(APP, 'capacitor.config.json') && cf.every(Boolean) && !sv.some((s) => 'appStartPath' in s || 'url' in s),
   'capacitor.config.json (gốc App) đọc được, không có server.appStartPath / server.url');
+ok(CF.length > 0 && !cf.some((c) => c && c.plugins && c.plugins.CapacitorHttp && c.plugins.CapacitorHttp.enabled), 'capacitor.config.json không bật CapacitorHttp (CLAUDE.md §3)');
 
 let info = null; try { info = docPlist(chu(path.join(TAM, 'Info.plist'))); } catch (e) { console.log('  (Info.plist: ' + e.message + ')'); }
 info = info || {};
@@ -59,6 +70,8 @@ const k32 = (k) => typeof k === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(k) && Bu
 ok(k32(gt.khoa_cong_khai), 'ci/goi_that.json có khoá công khai thật (base64 32 byte) — chưa có: chủ quán tạo khoá theo hướng dẫn chat iPhone');
 ok(!!gt.dia_chi && info.TQDGoiDiaChi === gt.dia_chi, 'Info.plist TQDGoiDiaChi = ci/goi_that.json dia_chi');
 ok(k32(info.TQDGoiKhoa) && info.TQDGoiKhoa === gt.khoa_cong_khai, 'Info.plist TQDGoiKhoa = ci/goi_that.json khoa_cong_khai (khác rỗng)');
+const so = process.env.SO_BAN_DUNG; // IOS-4 A1: ci/dung_ban_nop.sh (và c3 máy Mac) chạy kiem với SO_BAN_DUNG của bản dựng
+if (so) ok(String(info.CFBundleVersion) === so, `CFBundleVersion = SO_BAN_DUNG (${info.CFBundleVersion} / ${so})`); else console.log('· không có SO_BAN_DUNG — bỏ kiểm số bản dựng');
 ok(info.CFBundleIdentifier === 'com.tuquyduong.app', 'mã định danh com.tuquyduong.app');
 ok(info.CFBundleDisplayName === 'Tứ Quý Đường', 'tên hiển thị "Tứ Quý Đường"');
 ok(info.NSLocationWhenInUseUsageDescription === CAU, 'câu xin vị trí đúng nguyên văn CLAUDE.md §8');
