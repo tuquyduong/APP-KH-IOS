@@ -24,6 +24,7 @@ const DOT_BIEN = [
   ['VS-tracking-true', PV, '<key>NSPrivacyTracking</key>\n\t<false/>', '<key>NSPrivacyTracking</key>\n\t<true/>'],
   ['VS-cong-nhan-tom-tat-viet-tay', CM, 'return x.status === 0 && Buffer.compare(x.stdout, ban) === 0;', 'return x.status === 0 || ban.length > 0;'],
   ['VS-bo-han-tai-tong', G, '        cf.timeoutIntervalForResource = gio\n', ''],
+  ['VS-phien-moi-moi-tep', G, 'guard let d = await layCoChan(u, toiDa: f.co, phien: pTep)', 'let pMoi = phienHan(60); defer { pMoi.invalidateAndCancel() }\n            guard let d = await layCoChan(u, toiDa: f.co, phien: pMoi)'],
   ['VS-khong-go-bo-nghe', K, '            boNghe.forEach { nc.removeObserver($0) }\n', ''],
   ['VS-info-plist-dia-chi-that', PL, '<key>TQDGoiDiaChi</key>\n\t<string></string>', '<key>TQDGoiDiaChi</key>\n\t<string>https://goi.tuquyduong.com/goi.json</string>'],
   // thêm (chỗ vá khác của IOS-3)

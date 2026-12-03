@@ -23,9 +23,15 @@ const viet = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.
 // ---- A1 — hạn tải TỔNG phủ cả lúc chờ đầu trả lời (phiên riêng mỗi lần gọi, timeoutIntervalForResource)
 const goiSw = doc('ios/App/App/TQDGoi.swift') || '';
 const lay = (goiSw.match(/static func layCoChan\([\s\S]*?\n {4}}\n/) || [''])[0];
-ok(/timeoutIntervalForResource = gio\b/.test(lay) && /URLSession\(configuration:/.test(lay) && /invalidateAndCancel\(\)/.test(lay) && !/layCoChan\(_ phien/.test(lay),
-  'A1 layCoChan: phiên riêng, timeoutIntervalForResource = gio (hạn tổng gồm cả chờ đầu trả lời), huỷ phiên khi rời');
-ok((goiSw.match(/layCoChan\(/g) || []).length === 3 && !/layCoChan\(phien,/.test(goiSw), 'A1 hai chỗ gọi layCoChan đều dùng hạn mới (goi.json 15 s, tệp 60 s)');
+const ph = (goiSw.match(/static func phienHan\([\s\S]*?\n {4}}\n/) || [''])[0];
+const tai = (goiSw.match(/static func tai\([\s\S]*?\n {4}}\n/) || [''])[0];
+ok(/timeoutIntervalForResource = gio\b/.test(ph) && /URLSession\(configuration: cf\)/.test(ph) && !/URLSession\(/.test(lay)
+  && /timeoutInterval: phien\.configuration\.timeoutIntervalForResource/.test(lay), 'A1 phienHan: timeoutIntervalForResource = gio (hạn tổng mỗi lượt gồm cả chờ đầu trả lời); layCoChan không tự tạo phiên');
+const vongTep = tai.indexOf('for f in g.tep');
+ok((goiSw.match(/layCoChan\(/g) || []).length === 3 && /let pJson = phienHan\(15\)\n\s*defer \{ pJson\.invalidateAndCancel\(\) \}/.test(tai)
+  && /let pTep = phienHan\(60\)\n\s*defer \{ pTep\.invalidateAndCancel\(\) \}/.test(tai) && tai.indexOf('phienHan(60)') < vongTep && tai.lastIndexOf('phienHan(') < vongTep
+  && /layCoChan\(url, toiDa: CO_GOI_JSON, phien: pJson\)/.test(tai) && /layCoChan\(u, toiDa: f\.co, phien: pTep\)/.test(tai),
+  'A1 goi.json 15 s, tệp 60 s / tệp; MỘT phiên cho mọi tệp (tạo TRƯỚC vòng tệp — lượt Mac 4: phiên mỗi tệp làm tải chậm 21 s → 94 s), huỷ phiên khi xong');
 const mg = doc('cong_cu/may_goi_thu.js') || '', md = doc('ci/mac_dung.sh') || '';
 ok(/cham_dau\.txt/.test(mg) && /ca "11b /.test(md) && /g_CHAMDAU/.test(md), 'A1 ca Mac D11b: nơi đặt gói nhả chậm ĐẦU trả lời');
 
@@ -243,7 +249,7 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'cong_cu/anh_app_store/may_mau.json', 'cong_cu/anh_app_store/hat_giong.js', 'cong_cu/anh_app_store/png_rgb.js',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
-const CAN_CA = [/^- ✓ D 2b2 /, /^- ✓ D 8c /, /^- ✓ D 8d /, /^- ✓ D 11 /, /^- ✓ D 11b /, /^- ✓ D 11c /, /^- ✓ D 12b /, /^- ✓ D 12c /, /^- ✓ C3 ban nop /]
+const CAN_CA = [/^- ✓ D 1b /, /^- ✓ D 12 \(chuẩn bị\) /, /^- ✓ D 2b2 /, /^- ✓ D 8c /, /^- ✓ D 8d /, /^- ✓ D 11 /, /^- ✓ D 11b /, /^- ✓ D 11c /, /^- ✓ D 12b /, /^- ✓ D 12c /, /^- ✓ C3 ban nop /]
   .concat(Object.keys(CO).flatMap((co) => MAN.map((m) => new RegExp(`^- ✓ N ảnh ${co} ${m} `)))); // A1 D11b, A2 D8, A4 D2b/D12, C3, E — mỗi ca phải ✓ ở một lượt
 const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ['không nạp được cong_mac.js'] };
 ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (k.dat ? '' : ' — ' + k.loi.slice(0, 3).join('; ')));

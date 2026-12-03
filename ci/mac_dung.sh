@@ -263,10 +263,11 @@ sleep 12 # để lượt tải LON lần 2 kết thúc trước khi đổi thư 
 N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAM; mo_cho; sleep 25
 ca "11 goi.json nhả chậm: khung NGẮT trong ~15 s (App còn mở)" test "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N"
 # IOS-3 A1 — ca 11b: nơi đặt gói nhả ĐẦU trả lời 1 byte / giây (không bao giờ xong đầu) → khung ngắt theo hạn tổng 15 s (bản IOS-2: chờ mãi)
-N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAMDAU; T0=$(date +%s); mo_cho
+# Mốc = lúc App đã chạy (mo_cho xong) — lượt 4 đo từ TRƯỚC khi tắt / mở App nên 37 s dù App bỏ goi.json 19 s sau khi mở (nhật ký App). Bản IOS-2: chờ mãi.
+N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAMDAU; mo_cho; T0=$(date +%s)
 for _ in $(seq 1 45); do [ "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N" ] && break; sleep 1; done
-T11B=$(( $(date +%s) - T0 )); ghi "    · 11b: nơi đặt gói thấy App ngắt sau $T11B s kể từ lúc mở App"
-ca "11b goi.json nhả chậm ĐẦU trả lời: khung NGẮT trong ≤ 35 s kể từ lúc mở (hạn tổng 15 s)" test "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N" -a "$T11B" -le 35
+T11B=$(( $(date +%s) - T0 )); ghi "    · 11b: nơi đặt gói thấy App ngắt sau $T11B s kể từ lúc App chạy"
+ca "11b goi.json nhả chậm ĐẦU trả lời: khung NGẮT trong ≤ 30 s kể từ lúc App chạy (hạn tổng 15 s)" test "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N" -a "$T11B" -le 30
 mo_cho; ca "11c sau khi ngắt, App vẫn chạy THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
@@ -294,11 +295,15 @@ anh d6_cua.png
 phuc THU2B; mo_cho; cho_tai; mo_cho; ca "10 sha từng hỏng ký lại số mới → tải lại, chạy" test "$GOI:$MA" = "THU2B:$S2"
 
 # IOS-3 A4 — ca 12: tắt App khi đang thử gói (gói TAT không goiSanSang) → lần mở sau gói vào danh sách hỏng, chạy gói tốt trước (THU2B)
-phuc TAT; mo_cho; cho_tai
+# Lượt 4: sang ca 12 NGAY sau ca 10 → tắt App khi THU2B còn đang thử (chưa kịp goiSanSang; CUA báo sau 3,5 s) → THU2B vào danh sách hỏng (đúng luật D12),
+# 12b thấy CUA. Chờ 8 s cho THU2B báo sẵn sàng, rồi xác nhận nó là gói tốt TRƯỚC khi thử gói TAT.
+sleep 8
+phuc TAT; mo_cho; TRUOC=$GOI; ca "12 (chuẩn bị) THU2B đã báo sẵn sàng → là gói tốt đang chạy trước gói TAT" la THU2B
+cho_tai
 I=$(tai_index); N=$(dem '^BAO {"goi":"TAT"'); mo
 ca "12a (chuẩn bị) mở App → gói TAT đang thử" cho_dong '^BAO {"goi":"TAT"' "$N" 20
 sleep 2; xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1 # tắt trước 10 giây
-mo_cho; ca "12b tắt App khi đang thử → mở lại chạy gói tốt trước THU2B" la THU2B
+mo_cho; ca "12b tắt App khi đang thử → mở lại chạy gói tốt trước gói TAT" la "$TRUOC"
 sleep 8; ca "12c gói TAT vào danh sách hỏng: không tải lại" test "$(tai_index)" = "$I"
 
 phuc THU1B # B4: bản App mới (đổi số phiên bản + gốc MỚI số lớn hơn) → lần mở đầu chạy gói gốc, xoá gói đã tải; goi.json ký TRƯỚC gốc mới bị loại

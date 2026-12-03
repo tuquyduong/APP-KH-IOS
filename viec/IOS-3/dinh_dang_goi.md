@@ -62,8 +62,9 @@ chữ có dấu). Dài ≤ 512. Không hai tệp trùng tên khi bỏ hoa thư�
 - Bỏ qua (không tải) nếu `sha` = sha gói đang chạy, mã gói = gói đang chờ dùng, hoặc mã gói trong danh sách hỏng (ký lại số mới thì được thử lại).
 - Tải từng tệp vào `Library/NoCloud/tqd_tam_<ngẫu nhiên>` (NoCloud không sao lưu iCloud), mỗi tệp: HTTP 200, đúng `co`, đúng băm → đổi tên một lần thành
   `Library/NoCloud/ionic_built_snapshots/<sha>-<so>` (= mã gói; chỗ Capacitor đọc `serverBasePath`) → "chờ dùng". Bước nào hỏng: xoá thư mục tạm, giữ nguyên, lần mở sau mới thử lại.
-- Hạn tải (`TQDGoi.layCoChan`, `ios/App/App/TQDGoi.swift:118-131`): `goi.json` hạn 15 s, mỗi tệp gói hạn 60 s (`gio`) — hạn TỔNG cho cả lượt gọi (IOS-3 A1):
-  mỗi lần gọi một phiên riêng có `timeoutIntervalForResource = gio`, tính từ lúc gửi tới byte cuối, GỒM CẢ lúc chờ đầu trả lời (bản IOS-2 chỉ kiểm hạn khi có byte thân).
+- Hạn tải (`TQDGoi.phienHan` :119, `TQDGoi.layCoChan` :126, gọi trong `TQDGoi.tai` :137): `goi.json` hạn 15 s, mỗi tệp gói hạn 60 s — hạn TỔNG cho từng lượt gọi
+  (IOS-3 A1): phiên có `timeoutIntervalForResource` tính riêng mỗi lượt, từ lúc gửi tới byte cuối, GỒM CẢ lúc chờ đầu trả lời (bản IOS-2 chỉ kiểm hạn khi có byte thân).
+  MỘT phiên cho goi.json + MỘT phiên dùng chung cho mọi tệp của một gói (máy Mac lượt 4: phiên mới cho mỗi tệp làm tải gói chậm 21 s → 94 s).
   Ca Mac D11 (nhả chậm thân) + D11b (nhả chậm ĐẦU trả lời) — `ci/mac_dung.sh`.
 - Lần mở sau: chạy gói "chờ dùng" ở chế độ THỬ — 10 giây LIÊN TỤC ở trước mặt (vào nền → dừng đếm, quay lại → đếm lại từ đầu) không `goiSanSang()` → về gói tốt trước (hoặc gốc), mã gói vào danh sách hỏng.
   - "Vào nền" = thông báo CẢNH `UIScene.willDeactivateNotification` (`TQDKhung.swift:126`) — kéo Trung tâm điều khiển hay hộp hỏi của hệ thống cũng dừng đếm;
