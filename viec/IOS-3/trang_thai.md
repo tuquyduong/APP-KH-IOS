@@ -114,6 +114,24 @@ Trong lúc chờ: đã sửa xong mã + bài thử trên Linux (npm test chỉ c
 - Đề xuất việc sau: một lượt Mac đo riêng (bật / tắt `timeoutIntervalForResource`, đọc theo khối thay vì từng byte) trước khi có gói thật trên goi.tuquyduong.com.
   Ảnh hưởng khách: chỉ thời gian TẢI NỀN gói mới (App vẫn chạy gói đang có); chưa có gói thật nên hiện chưa ai bị.
 
+## Máy Mac — lượt 6 KẾT QUẢ (45b857d, `[mac] nop`, Tổng 1161 s · ĐẠT) — `viec/IOS-3/so_anh/luot6/tom_tat.md`
+- C3 ĐẠT: bản nộp không ký dựng thật (App.xcarchive), kiem_ban_nop 22 điều kiện ✓; 4 bản hỏng đều HỎNG đúng chỗ (pos_gia.txt · TQDGoiKhoa rỗng · câu vị trí · bản chép
+  chụp ảnh: anh_may_mau.js + appStartPath). goi_that.json trả lại đúng bản có khoá thật.
+- 12 ảnh App Store chụp lại (cùng cách lượt 3, App gọi POS giả 17–27 lời gọi / ảnh) → `viec/IOS-3/anh_app_store/` (xem.html). thu_IOS3 MAC = lượt 5 + lượt 6.
+- **npm test 24 đạt · 0 hỏng** (thu_IOS1 24/0 · thu_IOS2 31/0 · thu_IOS3 72/0). Đột biến tay **28 bị bắt · 0 lọt**, đối chứng xanh. Đã dùng 6/6 lượt `[mac]`.
+
+## Câu hỏi — 03.12 12:26 (cổng CHẠY đỏ A11 / HOC-1(d) — máy không sửa được: tu_chay/** là tệp cấm)
+Cổng tĩnh: chỉ còn chờ dòng HEAD ĐÃ KIỂM (ghi cuối). Cổng chạy: 2 lý do, cùng một gốc:
+- Luật HOC-1(d) (`tu_chay/cong.js:328-336`): bài cũ được miễn (phiếu ## Bài thử cũ sửa: thu_IOS1, thu_IOS2) thì BẢN GỐC của bài (ở mốc eacce59) phải XANH trên code mới.
+- Bản gốc thu_IOS1 khoá cứng băm 26 tệp = đúng tệp IOS-2 lượt 9 (0c57683); bản gốc thu_IOS2 khoá băm 36 tệp + đòi MỌI tệp dưới ios/ nằm trong băm.
+  Phiếu IOS-3 BẮT sửa TQDGoi.swift (A1), TQDKhung.swift (A2), ci/mac_dung.sh (A1/A4) và THÊM ios/App/App/PrivacyInfo.xcprivacy (D4) → hai bản gốc không thể xanh
+  trên bất kỳ code nào làm đúng phiếu (đỏ ở đúng 3 dòng băm; mọi dòng khác của bản gốc đều xanh — xem cổng chạy).
+- Bản mới KHÔNG yếu hơn: băm tệp vẫn kiểm (cong_mac.js `bamGop` = tệp ở sha đã chạy Mac), thêm đối chiếu trùng byte nhánh ket-qua-mac, dòng cuối "· ĐẠT" không cờ /m,
+  ca bắt buộc phải ✓ (thu_IOS1 4 ca, thu_IOS2 15 ca); lượt Mac 5 (c7b01e2) ĐẠT đủ ca IOS-1 + IOS-2.
+- Đề xuất: (a) chat / chủ quán duyệt tay ngoại lệ HOC-1(d) cho 2 dòng băm này khi gộp IOS-3 (ghi vào sổ việc), và việc sau cho cổng: bài miễn có cổng băm Mac thì bản
+  gốc được phép đỏ ĐÚNG ở dòng băm khi tệp băm nằm trong Phạm vi phiếu; (b) phương án khác do chat chọn. Máy KHÔNG đụng tu_chay/.
+- Trong lúc chờ: chạy /ra-soat (không phụ thuộc). Chưa ghi HEAD ĐÃ KIỂM (cổng chạy chưa xanh).
+
 ## Bài thử cũ sửa (IOS-3)
 - `cong_cu/thu_IOS1.js`, `cong_cu/thu_IOS2.js`: cổng Mac qua `cong_cu/cong_mac.js` (A3) + ca bắt buộc `CAN_CA` (lượt `nop` không chạy ca IOS-1 / IOS-2).
 - `cong_cu/thu_IOS3.js` B1 (bài của việc này): trước nhận khoá rỗng HOẶC base64 32 byte → nay đòi ĐÚNG khoá thật chủ quán chốt (khoá rỗng / khoá khác → đỏ; đột biến
