@@ -74,6 +74,29 @@
 ## Máy Mac — lượt 4 (cuối) `[mac] goi` — đẩy 03.12 ~09:55
 - Phần chạy: IOS-1 đủ + IOS-2 + khối A (D2b2, D8, D11, D11b, D12). Tệp băm giữ nguyên từ lượt 3 (gộp 2 lượt). Không đẩy gì khi đang chạy.
 
+## Máy Mac — lượt 4 KẾT QUẢ (cd88be0, `[mac] goi`, Tổng 1752 s · HỎNG) — `viec/IOS-3/so_anh/luot4/` (tom_tat.md + log_tu_cap_nhat.txt)
+- Xanh: IOS-1 đủ (mở, chụp, mất POS) · IOS-2 gần hết · A2 D8a–d · A4 D2b2 (màn có nội dung sau khi quay về) · D12a, D12c · D11, D11c.
+- ✗ 3 ca — đọc nhật ký App (log_tu_cap_nhat.txt):
+  1. **D1b — LỖI THẬT do khối A1 của chính việc này**: tải gói THỬ 1 mất ~94 s (03:10:35,7 nhận goi.json → 03:12:09,9 tải xong); bản IOS-2 lượt 9: ~21 s.
+     Nguyên nhân: A1 tạo PHIÊN MẠNG MỚI cho MỖI tệp (~40 tệp → mỗi tệp mở lại kết nối + bắt tay https). Ca 1b kiểm lúc gói chưa tải xong (ca 1c sau đó vẫn đúng THỬ 1).
+     → ĐÃ SỬA: `TQDGoi.phienHan` (TQDGoi.swift:119) — một phiên cho goi.json (15 s), một phiên dùng chung cho mọi tệp (60 s / tệp), tạo trước vòng tệp; hạn tổng giữ nguyên
+       (timeoutIntervalForResource tính riêng từng lượt). Bài A1 chặn "phiên mới mỗi tệp" + đột biến `VS-phien-moi-moi-tep`.
+  2. **D11b — bài thử đo sai mốc** (mã đúng): App mở 03:18:05,5, bỏ goi.json 03:18:24,4 (19 s sau khi mở = ~4 s tới lúc gọi + hạn 15 s). Bài tính từ TRƯỚC khi tắt / mở App
+     → 37 s > 35. Sửa: mốc = lúc App đã chạy (sau mo_cho), ngưỡng ≤ 30 s (bản IOS-2 chờ mãi → vẫn đỏ đúng).
+  3. **D12b — bài thử chuyển ca quá sớm** (mã đúng): gói THU2B (ca 10) mở 03:22:55 nhưng ca 12 tắt App ~5 s sau, TRƯỚC khi THU2B báo sẵn sàng (không có dòng
+     "báo sẵn sàng — giữ") → THU2B vào danh sách hỏng ĐÚNG luật D12 → gói tốt trước TAT thật ra là CUA, khung về CUA đúng. Sửa: chờ 8 s sau ca 10, thêm ca
+     "12 (chuẩn bị) THU2B là gói tốt đang chạy", 12b so với gói chạy ngay trước TAT.
+- Cổng thêm ca bắt buộc D1b, D12 (chuẩn bị). Đã dùng 4/4 lượt `[mac]` phiếu cho.
+
+## Câu hỏi — 03.12 10:32 (CHẶN việc: cần chạy máy Mac thêm)
+Lượt Mac cuối (4/4) hỏng 3 ca: 1 lỗi thật của việc này (tải gói chậm 4,5 lần — đã sửa mã Swift) + 2 lỗi bài thử (đã sửa). Mã Swift và script Mac đã đổi thì PHẢI chạy lại
+trên Mac (Linux không dịch được Swift); và vì tệp đổi, lượt 3 (ảnh + bản nộp) không còn khớp băm tệp cho cổng.
+- **Đề xuất (a): cho thêm 2 lượt `[mac]`** — 1 `[mac] goi` (thử sửa tải nhanh + 11b + 12b) và 1 `[mac] nop` (bản nộp + ảnh, cùng tệp). Khoảng 30 + 25 phút máy Mac
+  ≈ 55 phút × 0,06 USD ≈ 3,3 USD. Ảnh App Store đã có (lượt 3) vẫn dùng được nếu chủ quán duyệt; lượt `nop` mới sẽ chụp lại cùng cách.
+- (b) chỉ 1 lượt `goi`: cổng IOS-3 phải nhận lượt 3 dù tệp đã khác → nới cổng (trái K8) — KHÔNG đề xuất.
+- (c) dừng IOS-3 ở đây, chuyển phần còn lại sang việc sau.
+Trong lúc chờ: đã sửa xong mã + bài thử trên Linux (npm test chỉ còn đỏ cổng Mac), không đẩy `[mac]` nào.
+
 ## Chủ quán chốt — 03.12 (trả lời 3 điểm báo trong chat)
 1. `ci/lay_goi_web.sh` chạy trơn LUÔN dùng POS giả; chỉ bản nộp (`bash ci/lay_goi_web.sh www` trong dung_ban_nop) dùng POS thật — ĐỒNG Ý.
 2. Ảnh 4 (Kết quả thể trạng): bản chép chụp ảnh bấm hộ "Xem kết" ở Trang chủ một lần — ĐỒNG Ý.
