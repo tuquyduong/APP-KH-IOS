@@ -21,7 +21,9 @@ const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios3-'));
 const viet = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 
 // ---- A1 — hạn tải TỔNG phủ cả lúc chờ đầu trả lời (phiên riêng mỗi lần gọi, timeoutIntervalForResource)
-const goiSw = doc('ios/App/App/TQDGoi.swift') || '';
+// rà soát vòng 1 lỗi 2: dò trên mã ĐÃ BỎ chú thích (`// …` cả dòng hoặc cuối dòng) — dòng code biến thành chú thích không còn làm bài xanh
+const boChuThich = (s) => s.split('\n').filter((d) => !/^\s*\/\//.test(d)).map((d) => d.replace(/\s+\/\/ .*$/, '')).join('\n');
+const goiSw = boChuThich(doc('ios/App/App/TQDGoi.swift') || '');
 const lay = (goiSw.match(/static func layCoChan\([\s\S]*?\n {4}}\n/) || [''])[0];
 const ph = (goiSw.match(/static func phienHan\([\s\S]*?\n {4}}\n/) || [''])[0];
 const tai = (goiSw.match(/static func tai\([\s\S]*?\n {4}}\n/) || [''])[0];
@@ -36,7 +38,7 @@ const mg = doc('cong_cu/may_goi_thu.js') || '', md = doc('ci/mac_dung.sh') || ''
 ok(/cham_dau\.txt/.test(mg) && /ca "11b /.test(md) && /g_CHAMDAU/.test(md), 'A1 ca Mac D11b: nơi đặt gói nhả chậm ĐẦU trả lời');
 
 // ---- A2 — bộ nghe thông báo: giữ token, gỡ trước khi thêm lại và khi màn bị huỷ
-const kh = doc('ios/App/App/TQDKhung.swift') || '';
+const kh = boChuThich(doc('ios/App/App/TQDKhung.swift') || '');
 ok(/var boNghe: \[NSObjectProtocol\]/.test(kh) && /boNghe\.forEach \{ nc\.removeObserver\(\$0\) \}\n\s*boNghe = \[/.test(kh) && /deinit \{ boNghe\.forEach \{ NotificationCenter\.default\.removeObserver\(\$0\) \} \}/.test(kh)
   && (kh.match(/addObserver\(forName: UIScene\./g) || []).length === 2, 'A2 ManChinh giữ token bộ nghe, gỡ trước khi thêm lại + deinit');
 
@@ -272,6 +274,24 @@ for (const co of Object.keys(CO)) for (const m of MAN) {
   });
   if (!co1) loiNguon.push(`${co}/${m}`);
 }
+// C3b (rà soát vòng 1 lỗi 1) — dòng "- ✓ C3" của mac_nop.sh chỉ phản ánh lệnh CUỐI (set -e bị tắt khi hàm chạy trong `if` của buoc) → đọc thẳng log từng ca con
+// trên ket-qua-mac của lượt có C3: bản nộp ĐẠT, có ./PrivacyInfo.xcprivacy, 4 bản hỏng đều "✗ BẢN NỘP HỎNG" đúng điều kiện
+const C3_HONG = { pos_gia: 'không có public/pos_gia.txt', khoa_rong: 'Info.plist TQDGoiKhoa', cau_vi_tri: 'câu xin vị trí', ban_chup_anh: 'anh_may_mau.js' };
+const loiC3 = [];
+const luotC3 = MAC.filter((l) => /^- ✓ C3 ban nop /m.test((() => { try { return fs.readFileSync(path.join(GOC, l.ban), 'utf8'); } catch { return ''; } })()));
+if (!luotC3.length) loiC3.push('chưa lượt nào có "- ✓ C3"');
+for (const l of luotC3) {
+  const du = String(gB(['rev-parse', '-q', '--verify', `${l.sha}^{commit}`]).stdout || '').trim();
+  const kq = (t) => { const p = `ket_qua/${l.nhanh}/${du}/${t}`; const c = String(gB(['log', '-1', '--format=%H', 'refs/remotes/origin/ket-qua-mac', '--', p]).stdout || '').trim();
+    const x = c ? gB(['show', `${c}:${p}`]) : { status: 1 }; return x.status === 0 ? String(x.stdout) : null; };
+  if (!/^✓ BẢN NỘP ĐẠT$/m.test(kq('c3_dung_ban_nop.log') || '')) loiC3.push(`${l.sha}: c3_dung_ban_nop.log không có "✓ BẢN NỘP ĐẠT"`);
+  if (!/^\.\/PrivacyInfo\.xcprivacy$/m.test(kq('c3_ban_nop.txt') || '')) loiC3.push(`${l.sha}: c3_ban_nop.txt không có ./PrivacyInfo.xcprivacy`);
+  for (const [ten, dk] of Object.entries(C3_HONG)) {
+    const s = kq(`c3_hong_${ten}.log`) || '';
+    if (!/^✗ BẢN NỘP HỎNG/m.test(s) || !s.split('\n').some((d) => d.startsWith('✗ ') && d.includes(dk))) loiC3.push(`${l.sha}: bản hỏng ${ten} không HỎNG đúng chỗ (${dk})`);
+  }
+}
+ok(loiC3.length === 0, 'C3b log máy Mac từng ca con: bản nộp ĐẠT + PrivacyInfo trong App + 4 bản hỏng đều HỎNG đúng điều kiện' + (loiC3.length ? ' — ' + loiC3.slice(0, 3).join('; ') : ''));
 ok(loiNguon.length === 0, 'E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả' + (loiNguon.length ? ' — chưa: ' + loiNguon.slice(0, 3).join(', ') + (loiNguon.length > 3 ? ` (+${loiNguon.length - 3})` : '') : ''));
 
 fs.rmSync(tam, { recursive: true, force: true });

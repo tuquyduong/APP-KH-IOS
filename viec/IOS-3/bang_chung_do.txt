@@ -15,6 +15,6 @@ C2 5 ca bản chép chụp ảnh, E1b, E3 ×3, C3 — tất cả đỏ trên g�
 ## cong_cu/thu_IOS2.js (bài cũ sửa) — 30 đạt · 1 hỏng
 ✗ B3–D1 37 tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — chưa có lượt Mac nào
 
-SỐ CA cong_cu/thu_IOS3.js: 72
+SỐ CA cong_cu/thu_IOS3.js: 73
 SỐ CA cong_cu/thu_IOS1.js: 24
 SỐ CA cong_cu/thu_IOS2.js: 31
