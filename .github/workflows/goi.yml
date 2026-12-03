@@ -1,0 +1,88 @@
+# goi.yml — chat iPhone viết 03.12 (IOS-GOI). Máy KHÔNG sửa (.github/** là file cấm). Phát gói tự cập nhật App iPhone lên https://goi.tuquyduong.com.
+# Chạy: mỗi giờ (phút 17) — chỉ phát khi main APP-KH có bản mới; hoặc commit lên MAIN có dòng đầu chứa:
+#   [goi] phát ngay main · [goi-thu] hoặc [goi-thu <sha>] dựng + ký + kiểm khoá, KHÔNG phát · [goi-dung] công tắc dừng (mọi App về gói mang sẵn).
+# Bí mật: TQD_GOI_KHOA_RIENG (chủ quán dán 03.12), CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID (chưa có → chỉ dựng + kiểm, không phát; lịch giờ bỏ qua).
+# Chỉ chạy trên nhánh main (code đã qua soát + chủ quán Merge). Kết quả tóm tắt (không bí mật) → nhánh ket-qua-mac, ket_qua/goi/<run>/tom_tat.txt.
+name: Goi tu cap nhat
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: goi
+  cancel-in-progress: false
+jobs:
+  phat:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || contains(github.event.head_commit.message, '[goi'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      KHUNG_CAU_NOI: '1'
+    steps:
+      - name: Chọn chế độ
+        id: cd
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          SU_KIEN: ${{ github.event_name }}
+          CO_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          DONG=$(printf '%s' "$MSG" | head -1)
+          if [ "$SU_KIEN" = schedule ]; then
+            [ "$CO_CF" = true ] && echo "che_do=tu_dong" >> "$GITHUB_OUTPUT" || echo "che_do=bo" >> "$GITHUB_OUTPUT"
+          elif [[ "$DONG" =~ \[goi-dung\] ]]; then echo "che_do=dung" >> "$GITHUB_OUTPUT"
+          elif [[ "$DONG" =~ \[goi-thu([[:space:]]+([0-9a-f]{7,40}))?\] ]]; then echo "che_do=thu" >> "$GITHUB_OUTPUT"; echo "sha=${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
+          elif [[ "$DONG" =~ \[goi\] ]]; then echo "che_do=phat" >> "$GITHUB_OUTPUT"
+          else echo "che_do=bo" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cd.outputs.che_do != 'bo'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.cd.outputs.che_do != 'bo'
+        with:
+          node-version: 22
+      - name: Dựng + ký + kiểm + phát
+        if: steps.cd.outputs.che_do != 'bo'
+        env:
+          TQD_GOI_KHOA_RIENG: ${{ secrets.TQD_GOI_KHOA_RIENG }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RA: ket_qua
+        run: bash .github/scripts/phat_goi.sh "${{ steps.cd.outputs.che_do }}" "${{ steps.cd.outputs.sha }}"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.cd.outputs.che_do != 'bo' && steps.cd.outputs.che_do != 'tu_dong'
+        with:
+          name: ket-qua-goi
+          path: ket_qua/tom_tat.txt
+          retention-days: 7
+    outputs:
+      che_do: ${{ steps.cd.outputs.che_do }}
+  ghi:
+    needs: phat
+    if: always() && needs.phat.result != 'skipped' && needs.phat.outputs.che_do != 'bo' && needs.phat.outputs.che_do != 'tu_dong'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ket-qua-goi
+          path: kq
+      - name: Ghi vào nhánh ket-qua-mac
+        env:
+          RUN: ${{ github.run_id }}
+          KHO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KET: ${{ needs.phat.result }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q o && cd o
+          git config user.email "may-mac@users.noreply.github.com"; git config user.name "may-mac"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${KHO}.git"
+          if git fetch -q --depth 1 origin ket-qua-mac; then git checkout -q -b ket-qua-mac FETCH_HEAD; else git checkout -q --orphan ket-qua-mac; fi
+          D="ket_qua/goi/${SHA}"; mkdir -p "$D"; cp -r ../kq/. "$D/"; echo "$KET" > "$D/ket_qua_job.txt"
+          git add -A ket_qua && git commit -q -m "ket qua goi ${SHA} (${KET})" && git push -q origin ket-qua-mac
