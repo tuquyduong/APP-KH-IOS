@@ -1,10 +1,10 @@
 {
   "phien_ban_so": 1,
-  "cap_nhat": "2026-12-01",
+  "cap_nhat": "2026-12-03",
   "viec": [
     { "ma": "IOS-1", "trang_thai": "xong", "model": "Opus", "ten": "Khung Capacitor mang gói web main APP-KH, plugin TQDKhung (thongTin, goiSanSang), dựng + chạy trên iPhone ảo qua máy Mac GitHub, so ảnh iPhone ↔ web" },
-    { "ma": "IOS-2", "trang_thai": "dang_mo", "model": "Opus", "ten": "Tự cập nhật gói web ký số + quay về gói trước + công tắc; chỉ iPhone, màn dọc, arm64; biểu tượng 1024; thử hàm cầu nối v1 trên iPhone ảo" },
-    { "ma": "IOS-3", "trang_thai": "cho", "model": "Sonnet", "ten": "Ký App + TestFlight (chat viết workflow có bí mật), hồ sơ App Store, ảnh chụp tự động, tự gộp khi đủ 4 điều" },
+    { "ma": "IOS-2", "trang_thai": "xong", "model": "Opus", "ten": "Tự cập nhật gói web ký số + quay về gói trước + công tắc; chỉ iPhone, màn dọc, arm64; biểu tượng 1024; thử hàm cầu nối v1 trên iPhone ảo" },
+    { "ma": "IOS-3", "trang_thai": "dang_mo", "model": "Opus", "ten": "Bản nộp: dựng + kiểm chặn hàng thử, PrivacyInfo, tự cập nhật bằng địa chỉ + khoá thật lúc dựng, ảnh App Store 2 cỡ, việc IOS-2 chuyển sang (ký + TestFlight: workflow chat viết riêng)" },
     { "ma": "IOS-4", "trang_thai": "cho", "model": "Sonnet", "ten": "Nộp Apple (chủ quán bấm), sửa theo góp ý" },
     { "ma": "IOS-5", "trang_thai": "cho", "model": "Sonnet", "ten": "Cầu nối v2: thông báo đẩy + thẻ Ví (sau POS THONG-BAO-1 / WALLET-1)" }
   ]
