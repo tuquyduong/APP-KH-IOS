@@ -99,7 +99,7 @@ ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT — IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac
 // (cong_cu/cong_mac.js, dùng chung thu_IOS1 / thu_IOS3). Sửa bất kỳ tệp nào → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, thêm lượt vào MAC. Trống → ĐỎ.
-const MAC = [];
+const MAC = [{ nhanh: 'viec/IOS-3', sha: 'c7b01e2', ban: 'viec/IOS-3/so_anh/luot5/tom_tat.md' }]; // IOS-3 lượt 5 [mac] goi: IOS-2 chạy đủ
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js',
   'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'ios/.gitignore', 'ios/debug.xcconfig',
