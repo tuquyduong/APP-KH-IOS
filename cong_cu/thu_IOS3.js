@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+// IOS-3 F1 — hạn tải tổng (A1), gỡ bộ nghe (A2), cổng Mac đối chiếu ket-qua-mac (A3), chữ cũ (A5), địa chỉ + khoá thật (B1–B3), dựng + kiểm bản nộp (C1, C2),
+// khai quyền riêng tư (D1–D4), ảnh App Store (E1, E2), và mã khung + script Mac trùng bản máy Mac ĐẠT (A1, A2, A4, C3, E — cong_cu/cong_mac.js).
+// node cong_cu/thu_IOS3.js [thư_mục_gốc]  (mặc định: thư mục đang đứng). Dòng cuối "n đạt · m hỏng".
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+const GOC = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) || '.');
+let dat = 0, hong = 0;
+const ok = (dk, ten) => { if (dk) { dat++; console.log('✓ ' + ten); } else { hong++; console.log('✗ ' + ten); } };
+const doc = (p) => { try { return fs.readFileSync(path.join(GOC, p), 'utf8'); } catch { return null; } };
+const json = (p) => { try { return JSON.parse(doc(p)); } catch { return null; } };
+const nap = (p) => { try { return require(path.join(GOC, p)); } catch { return null; } };
+const CAU = 'Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.';
+const POS = 'https://www.pos-tuquyduong.io.vn';
+const DIA_CHI = 'https://goi.tuquyduong.com/goi.json';
+const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios3-'));
+const viet = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
+
+// ---- A1 — hạn tải TỔNG phủ cả lúc chờ đầu trả lời (phiên riêng mỗi lần gọi, timeoutIntervalForResource)
+const goiSw = doc('ios/App/App/TQDGoi.swift') || '';
+const lay = (goiSw.match(/static func layCoChan\([\s\S]*?\n {4}}\n/) || [''])[0];
+ok(/timeoutIntervalForResource = gio\b/.test(lay) && /URLSession\(configuration:/.test(lay) && /invalidateAndCancel\(\)/.test(lay) && !/layCoChan\(_ phien/.test(lay),
+  'A1 layCoChan: phiên riêng, timeoutIntervalForResource = gio (hạn tổng gồm cả chờ đầu trả lời), huỷ phiên khi rời');
+ok((goiSw.match(/layCoChan\(/g) || []).length === 3 && !/layCoChan\(phien,/.test(goiSw), 'A1 hai chỗ gọi layCoChan đều dùng hạn mới (goi.json 15 s, tệp 60 s)');
+const mg = doc('cong_cu/may_goi_thu.js') || '', md = doc('ci/mac_dung.sh') || '';
+ok(/cham_dau\.txt/.test(mg) && /ca "11b /.test(md) && /g_CHAMDAU/.test(md), 'A1 ca Mac D11b: nơi đặt gói nhả chậm ĐẦU trả lời');
+
+// ---- A2 — bộ nghe thông báo: giữ token, gỡ trước khi thêm lại và khi màn bị huỷ
+const kh = doc('ios/App/App/TQDKhung.swift') || '';
+ok(/var boNghe: \[NSObjectProtocol\]/.test(kh) && /boNghe\.forEach\(\w*\.?removeObserver\)[\s\S]*?boNghe = \[/.test(kh) && /deinit \{[^}]*removeObserver/.test(kh)
+  && (kh.match(/addObserver\(forName: UIScene\./g) || []).length === 2, 'A2 ManChinh giữ token bộ nghe, gỡ trước khi thêm lại + deinit');
+
+// ---- A3 — cổng Mac (cong_cu/cong_mac.js) trên một kho git giả: bản chép trùng byte ket-qua-mac mới qua
+const cm = nap('cong_cu/cong_mac.js');
+const g = (cwd, ...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd, encoding: 'utf8' });
+const kho = path.join(tam, 'kho');
+viet(path.join(kho, 'a.txt'), 'A\n'); g(kho, 'init', '-q', '-b', 'chinh'); g(kho, 'add', 'a.txt'); g(kho, 'commit', '-q', '-m', 'mot');
+const S1 = (g(kho, 'rev-parse', 'HEAD').stdout || '').trim();
+const TT = (s7, ket, ca) => `# Máy Mac — thử (${s7}, 01.01)\n${ca.join('\n')}\n- Tổng: 9 s · ${ket}\n`;
+const ttDat = TT(S1.slice(0, 7), 'ĐẠT', ['- ✓ D 1a mở', '- ✓ D 1b tải (3 s)']);
+const ttHong = TT(S1.slice(0, 7), 'HỎNG', ['- ✗ D 1a mở (gói X)', '- ✓ D 1b tải']);
+const ttBu = TT(S1.slice(0, 7), 'HỎNG', ['- ✓ D 1a mở', '- ✗ D 1b tải (4 s) — log: x.log']);
+g(kho, 'checkout', '-q', '--orphan', 'kq'); g(kho, 'rm', '-rq', '--cached', '.');
+const dKq = path.join(kho, 'ket_qua/viec/T', S1); viet(path.join(dKq, 'tom_tat.md'), ttHong); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan1');
+viet(path.join(dKq, 'tom_tat.md'), ttBu); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan2');
+viet(path.join(dKq, 'tom_tat.md'), ttDat); g(kho, 'add', 'ket_qua'); g(kho, 'commit', '-q', '-m', 'lan3');
+g(kho, 'update-ref', 'refs/remotes/origin/ket-qua-mac', 'HEAD'); g(kho, 'checkout', '-q', '-f', 'chinh'); fs.rmSync(path.join(kho, 'ket_qua'), { recursive: true, force: true });
+const ban = (ten, s) => { viet(path.join(kho, 'b', ten), s); return 'b/' + ten; };
+const km = (lan) => (cm ? cm.kiemMac(kho, lan, ['a.txt']) : { dat: false, loi: ['không nạp được cong_cu/cong_mac.js'] });
+const L = (b) => ({ nhanh: 'viec/T', sha: S1.slice(0, 7), ban: b });
+ok(km([L(ban('dat.md', ttDat))]).dat, 'A3 bản chép trùng byte tom_tat ĐẠT trên ket-qua-mac → qua');
+ok(!km([L(ban('tay.md', ttDat.replace('9 s', '8 s')))]).dat, 'A3 tom_tat viết tay (khác một chữ so với ket-qua-mac) → KHÔNG qua');
+ok(!km([L(ban('giua.md', TT(S1.slice(0, 7), 'HỎNG', ['- Tổng: 1 s · ĐẠT'])))]).dat, 'A3 "· ĐẠT" ở dòng giữa, dòng cuối HỎNG (cờ /m cũ) → KHÔNG qua');
+ok(!km([L(ban('hong.md', ttHong))]).dat, 'A3 một lần chạy HỎNG → KHÔNG qua');
+ok(km([L(ban('g1.md', ttHong)), L(ban('g2.md', ttBu))]).dat, 'A3 gộp 2 lần chạy (đọc từng bản gốc): mỗi ca đạt ≥ 1 lần → qua');
+ok(!km([L(ban('g3.md', ttHong)), L(ban('g4.md', ttHong))]).dat, 'A3 gộp 2 lần cùng hỏng một ca → KHÔNG qua');
+fs.writeFileSync(path.join(kho, 'a.txt'), 'B\n');
+ok(!km([L(ban('dat2.md', ttDat))]).dat, 'A3 tệp hiện tại khác tệp đã chạy trên Mac → KHÔNG qua');
+const t1 = doc('cong_cu/thu_IOS1.js') || '', t2 = doc('cong_cu/thu_IOS2.js') || '';
+ok([t1, t2].every((s) => /cong_mac\.js/.test(s) && /kiemMac\(/.test(s) && !/· ĐẠT\\s\*\$\/m/.test(s)), 'A3 thu_IOS1 + thu_IOS2 dùng cong_mac (không còn mẫu "· ĐẠT" cờ /m)');
+
+// ---- A5 — chữ cũ đã liệt kê (IOS-2 "Chuyển sang IOS-3" 6, 12, 14–16)
+const CU = [['ios/App/App/TQDGoi.swift', 'NSLog) chỉ ghi mã lỗi + sha'], ['ios/App/App/TQDGoi.swift', 'coGoi(sha)'], ['ios/App/App/TQDGoi.swift', 'ionic_built_snapshots/<sha> '],
+  ['ios/App/App/TQDGoi.swift', 'hạn TỔNG'], ['ci/mac_dung.sh', 'hạn TỔNG'], ['cong_cu/may_goi_thu.js', 'hạn TỔNG'], ['ci/ky_goi.js', 'số đã ký tăng dần'],
+  ['ci/ky_goi.js', 'vd giờ Unix'], ['cong_cu/vec_thu_goi.json', '1764633600']];
+const con = CU.filter(([p, s]) => (doc(p) || s).includes(s));
+ok(con.length === 0, 'A5 không còn chữ cũ' + (con.length ? ' — ' + con.map((c) => c.join(': ')).join(' · ') : ''));
+const vm = json('cong_cu/vec_thu_goi.json');
+ok(!!vm && vm.mau.so > 1796200529, 'A5 véc-tơ mẫu `so` > số gói gốc thật bản IOS-2 (1796200529)');
+const dd = doc('viec/IOS-3/dinh_dang_goi.md') || '';
+ok(dd.includes('"so": <giờ Unix lúc ký>') && !/"so": \d/.test(dd) && /lớn hơn cả số gói gốc/.test(dd) && /iOS tự đóng App ở nền lúc đang thử/.test(dd)
+  && /timeoutIntervalForResource/.test(dd), 'A5 viec/IOS-3/dinh_dang_goi.md (bản hiện hành): chỗ trống số, ký về gói cũ, iOS đóng App khi thử, hạn tổng mới');
+ok(['ios/App/App/TQDGoi.swift', 'ci/ky_goi.js'].every((p) => (doc(p) || '').includes('viec/IOS-3/dinh_dang_goi.md')), 'A5 TQDGoi.swift + ky_goi.js trỏ tài liệu hiện hành viec/IOS-3/dinh_dang_goi.md');
+
+// ---- B1–B3 — ci/goi_that.json; Info.plist kho rỗng; khoá rỗng / sai dạng → dựng bản nộp dừng
+const gt = json('ci/goi_that.json');
+ok(!!gt && Object.keys(gt).sort().join() === 'dia_chi,khoa_cong_khai' && gt.dia_chi === DIA_CHI && typeof gt.khoa_cong_khai === 'string'
+  && (gt.khoa_cong_khai === '' || Buffer.from(gt.khoa_cong_khai, 'base64').length === 32), 'B1 ci/goi_that.json đúng dạng (địa chỉ thật, khoá rỗng hoặc base64 32 byte)');
+const pl = doc('ios/App/App/Info.plist') || '';
+ok(['TQDGoiDiaChi', 'TQDGoiKhoa'].every((k) => new RegExp('<key>' + k + '</key>\\s*<string></string>').test(pl)), 'B2 Info.plist trong kho giữ RỖNG TQDGoiDiaChi / TQDGoiKhoa');
+const KHOA = Buffer.from(crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x, 'base64url').toString('base64'); // khoá THỬ, chỉ trong bài
+const khoTam = (ten, goiThat) => { // kho tạm: script dựng / kiểm + goi_that + goi_web
+  const r = path.join(tam, ten);
+  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); }
+  viet(path.join(r, 'ci/goi_that.json'), JSON.stringify(goiThat)); return r;
+};
+const bash = (cwd, a, env) => spawnSync('bash', a, { cwd, encoding: 'utf8', env: Object.assign({ PATH: process.env.PATH, HOME: process.env.HOME }, env || {}), timeout: 60000 });
+const dungDung = (goiThat, a, env) => { const r = khoTam('d' + crypto.randomBytes(3).toString('hex'), goiThat); const x = bash(r, ['ci/dung_ban_nop.sh', path.join(r, 'ra'), ...a], env);
+  return { ...x, s: x.stdout + x.stderr, www: fs.existsSync(path.join(r, 'www')) }; };
+for (const [k, ten] of [['', 'rỗng'], ['abc', 'sai dạng'], [Buffer.alloc(31).toString('base64'), '31 byte']]) {
+  const x = dungDung({ dia_chi: DIA_CHI, khoa_cong_khai: k }, ['--khong-ky']);
+  ok(x.status !== 0 && x.s.includes('chưa có khoá công khai thật — chủ quán tạo khoá theo hướng dẫn chat iPhone') && !x.www, `B3 khoá ${ten} → dựng bản nộp DỪNG trước khi dựng, câu dễ hiểu`);
+}
+const xa = dungDung({ dia_chi: 'http://goi.tuquyduong.com/goi.json', khoa_cong_khai: KHOA }, ['--khong-ky']);
+ok(xa.status !== 0 && /dia_chi/.test(xa.s) && !xa.www, 'B3 địa chỉ không https → dừng');
+const ASC = { ASC_KEY_PATH: '/khong/co/tep_gia', ASC_KEY_ID: 'GIAKEYID99', ASC_ISSUER_ID: 'gia-issuer-0000', TEAM_ID: 'GIATEAM999', SO_BAN_DUNG: '12' };
+const xk = dungDung({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, [], { SO_BAN_DUNG: '12' });
+ok(xk.status !== 0 && /ASC_KEY_PATH/.test(xk.s) && !xk.www, 'C1 chế độ ký thiếu biến ASC_* / TEAM_ID → dừng, nêu tên biến');
+const xs = dungDung({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, [], Object.assign({}, ASC, { SO_BAN_DUNG: 'x1' }));
+ok(xs.status !== 0 && /SO_BAN_DUNG/.test(xs.s) && !xs.www && !Object.values(ASC).slice(1, 4).some((v) => xs.s.includes(v)), 'C1 SO_BAN_DUNG không phải số → dừng; không in giá trị biến ký');
+
+// ---- C1 — ci/dung_ban_nop.sh (đọc tệp) + goi_web.json
+const db = doc('ci/dung_ban_nop.sh') || '';
+const can = ['bash ci/lay_goi_web.sh www', 'npx cap sync ios', 'xcodebuild', 'archive', '-configuration Release', 'generic/platform=iOS', 'CODE_SIGNING_ALLOWED=NO',
+  '-allowProvisioningUpdates', '-authenticationKeyPath "$ASC_KEY_PATH"', '-authenticationKeyID "$ASC_KEY_ID"', '-authenticationKeyIssuerID "$ASC_ISSUER_ID"',
+  'DEVELOPMENT_TEAM="$TEAM_ID"', 'CURRENT_PROJECT_VERSION="$SO"', 'MARKETING_VERSION=1.0.0', 'bash ci/kiem_ban_nop.sh', 'PlistBuddy', 'TQDGoiDiaChi', 'TQDGoiKhoa'];
+const thieuDb = can.filter((s) => !db.includes(s));
+ok(thieuDb.length === 0 && !/--pos-gia|POS_GIA|server\.url/.test(db) && !/echo[^\n]*\$\{?(ASC_|TEAM_ID)/.test(db), 'C1 dung_ban_nop.sh: gói thật (không POS giả) → cap sync → archive Release iPhone thật, ký tự động bằng khoá ASC / không ký, số bản dựng, kiểm bản nộp'
+  + (thieuDb.length ? ' — thiếu ' + thieuDb.join(', ') : ''));
+const gw = json('goi_web.json');
+ok(!!gw && gw.vite_pos_api === POS && gw.vite_nd_api == null && /Cloudflare/.test(gw.ghi_chu || '') && /02\.12/.test(gw.ghi_chu || '') && /^[0-9a-f]{40}$/.test(gw.sha || ''),
+  'C1 goi_web.json: vite_pos_api = ' + POS + ', vite_nd_api không đặt, ghi chú nguồn (Cloudflare 02.12)');
+
+// ---- C2 — ci/kiem_ban_nop.sh trên .app giả: đủ điều kiện → đạt; mỗi điều kiện sai → hỏng
+const SHA = gw ? gw.sha : '0'.repeat(40);
+const PRIV = doc('ios/App/App/PrivacyInfo.xcprivacy');
+const plist = (o) => '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n' + Object.entries(o).map(([k, v]) => `<key>${k}</key>` + (Array.isArray(v)
+  ? '<array>' + v.map((x) => typeof x === 'number' ? `<integer>${x}</integer>` : `<string>${x}</string>`).join('') + '</array>' : typeof v === 'boolean' ? (v ? '<true/>' : '<false/>') : `<string>${v}</string>`)).join('\n') + '\n</dict>\n</plist>\n';
+const INFO = { CFBundleIdentifier: 'com.tuquyduong.app', CFBundleDisplayName: 'Tứ Quý Đường', CFBundleShortVersionString: '1.0.0', CFBundleVersion: '12', NSLocationWhenInUseUsageDescription: CAU,
+  UIDeviceFamily: [1], UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait'], TQDGoiDiaChi: DIA_CHI, TQDGoiKhoa: KHOA };
+const kiemBan = (ten, sua = {}, goiThat = { dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, archive = false) => {
+  const r = khoTam('k_' + ten, goiThat);
+  const app = archive ? path.join(r, 'ra/App.xcarchive/Products/Applications/App.app') : path.join(r, 'ra/App.app');
+  const info = Object.assign({}, INFO, sua.info || {}); for (const k of sua.bo || []) delete info[k];
+  viet(path.join(app, 'Info.plist'), plist(info));
+  if (PRIV != null && !sua.khongRiengTu) viet(path.join(app, 'PrivacyInfo.xcprivacy'), PRIV);
+  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n',
+    'capacitor.config.json': '{"appId":"com.tuquyduong.app"}' }, sua.tep || {});
+  for (const [p, s] of Object.entries(tep)) if (s != null) viet(path.join(app, 'public', p), s);
+  const x = bash(r, ['ci/kiem_ban_nop.sh', archive ? path.join(r, 'ra/App.xcarchive') : app]);
+  return { ...x, s: x.stdout + x.stderr };
+};
+const d0 = kiemBan('dat'), d1 = kiemBan('dat_xa', {}, undefined, true);
+ok(d0.status === 0 && d1.status === 0, 'C2 bản đủ điều kiện (.app và .xcarchive) → kiem_ban_nop ĐẠT' + (d0.status ? ' — ' + d0.s.split('\n').filter((l) => l.includes('✗')).slice(0, 3).join(' | ') : ''));
+const HONG = [
+  ['có public/pos_gia.txt', { tep: { 'pos_gia.txt': 'http://x\n' } }],
+  ['có trang thử cầu nối', { tep: { 'thu.js': '/* TRANG_THU_CAU_NOI */' } }],
+  ['chuỗi localhost', { tep: { 'assets/b.js': 'fetch("http://localhost:8790")' } }],
+  ['chuỗi 127.0.0.1', { tep: { 'assets/b.js': 'x="127.0.0.1"' } }],
+  ['chuỗi 8791', { tep: { 'assets/b.css': 'a{b:8791}' } }],
+  ['chuỗi pos_gia', { tep: { 'index.html': '<!-- pos_gia -->' } }],
+  ['goi_web.txt khác sha goi_web.json', { tep: { 'goi_web.txt': '1'.repeat(40) + '\n' } }],
+  ['thiếu địa chỉ POS thật', { tep: { 'assets/a.js': 'const P="https://example.com";' } }],
+  ['TQDGoiDiaChi khác dia_chi', { info: { TQDGoiDiaChi: 'https://goi.tuquyduong.com/khac.json' } }],
+  ['TQDGoiKhoa rỗng', { info: { TQDGoiKhoa: '' } }],
+  ['TQDGoiKhoa khác khoa_cong_khai', { info: { TQDGoiKhoa: Buffer.alloc(32, 7).toString('base64') } }],
+  ['CFBundleIdentifier khác', { info: { CFBundleIdentifier: 'com.tuquyduong.app2' } }],
+  ['CFBundleDisplayName khác', { info: { CFBundleDisplayName: 'Tu Quy Duong' } }],
+  ['câu vị trí sai một chữ', { info: { NSLocationWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }],
+  ['khoá vị trí nền NSLocationAlways…', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU } }],
+  ['UIBackgroundModes location', { info: { UIBackgroundModes: ['location'] } }],
+  ['UIDeviceFamily có iPad', { info: { UIDeviceFamily: [1, 2] } }],
+  ['có màn ngang', { info: { UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft'] } }],
+  ['thiếu PrivacyInfo.xcprivacy', { khongRiengTu: true }],
+  ['goi_so.txt không phải số nguyên', { tep: { 'goi_so.txt': '17964abc\n' } }],
+  ['thiếu goi_so.txt', { tep: { 'goi_so.txt': null } }],
+];
+for (const [ten, sua] of HONG) { const x = kiemBan(ten.replace(/\W+/g, '_'), sua); ok(x.status !== 0 && /✗/.test(x.s), `C2 ${ten} → kiem_ban_nop HỎNG`); }
+const xr = kiemBan('goi_that_rong', {}, { dia_chi: DIA_CHI, khoa_cong_khai: '' });
+ok(xr.status !== 0 && /khoá công khai/.test(xr.s), 'C2 ci/goi_that.json khoá rỗng → kiem_ban_nop HỎNG (dù Info.plist có khoá)');
+
+// ---- D1–D4 — PrivacyInfo.xcprivacy
+const dp = nap('ci/doc_plist.js');
+let pv = null; try { pv = dp.docPlist(PRIV); } catch {}
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent'].map((x) => 'NSPrivacyCollectedDataType' + x);
+const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
+ok(!!pv && pv.NSPrivacyTracking === false && Array.isArray(pv.NSPrivacyTrackingDomains) && pv.NSPrivacyTrackingDomains.length === 0, 'D1 PrivacyInfo: NSPrivacyTracking false, NSPrivacyTrackingDomains rỗng');
+ok(JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
+  && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
+    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 7 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
+ok(!/Health|Fitness|Advertising|Analytics|ThirdPartyAdvertising|DeveloperAdvertising/.test(PRIV || 'Health'), 'D2 không khai Health / Fitness / quảng cáo / phân tích');
+ok(!!pv && Array.isArray(pv.NSPrivacyAccessedAPITypes) && pv.NSPrivacyAccessedAPITypes.length === 0 && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || ''),
+  'D3 NSPrivacyAccessedAPITypes rỗng (code kho không gọi API required reason — bảng trong ke_hoach.md)');
+const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
+const res = (pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?\};/) || [''])[0];
+ok(/PrivacyInfo\.xcprivacy in Resources/.test(res) && /\/\* PrivacyInfo\.xcprivacy \*\/ = \{isa = PBXFileReference;[^}]*path = PrivacyInfo\.xcprivacy;/.test(pbx), 'D4 PrivacyInfo.xcprivacy trong target App (pbxproj: tệp + Resources)');
+const bk = (doc('kiem_tra_truoc_khi_giao.js') || '').includes("'--khong-thu'")
+  ? spawnSync(process.execPath, [path.join(GOC, 'kiem_tra_truoc_khi_giao.js'), '--khong-thu'], { cwd: GOC, encoding: 'utf8', timeout: 120000 }) : { stdout: '' };
+ok(/^✓ K-RIENGTU /m.test(bk.stdout || ''), 'D4 bộ kiểm có K-RIENGTU và đạt');
+
+// ---- E1, E2 — ảnh App Store: 6 màn × 2 cỡ, PNG RGB không trong suốt, đúng cỡ; xem.html liệt kê đủ
+const CO = { '1206x2622': [1206, 2622], '1320x2868': [1320, 2868] };
+const MAN = ['1_trang_chu', '2_menu', '3_mon', '4_trac_nghiem', '5_ke_hoach', '6_tai_khoan'];
+const loiAnh = [];
+for (const [co, [w, h]] of Object.entries(CO)) for (const m of MAN) {
+  const p = `viec/IOS-3/anh_app_store/${co}/${m}.png`;
+  let b = null; try { b = fs.readFileSync(path.join(GOC, p)); } catch {}
+  if (!b) { loiAnh.push(p + ' thiếu'); continue; }
+  if (b.readUInt32BE(16) !== w || b.readUInt32BE(20) !== h || b[24] !== 8 || b[25] !== 2 || b.includes(Buffer.from('tRNS'))) loiAnh.push(`${p} ${b.readUInt32BE(16)}×${b.readUInt32BE(20)} kiểu ${b[25]}`);
+  else if (b.length < 300000) loiAnh.push(`${p} chỉ ${b.length} byte (màn trắng?)`);
+}
+ok(loiAnh.length === 0, 'E1 12 ảnh: 1206×2622 + 1320×2868, PNG RGB 8 bit không trong suốt, có nội dung' + (loiAnh.length ? ' — ' + loiAnh.slice(0, 3).join('; ') + (loiAnh.length > 3 ? ` (+${loiAnh.length - 3})` : '') : ''));
+const xem = doc('viec/IOS-3/anh_app_store/xem.html') || '';
+ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`))) && ['Trang chủ', 'Menu', 'Trắc nghiệm', 'Kế hoạch', 'Tài khoản'].every((t) => xem.includes(t)),
+  'E2 xem.html hiện đủ 12 ảnh, tên màn dưới mỗi ảnh');
+
+// ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
+const MAC = []; // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
+const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',
+  'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
+  'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'cong_cu/anh_app_store/may_mau.json', 'cong_cu/anh_app_store/png_rgb.js',
+  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
+const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC) : { dat: false, loi: ['không nạp được cong_mac.js'] };
+ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (k.dat ? '' : ' — ' + k.loi.slice(0, 3).join('; ')));
+
+fs.rmSync(tam, { recursive: true, force: true });
+console.log(`${dat} đạt · ${hong} hỏng`);
+process.exit(hong ? 1 : 0);

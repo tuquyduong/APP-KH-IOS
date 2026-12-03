@@ -1,0 +1,13 @@
+# IOS-3 — bằng chứng bài thử ĐỎ trên code gốc (chạy 03.12 trên cây eacce59 + bài thử mới, TRƯỚC khi sửa code)
+
+## cong_cu/thu_IOS3.js (bài MỚI) — 8 đạt · 50 hỏng trên gốc
+8 ca xanh trên gốc: 7 ca A3 thử cong_cu/cong_mac.js (tệp MỚI cùng commit bài thử — trên cây gốc thuần (git archive mốc) không có tệp này → đỏ) + B2 (Info.plist kho rỗng — giữ nguyên, ca hồi quy).
+Ca đỏ: A1 ×3 (layCoChan chưa có hạn tổng / D11b), A2, A3 thu_IOS1/2 chưa dùng cong_mac, A5 ×4 (9 chữ cũ còn, véc-tơ 1764633600, chưa có tài liệu IOS-3),
+B1, B3 ×4, C1 ×4, C2 ×23 (chưa có ci/kiem_ban_nop.sh), D1–D4 ×6, E1, E2, cổng Mac IOS-3.
+
+## cong_cu/thu_IOS1.js (bài cũ sửa — phiếu ## Bài thử cũ sửa) — 23 đạt · 1 hỏng
+✗ B4/C1 26 tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — chưa có lượt Mac nào
+(Trên gốc bản cũ xanh 24/0 nhờ tin tom_tat trong kho — chính là lỗ IOS-2 soát vòng 4 lỗi 5.)
+
+## cong_cu/thu_IOS2.js (bài cũ sửa) — 30 đạt · 1 hỏng
+✗ B3–D1 37 tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — chưa có lượt Mac nào
