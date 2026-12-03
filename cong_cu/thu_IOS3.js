@@ -200,6 +200,16 @@ const xem = doc('viec/IOS-3/anh_app_store/xem.html') || '';
 ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`))) && ['Trang chủ', 'Menu', 'Trắc nghiệm', 'Kế hoạch', 'Tài khoản'].every((t) => xem.includes(t)),
   'E2 xem.html hiện đủ 12 ảnh, tên màn dưới mỗi ảnh');
 
+// ---- E3 / C3 — script Mac: cú pháp bash đúng; mac_nop.sh chụp đủ 6 màn × 2 cỡ, khoá THỬ chỉ ghi tạm (chép lại goi_that.json), 3 bản hỏng
+const cuPhap = fs.readdirSync(path.join(GOC, 'ci')).filter((f) => f.endsWith('.sh')).filter((f) => spawnSync('bash', ['-n', path.join(GOC, 'ci', f)]).status !== 0);
+ok(cuPhap.length === 0, 'ci/*.sh đúng cú pháp bash (bash -n)' + (cuPhap.length ? ' — ' + cuPhap.join(', ') : ''));
+const mn = doc('ci/mac_nop.sh') || '';
+ok(/source ci\/mac_nop\.sh/.test(md) && MAN.every((m) => mn.includes(`"${m}|`)) && /1206x2622\|iPhone 17 Pro\|/.test(mn) && /1320x2868\|iPhone 17 Pro Max\|/.test(mn)
+  && /status_bar "\$U3" override --time 9:41 [^\n]*--batteryLevel 100/.test(mn) && /png_rgb\.js "\$TAM3\/tho\.png" "\$ra" "\$W" "\$H"/.test(mn)
+  && /cong_cu\/pos_gia\.js "\$CONG" --anh/.test(mn), 'E3 mac_nop.sh: 6 màn × 2 cỡ, 9:41 pin đầy, POS giả --anh, đổi RGB đúng cỡ');
+ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_BAN_DUNG=1 bash ci\/dung_ban_nop\.sh "\$TAM3\/nop" --khong-ky/.test(mn)
+  && ['hong_ban pos_gia', 'hong_ban khoa_rong', 'hong_ban cau_vi_tri'].every((s) => mn.includes(s)) && !/git (add|commit)/.test(mn), 'C3 mac_nop.sh: khoá THỬ ghi tạm + chép lại, dựng --khong-ky, 3 bản hỏng, không commit');
+
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = []; // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',

@@ -11,7 +11,7 @@ const may = JSON.parse(fs.readFileSync(path.join(__dirname, 'may_mau.json'), 'ut
 const bam = process.argv[3] || '';
 fs.writeFileSync(process.argv[2], `(function(){var m=${JSON.stringify(may)};m.kh_ngay_man_dau=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);`
   + 'for(var k in m)localStorage.setItem(k,m[k]);'
-  + (bam ? `var c=${JSON.stringify(bam)},n=0,t=setInterval(function(){if(++n>60)return clearInterval(t);var l=document.querySelectorAll('body *'),x=null;`
+  + (bam ? `var c=${JSON.stringify(bam)},n=0,t=setInterval(function(){if(++n>160)return clearInterval(t);var l=document.querySelectorAll('body *'),x=null;`
     + 'for(var i=0;i<l.length;i++){var s=(l[i].innerText||"").trim();if(s.indexOf(c)===0&&(!x||x.contains(l[i])))x=l[i];}'
     + 'if(x){clearInterval(t);x.click();}},250);' : '')
   + '})();\n');
