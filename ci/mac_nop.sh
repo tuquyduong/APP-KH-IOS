@@ -5,7 +5,7 @@
 #     Ảnh → cong_cu/anh_app_store/png_rgb.js (RGB không alpha, đúng cỡ) → $KQ/anh/<cỡ>/<số>_<tên>.png. Không sửa ảnh.
 # C3: ci/dung_ban_nop.sh --khong-ky với khoá THỬ ghi TẠM vào ci/goi_that.json (tạo lúc chạy, KHÔNG commit, chép lại bản gốc khi xong) → kiem ĐẠT;
 #     4 bản chép hỏng (public/pos_gia.txt · TQDGoiKhoa rỗng · câu vị trí sai một chữ · bản như bản chép chụp ảnh: anh_may_mau.js + server.appStartPath)
-#     → kiem HỎNG; liệt kê *.xcprivacy trong App.
+#     → kiem HỎNG; liệt kê *.xcprivacy trong App. IOS-4: xem chú thích C3 dưới (6 bản hỏng trên bản ĐỦ, mỗi bước `|| exit 1`, "khong anh").
 ghi "## IOS-3 bản nộp + ảnh App Store"
 kill ${POS_PID:-} ${POS2_PID:-} ${GOI_PID:-} 2>/dev/null; sleep 2 # POS giả IOS-1 còn chạy ở phần nop (bỏ bước "mất POS") → nhả cổng $CONG cho POS giả --anh
 TAM3=$(mktemp -d)
@@ -19,7 +19,9 @@ han() { # han <giây> <lệnh…> — chạy lệnh, quá hạn thì giết (mac
 con_gio() { [ $(( $(date +%s) - BAT )) -lt 2340 ]; } # 39 phút từ đầu script: một ảnh ≤ ~90 s → còn chỗ cho dòng Tổng + chép kết quả (job 45 phút)
 
 # ---------- E3 ảnh App Store ----------
-MAN=("1_trang_chu|trangchu|" "2_menu|menu|" "3_mon|mon/tra-pho-nhi-minh-muc|" "4_trac_nghiem|trangchu|Xem kết" "5_ke_hoach|kehoach|" "6_tai_khoan|mathanhvien|")
+# IOS-4 B3: màn 2 = nhóm đầu, màn 3 = món đầu nhóm đầu của menu thật (viec/IOS-4/menu_that.json); không có menu → "menu" + Phổ Nhĩ như IOS-3. Menu sai → rỗng → ảnh hỏng.
+MAN_MENU=; MAN_MON=; read -r MAN_MENU MAN_MON < <(node cong_cu/anh_app_store/menu.js) || true
+MAN=("1_trang_chu|trangchu|" "2_menu|$MAN_MENU|" "3_mon|$MAN_MON|" "4_trac_nghiem|trangchu|Xem kết" "5_ke_hoach|kehoach|" "6_tai_khoan|mathanhvien|")
 chon_may() { # chon_may <tên ưu tiên…> → "udid tên"
   node -e '
     const j = require(process.argv[1]); const ds = [];
@@ -63,6 +65,7 @@ chup_anh() { # chup_anh <udid> <cỡ WxH> <tên> <đường dẫn> <chữ nút>
   echo "    · $2/$3.png: $(stat -f %z "$ra") byte · POS giả nhận $(( $(grep -c ' /api/' "$LOGA" || true) - n )) lời gọi" >> "$TT"
 }
 e3() { # lượt 1 (dadf04f): kẹt ở bước bật iPhone 17 Pro Max tới hết 45 phút → mỗi lệnh máy ảo có hạn (han), bật xong mới chụp, hết giờ thì bỏ phần còn lại
+  if [ -z "$MAN_MON" ]; then ghi "- ✗ N ảnh: menu_that.json sai — xem: node cong_cu/anh_app_store/menu.js"; HONG=1; return; fi
   xcrun simctl shutdown "$UDID" > /dev/null 2>&1 || true # máy ảo phần IOS-1 không dùng nữa
   for CO in "1206x2622|iPhone 17 Pro|iPhone 17|iPhone 16 Pro" "1320x2868|iPhone 17 Pro Max|iPhone 16 Pro Max"; do
     IFS='|' read -r KC M1 M2 M3 <<< "$CO"
@@ -84,42 +87,67 @@ e3() { # lượt 1 (dadf04f): kẹt ở bước bật iPhone 17 Pro Max tới h�
 }
 
 # ---------- C3 bản nộp KHÔNG ký với khoá THỬ ----------
-c3() ( # chạy trong vỏ con: ci/goi_that.json luôn được chép lại bản gốc khi ra
-  set -e
-  cp ci/goi_that.json "$TAM3/goi_that.goc"; trap 'cp "$TAM3/goi_that.goc" ci/goi_that.json' EXIT
-  node -e '
-    const c = require("crypto"); const fs = require("fs"); const g = JSON.parse(fs.readFileSync("ci/goi_that.json", "utf8"));
-    g.khoa_cong_khai = Buffer.from(c.generateKeyPairSync("ed25519").publicKey.export({ format: "jwk" }).x, "base64url").toString("base64"); // khoá THỬ
-    fs.writeFileSync("ci/goi_that.json", JSON.stringify(g, null, 2) + "\n");'
-  SO_BAN_DUNG=1 bash ci/dung_ban_nop.sh "$TAM3/nop" --khong-ky > "$KQ/c3_dung_ban_nop.log" 2>&1 || { tail -30 "$KQ/c3_dung_ban_nop.log"; exit 1; }
-  A="$TAM3/nop/App.xcarchive/Products/Applications/App.app"
-  { echo "CFBundleVersion $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$A/Info.plist") · CFBundleShortVersionString $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$A/Info.plist")"
-    echo "TQDGoiDiaChi $(/usr/libexec/PlistBuddy -c 'Print :TQDGoiDiaChi' "$A/Info.plist")"
-    echo "xcprivacy:"; (cd "$A" && find . -name '*.xcprivacy' | sort); } > "$KQ/c3_ban_nop.txt"
-  grep -q '^./PrivacyInfo.xcprivacy$' "$KQ/c3_ban_nop.txt"
-  hong_ban() { # hong_ban <tên> <lệnh sửa bản chép…> — bản chép sửa một chỗ → kiem phải HỎNG
-    local ten=$1; shift; rm -rf "$TAM3/h"; mkdir -p "$TAM3/h"; cp -R "$A" "$TAM3/h/App.app"; "$@" "$TAM3/h/App.app"
-    if bash ci/kiem_ban_nop.sh "$TAM3/h/App.app" > "$KQ/c3_hong_$ten.log" 2>&1; then echo "✗ bản hỏng '$ten' lại ĐẠT"; return 1; fi
-    grep -q '✗' "$KQ/c3_hong_$ten.log"
-  }
-  them_pos_gia() { echo http://localhost:8790 > "$1/public/pos_gia.txt"; }
-  khoa_rong() { plutil -replace TQDGoiKhoa -string "" "$1/Info.plist"; }
-  cau_sai() { local v; v=$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$1/Info.plist"); [ "${v/đúng phí/đúng giá}" != "$v" ]
-    plutil -replace NSLocationWhenInUseUsageDescription -string "${v/đúng phí/đúng giá}" "$1/Info.plist"; }
-  ban_chup_anh() { # như bản chép chụp ảnh E3: anh_may_mau.js + server.appStartPath ở capacitor.config.json gốc App (chủ quán 03.12)
-    node cong_cu/anh_app_store/hat_giong.js "$1/public/anh_may_mau.js" ""
-    node -e 'const fs = require("fs"); const f = process.argv[1]; const c = JSON.parse(fs.readFileSync(f, "utf8"));
-      c.server = Object.assign({}, c.server, { appStartPath: "menu" }); fs.writeFileSync(f, JSON.stringify(c));' "$1/capacitor.config.json"; }
-  hong_ban pos_gia them_pos_gia
-  hong_ban khoa_rong khoa_rong
-  hong_ban cau_vi_tri cau_sai
-  hong_ban ban_chup_anh ban_chup_anh
-  grep -q '✗ không có tệp nạp máy mẫu' "$KQ/c3_hong_ban_chup_anh.log"; grep -q '✗ capacitor.config.json (gốc App)' "$KQ/c3_hong_ban_chup_anh.log"
+# IOS-4 A3: KHÔNG dựa `set -e` (bash tắt nó khi c3 chạy trong `if` của buoc — rà soát IOS-3 lỗi 1) → MỖI bước `|| exit 1`; hàm phụ c3_* ở ngoài c3.
+# IOS-4 A5: bản thật chưa có cầu nối (gói main chưa gộp KH-IOS-WEB-1) → kiem HỎNG nhưng vẫn có App.app → vẫn thử 6 bản hỏng trên BẢN ĐỦ
+# (bản chép bản thật + cầu nối GIẢ nếu thiếu — chỉ trong $TAM3, không phải bản nộp); kết luận bản thật (THAT) ở bước CUỐI.
+c3_khoa_thu() { node -e '
+  const c = require("crypto"); const fs = require("fs"); const g = JSON.parse(fs.readFileSync("ci/goi_that.json", "utf8"));
+  g.khoa_cong_khai = Buffer.from(c.generateKeyPairSync("ed25519").publicKey.export({ format: "jwk" }).x, "base64url").toString("base64"); // khoá THỬ
+  fs.writeFileSync("ci/goi_that.json", JSON.stringify(g, null, 2) + "\n");'; }
+c3_tom_tat() { # c3_tom_tat <App.app> → số bản dựng, địa chỉ gói, *.xcprivacy trong App, loại dữ liệu PrivacyInfo
+  echo "CFBundleVersion $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$1/Info.plist") · CFBundleShortVersionString $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$1/Info.plist")"
+  echo "TQDGoiDiaChi $(/usr/libexec/PlistBuddy -c 'Print :TQDGoiDiaChi' "$1/Info.plist")"
+  echo "xcprivacy:"; (cd "$1" && find . -name '*.xcprivacy' | sort)
+  echo "loại dữ liệu PrivacyInfo:"; plutil -p "$1/PrivacyInfo.xcprivacy" | grep -o 'NSPrivacyCollectedDataType[A-Z][A-Za-z]*' | sort -u
+}
+c3_ban_du() { # c3_ban_du <App.app thật> → $TAM3/du/App.app, kiem phải ĐẠT
+  rm -rf "$TAM3/du" && mkdir -p "$TAM3/du" && cp -R "$1" "$TAM3/du/App.app" || return 1
+  local P="$TAM3/du/App.app/public"
+  [ -f "$P/cau_noi.json" ] || echo '{ "cau_noi": 1 }' > "$P/cau_noi.json" || return 1
+  grep -rqs --include='*.js' goiSanSang "$P" || echo 'window.goiSanSang = function () {}; // cầu nối GIẢ — chỉ để thử bản hỏng' > "$P/cau_noi_gia.js" || return 1
+  SO_BAN_DUNG=1 bash ci/kiem_ban_nop.sh "$TAM3/du/App.app" > "$KQ/c3_ban_du.log" 2>&1
+}
+hong_ban() { # hong_ban <tên> <số điều kiện sai> <chữ phải có ở dòng ✗> <lệnh sửa…> — bản chép bản ĐỦ sửa một chỗ → kiem HỎNG đúng số điều kiện, đúng chỗ
+  local ten=$1 n=$2 dk=$3; shift 3
+  rm -rf "$TAM3/h" && mkdir -p "$TAM3/h" && cp -R "$TAM3/du/App.app" "$TAM3/h/App.app" && "$@" "$TAM3/h/App.app" || return 1
+  if SO_BAN_DUNG=1 bash ci/kiem_ban_nop.sh "$TAM3/h/App.app" > "$KQ/c3_hong_$ten.log" 2>&1; then echo "✗ bản hỏng '$ten' lại ĐẠT"; return 1; fi
+  grep -q "^✗ BẢN NỘP HỎNG — $n điều kiện sai$" "$KQ/c3_hong_$ten.log" && grep '^✗ ' "$KQ/c3_hong_$ten.log" | grep -qF "$dk"
+}
+them_pos_gia() { echo http://localhost:8790 > "$1/public/pos_gia.txt"; }
+khoa_rong() { plutil -replace TQDGoiKhoa -string "" "$1/Info.plist"; }
+cau_sai() { local v; v=$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$1/Info.plist") && [ "${v/đúng phí/đúng giá}" != "$v" ] \
+  && plutil -replace NSLocationWhenInUseUsageDescription -string "${v/đúng phí/đúng giá}" "$1/Info.plist"; }
+ban_chup_anh() { # như bản chép chụp ảnh E3: anh_may_mau.js + server.appStartPath ở capacitor.config.json gốc App (chủ quán 03.12)
+  node cong_cu/anh_app_store/hat_giong.js "$1/public/anh_may_mau.js" "" && node -e 'const fs = require("fs"); const f = process.argv[1]; const c = JSON.parse(fs.readFileSync(f, "utf8"));
+    c.server = Object.assign({}, c.server, { appStartPath: "menu" }); fs.writeFileSync(f, JSON.stringify(c));' "$1/capacitor.config.json"; }
+co_map() { mkdir -p "$1/public/assets" && echo '{"version":3,"sources":[]}' > "$1/public/assets/index.js.map"; }
+capacitor_http() { node -e 'const fs = require("fs"); const f = process.argv[1]; const c = JSON.parse(fs.readFileSync(f, "utf8"));
+  c.plugins = Object.assign({}, c.plugins, { CapacitorHttp: { enabled: true } }); fs.writeFileSync(f, JSON.stringify(c));' "$1/capacitor.config.json"; }
+c3() ( # vỏ con: ci/goi_that.json luôn được chép lại bản gốc khi ra
+  cp ci/goi_that.json "$TAM3/goi_that.goc" || exit 1
+  trap 'cp "$TAM3/goi_that.goc" ci/goi_that.json' EXIT
+  c3_khoa_thu || exit 1
+  THAT=0; SO_BAN_DUNG=1 bash ci/dung_ban_nop.sh "$TAM3/nop" --khong-ky > "$KQ/c3_dung_ban_nop.log" 2>&1 || THAT=$?
+  A="$TAM3/nop/App.xcarchive/Products/Applications/App.app"; [ -f "$A/Info.plist" ] || { tail -30 "$KQ/c3_dung_ban_nop.log"; exit 1; }
+  c3_tom_tat "$A" > "$KQ/c3_ban_nop.txt" || exit 1
+  grep -q '^\./PrivacyInfo\.xcprivacy$' "$KQ/c3_ban_nop.txt" || exit 1
+  grep -q 'NSPrivacyCollectedDataTypeOtherDataTypes' "$KQ/c3_ban_nop.txt" || exit 1
+  grep -q 'NSPrivacyCollectedDataTypeOtherFinancialInfo' "$KQ/c3_ban_nop.txt" || exit 1
+  c3_ban_du "$A" || exit 1
+  hong_ban pos_gia 3 'không có public/pos_gia.txt' them_pos_gia || exit 1
+  hong_ban khoa_rong 1 'Info.plist TQDGoiKhoa' khoa_rong || exit 1
+  hong_ban cau_vi_tri 1 'câu xin vị trí' cau_sai || exit 1
+  hong_ban ban_chup_anh 2 'anh_may_mau.js' ban_chup_anh || exit 1
+  grep -q '^✗ capacitor.config.json (gốc App)' "$KQ/c3_hong_ban_chup_anh.log" || exit 1
+  hong_ban co_map 1 '.map' co_map || exit 1
+  hong_ban capacitor_http 1 'CapacitorHttp' capacitor_http || exit 1
+  [ "$THAT" = 0 ] || exit 1
 )
-buoc "C3 ban nop khong ky + kiem (dat) + 4 ban hong" c3
+buoc "C3 ban nop khong ky + kiem (dat) + 6 ban hong" c3
 [ -f "$KQ/c3_ban_nop.txt" ] && sed 's/^/    · /' "$KQ/c3_ban_nop.txt" >> "$TT"
 
 # ---------- E3 sau C3 (lượt 1: E3 kẹt máy ảo tới hết giờ → C3 không kịp chạy) ----------
-e3
+# IOS-4 A5: dòng đầu commit có "khong anh" ([mac] nop khong anh) → không chụp ảnh lượt này (chỉ bản nộp + bản hỏng)
+case "$DONG" in *"khong anh"*) ghi "- (khong anh: bỏ chụp ảnh App Store lượt này)";; *) e3;; esac
 kill $POS3_PID 2>/dev/null
 rm -rf "$TAM3"
