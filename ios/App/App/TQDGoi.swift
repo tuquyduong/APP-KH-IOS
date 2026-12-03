@@ -2,7 +2,7 @@ import Foundation
 import CryptoKit
 
 // Tự cập nhật gói web (IOS-2) — phần THUẦN (chỉ Foundation + CryptoKit, không UIKit / Capacitor: máy Mac dịch riêng tệp này để chạy bộ véc-tơ chung).
-// Định dạng + luật: viec/IOS-2/dinh_dang_goi.md. Bên Node làm y hệt: ci/ky_goi.js kiemGoi. Nhật ký (NSLog) chỉ ghi mã lỗi + sha — không dữ liệu khách.
+// Định dạng + luật: viec/IOS-3/dinh_dang_goi.md (bản hiện hành). Bên Node làm y hệt: ci/ky_goi.js kiemGoi. Nhật ký (NSLog) chỉ ghi mã lỗi, mã gói (sha-số), số đã ký — không dữ liệu khách.
 enum TQDGoi {
     static let CO_GOI_JSON = 256 * 1024
     static let CO_TOI_DA = 30 * 1024 * 1024
@@ -66,7 +66,7 @@ enum TQDGoi {
         var hong: [String] = [], ve_goc: Bool = false
     }
 
-    /// Lúc mở App → (trạng thái mới, gói sẽ chạy). coGoi(sha) = thư mục gói còn và có index.html.
+    /// Lúc mở App → (trạng thái mới, gói sẽ chạy). coGoi(mã gói) = thư mục gói còn và có index.html.
     static func chonKhiMo(_ t0: TrangThai, banMoi: Bool, coGoi: (String) -> Bool) -> (TrangThai, String?) {
         // Bản App mới từ Store / công tắc dừng → chạy gốc, xoá trạng thái + gói đã tải (phiếu B4, B5); GIỮ danh sách hỏng (chỉ gói THẬT hỏng — soát vòng 1
         // lỗi 4, vòng 2 L2). Lần mở sau khung theo goi.json: chỉ nhận số đã ký LỚN HƠN số gói gốc mới (xet) → gốc mới thắng.
@@ -91,7 +91,7 @@ enum TQDGoi {
         return t
     }
 
-    // MARK: Tệp — Library/NoCloud (không sao lưu iCloud); gói ở NoCloud/ionic_built_snapshots/<sha> = chỗ Capacitor đọc khoá serverBasePath
+    // MARK: Tệp — Library/NoCloud (không sao lưu iCloud); gói ở NoCloud/ionic_built_snapshots/<sha>-<so> (mã gói) = chỗ Capacitor đọc khoá serverBasePath
     static let noCloud: URL = {
         var u = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("NoCloud", isDirectory: true)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
@@ -113,24 +113,26 @@ enum TQDGoi {
     }
 
     // MARK: Tải nền — chỉ GET goi.json + tệp gói, không cookie, không bộ nhớ đệm, không gửi gì khác.
-    /// GET có chặn cỡ TRONG lúc tải (dừng ngay khi vượt `toiDa`) và hạn TỔNG `gio` giây (timeoutInterval chỉ là thời gian chờ giữa hai lần nhận).
-    /// nil = lỗi mạng / HTTP ≠ 200 / quá cỡ / quá giờ.
-    static func layCoChan(_ phien: URLSession, _ u: URL, toiDa: Int, gio: TimeInterval) async -> Data? {
+    /// GET có chặn cỡ TRONG lúc tải (dừng ngay khi vượt `toiDa`) và hạn tổng `gio` giây cho CẢ lượt gọi (IOS-3 A1): phiên riêng mỗi lần gọi,
+    /// timeoutIntervalForResource = gio phủ từ lúc gửi tới byte cuối, gồm cả lúc chờ đầu trả lời. nil = lỗi mạng / HTTP ≠ 200 / quá cỡ / quá giờ.
+    static func layCoChan(_ u: URL, toiDa: Int, gio: TimeInterval) async -> Data? {
+        let cf = URLSessionConfiguration.ephemeral
+        cf.timeoutIntervalForResource = gio
+        let phien = URLSession(configuration: cf)
+        defer { phien.invalidateAndCancel() }
         var yc = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: gio)
         yc.httpShouldHandleCookies = false
-        let han = Date().addingTimeInterval(gio)
         guard let kq = try? await phien.bytes(for: yc) else { return nil }
         defer { kq.0.task.cancel() } // rời vòng đọc (quá cỡ / quá hạn / HTTP ≠ 200) → huỷ hẳn lượt tải, không dựa vào hành vi ngầm
         guard (kq.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         var du = Data()
-        do { for try await b in kq.0 { du.append(b); if du.count > toiDa || Date() > han { return nil } } } catch { return nil } // hạn kiểm MỌI byte (soát vòng 3 lỗi 6)
+        do { for try await b in kq.0 { du.append(b); if du.count > toiDa { return nil } } } catch { return nil } // quá hạn tổng → task báo lỗi timedOut
         return du
     }
 
     static func tai(diaChi: String, khoa: String, dangChay: String, soGoc: Int, cauNoi: Int) async {
         guard let url = URL(string: diaChi), url.scheme == "https", url.host != nil, Data(base64Encoded: khoa)?.count == 32 else { return }
-        let phien = URLSession(configuration: .ephemeral)
-        guard let du = await layCoChan(phien, url, toiDa: CO_GOI_JSON, gio: 15) else { NSLog("TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)"); return }
+        guard let du = await layCoChan(url, toiDa: CO_GOI_JSON, gio: 15) else { NSLog("TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)"); return }
         let (g0, ma) = kiem(du, khoa: khoa, cauNoi: cauNoi)
         guard let g = g0 else { NSLog("TQDGoi: từ chối goi.json — %@", ma); return }
         NSLog("TQDGoi: goi.json hợp lệ — gói %@%@", maGoi(g), g.dung ? " (công tắc dừng)" : "")
@@ -150,7 +152,7 @@ enum TQDGoi {
         defer { try? fm.removeItem(at: tam) }
         for f in g.tep {
             guard let u = URL(string: f.duong_dan, relativeTo: url)?.absoluteURL, u.host == url.host, u.scheme == "https" else { return }
-            guard let d = await layCoChan(phien, u, toiDa: f.co, gio: 60), d.count == f.co,
+            guard let d = await layCoChan(u, toiDa: f.co, gio: 60), d.count == f.co,
                   SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() == f.bam_sha256
             else { NSLog("TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói %@", maGoi(g)); return }
             let dich = tam.appendingPathComponent(f.duong_dan)

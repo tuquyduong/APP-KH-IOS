@@ -31,7 +31,7 @@ ok(/cham_dau\.txt/.test(mg) && /ca "11b /.test(md) && /g_CHAMDAU/.test(md), 'A1 
 
 // ---- A2 — bộ nghe thông báo: giữ token, gỡ trước khi thêm lại và khi màn bị huỷ
 const kh = doc('ios/App/App/TQDKhung.swift') || '';
-ok(/var boNghe: \[NSObjectProtocol\]/.test(kh) && /boNghe\.forEach\(\w*\.?removeObserver\)[\s\S]*?boNghe = \[/.test(kh) && /deinit \{[^}]*removeObserver/.test(kh)
+ok(/var boNghe: \[NSObjectProtocol\]/.test(kh) && /boNghe\.forEach \{ nc\.removeObserver\(\$0\) \}\n\s*boNghe = \[/.test(kh) && /deinit \{ boNghe\.forEach \{ NotificationCenter\.default\.removeObserver\(\$0\) \} \}/.test(kh)
   && (kh.match(/addObserver\(forName: UIScene\./g) || []).length === 2, 'A2 ManChinh giữ token bộ nghe, gỡ trước khi thêm lại + deinit');
 
 // ---- A3 — cổng Mac (cong_cu/cong_mac.js) trên một kho git giả: bản chép trùng byte ket-qua-mac mới qua

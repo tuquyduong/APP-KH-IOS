@@ -2,13 +2,16 @@
 # ci/mac_dung.sh <thư_mục_kết_quả> — IOS-1 C1 + IOS-2 (véc-tơ Swift, C2 trang thử cầu nối, D1 tự cập nhật). Chạy trên macos-15 của .github/workflows/mac.yml: KHÔNG bí mật, KHÔNG ký.
 # npm ci → POS giả (cong_cu/pos_gia.js) → gói web (ci/lay_goi_web.sh --pos-gia) → cap sync ios → xcodebuild iPhone ảo (không ký)
 # → bật iPhone ảo → cài + mở App → chụp trang_chu_390.png → dừng POS giả → mở lại App → chụp mat_mang.png. Ghi tom_tat.md. Bước nào hỏng → thoát ≠ 0.
+# IOS-3: chọn PHẦN theo dòng đầu commit (máy Mac ~45 phút / lượt): "[mac] goi" = IOS-1 + tự cập nhật (IOS-2 + IOS-3 A1/A2/A4) · "[mac] nop" = IOS-1 +
+# bản nộp + ảnh App Store (ci/mac_nop.sh, IOS-3 C3/E) · không chữ nào → cả hai. Cổng (cong_cu/cong_mac.js) gộp các lần chạy cùng băm tệp.
 set -uo pipefail
 [ -n "${1:-}" ] || { echo "✗ thiếu thư mục kết quả"; exit 1; }
 KQ=$(mkdir -p "$1" && cd "$1" && pwd)
 cd "$(dirname "$0")/.."
 CONG=8790; POS="http://localhost:$CONG"; APP_ID=com.tuquyduong.app; DD="$PWD/build_mac"
 TT="$KQ/tom_tat.md"; HONG=0; BAT=$(date +%s)
-echo "# Máy Mac — IOS-1 C1 ($(git rev-parse --short HEAD), $(date -u '+%d.%m.%Y %H:%M UTC'))" > "$TT"
+DONG=$(git log -1 --format=%s); PHAN="ca hai"; case "$DONG" in *"[mac] goi"*) PHAN=goi;; *"[mac] nop"*) PHAN=nop;; esac
+echo "# Máy Mac — IOS-1 C1 ($(git rev-parse --short HEAD), $(date -u '+%d.%m.%Y %H:%M UTC')) · phần: $PHAN" > "$TT"
 ghi() { echo "$1" | tee -a "$TT"; }
 buoc() { # buoc "<tên>" <lệnh…> — chạy, ghi ✓ / ✗ + số giây; hỏng thì đánh dấu.
   local ten=$1; shift; local t0; t0=$(date +%s)
@@ -70,6 +73,7 @@ buoc "chup mat_mang" chup mat_mang.png
 
 xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact > "$KQ/log_app.txt" 2>&1 || true
 
+if [ "$PHAN" != nop ]; then
 # ===================== IOS-2 (thêm; phần IOS-1 ở trên giữ nguyên) =====================
 # Khoá THỬ (phiếu B0) + chứng chỉ https THỬ: tạo lúc chạy trong thư mục tạm NGOÀI kho, xoá khi xong, không in. Bản THỬ của App = BẢN CHÉP App.app
 # (địa chỉ + khoá THỬ đặt bằng PlistBuddy vào bản chép) — Info.plist trong kho luôn rỗng.
@@ -141,7 +145,7 @@ SHA_GOC=$(cat www/goi_web.txt)
 S1=1111111111111111111111111111111111111111; S2=2222222222222222222222222222222222222222; S3=3333333333333333333333333333333333333333
 S4=4444444444444444444444444444444444444444; S5=5555555555555555555555555555555555555555; S6=6666666666666666666666666666666666666666
 S7=7777777777777777777777777777777777777777; S8=8888888888888888888888888888888888888888; S9=9999999999999999999999999999999999999999
-SA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+SA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; SB=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 # Số đã ký (vòng sửa 4): gói gốc = www/goi_so.txt (giờ dựng); gói thử ký SO0+n theo ĐÚNG thứ tự dùng (khung chỉ nhận số lớn hơn gói đang chạy + gốc).
 SOGOC=$(cat www/goi_so.txt); SO0=$(date +%s)
 ghi "- Số gói gốc (www/goi_so.txt): $SOGOC · gói thử ký từ $((SO0 + 1))"
@@ -159,13 +163,14 @@ chuan_bi_d() {
     && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 2 && node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/wcu" CU $SA 1 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 || return 1
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 && node cong_cu/tao_goi_thu.js www "$TAM2/wtat" TAT $SB 0 || return 1
   ky $((SO0 + 1)) "$TAM2/w1" "$TAM2/g_THU1" && ky $((SO0 + 2)) "$TAM2/w2" "$TAM2/g_THU2" && ky $((SO0 + 3)) "$TAM2/w7" "$TAM2/g_NEN" \
     && ky $((SO0 + 4)) "$TAM2/w9" "$TAM2/g_LON" && ky $((SO0 + 5)) "$TAM2/w1" "$TAM2/g_CHAM" && ky $((SO0 + 6)) "$TAM2/w3" "$TAM2/g_KY" \
     && ky $((SO0 + 7)) "$TAM2/w4" "$TAM2/g_THIEU" && ky $((SO0 + 8)) "$TAM2/w5" "$TAM2/g_BAM" && ky $((SO0 + 9)) "$TAM2/w6" "$TAM2/g_CAUNOI" \
     && ky 1 "$TAM2/wcu" "$TAM2/g_CU" && ky $((SO0 + 10)) --dung "$TAM2/w1" "$TAM2/g_DUNG" && ky $((SO0 + 11)) "$TAM2/w8" "$TAM2/g_CUA" \
-    && ky $((SO0 + 12)) "$TAM2/w2b" "$TAM2/g_THU2B" && ky $((SO0 + 13)) "$TAM2/w1" "$TAM2/g_THU1B" || return 1
+    && ky $((SO0 + 12)) "$TAM2/w2b" "$TAM2/g_THU2B" && ky $((SO0 + 13)) "$TAM2/w1" "$TAM2/g_THU1B" && ky $((SO0 + 14)) "$TAM2/wtat" "$TAM2/g_TAT" || return 1
   echo 1 > "$TAM2/g_CHAM/cham.txt"                      # ca D11: nơi đặt gói nhả 1 byte / giây
+  mkdir -p "$TAM2/g_CHAMDAU" && cp "$TAM2/g_THU1/goi.json" "$TAM2/g_CHAMDAU/" && echo 1 > "$TAM2/g_CHAMDAU/cham_dau.txt" # ca D11b: nhả chậm ĐẦU trả lời
   head -c 52428800 /dev/zero > "$TAM2/g_LON/index.html"  # nơi đặt gói trả 50 MB cho tệp đã ký vài KB (khung phải ngắt sớm)
   node -e 'const fs=require("fs"),f=process.argv[1];const g=JSON.parse(fs.readFileSync(f));const b=Buffer.from(g.chu_ky,"base64");b[5]^=1;g.chu_ky=b.toString("base64");fs.writeFileSync(f,JSON.stringify(g))' "$TAM2/g_KY/goi.json"
   rm "$TAM2/g_THIEU/goi_web.txt"                        # thiếu một tệp (404)
@@ -176,7 +181,7 @@ chuan_bi_d() {
   mkdir -p "$PV"; node cong_cu/may_goi_thu.js "$GOI_CONG" "$PV" "$TAM2/tls.pem" "$TAM2/tls_khoa.pem" > "$LOGG" 2>&1 & GOI_PID=$!
   sleep 1; cai_lai "$APP_D"
 }
-buoc "D chuan bi (khoa thu, https thu, 15 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
+buoc "D chuan bi (khoa thu, https thu, 17 goi thu)" chuan_bi_d || { ghi "DỪNG"; exit 1; }
 
 phuc() { rm -rf "$PV.moi"; cp -R "$TAM2/g_$1" "$PV.moi" && rm -rf "$PV/"* && cp -R "$PV.moi/." "$PV/"; }
 GOI=; MA=
@@ -215,7 +220,7 @@ anh d2_thu2.png
 if cho_dong '^BAO {"goi"' "$((N + 1))" 25; then GOI=$(grep '^BAO {"goi"' "$LOGT" | tail -1 | sed 's/.*"goi":"\([A-Z0-9]*\)".*/\1/'); else GOI=KHONG_BAO; fi
 ghi "    · quay về sau $(( $(date +%s) - T0 )) s kể từ lúc mở"
 ca "2b ~10 giây sau tự quay về THỬ 1" la THU1
-anh d2_ve_thu1.png
+ca "2b2 màn CÓ NỘI DUNG sau khi quay về (ảnh > 1 MB, như chup IOS-1)" chup d2_ve_thu1.png # IOS-3 A4
 sleep 5; I=$(tai_index); mo_cho; ca "2c mở lại → THỬ 1" la THU1
 sleep 8; ca "2d không tải lại gói THỬ 2 (gói hỏng)" test "$(tai_index)" = "$I"
 goi_tren_may() { ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/Library/NoCloud/ionic_built_snapshots" 2>/dev/null | tr '\n' ' '; }
@@ -252,9 +257,15 @@ ca "9a khung NGẮT tải tệp lớn hơn co (nơi đặt gói thấy App bỏ 
 mo_cho; ca "9b không nhận gói LON, vẫn THỬ 1" la THU1
 sleep 12 # để lượt tải LON lần 2 kết thúc trước khi đổi thư mục phục vụ (lượt 7: đổi giữa chừng)
 
-# Gói CHAM: nơi đặt gói nhả goi.json 1 byte / giây (mỗi lần nhận cách < 15 s chờ) → khung ngắt theo hạn TỔNG 15 s (soát vòng 3 lỗi 6)
+# Gói CHAM: nơi đặt gói nhả goi.json 1 byte / giây (mỗi lần nhận cách < 15 s chờ) → khung ngắt theo hạn tổng 15 s của cả lượt gọi (IOS-3 A1: timeoutIntervalForResource)
 N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAM; mo_cho; sleep 25
 ca "11 goi.json nhả chậm: khung NGẮT trong ~15 s (App còn mở)" test "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N"
+# IOS-3 A1 — ca 11b: nơi đặt gói nhả ĐẦU trả lời 1 byte / giây (không bao giờ xong đầu) → khung ngắt theo hạn tổng 15 s (bản IOS-2: chờ mãi)
+N=$(grep -c '^NGAT /goi.json' "$LOGG" || true); phuc CHAMDAU; T0=$(date +%s); mo_cho
+for _ in $(seq 1 45); do [ "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N" ] && break; sleep 1; done
+T11B=$(( $(date +%s) - T0 )); ghi "    · 11b: nơi đặt gói thấy App ngắt sau $T11B s kể từ lúc mở App"
+ca "11b goi.json nhả chậm ĐẦU trả lời: khung NGẮT trong ≤ 35 s kể từ lúc mở (hạn tổng 15 s)" test "$(grep -c '^NGAT /goi.json' "$LOGG" || true)" -gt "$N" -a "$T11B" -le 35
+mo_cho; ca "11c sau khi ngắt, App vẫn chạy THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
   I=$(tai_index); phuc "$X"; mo_cho; sleep 8; mo_cho
@@ -280,6 +291,14 @@ anh d6_cua.png
 # Gói THU2B = sha THỬ 2 (đã vào danh sách hỏng ở ca 2) ký lại SỐ MỚI, lần này báo sẵn sàng → khung tải + chạy (hỏng theo (sha, số) — soát vòng 3 lỗi 5)
 phuc THU2B; mo_cho; cho_tai; mo_cho; ca "10 sha từng hỏng ký lại số mới → tải lại, chạy" test "$GOI:$MA" = "THU2B:$S2"
 
+# IOS-3 A4 — ca 12: tắt App khi đang thử gói (gói TAT không goiSanSang) → lần mở sau gói vào danh sách hỏng, chạy gói tốt trước (THU2B)
+phuc TAT; mo_cho; cho_tai
+I=$(tai_index); N=$(dem '^BAO {"goi":"TAT"'); mo
+ca "12a (chuẩn bị) mở App → gói TAT đang thử" cho_dong '^BAO {"goi":"TAT"' "$N" 20
+sleep 2; xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1 # tắt trước 10 giây
+mo_cho; ca "12b tắt App khi đang thử → mở lại chạy gói tốt trước THU2B" la THU2B
+sleep 8; ca "12c gói TAT vào danh sách hỏng: không tải lại" test "$(tai_index)" = "$I"
+
 phuc THU1B # B4: bản App mới (đổi số phiên bản + gốc MỚI số lớn hơn) → lần mở đầu chạy gói gốc, xoá gói đã tải; goi.json ký TRƯỚC gốc mới bị loại
 mo_cho; cho_tai; mo_cho; ca "5a (chuẩn bị) chạy THỬ 1 ký lại (số $((SO0 + 13)))" la THU1
 echo $((SO0 + 20)) > "$APP_D/public/goi_so.txt"
@@ -300,5 +319,8 @@ xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "App"' --
 
 buoc "C2 trang thu cau noi" cau_noi_c
 ghi "  · ket_qua_cau_noi.json: $(grep -c '"id"' "$KQ/ket_qua_cau_noi.json" 2>/dev/null || echo 0) lời gọi có kết quả"
+fi
+# ===================== IOS-3 bản nộp + ảnh App Store =====================
+if [ "$PHAN" != goi ]; then source ci/mac_nop.sh; fi
 ghi "- Tổng: $(( $(date +%s) - BAT )) s · $([ $HONG = 0 ] && echo 'ĐẠT' || echo 'HỎNG')"
 exit $HONG

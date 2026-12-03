@@ -120,21 +120,24 @@ class ManChinh: CAPBridgeViewController {
         if TQDKhung.dangThu {
             // Đếm 10 giây LIÊN TỤC ở trước mặt (soát vòng 2–3): rời trước mặt → hẹn đang chờ mất hiệu lực; quay lại → đếm lại từ đầu.
             // App dùng cảnh (UIScene): nghe thông báo của CẢNH — lượt Mac 7 thông báo UIApplication.didEnterBackground không tới kịp.
+            // IOS-3 A2: giữ token, gỡ bộ nghe cũ trước khi thêm lại và khi màn bị huỷ (deinit) — không tích dần khi màn tạo lại.
             let nc = NotificationCenter.default
-            nc.addObserver(forName: UIScene.willDeactivateNotification, object: nil, queue: .main) { [weak self] _ in
+            boNghe.forEach { nc.removeObserver($0) }
+            boNghe = [nc.addObserver(forName: UIScene.willDeactivateNotification, object: nil, queue: .main) { [weak self] _ in
                 guard TQDKhung.dangThu else { return }
                 self?.lanHen += 1; NSLog("TQDKhung: App vào nền khi đang thử — dừng đếm")
-            }
-            nc.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { [weak self] _ in
+            }, nc.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { [weak self] _ in
                 guard TQDKhung.dangThu else { return }
                 NSLog("TQDKhung: App quay lại khi đang thử — đếm lại 10 giây"); self?.henGio()
-            }
+            }]
             henGio()
         } else if TQDKhung.dangChay == nil {
             TQDKhung.batDauTai() // gói gốc mang sẵn: tải nền ngay, không chờ goiSanSang
         }
     }
 
+    var boNghe: [NSObjectProtocol] = []
+    deinit { boNghe.forEach { NotificationCenter.default.removeObserver($0) } }
     var lanHen = 0 // chỉ hẹn MỚI NHẤT được chạy
     func henGio() {
         lanHen += 1; let l = lanHen

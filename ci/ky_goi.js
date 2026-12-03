@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// IOS-2 B2 — ký gói web cho tự cập nhật. Định dạng + luật: viec/IOS-2/dinh_dang_goi.md. Bên Swift làm y hệt: ios/App/App/TQDGoi.swift (bộ véc-tơ chung cong_cu/vec_thu_goi.json).
-// node ci/ky_goi.js --so <số> [--dung] <thư_mục_www> <thư_mục_ra>   (số đã ký tăng dần — vòng sửa 4; ký lại cùng gói với số mới = gói mới với khung)
+// IOS-2 B2 — ký gói web cho tự cập nhật. Định dạng + luật: viec/IOS-3/dinh_dang_goi.md (bản hiện hành). Bên Swift làm y hệt: ios/App/App/TQDGoi.swift (bộ véc-tơ chung cong_cu/vec_thu_goi.json).
+// node ci/ky_goi.js --so <số> [--dung] <thư_mục_www> <thư_mục_ra>   (số đã ký: PHẢI > giờ Unix lúc dựng mọi bản App đang lưu hành và tăng mỗi lần ký — dùng --so $(date +%s) SAU khi dựng; ký lại cùng gói với số mới = gói mới với khung)
 //   Khoá riêng Ed25519: biến môi trường TQD_GOI_KHOA_RIENG (base64 PKCS8 DER). KHÔNG đọc tệp khoá, KHÔNG in khoá riêng. IOS-3 chạy trong workflow có bí mật.
 //   Ghi <ra>/goi.json + chép mọi tệp của www (cùng đường dẫn). --dung: goi.json công tắc (dung: true, không tệp) — khung quay về gói gốc.
 // Dùng làm thư viện: chuoiKy, kiemGoi, khoaCongKhai, duongDanHopLe (bài thử + bộ véc-tơ).
@@ -43,7 +43,7 @@ function kiemGoi(du, khoa, cauNoi) {
 
 function chay(args) {
   const soKy = args[0] === '--so' ? Number(args[1]) : NaN; if (args[0] === '--so') args = args.slice(2);
-  if (!so(soKy) || soKy < 1) throw new Error('thiếu --so <số> (số đã ký: nguyên ≥ 1, TĂNG mỗi lần ký — vd giờ Unix; khung chỉ nhận số lớn hơn gói đang chạy và gói gốc)');
+  if (!so(soKy) || soKy < 1) throw new Error('thiếu --so <số> (số đã ký: nguyên, PHẢI > giờ Unix lúc dựng mọi bản App đang lưu hành và tăng mỗi lần ký — dùng $(date +%s) lúc ký; khung bỏ số ≤ gói đang chạy hoặc gói gốc)');
   const dungLai = args[0] === '--dung'; if (dungLai) args = args.slice(1);
   const [www, ra] = args;
   if (!www || !ra) throw new Error('cách dùng: node ci/ky_goi.js --so <số> [--dung] <thư_mục_www> <thư_mục_ra>');
