@@ -15,7 +15,7 @@ Người ký: `ci/ky_goi.js` (Node). Người kiểm: `ios/App/App/TQDGoi.swift`
 - Tệp gói nằm CÙNG thư mục với `goi.json`: tệp `assets/a.js` tải ở `<thư mục của goi.json>/assets/a.js`.
 - `so` = SỐ ĐÃ KÝ, nguyên 1 … 2^53 − 1, người ký đưa vào (`--so`). Ký lại cùng gói với số mới = gói mới với khung.
 - **RÀNG BUỘC (bắt buộc, không phải ví dụ):** `so` PHẢI lớn hơn giờ Unix (giây) lúc dựng MỌI bản App đang lưu hành, và phải TĂNG mỗi lần ký. Lý do: số gói gốc của
-  mỗi bản App = giờ Unix lúc dựng (`ci/lay_goi_web.sh:25` `date +%s > goi_so.txt`), khung bỏ (`CU`, không báo khách — chỉ ghi nhật ký máy `TQDGoi.swift:145`) mọi `goi.json` có `so` ≤ max(số gói đang chạy, số gói gốc)
+  mỗi bản App = giờ Unix lúc dựng (`ci/lay_goi_web.sh:26` `date +%s > goi_so.txt`), khung bỏ (`CU`, không báo khách — chỉ ghi nhật ký máy `TQDGoi.swift:153`) mọi `goi.json` có `so` ≤ max(số gói đang chạy, số gói gốc)
   (`TQDGoi.xet`, `ios/App/App/TQDGoi.swift:57`). **KHÔNG dùng bộ đếm 1, 2, 3…** — mọi gói sẽ bị bỏ lặng lẽ. Cách đơn giản: `--so $(date +%s)` lúc ký, ký SAU khi dựng
   bản App mới nhất đang lưu hành. Mục "Tệp" để CHỖ TRỐNG `<giờ Unix lúc ký>` — không chép số mẫu (số gói gốc thật bản IOS-2 trên Mac đã tới 1796200548, `viec/IOS-2/so_anh/luot9_gop/tom_tat.md`).
 - **Mỗi lần dựng bản App mới PHẢI ký lại `goi.json`** (số mới, lấy giờ SAU lúc dựng): bản App mới có số gói gốc = giờ dựng của nó, nên mọi `goi.json` ký TRƯỚC đó

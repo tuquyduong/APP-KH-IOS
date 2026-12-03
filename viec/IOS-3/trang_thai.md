@@ -18,6 +18,8 @@
   ca Mac mới D11b (nơi đặt gói nhỏ giọt đầu trả lời), D2b chụp ảnh, D12 (tắt App khi đang thử) · sửa chữ cũ, tài liệu hiện hành `viec/IOS-3/dinh_dang_goi.md`.
 - Xanh (Linux): thu_IOS3 phần A1, A2, A3 (7 ca kho git giả), A5. Còn: chạy Mac lượt `[mac] goi` (D8, D11, D11b, D2b, D12).
 - Câu hỏi mới: không. Phát hiện: không.
+- (Đính chính sau rà soát vòng 1: dòng trên là bản 07:41. Code hiện hành: `phienHan` TQDGoi.swift:119 + `layCoChan(_:toiDa:phien:)` :126 — một phiên goi.json + một
+  phiên chung cho mọi tệp (sau lượt Mac 4); gỡ bộ nghe TQDKhung.swift:125, thêm :126-132, deinit :140.)
 
 ## Giai đoạn B — 03.12 07:41
 - `ci/goi_that.json` = địa chỉ thật + khoá RỖNG (chat điền). Info.plist trong kho vẫn rỗng. Dựng bản nộp khi khoá rỗng / sai dạng / địa chỉ không https → dừng
@@ -107,7 +109,10 @@ Trong lúc chờ: đã sửa xong mã + bài thử trên Linux (npm test chỉ c
 - Xanh đủ: IOS-1 (mở, chụp, mất POS) · IOS-2 · A1 D11 + D11b (App ngắt 17 s sau khi chạy) · A2 D8a–d · A4 D2b2 + D12 (chuẩn bị), 12a–c · D1b.
 - Đã ghi vào thu_IOS1, thu_IOS2 (MAC = lượt 5) và thu_IOS3 (lượt 5; lượt 3 bỏ vì tệp đổi — lượt 6 `nop` thay). Tổng 2326 s ≈ 39 phút — sát 45 phút.
 
-## Phát hiện — 03.12 (lượt 5) — tải gói thử vẫn chậm, chưa rõ nguyên nhân (không chặn: các ca đều đạt)
+## Phát hiện — 03.12 (lượt 5) — SỬA SAU RÀ SOÁT VÒNG 1: chỉ lần tải ĐẦU chậm (~74 s); các lần sau 2–3 s (log_tu_cap_nhat.txt lượt 5 dòng 11–12: gói THỬ 2
+04:42:58,3 → 04:43:00,3; dòng 20–21: gói 7777 04:44:32,0 → 04:44:35,2) → nhiều khả năng máy ảo / https vừa khởi động, KHÔNG phải hạn tổng. Phần dưới là bản ghi gốc
+(kết luận "vẫn chậm" là quá tay — đã so lần đầu IOS-3 với mọi lần IOS-2). Việc sau vẫn nên đo lần tải đầu (IOS-2 lần đầu 1–8 s).
+### (bản ghi gốc) tải gói thử vẫn chậm, chưa rõ nguyên nhân (không chặn: các ca đều đạt)
 - Từ "goi.json hợp lệ" tới "tải xong gói" (log_tu_cap_nhat.txt): IOS-2 lượt 2–9: 1–8 s · IOS-3 lượt 4 (phiên mới mỗi tệp): ~94 s · lượt 5 (một phiên chung, như IOS-2): ~74 s
   (04:40:05 → 04:41:18). Cùng Xcode 26.3, cùng iPhone 16e iOS 26.2, cùng gói web, nơi đặt gói chỉ thêm nhánh `cham_dau.txt`. Khác biệt còn lại với mã IOS-2:
   `timeoutIntervalForResource` (hạn tổng A1) thay cho kiểm `Date() > han` mỗi byte; và phiên riêng cho goi.json. Chưa đo được nguyên nhân (hết lượt Mac).
@@ -150,3 +155,63 @@ Cổng tĩnh: chỉ còn chờ dòng HEAD ĐÃ KIỂM (ghi cuối). Cổng chạ
   (node_modules/@capacitor/ios/Capacitor/Capacitor/CAPInstanceDescriptor.m:18 — `[NSBundle mainBundle] URLForResource:@"capacitor.config"`). Lượt 1 nhiều khả năng
   hỏng phần ảnh (không có tệp đó trong public/ → bản chép dừng) → đã sửa sang `App.app/capacitor.config.json` + bài thử tĩnh + đột biến `VS-mac-nop-sua-config-public`.
   Bài thử C2 giả .app cũng đã đặt cấu hình ở gốc App cho đúng thật. Lượt 1 vẫn có ích cho C3 (bản nộp) và IOS-1.
+
+## Rà soát vòng 1 — 03.12 (agent độc lập, /ra-soat) — chép NGUYÊN báo cáo
+KHÔNG ĐẠT
+
+(Soát chỉ đọc: không sửa / commit / push. Đã chạy `node cong_cu/thu_IOS3.js` → 72 đạt · 0 hỏng; đọc log lượt 5–6 trên ket-qua-mac bằng `git show`.)
+
+LỖI TÌM ĐƯỢC:
+1. ci/mac_nop.sh:87-118 + ci/mac_dung.sh:18 — `c3()` dùng `set -e` (:88) nhưng được gọi trong `if "$@"` của `buoc` (mac_dung.sh:18) → bash TẮT `set -e` trong ngữ cảnh đó (kể cả vỏ con; đã chạy thử tối giản: `false` không dừng, hàm vẫn "DAT"). Hệ quả: "- ✓ C3" chỉ phản ánh lệnh CUỐI (:117, 2 grep của bản chép chụp ảnh); grep `./PrivacyInfo.xcprivacy` (:99) và 3 ca đỏ phiếu C3 bắt buộc `hong_ban pos_gia / khoa_rong / cau_vi_tri` (:113-115) có hỏng thì C3 vẫn ✓. Cổng `CAN_CA /^- ✓ C3 ban nop /` (thu_IOS3.js:255) tin dòng này. Lượt 6 tình cờ đúng (đã đọc c3_hong_pos_gia/khoa_rong/cau_vi_tri.log trên ket-qua-mac: đều có ✗ đúng chỗ) nhưng cổng không kiểm → hồi quy sau sẽ lọt. Cách gọn: nối các bước bằng `&&` / `|| exit 1` mỗi dòng, hoặc thu_IOS3 đọc `c3_hong_*.log` trên ket-qua-mac; thêm đột biến "bỏ `hong_ban pos_gia`". — K3 (bài Mac báo đạt mà không kiểm)
+2. ios/App/App/TQDKhung.swift:125,140 + cong_cu/thu_IOS3.js:40 — A2 chỉ là regex chữ, không neo đầu dòng: `// boNghe.forEach { nc.removeObserver($0) }` + `// deinit {…}` (chú thích) vẫn xanh; không ca Mac nào thử việc GỠ (D8 chỉ thử nghe; thực tế capacitorDidLoad chạy 1 lần/màn nên boNghe luôn rỗng lúc gỡ, deinit màn gốc không bao giờ chạy). Chỉ cổng băm giữ — và cổng băm tự xanh lại sau lượt Mac kế. Tương tự thu_IOS3.js:28 (A1 `timeoutIntervalForResource = gio`) và :122-126 (C1 danh sách chuỗi, chế độ ký chưa từng chạy) — A1 có D11b chạy thật bù; A2 và C1-ký thì không. — K3 (marker suông)
+3. ci/goi_that.json:3 (commit c7b01e2), thu_IOS3.js:92-94, dot_bien_tay.js:29-30 — lệch phiếu B1 + mục Cấm ("máy KHÔNG điền khoa_cong_khai thật (chat điền bằng commit riêng)"): máy tự điền khoá công khai, chung commit `[mac]`. Căn cứ duy nhất là lời ghi trang_thai.md:100-104 "chủ quán trả lời"; không có commit chat riêng. Khoá chép cứng 3 chỗ. Cần chat xác nhận. (Khoá CÔNG KHAI — không phải bí mật.) — K1 / phạm vi
+4. viec/IOS-3/ke_hoach.md — tự ghi "bảng HIỆN HÀNH" nhưng lệch code nhiều chỗ: :3 trỏ nguồn `viec/IOS-2/dinh_dang_goi.md` (hiện hành là viec/IOS-3/); :8 / :74 "layCoChan tự tạo phiên riêng mỗi lần, bỏ tham số phien" — code có tham số `phien` (TQDGoi.swift:126) + phiên chung (:159), thu_IOS3:28 còn CẤM layCoChan tạo phiên; :8 "gói ~10 tệp" (thực ~41 tệp, may_goi.log); :9 "≤ 25 s" (code 30 s, mac_dung ca 11b); :12 "mở lại chạy THỬ 1" (code so gói TRUOC = THU2B); :16 / :79 "khoá rỗng trong kho" (nay khoá thật); :35 "Mac thêm `plutil -lint` trong kiem_ban_nop" (không có — kiem_ban_nop.sh:18 chỉ `-convert xml1`); :64 "tối đa 4 lượt" (đã 6); :68 "38 phút" (code 2340 s = 39 phút, mac_nop.sh:19); :81 "3 ca đỏ" (nay 4). — K1
+5. viec/IOS-3/dinh_dang_goi.md:18 — số dòng sai: `ci/lay_goi_web.sh:25` thực ở :26 (`date +%s > goi_so.txt`); `TQDGoi.swift:145` (nhật ký CU) thực ở :153 (:145 là `MainActor.run`). (Các trích khác đã đối chiếu đúng: :57, :75, :119, :126, :137, TQDKhung:126.) — K1
+6. viec/IOS-3/trang_thai.md:110-115 (Phát hiện "tải gói vẫn chậm ~74 s") — kết luận quá tay: log lượt 5 (log_tu_cap_nhat.txt:3-4, 11-12, 20-21) cho thấy chỉ lần tải ĐẦU 74 s; gói THỬ 2 cùng cỡ tải 2 s (04:42:58 → 04:43:00), gói NEN 3 s → nhiều khả năng máy ảo vừa bật, không phải `timeoutIntervalForResource`. trang_thai.md:16 ("TQDGoi.swift:118, phiên riêng mỗi lần") và :17 ("TQDKhung.swift:126-129"; thực gỡ ở :125, thêm :126-132) cũng đã cũ. — K1
+
+NGHI NGỜ:
+- ci/kiem_ban_nop.sh:40 (K5 chặn oan): mẫu `'8791'` khớp mọi đoạn 4 chữ số trong JS/CSS/.map đã nén (hằng, dữ liệu, mã băm tên tệp). Gói thật ab97385 qua ở lượt 6, nhưng SHA App web mới có thể bị chặn oan. Nên khớp `localhost:8791` / `:8791` (nơi đặt gói thử là `https://localhost:8791` theo may_goi.log). Tương tự nếu APP-KH bật sourcemap (.map) thì `sourcesContent` có thể chứa "localhost" của chế độ dev.
+- TQDGoi.swift:159 (K5): hạn 60 s là MỖI tệp; tệp lớn nhất ~855 KB (www/assets/index-*.js) cần ≥ ~14 KB/s — 2G/EDGE yếu sẽ quá hạn mỗi lần mở → khách đó không bao giờ nhận gói mới (App vẫn chạy gói cũ, không vỡ). Đúng chữ phiếu A1 ("mỗi lần gọi").
+- TQDKhung.swift:140: `deinit` đọc `boNghe` (main-actor). Swift 5.0 (pbxproj:327, 348) — không cảnh báo (log xcodebuild lượt 5 không có warning TQD*); chuyển Swift 6 sẽ thành lỗi "non-sendable từ deinit không cô lập".
+- kiem_ban_nop.sh không kiểm `CapacitorHttp` trong capacitor.config.json (CLAUDE.md §3, CHECKLIST_CODE A4), không kiểm CFBundleVersion = SO_BAN_DUNG.
+- PrivacyInfo khai đúng bảng phiếu D2, nhưng hợp đồng /api/kh có `ngay_sinh` (pos_gia.js KHACH) — nếu App web thu ngày sinh thì có thể thiếu "OtherDataTypes". Câu cho chủ quán; máy đúng phiếu.
+- Ảnh: pin có tia sét (đang sạc) lệch "pin đầy" E1 — đã báo chủ quán; tiêu đề sát tai thỏ (App web); ảnh 4 là màn kết quả sức khoẻ — chủ quán soát theo 1.4.1.
+- kiem_tra_truoc_khi_giao.js: K-RIENGTU nằm trong `if (plist != null)` → thiếu Info.plist thì bỏ qua lặng lẽ (thu_IOS3:207 bù).
+- Đột biến tay: phần lớn đột biến ở tệp nằm trong danh sách băm được bắt "nhờ" cổng băm (sửa bất kỳ chữ nào cũng đỏ) → 28/28 chưa chứng minh từng bài riêng có giá trị. Nên chạy đột biến với cổng băm tạm tắt.
+
+NGHIỆM THU: 23/25 mục có bằng chứng · mục thiếu: F3 (cổng chạy còn đỏ A11/HOC-1(d), chưa ghi HEAD ĐÃ KIỂM — trang_thai.md:123-133), B1 (lệch phiếu: khoá do máy điền, chưa có chat xác nhận).
+- A1 ✓ TQDGoi.swift:119-135,139-163; thu_IOS3:28-36; lượt 5 D11, D11b (17 s), D11c · A2 ✓ một phần TQDKhung.swift:124-140; thu_IOS3:40 (chỉ chữ); lượt 5 D8a–d · A3 ✓ cong_mac.js:26-63; thu_IOS3:63-75; thu_IOS1:66-70; thu_IOS2:100-104 · A4 ✓ lượt 5 D2b2, D12 (chuẩn bị), 12a-c · A5 ✓ thu_IOS3:78-88 (tài liệu chép viec/IOS-3 vì IOS-2 ngoài Phạm vi) · B2 ✓ Info.plist:71-74; thu_IOS3:96; K-GOI · B3 ✓ thu_IOS3:106-111 · C1 ✓ (`--khong-ky`) lượt 6 CFBundleVersion 1 / 1.0.0; thu_IOS3:112-132 (chế độ ký chỉ chữ) · C2 ✓ thu_IOS3:155-188 (đạt + 26 hỏng + khoá rỗng) · C3 ✓ log lượt 6 (cổng không kiểm — lỗi 1) · D1–D4 ✓ PrivacyInfo; thu_IOS3:195-207; pbxproj; lượt 6 `./PrivacyInfo.xcprivacy` · E1 ✓ (trừ pin sạc), E2 ✓ thu_IOS3:210-223 · E3 ✓ pos_gia.js `--anh`, may_mau.json chỉ dữ liệu mẫu 0900000000 · E4 ✓ E1b trùng byte ket-qua-mac (thu_IOS3:259-275) · F1 ✓ bang_chung_do.txt · F2 ✓ 28 đột biến, đủ 10 mục phiếu · F4 ✓ 6 lượt (chủ quán cho, trang_thai:100) · F5 đang chạy · F6 ✓ Giai đoạn A–E.
+
+An toàn (mục 5): dung_ban_nop.sh không in giá trị ASC_* / TEAM_ID (chỉ kiểm có/không :25-27; log ký để tạm, in đã che :48-52) ✓ · khoá THỬ không lọt commit (mac.yml:64-65 chỉ `git add ket_qua`; trap mac_nop.sh:89 trả `ci/goi_that.json`) ✓ · Info.plist kho rỗng TQDGoiDiaChi/Khoa ✓ · câu §8 nguyên văn (Info.plist:30) ✓ · không server.url / CapacitorHttp / plugin mới (package.json không đổi) ✓ · không gọi POS thật (C3 dựng với POS thật nhưng không mở; ảnh dùng bản Debug POS giả) ✓.
+
+CHƯA SOÁT ĐƯỢC: chế độ ký thật (cần bí mật) + xuất .ipa / tải lên; `PrivacyInfo.xcprivacy` của IONGeolocationLib (SPM, không có trong node_modules; lượt 6 không liệt kê nó trong .app) — grep node_modules/@capacitor không thấy UserDefaults / mốc giờ tệp, bảng D3 hợp lý; nguyên nhân 74 s lần tải đầu; hành vi Swift lúc chạy ngoài những gì log Mac cho thấy; chữ trên 11/12 ảnh (chỉ xem 2_menu 1206 — không thấy "thử" / lỗi).
+
+BÀI HỌC:
+- KHOÁ: script Mac cấm dựa vào `set -e` trong hàm gọi qua `if` / `&&` (luật người gác: grep `set -e` trong hàm / vỏ con của ci/*.sh); thêm đột biến "bỏ một `hong_ban`" và "bỏ grep PrivacyInfo" vào mac_nop.sh; cổng Mac đọc log từng ca con (`c3_hong_*.log`) thay vì một dòng ✓ gộp.
+- KHOÁ: bài kiểm chữ trên Swift phải bỏ chú thích trước khi dò (như thu_IOS3:233 làm với mac_nop); thêm đột biến kiểu "biến thành chú thích".
+- NGUYÊN TẮC (KHUON_LOI): (a) dò chuỗi cấm trong gói dựng phải khớp ngữ cảnh đủ (`localhost:8791`), không đoạn số trần (K5); (b) "Phát hiện" hiệu năng phải so cùng loại lần đo (lần đầu với lần đầu, máy ảo nóng với nóng) trước khi ghi (K1); (c) tệp "bảng hiện hành" (ke_hoach.md) sửa cùng commit với code đổi phương án.
+
+## Sửa sau rà soát vòng 1 — 03.12
+Ràng buộc: mọi tệp trong danh sách băm Mac (ci/*.sh, Swift, Info.plist, pbxproj…) sửa là lượt 5 + 6 mất giá trị, mà đã dùng 6/6 lượt `[mac]` → vòng này chỉ sửa BÀI THỬ +
+TÀI LIỆU; lỗi trong tệp băm chuyển việc sau (dưới).
+1. Lỗi 1 (C3 `set -e` bị tắt) — sửa ở cổng: thu_IOS3 ca mới **C3b** đọc thẳng log từng ca con trên ket-qua-mac của lượt có "- ✓ C3": `c3_dung_ban_nop.log` có
+   "✓ BẢN NỘP ĐẠT", `c3_ban_nop.txt` có `./PrivacyInfo.xcprivacy`, 4 `c3_hong_*.log` đều "✗ BẢN NỘP HỎNG" + ✗ đúng điều kiện. Lượt 6 qua. Sửa `ci/mac_nop.sh` (`|| exit 1`) → việc sau.
+2. Lỗi 2 (kiểm chữ suông) — thu_IOS3 A1/A2 dò trên mã ĐÃ BỎ chú thích (`boChuThich`); đột biến mới `VS-go-bo-nghe-thanh-chu-thich`, `VS-deinit-thanh-chu-thich`,
+   `VS-han-tong-thanh-chu-thich` đều bị bắt. Ca Mac thử riêng việc GỠ bộ nghe + chế độ ký thật → việc sau (cần Mac / bí mật).
+3. Lỗi 3 (khoá công khai do máy điền) — căn cứ: chủ quán gửi trong phiên này 03.12 (tin nhắn trả lời Câu hỏi 10:32): "điền khoá công khai THẬT vào ci/goi_that.json trường
+   khoa_cong_khai = 1LR4+…j1I= … Trước lượt [mac] goi, cùng lần đẩy đó (không đẩy riêng)" — lời chủ quán ghi đè mục Cấm của phiếu cho riêng việc này. Đề nghị chat xác nhận
+   khi gộp. Khoá là khoá CÔNG KHAI (không bí mật); khoá riêng không đụng.
+4. Lỗi 4 — ke_hoach.md sửa đủ 10 chỗ đã nêu (nguồn tài liệu, A1 phiên chung, ~41 tệp, ≤ 30 s, 12b TRUOC, khoá thật, không `plutil -lint`, 6 lượt, 39 phút, 4 ca đỏ) + thêm rủi ro `8791`.
+5. Lỗi 5 — dinh_dang_goi.md:18 số dòng sửa: `ci/lay_goi_web.sh:26`, `TQDGoi.swift:153`.
+6. Lỗi 6 — Phát hiện "tải chậm" sửa (chỉ lần đầu chậm; lần sau 2–3 s); đính chính số dòng dưới Giai đoạn A.
+- Đột biến tay: nay chỉ tính "bị bắt" khi có ca ✗ NGOÀI cổng băm Mac (đáp NGHI NGỜ cuối) → **31 bị bắt · 0 lọt**, đối chứng xanh 73/0.
+
+## Chuyển sang việc sau (từ rà soát vòng 1 — đều nằm trong tệp băm Mac / cần Mac hoặc bí mật)
+- `ci/mac_nop.sh` `c3()`: thêm `|| exit 1` mỗi bước (set -e bị tắt trong `if` của buoc) + luật người gác / bài: cấm dựa vào `set -e` trong hàm gọi qua `if`/`&&`.
+- `ci/kiem_ban_nop.sh:40`: mẫu `'8791'` trần → `localhost:8791` (K5: có thể chặn oan SHA App web sau); thêm kiểm `CapacitorHttp` + CFBundleVersion = SO_BAN_DUNG; xem `.map`.
+- Ca Mac thử riêng việc gỡ bộ nghe (A2) — hiện chỉ bài chữ; chế độ ký thật của dung_ban_nop (cần Secrets — workflow chat).
+- `TQDKhung.swift:140` `deinit` đọc thuộc tính main-actor: ổn ở Swift 5, thành lỗi khi lên Swift 6.
+- Hạn 60 s / tệp: mạng rất yếu (< ~14 KB/s với tệp 855 KB) không bao giờ nhận gói mới — cân nhắc hạn theo cỡ tệp.
+- Đo lần tải gói ĐẦU (74 s lượt 5 vs 1–8 s IOS-2).
+- Câu cho chủ quán: App web có thu `ngay_sinh` không → nếu có, PrivacyInfo có thể cần "OtherDataTypes"; ảnh 4 (kết quả sức khoẻ) soát theo App Store 1.4.1; pin ảnh đang sạc.
+- Cổng tu_chay A11 / HOC-1(d) (Câu hỏi 12:26).
