@@ -1,0 +1,151 @@
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (3 s)
+- ✓ goi web (16 s)
+- Gói web: ab973852aee0d93be492e25ae0b41ed9acc526bd · 1.8M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (0 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (BE90A0DD-4E58-45F4-8BB6-C93A3D1E28AF)
+- ✓ xcodebuild (61 s)
+- ✓ bat iPhone ao (120 s)
+- ✓ cai App (59 s)
+- ✓ mo App (47 s)
+- ✓ chup trang_chu_390 (55 s)
+- POS giả nhận 19 lời gọi /api
+- ✓ mo lai App khi mat POS (14 s)
+- ✓ chup mat_mang (4 s)
+## IOS-3 bản nộp + ảnh App Store
+- iPhone ảo ảnh 1206x2622: iPhone 17 Pro · iOS-26-2 (7A2652BF-7906-405B-8874-BDCBE0DAEEE8)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:3:29
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+}
+
+Node.js v22.23.5
+- ✗ N ảnh 1206x2622 1_trang_chu (/trangchu)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:3:29
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+}
+
+Node.js v22.23.5
+- ✗ N ảnh 1206x2622 2_menu (/menu)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:3:29
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+}
+
+Node.js v22.23.5
+- ✗ N ảnh 1206x2622 3_mon (/mon/tra-pho-nhi-minh-muc)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:3:29
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+}
+
+Node.js v22.23.5
+- ✗ N ảnh 1206x2622 4_trac_nghiem (/trangchu → bấm "Xem kết")
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:3:29
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+}
+
+Node.js v22.23.5
+- ✗ N ảnh 1206x2622 5_ke_hoach (/kehoach)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:3:29
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.7kfqmpXNlI/m/App.app/public/capacitor.config.json'
+}
+
+Node.js v22.23.5
+- ✗ N ảnh 1206x2622 6_tai_khoan (/mathanhvien)
+- iPhone ảo ảnh 1320x2868: iPhone 17 Pro Max · iOS-26-2 (3E44926A-DE61-4F89-B5C6-C88573CF235E)
