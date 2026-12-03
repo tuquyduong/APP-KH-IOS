@@ -35,3 +35,39 @@ Trong lúc chờ, máy làm A + B + thu_IOS4 + lượt A5 (đủ để chạy, k
 - Lý do: khối A + B xong trên Linux (thu_IOS4 47/48 — chỉ còn A5; hàm c3 thử nháp trên .app giả: bản đủ ĐẠT, bản hỏng pos_gia / .map / CapacitorHttp / chụp ảnh đúng số điều kiện).
 - Thử nháp bắt được trước lượt Mac: bản hỏng `pos_gia` (tệp có `http://localhost:8790`) hỏng 3 điều kiện (pos_gia.txt, localhost, localhost:879x), không phải 1 → sửa.
 - Mong đợi: bản thật (goi_web ab97385) HỎNG đúng 2 điều kiện cầu nối; bản đủ ĐẠT; 6 bản hỏng đúng chỗ; PrivacyInfo 9 loại trong .app; không chụp ảnh. Dòng "- ✗ C3 …" + Tổng HỎNG là ĐÚNG ý.
+
+## Giai đoạn B — 03.12 (Linux xong; chụp ảnh ở khối C)
+- Đã làm: `cong_cu/anh_app_store/menu.js` MỚI (đọc + kiểm chặt `viec/IOS-4/menu_that.json`, ảnh `anh_mon/` JPEG / WebP vuông, slug như App web ab97385 `eh`/`mv`,
+  màn 2 = `menu/<nhóm đầu>`, màn 3 = `mon/<slug món đầu>`); `pos_gia.js --anh [--menu]` trả menu thật + ảnh ở `/api/pos/products/anh/<ma>/<8 hex>` (hợp đồng /api/kh v21),
+  menu sai → DỪNG nói dòng; không có tệp → mẫu IOS-3 nguyên; `hat_giong.js` với menu thật bỏ `kh_menu` IOS-3 đã nhớ, giỏ = món đầu (agent soát kế hoạch bắt chỗ này);
+  `mac_nop.sh` màn 2 / 3 lấy từ menu.js.
+- Xanh: thu_IOS4 B1 (18 ca), B2 (3), B3 (4), B4 (`--day-du`, Chromium + gói web POS giả ab97385: 6 màn đúng đường dẫn, màn 2 nhóm đầu tên + giá + ảnh, màn 3 tên + giá + ảnh).
+- Còn: khối C (chờ lời nhắn "làm khối C" + menu thật của chat).
+
+## Giai đoạn A — 03.12 (Linux xong; A5 chờ kết quả lượt Mac 1)
+- Đã làm: `kiem_ban_nop.sh` — `localhost:879x` thay `8791` trần, `.map` hỏng, CapacitorHttp bật hỏng, CFBundleVersion = SO_BAN_DUNG (khi có), BẮT BUỘC `cau_noi.json`
+  (`cau_noi` nguyên ≥ 1) + `.js` có `goiSanSang` ("chờ App KH gộp KH-IOS-WEB-1"); `mac_nop.sh c3()` bỏ `set -e`, mỗi bước `|| exit 1`, bản ĐỦ (bản thật + cầu nối GIẢ nếu
+  thiếu, chỉ trong thư mục tạm) + 6 bản hỏng mỗi bản HỎNG đúng số điều kiện, kết luận bản thật ở bước cuối, `khong anh` bỏ chụp; PrivacyInfo 9 loại; K-RIENGTU 9 loại, luôn chạy.
+- Xanh: thu_IOS4 A1 (9), A2 (5), A3 (3), A4 (5). Đột biến tay `viec/IOS-4/dot_bien_tay.js` **19 bị bắt · 0 lọt** (đối chứng chỉ đỏ ở cổng Mac A5).
+- `npm test`: 22 đạt · 3 hỏng — đúng 3 cổng máy Mac: thu_IOS4 A5 (chờ lượt 1), thu_IOS2 + thu_IOS3 (băm tệp — Câu hỏi 03.12, chưa trả lời).
+- Bài thử cũ sửa: thu_IOS3 D2 7 → 9 loại, ca `8791` → `localhost:8791`, C2 bản giả thêm cầu nối (phần cuối chờ chat duyệt — Câu hỏi 03.12 (a)).
+
+### Bảng chỗ vá → đột biến (viec/IOS-4/dot_bien_tay.js — chạy `node viec/IOS-4/dot_bien_tay.js`)
+| Chỗ vá | Đột biến |
+|---|---|
+| kiem_ban_nop A2 cau_noi.json / goiSanSang | VS-bo-kiem-cau-noi-json, VS-bo-kiem-goiSanSang |
+| kiem_ban_nop A1 localhost:879x / .map / CapacitorHttp / số bản dựng | VS-8791-tran, VS-kiem-bo-map, VS-kiem-bo-CapacitorHttp, VS-kiem-bo-so-ban-dung |
+| PrivacyInfo A4 | VS-bo-OtherDataTypes, VS-bo-OtherFinancialInfo, VS-them-Health |
+| K-RIENGTU luôn chạy | VS-k-riengtu-bo-qua-khi-thieu-plist |
+| mac_nop c3 A3 | VS-bo-exit-1-mot-buoc-c3, VS-c3-lai-dua-set-e |
+| menu.js B1 / B3 | VS-pos-gia-nhan-gia-am, VS-pos-gia-bo-qua-nhom-khong-ton-tai, VS-anh-khong-kiem-vuong, VS-slug-khong-bo-dau, VS-nhom-dau-theo-thu-tu-tep |
+| mac_nop màn 3 / hat_giong máy mẫu | VS-man-mon-viet-cung, VS-hat-giong-giu-menu-cu |
+
+## Phát hiện — 03.12
+1. `ci/kiem_ban_nop.sh` vẫn chặn chuỗi `localhost` TRẦN (phiếu chỉ cho sửa mẫu `8791`; máy không nới). Nếu gói App web mới (có cầu nối KH-IOS-WEB-1) nhúng chuỗi kiểu
+   `capacitor://localhost` thì C2 sẽ chặn oan đúng sáng nộp. Máy chưa kiểm được main mới (không đọc được `src/` — GitHub 403). Đề xuất: chat soát lượt C2 / thử `npm test -- --day-du`
+   với sha mới trước 07.12; nếu dính, đổi thành `localhost:\d` / `http://localhost`.
+2. Cùng loại lỗi `set -e` (bước giữa hỏng mà chỉ lệnh cuối quyết định ✓) còn ở `ci/mac_dung.sh` `chuan_bi_d` (:154-185) và `cau_noi_c` (:114-145) — không dùng `set -e` nên
+   bộ dò A3 không bắt; nằm ngoài phiếu (A3 nói c3) + trong băm thu_IOS1/2 → việc sau.
+3. `kiem_ban_nop.sh` chỉ đòi `cau_noi ≥ 1` (đúng phiếu); CLAUDE.md §3 (d) còn đòi `cau_noi.json ≤ số khung hỗ trợ` (TQDKhung.CAU_NOI = 1) — chưa kiểm ở bản nộp. Việc sau.
+4. `viec/IOS-3/dot_bien_tay.js` đột biến `VS-kiem-bo-localhost` không còn khớp chữ (danh sách mẫu đổi) — tệp việc cũ, không chạy trong `npm test`; máy không sửa.
