@@ -45,7 +45,11 @@ if (plist != null) {
   const CAU = 'Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.';
   const mm = plist.match(/<key>NSLocationWhenInUseUsageDescription<\/key>\s*<string>([\s\S]*?)<\/string>/);
   ok(!!mm && mm[1] === CAU, 'C4 NSLocationWhenInUseUsageDescription đúng nguyên văn');
-  ok(!/NSLocationAlways/.test(plist), 'C5 KHÔNG xin vị trí nền');
+  // chủ quán 04.12 13:13 (ITMS-90683): khoá AlwaysAndWhenInUse BẮT BUỘC, câu trùng từng byte câu WhenInUse + §8 — App vẫn không xin Always, không chạy nền
+  const ma = plist.match(/<key>NSLocationAlwaysAndWhenInUseUsageDescription<\/key>\s*<string>([\s\S]*?)<\/string>/);
+  ok(!!ma && !!mm && ma[1] === CAU && ma[1] === mm[1], 'C5 NSLocationAlwaysAndWhenInUseUsageDescription có, trùng từng byte câu WhenInUse (ITMS-90683)');
+  ok(!/NSLocationAlwaysUsageDescription/.test(plist) && !/<key>UIBackgroundModes<\/key>\s*<array>[\s\S]*?<string>location<\/string>/.test(plist),
+    'C5 KHÔNG xin vị trí nền (không NSLocationAlwaysUsageDescription, không UIBackgroundModes location)');
 }
 
 // K-PLUGIN / K-TQD / K-BAN (IOS-1 B7) — plugin khung đúng hợp đồng cầu nối, phiên bản ghim (khi đã có cấu hình Capacitor)
