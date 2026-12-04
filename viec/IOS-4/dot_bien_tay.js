@@ -30,6 +30,7 @@ const DOT_BIEN = [
   ['VS-kiem-bo-map', KB, 'ok(map.length === 0,', 'ok(true,'],
   ['VS-bo-kiem-cau-noi-toi-da', KB, '(!coCn || cn.cau_noi <= khung)', 'true'], // 04.12 (2)
   ['VS-khung-khong-doc-duoc-van-dat', KB, 'Number.isInteger(khung) && khung >= 1 && (!coCn || cn.cau_noi <= khung)', '(isNaN(khung) || (khung >= 1 && (!coCn || cn.cau_noi <= khung)))'],
+  ['VS-bo-dong-CODE_SIGN_ENTITLEMENTS', 'ios/App/App.xcodeproj/project.pbxproj', '\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n', ''], // 04.12 10:15 (A6): bỏ ở Debug
   ['VS-cho-moi-localhost', KB, "/capacitor:\\/\\/localhost(?![\\w:.-])/g", "/[a-z]+:\\/\\/localhost/g"], // 04.12 (1): mở rộng quá đà
   ['VS-kiem-bo-CapacitorHttp', KB, 'c.plugins.CapacitorHttp.enabled)', 'false)'],
   ['VS-kiem-bo-so-ban-dung', KB, 'if (so) ok(', 'if (false) ok('],
