@@ -2,7 +2,7 @@
 # ci/kiem_ban_nop.sh <App.app | App.xcarchive> — IOS-3 C2: soát BẢN NỘP trước khi gửi Apple. In từng dòng ✓ / ✗; có ✗ → thoát 1.
 # Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost (trừ đúng capacitor://localhost) / 127.0.0.1 / localhost:879x / pos_gia, không .map; CÓ cầu nối (cau_noi.json ≤ TQDKhung.CAU_NOI + goiSanSang — IOS-4); goi_web.txt = sha goi_web.json; có địa chỉ POS thật
 # (goi_web.json vite_pos_api); goi_so.txt là số nguyên. Info.plist: TQDGoiDiaChi / TQDGoiKhoa = ci/goi_that.json (khoá khác rỗng), mã định danh, tên hiển thị,
-# câu xin vị trí (CLAUDE.md §8, nguyên văn), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy. Không phải bản chép chụp ảnh App Store
+# câu xin vị trí (CLAUDE.md §8, nguyên văn; khoá AlwaysAndWhenInUse trùng từng byte — ITMS-90683), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy. Không phải bản chép chụp ảnh App Store
 # (không anh_may_mau.js; capacitor.config.json ở gốc App không có server.appStartPath / server.url).
 # Chạy được trên Linux (Info.plist XML) và Mac (plist nhị phân → đổi sang XML bằng plutil vào thư mục tạm). Đọc ci/goi_that.json + goi_web.json cạnh script.
 set -euo pipefail
@@ -81,8 +81,12 @@ if (so) ok(String(info.CFBundleVersion) === so, `CFBundleVersion = SO_BAN_DUNG (
 ok(info.CFBundleIdentifier === 'com.tuquyduong.app', 'mã định danh com.tuquyduong.app');
 ok(info.CFBundleDisplayName === 'Tứ Quý Đường', 'tên hiển thị "Tứ Quý Đường"');
 ok(info.NSLocationWhenInUseUsageDescription === CAU, 'câu xin vị trí đúng nguyên văn CLAUDE.md §8');
-ok(!('NSLocationAlwaysAndWhenInUseUsageDescription' in info) && !('NSLocationAlwaysUsageDescription' in info)
-  && !(info.UIBackgroundModes || []).includes('location'), 'không xin vị trí nền (không NSLocationAlways…, không UIBackgroundModes location)');
+// chủ quán 04.12 13:13 (ITMS-90683, bản TestFlight 7): khai NSLocationAlwaysAndWhenInUseUsageDescription = câu §8 TRÙNG TỪNG BYTE — App vẫn KHÔNG xin Always
+// so riêng với §8 (dòng trên đã đòi WhenInUse = §8 → hai câu trùng nhau từng byte); một khoá lệch = đúng 1 điều kiện sai (c3 hong_ban cau_vi_tri đếm 1)
+ok(info.NSLocationAlwaysAndWhenInUseUsageDescription === CAU,
+  'NSLocationAlwaysAndWhenInUseUsageDescription có, trùng từng byte câu WhenInUse + CLAUDE.md §8 (ITMS-90683)');
+ok(!('NSLocationAlwaysUsageDescription' in info) && !(info.UIBackgroundModes || []).includes('location'),
+  'không xin vị trí nền (không NSLocationAlwaysUsageDescription, không UIBackgroundModes location)');
 ok(JSON.stringify(info.UIDeviceFamily) === '[1]', 'chỉ iPhone (UIDeviceFamily = [1])');
 const huong = [].concat(info.UISupportedInterfaceOrientations || [], info['UISupportedInterfaceOrientations~iphone'] || []);
 ok(huong.length > 0 && huong.every((h) => h === 'UIInterfaceOrientationPortrait'), 'chỉ màn dọc');
