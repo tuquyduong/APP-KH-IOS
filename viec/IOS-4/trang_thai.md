@@ -191,3 +191,35 @@ Chọn (C) có chỉnh: đẩy `[mac] goi` lại NGAY làm lượt 4 (cùng băm
 lượt 5 = C2 sáng 07.12, lượt 6–7 dự phòng. Lượt 4 vẫn hỏng D 1b/1c → ghi nhật ký App (thời điểm tải từng tệp) vào ## Câu hỏi và DỪNG, không sửa TQDGoi.swift.
 **Chuyển sang việc sau (IOS-8):** Phát hiện 7 — tải gói nền không có hạn tổng. Cũng ghi ở IOS-8: Phát hiện 2 (mac_dung.sh `chuan_bi_d` / `cau_noi_c` dựa lệnh cuối).
 - Lượt 4 đẩy: commit này (`[mac] goi`), chỉ đổi trang_thai.md (ngoài mọi danh sách băm) → cùng băm lượt 3.
+
+## Máy Mac — lượt 4/7 KẾT QUẢ (85b7110, `[mac] goi`, cùng băm lượt 3, Tổng 2233 s · HỎNG) — `viec/IOS-4/so_anh/luot4/tom_tat.md`
+- IOS-1 ✓ hết; Swift véc-tơ 86/0 ✓; C2 trang thử ✓; D: ✓ 1a, **1b**, 1d, 2a, 2b2, 2d, 9a, 11, 11b, 3 CU…; ✗ **1c**, 2b, 2c, 2e, 8a–8d, 9b, 11c, 3 KY/THIEU/BAM/CAUNOI/CU
+  (mọi ✗ sau 1c đều "(gói GOC)" — dây chuyền từ 1c: không còn gói THỬ 1 tốt để quay về).
+- Luật bù: D 1c ✗ ở CẢ lượt 3 và lượt 4 → thu_IOS1 / thu_IOS2 / thu_IOS3 vẫn đỏ. Danh sách MAC giữ [lượt 3] (thêm lượt 4 không đổi kết quả).
+
+## Câu hỏi — 04.12 (lượt 4 vẫn hỏng D 1c) — DỪNG theo lời 14:45, KHÔNG sửa TQDGoi.swift
+Nhật ký App (`log_tu_cap_nhat.txt` trên ket-qua-mac, giờ UTC) — lượt 4:
+```
+07:58:15.879 TQDKhung: mở gói gốc
+07:58:54.600 TQDGoi: goi.json hợp lệ — gói 1111…-1796371027          (39 s sau khi mở App)
+07:59:14.752 TQDGoi: tải xong gói 1111…-1796371027 — dùng ở lần mở App sau   (tải 20,2 s; lượt 2 / lượt 3 lần 2: ~8 s)
+08:01:08.402 TQDKhung: mở gói 1111…-1796371027 (đang thử)            (mở lại 1 phút 54 s sau "tải xong")
+08:01:09.985 TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+08:01:20.438 TQDKhung: gói thử không báo sẵn sàng trong 10 giây — về gói gốc   ← D 1c ✗
+08:02:09.510 / 08:02:11.247  goi.json hợp lệ gói 2222… / tải xong (1,7 s)
+08:03:25.029 mở gói 2222 (đang thử) → 08:03:36.499 không báo sẵn sàng 10 s — về gói GỐC (không còn THỬ 1)  ← D 2b ✗
+08:04:35.518 / 08:04:40.371  gói 7777 tải xong → 08:04:54 mở thử → 08:05:04.846 không báo sẵn sàng — về gói gốc (D8 ✗)
+```
+Lượt 3 (cùng băm) — kiểu hỏng KHÁC: 06:40:47 mở gốc · 06:41:00.930 goi.json hợp lệ gói 1111 · KHÔNG có "tải xong" (nơi đặt gói nhận ~17 tệp đầu, tới
+`anh/nhucau-ngu.webp`, rồi thôi) → 1b ✗ · 06:44:33 mở lại · 06:44:36 goi.json · 06:44:44.656 tải xong (8 s) · 06:45:17.000 mở thử · 06:45:19.815 báo sẵn sàng (2,8 s) → 1d… ✓.
+**Thời điểm tải TỪNG TỆP: không có** — `may_goi.log` (nơi đặt gói) chỉ ghi "200 GET /tệp", không ghi giờ; `log_app.txt` chỉ phủ phần IOS-1 (tới 07:53).
+Muốn có cần sửa `cong_cu/may_goi_thu.js` / `ci/mac_dung.sh` ghi giờ từng yêu cầu (trong Phạm vi `cong_cu/**`, `ci/**` — máy chưa làm, chờ lệnh).
+Nhận định (chưa kiểm được): máy Mac lượt 3–4 chậm rõ (bật iPhone ảo 132 s / lượt 2: 93 s; mở App 40 s / 22 s; swift vec 166 s / 95 s) → gói thử mở lần đầu
+(WebView nạp ~1,8 MB từ thư mục gói mới) chưa kịp gọi `goiSanSang()` trong 10 giây (CLAUDE.md §3, luật cố định) → khung quay về đúng luật. Đây là hành vi
+đúng của khung khi gói chậm; bài thử D giả định máy đủ nhanh. Lượt 2 (cùng TQDGoi.swift, cùng gói thử) ĐẠT trọn.
+Phương án (chủ quán / chat chọn):
+- (a) Thêm giờ vào nhật ký nơi đặt gói + đo thời gian từ "mở gói (đang thử)" tới goiSanSang (chỉ `cong_cu/`, `ci/`), rồi 1 lượt `[mac] goi` — có số liệu thật trước khi quyết.
+- (b) Bài thử D chờ App "ấm" (mở gói gốc 1 lần trước 1c) — sửa `ci/mac_dung.sh`, không sửa khung, không nới luật 10 s.
+- (c) Đổi luật 10 s (CLAUDE.md §3 — ngoài quyền máy; việc của chủ quán + chat).
+- (d) Chạy lại `[mac] goi` một lần nữa (lượt 5 hiện dành C2 07.12).
+- `npm test`: 22 đạt · 4 hỏng (như trước). DỪNG.
