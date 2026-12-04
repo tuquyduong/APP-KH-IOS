@@ -41,6 +41,9 @@ else
   [ ! -e www/pos_gia.txt ] || dung "gói là bản POS giả"
   [ -f www/index.html ] || dung "thiếu index.html"
   CN=$(node -p "try{require('./www/cau_noi.json').cau_noi}catch(e){0}")
+  # Theo giờ: App web chưa sẵn sàng cho App iPhone (chưa có cầu nối, hoặc cần khung mới hơn) = CHỜ, không phải lỗi → thoát êm, không gửi thư báo hỏng mỗi giờ.
+  if [ "$CHE_DO" = tu_dong ] && ! [[ "$CN" =~ ^[1-9][0-9]*$ ]]; then ghi "⏸ chờ: main APP-KH chưa có cau_noi.json (KH-IOS-WEB-1) — chưa phát"; exit 0; fi
+  if [ "$CHE_DO" = tu_dong ] && [ "$CN" -gt "$KHUNG_CAU_NOI" ]; then ghi "⏸ chờ: gói cần cầu nối $CN > khung $KHUNG_CAU_NOI — chờ bản App mới, chưa phát"; exit 0; fi
   [[ "$CN" =~ ^[1-9][0-9]*$ ]] || dung "thiếu www/cau_noi.json (App web chưa có cầu nối iPhone — KH-IOS-WEB-1)"
   [ "$CN" -le "$KHUNG_CAU_NOI" ] || dung "gói cần cầu nối $CN > khung đang lưu hành hỗ trợ $KHUNG_CAU_NOI — chờ bản App mới"
   grep -rqs "goiSanSang" www --include='*.js' || dung "gói không gọi goiSanSang — khung sẽ quay về sau 10 giây"
