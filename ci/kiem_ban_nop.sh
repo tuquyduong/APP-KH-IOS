@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ci/kiem_ban_nop.sh <App.app | App.xcarchive> — IOS-3 C2: soát BẢN NỘP trước khi gửi Apple. In từng dòng ✓ / ✗; có ✗ → thoát 1.
-# Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost / 127.0.0.1 / localhost:879x / pos_gia, không .map; CÓ cầu nối (cau_noi.json + goiSanSang — IOS-4); goi_web.txt = sha goi_web.json; có địa chỉ POS thật
+# Gói web bên trong: không POS giả, không trang thử cầu nối, không localhost (trừ đúng capacitor://localhost) / 127.0.0.1 / localhost:879x / pos_gia, không .map; CÓ cầu nối (cau_noi.json ≤ TQDKhung.CAU_NOI + goiSanSang — IOS-4); goi_web.txt = sha goi_web.json; có địa chỉ POS thật
 # (goi_web.json vite_pos_api); goi_so.txt là số nguyên. Info.plist: TQDGoiDiaChi / TQDGoiKhoa = ci/goi_that.json (khoá khác rỗng), mã định danh, tên hiển thị,
 # câu xin vị trí (CLAUDE.md §8, nguyên văn), không vị trí nền, chỉ iPhone, chỉ màn dọc. Có PrivacyInfo.xcprivacy. Không phải bản chép chụp ảnh App Store
 # (không anh_may_mau.js; capacitor.config.json ở gốc App không có server.appStartPath / server.url).
@@ -38,8 +38,10 @@ ok(!fs.existsSync(path.join(PUB, 'pos_gia.txt')), 'không có public/pos_gia.txt
 const thu = VAN.filter((p) => chu(p).includes('TRANG_THU_CAU_NOI'));
 ok(thu.length === 0, 'không có trang thử cầu nối' + (thu.length ? ' — ' + thu.map(rel).join(', ') : ''));
 // IOS-4 A1: số 8791 TRẦN khớp mọi đoạn 4 chữ số trong js / css đã nén (chặn oan) → chỉ khớp đủ ngữ cảnh localhost:879x (POS giả 8790, nơi đặt gói thử 8791)
+// chat + chủ quán 04.12: cho phép RIÊNG nguồn trang của khung `capacitor://localhost` (đúng chuỗi, không cổng / đường dẫn dính liền) — mọi localhost khác vẫn chặn
+const boCap = (x) => x.replace(/capacitor:\/\/localhost(?![\w:.-])/g, '');
 for (const [s, m] of [['localhost', /localhost/], ['127.0.0.1', /127\.0\.0\.1/], ['localhost:879x', /localhost:879[0-9]/], ['pos_gia', /pos_gia/]]) {
-  const co = VAN.filter((p) => m.test(chu(p)));
+  const co = VAN.filter((p) => m.test(boCap(chu(p))));
   ok(co.length === 0, `gói web không chứa "${s}"` + (co.length ? ' — ' + co.slice(0, 3).map(rel).join(', ') : ''));
 }
 const map = ds.filter((p) => /\.map$/i.test(p));
@@ -49,6 +51,10 @@ const CN = ' — App web chưa có cầu nối iPhone — chờ App KH gộp KH-
 let cn = null; try { cn = JSON.parse(chu(path.join(PUB, 'cau_noi.json'))); } catch {}
 const coCn = !!cn && Number.isInteger(cn.cau_noi) && cn.cau_noi >= 1;
 ok(coCn, 'public/cau_noi.json có { "cau_noi": <số nguyên ≥ 1> }' + (coCn ? '' : CN));
+// chat + chủ quán 04.12 (CLAUDE.md §3 d): cau_noi của gói ≤ số cầu nối khung hỗ trợ — đọc từ khung (TQDKhung.swift `static let CAU_NOI`); không đọc được → hỏng
+const khung = Number((/^\s*static let CAU_NOI = (\d+)\b/m.exec(chu(path.join(GOC, 'ios/App/App/TQDKhung.swift'))) || [])[1]);
+ok(Number.isInteger(khung) && khung >= 1 && (!coCn || cn.cau_noi <= khung), // thiếu / sai dạng cau_noi.json đã hỏng ở dòng trên — không đếm hai lần
+  `cau_noi của gói (${cn && cn.cau_noi}) ≤ số cầu nối khung hỗ trợ (${Number.isInteger(khung) ? khung : 'không đọc được TQDKhung.swift'})`);
 const coGoi = ds.some((p) => /\.js$/i.test(p) && chu(p).includes('goiSanSang'));
 ok(coGoi, 'gói web có goiSanSang trong một tệp .js' + (coGoi ? '' : CN));
 ok(/^[0-9a-f]{40}$/.test(gw.sha || '') && chu(path.join(PUB, 'goi_web.txt')).trim() === gw.sha, 'goi_web.txt = sha goi_web.json (' + String(gw.sha || '?').slice(0, 7) + ')');
