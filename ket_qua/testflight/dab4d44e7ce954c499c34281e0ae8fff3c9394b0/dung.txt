@@ -1,0 +1,37 @@
+[33m[esbuild css minify]
+▲ [WARNING] Expected ")" to end URL token [css-syntax-error]
+
+    <stdin>:1103:110:
+      1103 │ ...,url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/...
+           ╵                                   ^
+
+  The unbalanced "(" is here:
+
+    <stdin>:1103:83:
+      1103 │ ...vg) center/cover no-repeat,url(data:image/svg+xml,%3Csvg xmln...
+           ╵                                  ^
+
+[39m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+✓ gói web ab973852aee0d93be492e25ae0b41ed9acc526bd → www (1.8M)
+✔ Copying web assets from www to ios/App/App/public in 14.03ms
+✔ Creating capacitor.config.json in ios/App/App in 2.09ms
+✔ copy ios in 37.71ms
+✔ Updating iOS plugins in 1.10ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 4 Capacitor plugins for ios:
+       @capacitor/app@8.1.2
+       @capacitor/app-launcher@8.0.1
+       @capacitor/geolocation@8.2.6
+       @capacitor/local-notifications@8.3.1
+✔ update ios in 23.06ms
+[info] Sync finished in 0.081s
+2026-12-04 03:26:22.901 xcodebuild[1654:7607] Writing error result bundle to /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/ResultBundle_2026-04-12_03-26-0022.xcresult
+xcodebuild: error: Invalid authentication key credential specified (CryptoKit.CryptoKitASN1Error.invalidPEMDocument).
+
+✗ xcodebuild archive (ký) hỏng (40 dòng cuối log ở trên, đã che biến ký)
