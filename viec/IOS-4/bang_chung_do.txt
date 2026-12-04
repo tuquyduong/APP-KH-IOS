@@ -21,5 +21,12 @@ Ca đỏ (40):
 Trên gốc bản sửa vẫn XANH ở các ca đổi (bản gốc: ca D2 xanh với 7 loại) — miễn A11 theo mục Bài thử cũ sửa. Bản GỐC thu_IOS3 chạy trên code đã vá ĐỎ ở D2 (7 loại) +
 cổng băm Mac (tệp đổi) — ngoại lệ HOC-1(d) phiếu D3 đã báo trước; ghi trong trang_thai.md.
 
-SỐ CA cong_cu/thu_IOS4.js: 48
+## 04.12 — thêm 5 ca cho trả lời chat + chủ quán (capacitor://localhost; cau_noi ≤ khung) — chạy thu_IOS4 mới với ci/kiem_ban_nop.sh bản 9593929 (trước sửa): 50 đạt · 3 hỏng
+✗ A1 chuỗi capacitor://localhost (nguồn trang của khung) → ĐẠT — ✗ gói web không chứa "localhost" — public/assets/c.js
+✗ A2 cau_noi = 2 > khung hỗ trợ (TQDKhung.CAU_NOI = 1) → kiem_ban_nop HỎNG đúng chỗ — ĐẠT
+✗ A2 không đọc được TQDKhung.swift (số cầu nối khung) → kiem_ban_nop HỎNG đúng chỗ — ĐẠT
+2 ca xanh trên gốc (hồi quy, đúng ý): capacitor://localhost cạnh http://localhost → HỎNG · capacitor://localhost:8791 → HỎNG 2 điều kiện.
+(A5 xanh trên gốc vì kiem_ban_nop.sh khi đó = tệp đã chạy Mac f7f8824; sau sửa đỏ đến lượt Mac nop kế — xem trang_thai.md.)
+
+SỐ CA cong_cu/thu_IOS4.js: 53
 SỐ CA cong_cu/thu_IOS3.js: 73
