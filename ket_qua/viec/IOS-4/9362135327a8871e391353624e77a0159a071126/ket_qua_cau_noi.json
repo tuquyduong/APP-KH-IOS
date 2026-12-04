@@ -1,0 +1,181 @@
+[
+ {
+  "id": 1,
+  "ten": "TQDKhung.thongTin",
+  "kq": {
+   "cau_noi": 1,
+   "phien_ban_app": "1.0.0",
+   "ma_goi_web": "ab973852aee0d93be492e25ae0b41ed9acc526bd"
+  },
+  "ms": 34
+ },
+ {
+  "id": 2,
+  "ten": "TQDKhung.goiSanSang",
+  "kq": {},
+  "ms": 2
+ },
+ {
+  "id": 3,
+  "ten": "TQDKhung.goiSanSang",
+  "kq": {},
+  "ms": 4
+ },
+ {
+  "id": 4,
+  "ten": "LocalNotifications.checkPermissions",
+  "kq": {
+   "display": "prompt"
+  },
+  "ms": 67
+ },
+ {
+  "id": 5,
+  "ten": "LocalNotifications.getPending",
+  "kq": {
+   "notifications": []
+  },
+  "ms": 16
+ },
+ {
+  "id": 7,
+  "ten": "LocalNotifications.cancel",
+  "kq": null,
+  "ms": 30
+ },
+ {
+  "id": 8,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "location": "prompt",
+   "coarseLocation": "prompt"
+  },
+  "ms": 16
+ },
+ {
+  "id": 9,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "coarseLocation": "granted",
+   "location": "granted"
+  },
+  "ms": 37
+ },
+ {
+  "id": 10,
+  "ten": "Geolocation.requestPermissions",
+  "kq": {
+   "location": "granted",
+   "coarseLocation": "granted"
+  },
+  "ms": 16
+ },
+ {
+  "id": 11,
+  "ten": "Geolocation.getCurrentPosition",
+  "kq": {
+   "coords": {
+    "altitude": 0,
+    "heading": null,
+    "speed": -1,
+    "longitude": 105.8542,
+    "course": null,
+    "altitudeAccuracy": -1,
+    "headingAccuracy": null,
+    "magneticHeading": null,
+    "trueHeading": null,
+    "latitude": 21.0285,
+    "accuracy": 5
+   },
+   "timestamp": 1796354157410.8682
+  },
+  "ms": 38
+ },
+ {
+  "id": 12,
+  "ten": "AppLauncher.openUrl",
+  "kq": {
+   "completed": true
+  },
+  "ms": 1183
+ },
+ {
+  "id": 13,
+  "ten": "AppLauncher.openUrl",
+  "kq": {
+   "completed": false
+  },
+  "ms": 8
+ },
+ {
+  "id": 14,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "coarseLocation": "denied",
+   "location": "denied"
+  },
+  "ms": 208
+ },
+ {
+  "id": 15,
+  "ten": "Geolocation.getCurrentPosition",
+  "loi": {
+   "message": "Location permission request was denied.",
+   "code": "OS-PLUG-GLOC-0003"
+  },
+  "ms": 39
+ },
+ {
+  "id": 6,
+  "ten": "LocalNotifications.schedule",
+  "loi": {
+   "message": "TREO_20S",
+   "code": null
+  },
+  "ms": 20016
+ },
+ {
+  "id": 16,
+  "ten": "LocalNotifications.requestPermissions",
+  "loi": {
+   "message": "TREO_20S",
+   "code": null
+  },
+  "ms": 20005
+ },
+ {
+  "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appUrlOpen",
+  "ok": true
+ },
+ {
+  "mo": true,
+  "nen_tang": "ios",
+  "native": true
+ },
+ {
+  "nghe_dang_ky": "App.appStateChange",
+  "ok": true
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": true
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ }
+]
