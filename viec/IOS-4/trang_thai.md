@@ -172,3 +172,16 @@ Máy KHÔNG tự đẩy thêm lượt. Phương án:
 Phát hiện 7 (không chặn, việc sau): tải gói nền có thể "treo" giữa chừng không lỗi, không hạn — chỉ goi.json có hạn tổng 15 s (D11). Nên có hạn cho cả lần tải
 gói (vd 120 s) rồi bỏ, thử lại lần mở sau. Nằm ngoài phiếu IOS-4 (TQDGoi.swift).
 - `npm test`: 22 đạt · 4 hỏng — thu_IOS1 (B5 + băm, Câu hỏi 1–2 ở trên), thu_IOS2 (lượt 3 HỎNG D 1b/1c), thu_IOS3 + thu_IOS4 A5 (chờ nop). DỪNG chờ trả lời.
+
+## Trả lời Câu hỏi 14:xx — chat iPhone 04.12 13:50 (chép lại)
+(1) ĐỒNG Ý đổi thu_IOS1 ca B5 thành "B5 Universal Link chỉ applinks:tuquyduong.com" (cùng phép kiểm thu_IOS4 A6).
+(2) ĐỒNG Ý thu_IOS1 nhận lượt Mac IOS-4 vào MAC + thêm ios/App/App/App.entitlements vào TEP_MAC thu_IOS1.
+Phát hiện 5: chat đã gửi thư App KH (YEU_CAU_IOS_GUI_APPKH_04122026b.md) — máy không làm gì.
+(Câu hỏi lượt 4 / 5 — phương án A / B / C ở trên — CHƯA có trả lời.)
+
+## Bài thử cũ sửa (tổng hợp, đã duyệt)
+- thu_IOS3: bản .app giả "đạt" có cầu nối + TQDKhung.swift + khoá Always; ca xin nền → NSLocationAlwaysUsageDescription; D2 9 loại; MAC nhận lượt IOS-4 (04.12 07:00, 13:20).
+- thu_IOS2: MAC nhận lượt IOS-4 (07:00); Info.plist bỏ khoá Always khỏi băm IOS-1 + ca trùng câu WhenInUse (13:20); TEP_MAC + App.entitlements.
+- thu_IOS1: B3 khoá Always trùng câu WhenInUse (13:20); **B5 → "Universal Link chỉ applinks:tuquyduong.com"**, **MAC = lượt 3 IOS-4 (07670b9)**,
+  **TEP_MAC + App.entitlements** (13:50).
+- Kết quả: thu_IOS1 23 → 24 đạt · 1 hỏng (chỉ cổng Mac: lượt 3 HỎNG ở D 1b/1c — ca IOS-1 của lượt 3 đều ✓; xanh khi có lượt cùng băm ĐẠT / bù ✓).
