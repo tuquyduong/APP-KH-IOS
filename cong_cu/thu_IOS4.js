@@ -27,6 +27,7 @@ const CHO_CN = 'chờ App KH gộp KH-IOS-WEB-1';
 const plist = (o) => '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n' + Object.entries(o).map(([k, v]) => `<key>${k}</key>` + (Array.isArray(v)
   ? '<array>' + v.map((x) => typeof x === 'number' ? `<integer>${x}</integer>` : `<string>${x}</string>`).join('') + '</array>' : `<string>${v}</string>`)).join('\n') + '\n</dict>\n</plist>\n';
 const INFO = { CFBundleIdentifier: 'com.tuquyduong.app', CFBundleDisplayName: 'Tứ Quý Đường', CFBundleShortVersionString: '1.0.0', CFBundleVersion: '12', NSLocationWhenInUseUsageDescription: CAU,
+  NSLocationAlwaysAndWhenInUseUsageDescription: CAU, // A7 ITMS-90683
   UIDeviceFamily: [1], UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait'], TQDGoiDiaChi: DIA_CHI, TQDGoiKhoa: KHOA };
 const gw = (() => { try { return JSON.parse(doc('goi_web.json')); } catch { return {}; } })();
 const CF = '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDir":"www"}';
@@ -35,7 +36,7 @@ const kiemBan = (sua = {}, env = { SO_BAN_DUNG: '12' }) => {
   const r = path.join(tam, 'k' + soBan++), app = path.join(r, 'ra/App.app');
   for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null && !(sua.bo || []).includes(p)) viet(path.join(r, p), s); }
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }));
-  viet(path.join(app, 'Info.plist'), plist(Object.assign({}, INFO, sua.info || {})));
+  viet(path.join(app, 'Info.plist'), plist(Object.fromEntries(Object.entries(Object.assign({}, INFO, sua.info || {})).filter(([, v]) => v != null)))); // null = bỏ khoá
   viet(path.join(app, 'PrivacyInfo.xcprivacy'), doc('ios/App/App/PrivacyInfo.xcprivacy') || '');
   const tep = Object.assign({ 'index.html': '<!doctype html><script src="assets/a.js"></script>', 'assets/a.js': `const P="${POS}";window.goiSanSang=()=>1;`,
     'goi_web.txt': gw.sha + '\n', 'goi_so.txt': '1796400000\n', 'cau_noi.json': '{ "cau_noi": 1 }\n' }, sua.tep || {});
@@ -69,6 +70,13 @@ const CA = [
   ['A1 capacitor://localhost:8791 (dính cổng — không phải nguồn trang khung)', { tep: { 'assets/c.js': 'fetch("capacitor://localhost:8791/x")' } }, 'localhost:879x', 2],
   ['A2 cau_noi = 2 > khung hỗ trợ (TQDKhung.CAU_NOI = 1)', { tep: { 'cau_noi.json': '{ "cau_noi": 2 }' } }, 'số cầu nối khung hỗ trợ'],
   ['A2 không đọc được TQDKhung.swift (số cầu nối khung)', { bo: ['ios/App/App/TQDKhung.swift'] }, 'không đọc được TQDKhung.swift'],
+  // A7 — chủ quán 04.12 13:13 (ITMS-90683): khoá AlwaysAndWhenInUse bắt buộc, trùng từng byte câu §8; App vẫn không xin Always / nền
+  ['A7 câu AlwaysAndWhenInUse lệch một chữ', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }, 'NSLocationAlwaysAndWhenInUseUsageDescription'],
+  ['A7 thiếu khoá NSLocationAlwaysAndWhenInUseUsageDescription', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: null } }, 'NSLocationAlwaysAndWhenInUseUsageDescription'],
+  ['A7 hai câu trùng nhau nhưng cùng lệch §8', { info: { NSLocationWhenInUseUsageDescription: CAU + ' ', NSLocationAlwaysAndWhenInUseUsageDescription: CAU + ' ' } }, 'câu xin vị trí', 2],
+  ['A7 câu WhenInUse lệch, Always đúng (như c3 cau_vi_tri trên Mac — đếm 1)', { info: { NSLocationWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }, 'câu xin vị trí'],
+  ['A7 có NSLocationAlwaysUsageDescription (xin Always)', { info: { NSLocationAlwaysUsageDescription: CAU } }, 'không xin vị trí nền'],
+  ['A7 UIBackgroundModes location', { info: { UIBackgroundModes: ['location'] } }, 'không xin vị trí nền'],
   ['A2 không tệp .js nào có goiSanSang (chỉ trong .html)', { tep: { 'assets/a.js': `const P="${POS}";`, 'index.html': '<!-- goiSanSang --><script src="assets/a.js"></script>' } }, CHO_CN],
 ];
 for (const [ten, sua, dk, n = 1] of CA) {
@@ -141,6 +149,16 @@ const boMot = iE < 0 ? PBX : PBX.slice(0, iE) + PBX.slice(iE + DONG_ENT.length);
 ok(boMot !== PBX && entCauHinh(boMot).sai.length === 1, 'A6 bộ dò pbxproj tự thử: bỏ dòng ở 1 cấu hình (cái cuối) → bắt đúng 1 cấu hình');
 const teamTrongKho = ['ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/App.entitlements', 'ios/App/App/Info.plist', 'ios/debug.xcconfig']
   .filter((p) => /DEVELOPMENT_TEAM\s*=\s*[A-Z0-9]|com\.apple\.developer\.team-identifier|<key>TeamIdentifier|\b[A-Z0-9]{10}\.com\.tuquyduong\.app\b/.test(doc(p) || ''));
+const PL = doc('ios/App/App/Info.plist') || '';
+const cauK = (t, k) => (t.match(new RegExp('<key>' + k + '</key>\\s*<string>([^<]*)</string>')) || [])[1];
+ok(cauK(PL, 'NSLocationAlwaysAndWhenInUseUsageDescription') === CAU && cauK(PL, 'NSLocationWhenInUseUsageDescription') === CAU,
+  'A7 Info.plist: NSLocationAlwaysAndWhenInUseUsageDescription = NSLocationWhenInUseUsageDescription = câu §8 (trùng từng byte)');
+ok(!/NSLocationAlwaysUsageDescription|UIBackgroundModes/.test(PL), 'A7 Info.plist không NSLocationAlwaysUsageDescription, không UIBackgroundModes');
+const lechA = PL.replace('<string>' + CAU + '</string>', '<string>' + CAU.replace('đúng phí', 'đúng giá') + '</string>'); // câu đầu = Always (đứng trước WhenInUse)
+ok(lechA !== PL && /^✓ C5 NSLocationAlways/m.test(boKiem([])) && /^✗ C5 NSLocationAlwaysAndWhenInUse/m.test(boKiem([], { 'ios/App/App/Info.plist': lechA })),
+  'A7 K-plist (C5): câu Always lệch một chữ → hỏng');
+const thieuA = PL.replace(/\n\s*<key>NSLocationAlwaysAndWhenInUseUsageDescription<\/key>\s*<string>[^<]*<\/string>/, '');
+ok(thieuA !== PL && /^✗ C5 NSLocationAlwaysAndWhenInUse/m.test(boKiem([], { 'ios/App/App/Info.plist': thieuA })), 'A7 K-plist (C5): thiếu khoá Always → hỏng');
 ok(teamTrongKho.length === 0, 'A6 không ghi Team ID vào kho (DEVELOPMENT_TEAM / team-identifier / <TEAM>.com.tuquyduong.app)' + (teamTrongKho.length ? ' — ' + teamTrongKho.join(', ') : ''));
 
 // ---- A5 — lượt Mac `[mac] nop`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại. ĐẠT khi CÓ MỘT lượt trong danh sách đạt trọn
