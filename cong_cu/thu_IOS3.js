@@ -249,7 +249,8 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-  { nhanh: 'viec/IOS-4', sha: '9362135', ban: 'viec/IOS-4/so_anh/luot2/tom_tat.md' }, // IOS-4 lượt 2 [mac] goi (trả lời 04.12 (a)); C3 + E chờ lượt nop IOS-4
+  { nhanh: 'viec/IOS-4', sha: '07670b9', ban: 'viec/IOS-4/so_anh/luot3/tom_tat.md' }, // IOS-4 lượt 3 [mac] goi; C3 + E chờ lượt nop IOS-4
+  // IOS-4 lượt 2 (9362135) bỏ: A6/A7 đổi pbxproj, Info.plist → băm khác
   // IOS-3 lượt 5 (c7b01e2, goi) + lượt 6 (45b857d, nop) bỏ: IOS-4 đổi ci/kiem_ban_nop.sh, mac_nop.sh, PrivacyInfo… → băm khác
   // lượt 3 (61f1c39, nop) bỏ: tệp đã đổi sau lượt 4 → băm khác
 ];
