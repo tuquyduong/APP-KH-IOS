@@ -1,5 +1,5 @@
 # testflight.yml — chat iPhone viết 03.12 (IOS-TF). Máy KHÔNG sửa (.github/** là file cấm).
-# Dựng BẢN NỘP đã ký (ci/dung_ban_nop.sh) trên máy Mac rồi tải lên App Store Connect (TestFlight) — chỉ khi commit lên MAIN có dòng đầu chứa "[testflight]".
+# Dựng BẢN NỘP (ci/dung_ban_nop.sh --khong-ky) trên máy Mac, ký phân phối lúc xuất rồi tải lên App Store Connect (TestFlight) — chỉ khi commit lên MAIN có dòng đầu chứa "[testflight]".
 # Bí mật (chủ quán dán, máy / chat không đọc): ASC_KEY_P8 (nội dung tệp AuthKey_….p8), ASC_KEY_ID, ASC_ISSUER_ID, TEAM_ID. Số bản dựng = số lần chạy workflow này.
 # Kết quả tóm tắt (đã che bí mật) → nhánh ket-qua-mac, ket_qua/testflight/<sha>/.
 name: TestFlight
@@ -49,7 +49,8 @@ jobs:
             require('fs').writeFileSync(process.argv[1],'-----BEGIN PRIVATE KEY-----\\n'+b.match(/.{1,64}/g).join('\\n')+'\\n-----END PRIVATE KEY-----\\n')" "$ASC_KEY_PATH" \
             || { echo "✗ ASC_KEY_P8 không phải khoá .p8 hợp lệ — dán lại TOÀN BỘ nội dung tệp AuthKey_….p8" | tee "$TT"; exit 1; }
           che() { node -e "let s=require('fs').readFileSync(0,'utf8');for(const v of ['ASC_KEY_ID','ASC_ISSUER_ID','TEAM_ID','ASC_KEY_PATH'])if(process.env[v])s=s.split(process.env[v]).join('<'+v+'>');process.stdout.write(s)"; }
-          bash ci/dung_ban_nop.sh "$K/ra" 2>&1 | che | tee ket_qua/dung.txt
+          # archive KHÔNG ký (ký phát triển cần thiết bị đăng ký — tài khoản chưa có) → bước xuất bên dưới ký bản phân phối App Store bằng khoá App Store Connect
+          bash ci/dung_ban_nop.sh "$K/ra" --khong-ky 2>&1 | che | tee ket_qua/dung.txt
           [ "${PIPESTATUS[0]}" = 0 ] || { echo "✗ dựng bản nộp hỏng" | tee -a "$TT"; exit 1; }
           cat > "$K/xuat.plist" <<P
           <?xml version="1.0" encoding="UTF-8"?>
