@@ -33,7 +33,7 @@ const CF = '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDi
 let soBan = 0;
 const kiemBan = (sua = {}, env = { SO_BAN_DUNG: '12' }) => {
   const r = path.join(tam, 'k' + soBan++), app = path.join(r, 'ra/App.app');
-  for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); }
+  for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null && !(sua.bo || []).includes(p)) viet(path.join(r, p), s); }
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }));
   viet(path.join(app, 'Info.plist'), plist(Object.assign({}, INFO, sua.info || {})));
   viet(path.join(app, 'PrivacyInfo.xcprivacy'), doc('ios/App/App/PrivacyInfo.xcprivacy') || '');
@@ -52,6 +52,8 @@ ok(d0.status === 0, 'A1/A2 bản đủ điều kiện (có cầu nối, SO_BAN_D
 const d8791 = kiemBan({ tep: { 'assets/b.css': '.a{width:8791px}', 'assets/c.js': 'const h="a8791f",n=18791;' } });
 ok(d8791.status === 0, 'A1 số 8791 trần trong css / js (mã băm, hằng) → ĐẠT, không chặn oan' + (d8791.status ? ' — ' + d8791.s.split('\n').filter((l) => l.startsWith('✗')).slice(0, 2).join(' | ') : ''));
 ok(kiemBan({}, {}).status === 0, 'A1 không có biến SO_BAN_DUNG → không kiểm số bản dựng (vẫn ĐẠT)');
+const dCap = kiemBan({ tep: { 'assets/c.js': 'const laKhung=location.origin==="capacitor://localhost";' } }); // chat + chủ quán 04.12
+ok(dCap.status === 0, 'A1 chuỗi capacitor://localhost (nguồn trang của khung) → ĐẠT' + (dCap.status ? ' — ' + dCap.s.split('\n').filter((l) => l.startsWith('✗')).slice(0, 2).join(' | ') : ''));
 const CA = [
   ['A1 localhost:8791 (nơi đặt gói thử)', { tep: { 'assets/b.js': 'fetch("https://localhost:8791/goi.json")' } }, 'localhost', 2],
   ['A1 localhost:8790 (POS giả)', { tep: { 'assets/b.js': 'const P="http://localhost:8790"' } }, 'localhost', 2],
@@ -63,6 +65,10 @@ const CA = [
   ['A2 cau_noi = 0', { tep: { 'cau_noi.json': '{ "cau_noi": 0 }' } }, CHO_CN],
   ['A2 cau_noi là chuỗi "1"', { tep: { 'cau_noi.json': '{ "cau_noi": "1" }' } }, CHO_CN],
   ['A2 cau_noi.json không phải JSON', { tep: { 'cau_noi.json': '{ cau_noi: 1 ' } }, CHO_CN],
+  ['A1 capacitor://localhost hợp lệ NHƯNG cạnh đó có http://localhost', { tep: { 'assets/c.js': 'const a="capacitor://localhost",b="http://localhost/api";' } }, 'gói web không chứa "localhost"'],
+  ['A1 capacitor://localhost:8791 (dính cổng — không phải nguồn trang khung)', { tep: { 'assets/c.js': 'fetch("capacitor://localhost:8791/x")' } }, 'localhost:879x', 2],
+  ['A2 cau_noi = 2 > khung hỗ trợ (TQDKhung.CAU_NOI = 1)', { tep: { 'cau_noi.json': '{ "cau_noi": 2 }' } }, 'số cầu nối khung hỗ trợ'],
+  ['A2 không đọc được TQDKhung.swift (số cầu nối khung)', { bo: ['ios/App/App/TQDKhung.swift'] }, 'không đọc được TQDKhung.swift'],
   ['A2 không tệp .js nào có goiSanSang (chỉ trong .html)', { tep: { 'assets/a.js': `const P="${POS}";`, 'index.html': '<!-- goiSanSang --><script src="assets/a.js"></script>' } }, CHO_CN],
 ];
 for (const [ten, sua, dk, n = 1] of CA) {
@@ -110,39 +116,42 @@ ok(/^✗ K-RIENGTU /m.test(boKiem(['ios/App/App/Info.plist'])), 'A4 K-RIENGTU kh
 const bay = PRIV.replace(/\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType<\/key>\n\t\t\t<string>NSPrivacyCollectedDataTypeOther(DataTypes|FinancialInfo)<\/string>[\s\S]*?\t\t<\/dict>\n/g, '');
 ok(bay !== PRIV && /^✗ K-RIENGTU /m.test(boKiem([], { 'ios/App/App/PrivacyInfo.xcprivacy': bay })), 'A4 K-RIENGTU với PrivacyInfo 7 loại cũ → hỏng');
 
-// ---- A5 — lượt Mac `[mac] nop khong anh`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại
+// ---- A5 — lượt Mac `[mac] nop`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại. ĐẠT khi CÓ MỘT lượt trong danh sách đạt trọn
+// (04.12: kiem_ban_nop.sh đổi sau lượt 1 → lượt 1 hết khớp; lượt 3 = C2 07.12 có ảnh, bản thật có thể ĐẠT nếu App KH đã gộp cầu nối — nhận cả hai)
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }]; // lượt 1/3 [mac] nop khong anh (03.12) — bản chép tom_tat: viec/IOS-4/so_anh/luot1/tom_tat.md
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
-  'ios/App/App.xcodeproj/project.pbxproj'];
+  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift'];
 const HONG_A5 = { pos_gia: ['không có public/pos_gia.txt', 3], khoa_rong: ['Info.plist TQDGoiKhoa', 1], cau_vi_tri: ['câu xin vị trí', 1], ban_chup_anh: ['anh_may_mau.js', 2],
   co_map: ['.map', 1], capacitor_http: ['CapacitorHttp', 1] };
 const cm = nap('cong_cu/cong_mac.js');
 const gB = (a) => spawnSync('git', a, { cwd: GOC, maxBuffer: 1e8 });
-const loiA5 = [];
-if (!MAC_A5.length) loiA5.push('chưa có lượt Mac A5 (MAC_A5 trống)');
+let loiA5 = MAC_A5.length ? null : ['chưa có lượt Mac A5 (MAC_A5 trống)'];
 for (const l of MAC_A5) {
+  const loi = [];
   const du = String(gB(['rev-parse', '-q', '--verify', `${l.sha}^{commit}`]).stdout || '').trim();
-  if (!du || !cm) { loiA5.push(`${l.sha}: không có commit / cong_mac.js`); continue; }
-  if (cm.bamGop(GOC, TEP_A5, du) !== cm.bamGop(GOC, TEP_A5, null)) loiA5.push(`${l.sha}: tệp đã chạy Mac khác tệp hiện tại`);
+  if (!du || !cm) { if (loiA5 === null || loiA5.length) loiA5 = [`${l.sha}: không có commit / cong_mac.js`]; continue; }
+  if (cm.bamGop(GOC, TEP_A5, du) !== cm.bamGop(GOC, TEP_A5, null)) loi.push(`${l.sha}: tệp đã chạy Mac khác tệp hiện tại`);
   const kq = (t) => { const p = `ket_qua/${l.nhanh}/${du}/${t}`; const c = String(gB(['log', '-1', '--format=%H', 'refs/remotes/origin/ket-qua-mac', '--', p]).stdout || '').trim();
     const x = c ? gB(['show', `${c}:${p}`]) : { status: 1 }; return x.status === 0 ? String(x.stdout) : ''; };
   const dongX = (s) => s.split('\n').filter((d) => d.startsWith('✗ ') && !d.startsWith('✗ BẢN NỘP HỎNG'));
   const tt = kq('tom_tat.md');
-  if (!/^- [✓✗] C3 ban nop /m.test(tt) || /^- [✓✗] N ảnh /m.test(tt) || !/khong anh/.test(tt)) loiA5.push(`${l.sha}: tom_tat không phải lượt nop không ảnh có C3`);
+  if (!/^- [✓✗] C3 ban nop /m.test(tt)) loi.push(`${l.sha}: tom_tat không phải lượt nop có C3`);
   const that = kq('c3_dung_ban_nop.log'), x = dongX(that);
-  if (!/^✗ BẢN NỘP HỎNG — 2 điều kiện sai$/m.test(that) || x.length !== 2 || !x.some((d) => d.includes('cau_noi.json')) || !x.some((d) => d.includes('goiSanSang')))
-    loiA5.push(`${l.sha}: bản thật không HỎNG đúng 2 điều kiện cầu nối (${x.length} dòng ✗)`);
+  const thatDat = /^✓ BẢN NỘP ĐẠT$/m.test(that) && x.length === 0; // App KH đã gộp cầu nối
+  if (!thatDat && (!/^✗ BẢN NỘP HỎNG — 2 điều kiện sai$/m.test(that) || x.length !== 2 || !x.some((d) => d.includes('cau_noi.json')) || !x.some((d) => d.includes('goiSanSang'))))
+    loi.push(`${l.sha}: bản thật không ĐẠT, cũng không HỎNG đúng 2 điều kiện cầu nối (${x.length} dòng ✗)`);
   const bn = kq('c3_ban_nop.txt');
   if (!/^\.\/PrivacyInfo\.xcprivacy$/m.test(bn) || !/NSPrivacyCollectedDataTypeOtherDataTypes/.test(bn) || !/NSPrivacyCollectedDataTypeOtherFinancialInfo/.test(bn))
-    loiA5.push(`${l.sha}: c3_ban_nop.txt thiếu ./PrivacyInfo.xcprivacy / OtherDataTypes / OtherFinancialInfo`);
-  if (!/^✓ BẢN NỘP ĐẠT$/m.test(kq('c3_ban_du.log'))) loiA5.push(`${l.sha}: bản đủ (bản thật + cầu nối giả) không ĐẠT`);
+    loi.push(`${l.sha}: c3_ban_nop.txt thiếu ./PrivacyInfo.xcprivacy / OtherDataTypes / OtherFinancialInfo`);
+  if (!/^✓ BẢN NỘP ĐẠT$/m.test(kq('c3_ban_du.log'))) loi.push(`${l.sha}: bản đủ (bản thật + cầu nối giả) không ĐẠT`);
   for (const [ten, [dk, n]] of Object.entries(HONG_A5)) {
     const s = kq(`c3_hong_${ten}.log`), y = dongX(s);
-    if (!new RegExp(`^✗ BẢN NỘP HỎNG — ${n} điều kiện sai$`, 'm').test(s) || y.length !== n || !y.some((d) => d.includes(dk))) loiA5.push(`${l.sha}: bản hỏng ${ten} không HỎNG đúng chỗ (${dk})`);
+    if (!new RegExp(`^✗ BẢN NỘP HỎNG — ${n} điều kiện sai$`, 'm').test(s) || y.length !== n || !y.some((d) => d.includes(dk))) loi.push(`${l.sha}: bản hỏng ${ten} không HỎNG đúng chỗ (${dk})`);
   }
+  if (loiA5 === null || loiA5.length) loiA5 = loi; // một lượt đạt trọn là đủ
 }
-ok(loiA5.length === 0, 'A5 lượt Mac nop không ảnh: bản thật HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac)'
+ok(loiA5.length === 0, 'A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac)'
   + (loiA5.length ? ' — ' + loiA5.slice(0, 3).join('; ') : ''));
 
 // ---- B1–B3 — cong_cu/anh_app_store/menu.js + POS giả --anh --menu
