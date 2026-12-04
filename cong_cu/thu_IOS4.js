@@ -116,12 +116,39 @@ ok(/^✗ K-RIENGTU /m.test(boKiem(['ios/App/App/Info.plist'])), 'A4 K-RIENGTU kh
 const bay = PRIV.replace(/\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType<\/key>\n\t\t\t<string>NSPrivacyCollectedDataTypeOther(DataTypes|FinancialInfo)<\/string>[\s\S]*?\t\t<\/dict>\n/g, '');
 ok(bay !== PRIV && /^✗ K-RIENGTU /m.test(boKiem([], { 'ios/App/App/PrivacyInfo.xcprivacy': bay })), 'A4 K-RIENGTU với PrivacyInfo 7 loại cũ → hỏng');
 
+// ---- A6 (chat iPhone 04.12 10:15) — Universal Link: ios/App/App/App.entitlements đúng 1 khoá associated-domains = [applinks:tuquyduong.com];
+// target App trỏ CODE_SIGN_ENTITLEMENTS = App/App.entitlements ở MỌI cấu hình; KHÔNG Team ID trong kho (ký tự động lấy từ Secrets)
+const ENT = doc('ios/App/App/App.entitlements');
+let ent = null; try { ent = dp.docPlist(ENT); } catch {}
+ok(!!ent && JSON.stringify(Object.keys(ent)) === '["com.apple.developer.associated-domains"]'
+  && JSON.stringify(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]',
+'A6 App.entitlements đúng 1 khoá com.apple.developer.associated-domains, đúng 1 giá trị applinks:tuquyduong.com' + (ent ? ' — ' + JSON.stringify(ent) : ' — thiếu / không đọc được'));
+// cấu hình của target App = danh sách trong "Build configuration list for PBXNativeTarget "App"" — mỗi cấu hình phải có đúng 1 dòng trỏ entitlements
+const entCauHinh = (pbx) => {
+  const ds = (/\/\* Build configuration list for PBXNativeTarget "App" \*\/ = \{[^}]*?buildConfigurations = \(([^)]*)\)/.exec(pbx) || [])[1];
+  const ids = ds ? [...ds.matchAll(/([0-9A-F]{24}) \/\* ([^*]+) \*\//g)].map((m) => [m[1], m[2].trim()]) : [];
+  return { ids, sai: ids.filter(([id]) => {
+    const k = (new RegExp(`\\n\\t\\t${id} /\\* [^*]+ \\*/ = \\{\\n\\t\\t\\tisa = XCBuildConfiguration;[\\s\\S]*?\\n\\t\\t\\};\\n`).exec(pbx) || [''])[0];
+    return (k.match(/^\t+CODE_SIGN_ENTITLEMENTS = /gm) || []).length !== 1 || !/^\t+CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;$/m.test(k);
+  }).map(([, t]) => t) };
+};
+const PBX = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
+const ec = entCauHinh(PBX);
+ok(ec.ids.length >= 2 && ec.sai.length === 0, `A6 pbxproj: target App trỏ CODE_SIGN_ENTITLEMENTS = App/App.entitlements ở MỌI cấu hình (${ec.ids.map((x) => x[1]).join(', ') || 'không thấy'})`
+  + (ec.sai.length ? ' — thiếu / sai: ' + ec.sai.join(', ') : ''));
+const DONG_ENT = '\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;', iE = PBX.lastIndexOf(DONG_ENT);
+const boMot = iE < 0 ? PBX : PBX.slice(0, iE) + PBX.slice(iE + DONG_ENT.length);
+ok(boMot !== PBX && entCauHinh(boMot).sai.length === 1, 'A6 bộ dò pbxproj tự thử: bỏ dòng ở 1 cấu hình (cái cuối) → bắt đúng 1 cấu hình');
+const teamTrongKho = ['ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/App.entitlements', 'ios/App/App/Info.plist', 'ios/debug.xcconfig']
+  .filter((p) => /DEVELOPMENT_TEAM\s*=\s*[A-Z0-9]|com\.apple\.developer\.team-identifier|<key>TeamIdentifier|\b[A-Z0-9]{10}\.com\.tuquyduong\.app\b/.test(doc(p) || ''));
+ok(teamTrongKho.length === 0, 'A6 không ghi Team ID vào kho (DEVELOPMENT_TEAM / team-identifier / <TEAM>.com.tuquyduong.app)' + (teamTrongKho.length ? ' — ' + teamTrongKho.join(', ') : ''));
+
 // ---- A5 — lượt Mac `[mac] nop`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại. ĐẠT khi CÓ MỘT lượt trong danh sách đạt trọn
 // (04.12: kiem_ban_nop.sh đổi sau lượt 1 → lượt 1 hết khớp; lượt 3 = C2 07.12 có ảnh, bản thật có thể ĐẠT nếu App KH đã gộp cầu nối — nhận cả hai)
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }]; // lượt 1/3 [mac] nop khong anh (03.12) — bản chép tom_tat: viec/IOS-4/so_anh/luot1/tom_tat.md
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
-  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift'];
+  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/App.entitlements'];
 const HONG_A5 = { pos_gia: ['không có public/pos_gia.txt', 3], khoa_rong: ['Info.plist TQDGoiKhoa', 1], cau_vi_tri: ['câu xin vị trí', 1], ban_chup_anh: ['anh_may_mau.js', 2],
   co_map: ['.map', 1], capacitor_http: ['CapacitorHttp', 1] };
 const cm = nap('cong_cu/cong_mac.js');
