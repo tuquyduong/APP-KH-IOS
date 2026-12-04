@@ -41,7 +41,13 @@ jobs:
           set -euo pipefail
           mkdir -p ket_qua; TT=ket_qua/tom_tat.txt
           for v in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID TEAM_ID; do [ -n "${!v}" ] || { echo "✗ thiếu GitHub Secret $v" | tee "$TT"; exit 1; }; done
-          K=$(mktemp -d); export ASC_KEY_PATH="$K/AuthKey_${ASC_KEY_ID}.p8"; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"; trap 'rm -rf "$K"' EXIT
+          K=$(mktemp -d); export ASC_KEY_PATH="$K/AuthKey_${ASC_KEY_ID}.p8"; trap 'rm -rf "$K"' EXIT
+          # Chuẩn hoá khoá dán vào Secrets (dán qua web hay mất xuống dòng / thừa dấu cách): lấy phần base64 giữa BEGIN/END, gói lại 64 ký tự / dòng. Chỉ in số đo, KHÔNG in khoá.
+          node -e "const r=process.env.ASC_KEY_P8||'';const b=r.replace(/-----(BEGIN|END)[A-Z ]*-----/g,'').replace(/[^A-Za-z0-9+/=]/g,'');
+            const d=Buffer.from(b,'base64');console.log('khoá: có BEGIN '+/BEGIN/.test(r)+' · có END '+/END/.test(r)+' · '+r.split(/\\r?\\n/).length+' dòng · base64 '+b.length+' ký tự · '+d.length+' byte');
+            require('crypto').createPrivateKey({key:d,format:'der',type:'pkcs8'});
+            require('fs').writeFileSync(process.argv[1],'-----BEGIN PRIVATE KEY-----\\n'+b.match(/.{1,64}/g).join('\\n')+'\\n-----END PRIVATE KEY-----\\n')" "$ASC_KEY_PATH" \
+            || { echo "✗ ASC_KEY_P8 không phải khoá .p8 hợp lệ — dán lại TOÀN BỘ nội dung tệp AuthKey_….p8" | tee "$TT"; exit 1; }
           che() { node -e "let s=require('fs').readFileSync(0,'utf8');for(const v of ['ASC_KEY_ID','ASC_ISSUER_ID','TEAM_ID','ASC_KEY_PATH'])if(process.env[v])s=s.split(process.env[v]).join('<'+v+'>');process.stdout.write(s)"; }
           bash ci/dung_ban_nop.sh "$K/ra" 2>&1 | che | tee ket_qua/dung.txt
           [ "${PIPESTATUS[0]}" = 0 ] || { echo "✗ dựng bản nộp hỏng" | tee -a "$TT"; exit 1; }
