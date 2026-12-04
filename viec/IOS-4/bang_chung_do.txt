@@ -43,6 +43,9 @@ Xanh trên gốc (hồi quy): hai câu cùng lệch §8 → HỎNG 2 · NSLocati
 Bài cũ sửa (duyệt 13:20): thu_IOS1 B3 + thu_IOS2 A1 (khoá Always ngoài băm IOS-1, thay bằng ca trùng câu WhenInUse); thu_IOS3 bản .app giả có khoá Always,
 ca "khoá vị trí nền" đổi sang NSLocationAlwaysUsageDescription (khoá AlwaysAndWhenInUse nay bắt buộc). thu_IOS2 TEP_MAC thêm App.entitlements (chặt hơn).
 
+## 04.12 13:50 — thu_IOS1 B5 đổi (duyệt): "Universal Link chỉ applinks:tuquyduong.com" — đỏ trên cây trước A6 (0740801^ không có App.entitlements → ✗);
+## MAC thu_IOS1 = lượt 3 IOS-4 (07670b9), TEP_MAC thêm App.entitlements. Số ca không đổi.
+
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS2.js: 32
 SỐ CA cong_cu/thu_IOS4.js: 66
