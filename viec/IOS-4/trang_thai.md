@@ -125,3 +125,32 @@ Phát hiện 2 (mac_dung.sh `chuan_bi_d` / `cau_noi_c` cùng kiểu lỗi set -e
    (Cloudflare). Khoá ký tự động phải bật Associated Domains cho App ID (ký tự động bằng khoá App Store Connect thường tự bật; nếu lượt ký báo lỗi capability → chủ quán bật
    ở Apple Developer).
 - `npm test` hiện: 21 đạt · 4 hỏng — thu_IOS1 (B5 + băm Mac), thu_IOS2 (băm Mac + tệp ngoài băm), thu_IOS3 (băm + C3/ảnh chờ nop), thu_IOS4 (A5 chờ nop).
+
+## Lời nhắn chủ quán + chat iPhone 04.12 13:20 (THAY 10:15 + 10:40 — máy chưa nhận 10:40) — chép lại
+(1) Associated Domains: App.entitlements = [applinks:tuquyduong.com]; CODE_SIGN_ENTITLEMENTS = App/App.entitlements mọi cấu hình target App; KHÔNG Team ID trong kho.
+(2) ITMS-90683 (TestFlight bản 7, chủ quán chọn A 13:13): thêm NSLocationAlwaysAndWhenInUseUsageDescription, câu NGUYÊN VĂN = WhenInUse (§8) — ngoại lệ duy nhất
+    cho "không thêm quyền mới"; KHÔNG xin Always, KHÔNG UIBackgroundModes location. kiem_ban_nop + K-plist: hai câu trùng từng byte, trùng §8; ca hỏng lệch một chữ / thiếu khoá.
+(3) Bài thử cũ sửa (duyệt): thu_IOS2 "Info.plist còn lại trùng IOS-1" bỏ thêm khoá Always (thay bằng ca trùng câu WhenInUse); thu_IOS1 cũng vậy. Không nới ca khác.
+(4) thu_IOS4 cho (1) + (2), mỗi chỗ 1 đột biến tay. (5) Lượt [mac] tổng 5: lượt 3 = [mac] goi ngay sau phần này; lượt 4 = C2 07.12; lượt 5 = dự phòng 07.12.
+→ Câu hỏi 04.12 mục 1 (khi nào đẩy) đã có trả lời: đẩy cùng lượt 3.
+
+## Làm theo 13:20
+- (1) đã có từ 10:15 (dbc976b, e772737): thu_IOS4 A6 ×4, VS-bo-dong-CODE_SIGN_ENTITLEMENTS.
+- (2) `Info.plist` thêm khoá Always (đứng trước WhenInUse, câu §8). `ci/kiem_ban_nop.sh`: Always === câu §8 (dòng WhenInUse === §8 có sẵn → hai câu trùng từng byte);
+  tách riêng để một khoá lệch = đúng 1 điều kiện (c3 Mac `hong_ban cau_vi_tri 1` giữ nguyên); "không vị trí nền" = không NSLocationAlwaysUsageDescription, không
+  UIBackgroundModes location. `kiem_tra_truoc_khi_giao.js` C5: khoá Always có + trùng câu WhenInUse + §8; C5b không xin nền.
+- thu_IOS4 A7 ×10 (9 đỏ trên gốc — bang_chung_do.txt); đột biến VS-cau-Always-lech-mot-chu → 24 bị bắt · 0 lọt.
+- (3) thu_IOS1 B3, thu_IOS2 A1 sửa đúng như duyệt. thu_IOS3 (đã trong "Bài thử cũ sửa" — bản .app giả): INFO thêm khoá Always; ca "khoá vị trí nền NSLocationAlways…"
+  (đặt khoá AlwaysAndWhenInUse → mong HỎNG) trái (2) → đổi sang NSLocationAlwaysUsageDescription (vẫn là xin nền, vẫn HỎNG). thu_IOS2 TEP_MAC thêm App.entitlements
+  (ca "mọi tệp dưới ios/ trong băm" đòi — thêm tệp = chặt hơn).
+- `npm test` trước lượt 3: 22 đạt · 4 hỏng — thu_IOS1 (B5 + băm Mac), thu_IOS2 / thu_IOS3 / thu_IOS4 (băm Mac / chờ nop). `thu_IOS4 --day-du` 69 đạt · 1 hỏng (A5).
+
+## Câu hỏi — 04.12 14:xx (còn lại, KHÔNG chặn lượt 3)
+1. `cong_cu/thu_IOS1.js:50` ca "B5 Universal Link CHƯA bật (không entitlements associated-domains)" trái (1) → đỏ mãi. Lời 13:20 chỉ duyệt sửa thu_IOS1 phần Info.plist.
+   Đề xuất: đổi thành "B5 Universal Link chỉ applinks:tuquyduong.com" (cùng phép kiểm thu_IOS4 A6).
+2. thu_IOS1 cổng Mac `MAC` = [c7b01e2 IOS-3] — pbxproj + Info.plist đổi → đỏ; câu trả lời 04.12 (a) chỉ cho thu_IOS2 / thu_IOS3 nhận lượt IOS-4. Đề xuất: thu_IOS1 nhận lượt 3
+   (+ thêm App.entitlements vào TEP_MAC thu_IOS1 cho đồng bộ thu_IOS2).
+## Phát hiện — 04.12
+5. `thiet_ke/HOP_DONG_CAU_NOI_IOS.md:60` (chủ = App KH) còn ghi "KHÔNG khai vị trí nền (`NSLocationAlwaysAndWhenInUseUsageDescription`)" — nay lệch quyết định 13:13.
+   Máy không sửa thiet_ke/**; chat App KH cập nhật hợp đồng (App vẫn không XIN Always — chỉ khai câu cho ITMS-90683).
+6. Universal Link cần `https://tuquyduong.com/.well-known/apple-app-site-association` có `<TeamID>.com.tuquyduong.app` (việc App KH / Cloudflare); App ID bật Associated Domains.
