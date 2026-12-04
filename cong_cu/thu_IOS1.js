@@ -50,7 +50,12 @@ const timTep = (d, duoi) => { let r = []; try { for (const e of fs.readdirSync(p
 // Câu xin quyền: InfoPlist.strings (bản dịch) đè Info.plist khi máy chạy tiếng đó → không được có câu vị trí khác
 ok(!timTep('ios', 'InfoPlist.strings').some((p) => /NSLocation/.test(doc(p) || '')), 'B3 không InfoPlist.strings nào đè câu vị trí');
 // Universal Link = khoá associated-domains trong tệp .entitlements (không bao giờ ở Info.plist)
-ok(!timTep('ios', '.entitlements').some((p) => /associated-domains/.test(doc(p) || '')), 'B5 Universal Link chưa bật (không entitlements associated-domains)');
+// IOS-4 A6 (Bài thử cũ sửa — chat iPhone 04.12 13:50): Universal Link BẬT, chỉ applinks:tuquyduong.com (cùng phép kiểm thu_IOS4 A6)
+const entTep = timTep('ios', '.entitlements');
+let entB5 = null; try { entB5 = require(path.join(GOC, 'ci/doc_plist.js')).docPlist(doc('ios/App/App/App.entitlements')); } catch {}
+ok(JSON.stringify(entTep) === JSON.stringify([path.join('ios', 'App', 'App', 'App.entitlements')]) && !!entB5
+  && JSON.stringify(Object.keys(entB5)) === '["com.apple.developer.associated-domains"]'
+  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'B5 Universal Link chỉ applinks:tuquyduong.com');
 // Mã định danh THẬT của App nằm ở project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER), không ở capacitor.config.json
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const bid = [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
@@ -67,11 +72,12 @@ ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.inclu
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
 // IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-3', sha: 'c7b01e2', ban: 'viec/IOS-3/so_anh/luot5/tom_tat.md' }]; // IOS-3 lượt 5 [mac] goi: IOS-1 chạy đủ
+const MAC = [{ nhanh: 'viec/IOS-4', sha: '07670b9', ban: 'viec/IOS-4/so_anh/luot3/tom_tat.md' }]; // IOS-4 lượt 3 [mac] goi (duyệt 04.12 13:50)
+// IOS-3 lượt 5 (c7b01e2) bỏ: IOS-4 đổi pbxproj, Info.plist, thêm App.entitlements → băm khác
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ios/.gitignore', 'ios/debug.xcconfig',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
   'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/Info.plist',
-  'ios/App/App/Base.lproj/LaunchScreen.storyboard', 'ios/App/App/Base.lproj/Main.storyboard',
+  'ios/App/App/App.entitlements' /* IOS-4 A6 (duyệt 04.12 13:50): thêm tệp = chặt hơn */, 'ios/App/App/Base.lproj/LaunchScreen.storyboard', 'ios/App/App/Base.lproj/Main.storyboard',
   'ios/App/App/Assets.xcassets/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
   'ios/App/App/Assets.xcassets/Splash.imageset/Contents.json', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
   'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
