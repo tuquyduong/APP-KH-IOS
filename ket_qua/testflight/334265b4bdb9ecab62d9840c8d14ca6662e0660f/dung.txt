@@ -1,0 +1,72 @@
+[33m[esbuild css minify]
+▲ [WARNING] Expected ")" to end URL token [css-syntax-error]
+
+    <stdin>:1103:110:
+      1103 │ ...,url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/...
+           ╵                                   ^
+
+  The unbalanced "(" is here:
+
+    <stdin>:1103:83:
+      1103 │ ...vg) center/cover no-repeat,url(data:image/svg+xml,%3Csvg xmln...
+           ╵                                  ^
+
+[39m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+✓ gói web ab973852aee0d93be492e25ae0b41ed9acc526bd → www (1.8M)
+✔ Copying web assets from www to ios/App/App/public in 19.52ms
+✔ Creating capacitor.config.json in ios/App/App in 1.34ms
+✔ copy ios in 49.84ms
+✔ Updating iOS plugins in 2.45ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 4 Capacitor plugins for ios:
+       @capacitor/app@8.1.2
+       @capacitor/app-launcher@8.0.1
+       @capacitor/geolocation@8.2.6
+       @capacitor/local-notifications@8.3.1
+✔ update ios in 32.02ms
+[info] Sync finished in 0.111s
+✓ có gói web (public/index.html)
+✓ không có public/pos_gia.txt (gói POS giả)
+✓ không có trang thử cầu nối
+✓ gói web không chứa "localhost"
+✓ gói web không chứa "127.0.0.1"
+✓ gói web không chứa "8791"
+✓ gói web không chứa "pos_gia"
+✓ goi_web.txt = sha goi_web.json (ab97385)
+✓ gói web có địa chỉ POS thật https://www.pos-tuquyduong.io.vn
+✓ goi_so.txt là số nguyên (số đã ký của gói gốc)
+✓ không có tệp nạp máy mẫu chụp ảnh (anh_may_mau.js)
+✓ capacitor.config.json (gốc App) đọc được, không có server.appStartPath / server.url
+✓ ci/goi_that.json có khoá công khai thật (base64 32 byte) — chưa có: chủ quán tạo khoá theo hướng dẫn chat iPhone
+✓ Info.plist TQDGoiDiaChi = ci/goi_that.json dia_chi
+✓ Info.plist TQDGoiKhoa = ci/goi_that.json khoa_cong_khai (khác rỗng)
+✓ mã định danh com.tuquyduong.app
+✓ tên hiển thị "Tứ Quý Đường"
+✓ câu xin vị trí đúng nguyên văn CLAUDE.md §8
+✓ không xin vị trí nền (không NSLocationAlways…, không UIBackgroundModes location)
+✓ chỉ iPhone (UIDeviceFamily = [1])
+✓ chỉ màn dọc
+✓ có PrivacyInfo.xcprivacy
+✓ BẢN NỘP ĐẠT
+✓ bản nộp: /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/tmp.n5syijMBcZ/ra/App.xcarchive (số bản dựng 7, phiên bản 1.0.0, KHÔNG ký)
+2026-12-04 03:32:42.213 xcodebuild[3978:15004] Progress 0%: Requesting upload instructions from App Store Connect…
+2026-12-04 03:32:42.473 xcodebuild[3978:15004] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-04 03:32:42.487 xcodebuild[3978:15004] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-04 03:32:42.489 xcodebuild[3978:15004] Progress 0%: Uploading to App Store Connect…
+2026-12-04 03:32:42.559 xcodebuild[3978:15004] Progress 100%: Uploading to App Store Connect…
+2026-12-04 03:32:42.562 xcodebuild[3978:15004] Progress 100%: Uploading to App Store Connect…
+2026-12-04 03:32:42.869 xcodebuild[3978:15004] Progress 100%: Completing upload…
+2026-12-04 03:32:44.450 xcodebuild[3978:15004] Progress 100%: Waiting for package to begin processing…
+2026-12-04 03:32:44.615 xcodebuild[3978:15004] Progress 100%: Uploaded package is processing.
+2026-12-04 03:32:44.618 xcodebuild[3978:15004] Progress 100%: Upload succeeded.
+warning: exportArchive App Store Connect Warning. SDK version issue. This app was built with the iOS 26.2 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution.
+
+Uploaded App
+** EXPORT SUCCEEDED **
+
