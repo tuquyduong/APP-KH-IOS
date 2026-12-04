@@ -139,6 +139,7 @@ const PRIV = doc('ios/App/App/PrivacyInfo.xcprivacy');
 const plist = (o) => '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n' + Object.entries(o).map(([k, v]) => `<key>${k}</key>` + (Array.isArray(v)
   ? '<array>' + v.map((x) => typeof x === 'number' ? `<integer>${x}</integer>` : `<string>${x}</string>`).join('') + '</array>' : typeof v === 'boolean' ? (v ? '<true/>' : '<false/>') : `<string>${v}</string>`)).join('\n') + '\n</dict>\n</plist>\n';
 const INFO = { CFBundleIdentifier: 'com.tuquyduong.app', CFBundleDisplayName: 'Tứ Quý Đường', CFBundleShortVersionString: '1.0.0', CFBundleVersion: '12', NSLocationWhenInUseUsageDescription: CAU,
+  NSLocationAlwaysAndWhenInUseUsageDescription: CAU, // IOS-4 ITMS-90683 (chủ quán 04.12 13:13)
   UIDeviceFamily: [1], UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait'], TQDGoiDiaChi: DIA_CHI, TQDGoiKhoa: KHOA };
 const kiemBan = (ten, sua = {}, goiThat = { dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, archive = false) => {
   const r = khoTam('k_' + ten, goiThat);
@@ -172,7 +173,7 @@ const HONG = [
   ['CFBundleIdentifier khác', { info: { CFBundleIdentifier: 'com.tuquyduong.app2' } }],
   ['CFBundleDisplayName khác', { info: { CFBundleDisplayName: 'Tu Quy Duong' } }],
   ['câu vị trí sai một chữ', { info: { NSLocationWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }],
-  ['khoá vị trí nền NSLocationAlways…', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU } }],
+  ['khoá vị trí nền NSLocationAlwaysUsageDescription', { info: { NSLocationAlwaysUsageDescription: CAU } }], // IOS-4: AlwaysAndWhenInUse nay BẮT BUỘC (ITMS-90683)
   ['UIBackgroundModes location', { info: { UIBackgroundModes: ['location'] } }],
   ['UIDeviceFamily có iPad', { info: { UIDeviceFamily: [1, 2] } }],
   ['có màn ngang', { info: { UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft'] } }],
