@@ -28,5 +28,11 @@ cổng băm Mac (tệp đổi) — ngoại lệ HOC-1(d) phiếu D3 đã báo tr
 2 ca xanh trên gốc (hồi quy, đúng ý): capacitor://localhost cạnh http://localhost → HỎNG · capacitor://localhost:8791 → HỎNG 2 điều kiện.
 (A5 xanh trên gốc vì kiem_ban_nop.sh khi đó = tệp đã chạy Mac f7f8824; sau sửa đỏ đến lượt Mac nop kế — xem trang_thai.md.)
 
-SỐ CA cong_cu/thu_IOS4.js: 53
+## 04.12 (chat iPhone 10:15) — A6 Universal Link: thu_IOS4 mới chạy với pbxproj bản 9362135 + KHÔNG App.entitlements: 53 đạt · 4 hỏng
+✗ A6 App.entitlements đúng 1 khoá com.apple.developer.associated-domains, đúng 1 giá trị applinks:tuquyduong.com — thiếu / không đọc được
+✗ A6 pbxproj: target App trỏ CODE_SIGN_ENTITLEMENTS = App/App.entitlements ở MỌI cấu hình (Debug, Release) — thiếu / sai: Debug, Release
+✗ A6 bộ dò pbxproj tự thử: bỏ dòng ở 1 cấu hình (cái cuối) → bắt đúng 1 cấu hình
+(1 ca xanh trên gốc, hồi quy: không Team ID trong kho. ✗ A5 = cổng Mac, không tính.)
+
+SỐ CA cong_cu/thu_IOS4.js: 57
 SỐ CA cong_cu/thu_IOS3.js: 73
