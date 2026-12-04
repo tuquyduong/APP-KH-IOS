@@ -154,3 +154,21 @@ Phát hiện 2 (mac_dung.sh `chuan_bi_d` / `cau_noi_c` cùng kiểu lỗi set -e
 5. `thiet_ke/HOP_DONG_CAU_NOI_IOS.md:60` (chủ = App KH) còn ghi "KHÔNG khai vị trí nền (`NSLocationAlwaysAndWhenInUseUsageDescription`)" — nay lệch quyết định 13:13.
    Máy không sửa thiet_ke/**; chat App KH cập nhật hợp đồng (App vẫn không XIN Always — chỉ khai câu cho ITMS-90683).
 6. Universal Link cần `https://tuquyduong.com/.well-known/apple-app-site-association` có `<TeamID>.com.tuquyduong.app` (việc App KH / Cloudflare); App ID bật Associated Domains.
+
+## Máy Mac — lượt 3/5 KẾT QUẢ (07670b9, `[mac] goi`, Tổng 1735 s · HỎNG) — `viec/IOS-4/so_anh/luot3/tom_tat.md`
+- IOS-1 (dựng có App.entitlements + câu Always, mở, chụp, mất POS) ✓; Swift véc-tơ 86/0 ✓; C2 trang thử cầu nối ✓; tự cập nhật: mọi ca ✓ TRỪ **D 1b, D 1c**.
+- Log (`log_tu_cap_nhat.txt`, `may_goi.log` trên ket-qua-mac): lần mở 06:40:47 App nhận goi.json hợp lệ (06:41:00) và tải ~17 tệp đầu (tới `anh/nhucau-ngu.webp`)
+  rồi DỪNG — không "tải xong", không lỗi; `cho_tai` hết 40 s → 1b ✗, 1c mở lại vẫn gói gốc. Lần mở kế (06:44:33) tải lại từ đầu, "tải xong" sau 8 s → 1d…12 ✓.
+- Nhận định: không do A6 / A7 (dựng iPhone ảo không ký — entitlements không vào App; khoá Info.plist không đụng mạng). Máy Mac lượt này chậm hơn rõ
+  (swift vec 173 s / lượt 2: 95 s). Cùng code tự cập nhật (TQDGoi.swift, mac_dung.sh không đổi từ lượt 2) đã ĐẠT ở lượt 2 + IOS-3 lượt 4/5.
+- thu_IOS2 / thu_IOS3 `MAC` = [07670b9] (lượt 2 bỏ: băm khác). Cổng Mac: một lượt phải ĐẠT, hoặc nhiều lượt cùng băm mà ✗ ở lượt này ✓ ở lượt khác.
+
+## Câu hỏi — 04.12 (lượt Mac 4 / 5) — CHẶN thu_IOS2 xanh
+Máy KHÔNG tự đẩy thêm lượt. Phương án:
+- (A, đề xuất) lượt 4 sáng 07.12 đẩy `[mac]` KHÔNG kèm goi/nop = "ca hai" (IOS-1 + IOS-2 + C3 + 12 ảnh) — cùng băm lượt 3 → D 1b/1c ✓ ở lượt 4 là đủ cho thu_IOS2,
+  và C3 + ảnh cho thu_IOS3 / thu_IOS4 A5 trong MỘT lượt. Rủi ro: dài (~29 phút goi + phần nop; IOS-3 ghi lượt nop sát 39 phút) — nếu job quá giờ thì dùng lượt 5.
+- (B) lượt 4 = `[mac] nop` (C2) như kế hoạch, lượt 5 = `[mac] goi` chạy lại (hết dự phòng).
+- (C) đẩy `[mac] goi` lại NGAY (lượt 4), C2 07.12 thành lượt 5 (hết dự phòng).
+Phát hiện 7 (không chặn, việc sau): tải gói nền có thể "treo" giữa chừng không lỗi, không hạn — chỉ goi.json có hạn tổng 15 s (D11). Nên có hạn cho cả lần tải
+gói (vd 120 s) rồi bỏ, thử lại lần mở sau. Nằm ngoài phiếu IOS-4 (TQDGoi.swift).
+- `npm test`: 22 đạt · 4 hỏng — thu_IOS1 (B5 + băm, Câu hỏi 1–2 ở trên), thu_IOS2 (lượt 3 HỎNG D 1b/1c), thu_IOS3 + thu_IOS4 A5 (chờ nop). DỪNG chờ trả lời.
