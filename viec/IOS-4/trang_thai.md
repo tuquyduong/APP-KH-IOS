@@ -101,3 +101,27 @@ Phát hiện 2 (mac_dung.sh `chuan_bi_d` / `cau_noi_c` cùng kiểu lỗi set -e
 - thu_IOS4 A5 nhận lượt nop mà bản thật ĐẠT **hoặc** HỎNG đúng 2 điều kiện cầu nối, có ảnh hay không (một lượt đạt trọn là đủ); TEP_A5 thêm TQDKhung.swift.
 - Hệ quả: kiem_ban_nop.sh đổi → A5 (thu_IOS4) và cổng băm thu_IOS3 ĐỎ tới lượt 3 (C2, 07.12) — lượt 2 `[mac] goi` không chạy C3. thu_IOS2 phải XANH sau lượt 2.
 - `npm test` trước lượt 2: 22 đạt · 3 hỏng — chỉ 3 cổng băm Mac (thu_IOS2, thu_IOS3, thu_IOS4 A5). `thu_IOS4 --day-du`: 55 đạt · 1 hỏng (A5).
+
+## Máy Mac — lượt 2/4 KẾT QUẢ (9362135, `[mac] goi`, Tổng 1714 s · ĐẠT) — `viec/IOS-4/so_anh/luot2/tom_tat.md`
+- IOS-1 (dựng, mở, chụp, mất POS) + IOS-2 (Swift véc-tơ 86/0, tự cập nhật D1–D12) + C2 trang thử cầu nối: tất cả ✓.
+- thu_IOS2 `MAC` = [9362135] (lượt IOS-3 c7b01e2 bỏ: lệch tệp) → thu_IOS2 XANH ở 9362135+bản chép. thu_IOS3 `MAC` = [9362135], C3 + 12 ảnh chờ lượt nop.
+
+## Thêm vào khối A — chat iPhone 04.12 10:15 (Team ID đã có) — A6 Universal Link
+- `ios/App/App/App.entitlements`: đúng 1 khoá `com.apple.developer.associated-domains` = [`applinks:tuquyduong.com`]. pbxproj: `CODE_SIGN_ENTITLEMENTS = App/App.entitlements`
+  ở Debug + Release của target App (không đụng cấu hình cấp dự án). Không Team ID trong kho. Dựng Mac không ký (`CODE_SIGNING_ALLOWED=NO`) không đổi.
+- thu_IOS4 A6 ×4 (3 đỏ trên gốc — bang_chung_do.txt), đột biến VS-bo-dong-CODE_SIGN_ENTITLEMENTS → 23 bị bắt · 0 lọt. TEP_A5 thêm App.entitlements.
+
+## Câu hỏi — 04.12 (A6 + lượt Mac) — CHẶN đẩy
+1. **"Gộp vào cùng lần đẩy với lượt [mac] goi" không làm được nữa**: lượt 2 đã đẩy (9362135) TRƯỚC khi máy nhận tin 10:15, và đã chạy xong ĐẠT. A6 đổi
+   `project.pbxproj` + thêm tệp dưới `ios/` → băm Mac của thu_IOS1/2/3/4 lại lệch; cần một lượt Mac nữa có A6.
+   Đề xuất: lượt 3 (07.12) đẩy `[mac]` KHÔNG kèm goi/nop = chạy "ca hai" (IOS-1 + IOS-2 + C3 + ảnh, ~45–55 phút) → một lượt làm xanh cả 4 bài; lượt 4 vẫn dự phòng.
+   Máy đã commit A6 trên máy nhưng CHƯA đẩy (theo lời "không đẩy riêng") — chờ lệnh: (a) đẩy ngay không `[mac]` (không tốn phút Mac), hay (b) giữ tới lượt 3.
+2. **Bài thử cũ phải sửa (chưa có trong "Bài thử cũ sửa")**:
+   - `cong_cu/thu_IOS1.js:50` ca "B5 Universal Link CHƯA bật (không entitlements associated-domains)" — trái ngược A6, đỏ. Đề xuất: đổi thành "B5 Universal Link chỉ
+     applinks:tuquyduong.com" (thu_IOS4 A6 đã kiểm kỹ) — hoặc bỏ ca, để thu_IOS4 giữ.
+   - `cong_cu/thu_IOS2.js` ca "mọi tệp theo dõi dưới ios/ nằm trong băm gộp" — thiếu `ios/App/App/App.entitlements`: thêm tệp vào `TEP_MAC` của thu_IOS2 (và thu_IOS1
+     cho đồng bộ). Thêm tệp = chặt hơn, không nới.
+3. Phát hiện (không chặn): Universal Link chỉ chạy khi `https://tuquyduong.com/.well-known/apple-app-site-association` có `<TeamID>.com.tuquyduong.app` — việc App KH
+   (Cloudflare). Khoá ký tự động phải bật Associated Domains cho App ID (ký tự động bằng khoá App Store Connect thường tự bật; nếu lượt ký báo lỗi capability → chủ quán bật
+   ở Apple Developer).
+- `npm test` hiện: 21 đạt · 4 hỏng — thu_IOS1 (B5 + băm Mac), thu_IOS2 (băm Mac + tệp ngoài băm), thu_IOS3 (băm + C3/ảnh chờ nop), thu_IOS4 (A5 chờ nop).
