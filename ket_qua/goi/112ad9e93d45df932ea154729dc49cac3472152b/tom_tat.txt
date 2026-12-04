@@ -1,0 +1,5 @@
+chế độ: thu · giờ: 2026-12-04T11:32:15Z
+main APP-KH: dcf75ea9ea040a6c7c062e6f9fcae00f0f11beda · đang phát: (chưa có) · dựng: 510d42141bf592f15c6b2b130fa188d247d6db69
+✓ ký + kiểm đạt: ✓ goi.json 41 tệp · số 1796383945 · sha 510d42141bf592f15c6b2b130fa188d247d6db69 · cau_noi 1 → /tmp/tmp.SgQxYrlvpF/ra
+✓ Cloudflare: đã tạo dự án tqd-goi
+✓ chế độ thử: KHÔNG phát
