@@ -28,6 +28,9 @@ const DOT_BIEN = [
   ['VS-pos-gia-bo-qua-nhom-khong-ton-tai', ME, 'if (!j.nhom.some((n) => n.ma === m.nhom)) sai(', 'if (false) sai('],
   // thêm (chỗ vá khác của IOS-4)
   ['VS-kiem-bo-map', KB, 'ok(map.length === 0,', 'ok(true,'],
+  ['VS-bo-kiem-cau-noi-toi-da', KB, '(!coCn || cn.cau_noi <= khung)', 'true'], // 04.12 (2)
+  ['VS-khung-khong-doc-duoc-van-dat', KB, 'Number.isInteger(khung) && khung >= 1 && (!coCn || cn.cau_noi <= khung)', '(isNaN(khung) || (khung >= 1 && (!coCn || cn.cau_noi <= khung)))'],
+  ['VS-cho-moi-localhost', KB, "/capacitor:\\/\\/localhost(?![\\w:.-])/g", "/[a-z]+:\\/\\/localhost/g"], // 04.12 (1): mở rộng quá đà
   ['VS-kiem-bo-CapacitorHttp', KB, 'c.plugins.CapacitorHttp.enabled)', 'false)'],
   ['VS-kiem-bo-so-ban-dung', KB, 'if (so) ok(', 'if (false) ok('],
   ['VS-k-riengtu-bo-qua-khi-thieu-plist', 'kiem_tra_truoc_khi_giao.js', "const loi = plist == null ? ['thiếu ' + plistTen] : [];", 'const loi = [];'],
