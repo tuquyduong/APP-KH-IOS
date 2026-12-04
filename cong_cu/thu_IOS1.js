@@ -36,7 +36,10 @@ ok(!!doc('package-lock.json'), 'B1 có package-lock.json');
 const pl = doc('ios/App/App/Info.plist') || '';
 const giaTri = (k) => { const m = pl.match(new RegExp('<key>' + k + '</key>\\s*<string>([\\s\\S]*?)</string>')); return m && m[1]; };
 ok(giaTri('NSLocationWhenInUseUsageDescription') === CAU, 'B3 câu xin quyền vị trí đúng nguyên văn');
-ok(!!pl && !/NSLocationAlways/.test(pl) && !/<string>location<\/string>/.test(pl), 'B3 không vị trí nền');
+// IOS-4 (chủ quán 04.12 13:13, ITMS-90683 — "Bài thử cũ sửa" duyệt 13:20): khoá AlwaysAndWhenInUse có, câu trùng WhenInUse; vẫn không xin nền
+ok(giaTri('NSLocationAlwaysAndWhenInUseUsageDescription') === CAU && giaTri('NSLocationAlwaysAndWhenInUseUsageDescription') === giaTri('NSLocationWhenInUseUsageDescription'),
+  'B3 NSLocationAlwaysAndWhenInUseUsageDescription trùng câu WhenInUse (ITMS-90683)');
+ok(!!pl && !/NSLocationAlwaysUsageDescription/.test(pl) && !/<string>location<\/string>/.test(pl), 'B3 không vị trí nền');
 ok(giaTri('CFBundleDisplayName') === 'Tứ Quý Đường', 'B3 CFBundleDisplayName');
 ok(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(pl), 'B3 ITSAppUsesNonExemptEncryption false');
 const loTat = (pl.match(/<dict>(?:(?!<\/dict>)[\s\S])*?<string>Mã thành viên<\/string>[\s\S]*?<\/dict>/) || [''])[0];
