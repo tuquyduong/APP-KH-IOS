@@ -1,0 +1,76 @@
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (2 s)
+- ✓ goi web (8 s)
+- Gói web: ab973852aee0d93be492e25ae0b41ed9acc526bd · 1.8M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (0 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (BE90A0DD-4E58-45F4-8BB6-C93A3D1E28AF)
+- ✓ xcodebuild (36 s)
+- ✓ bat iPhone ao (68 s)
+- ✓ cai App (36 s)
+- ✓ mo App (3 s)
+- ✓ chup trang_chu_390 (55 s)
+- POS giả nhận 19 lời gọi /api
+- ✓ mo lai App khi mat POS (2 s)
+- ✓ chup mat_mang (34 s)
+## IOS-2
+- ✓ swift vec (173 s)
+  · Swift véc-tơ: 86 đạt · 0 hỏng
+- Số gói gốc (www/goi_so.txt): 1796365863 · gói thử ký từ 1796366385
+- ✓ D chuan bi (khoa thu, https thu, 17 goi thu) (49 s)
+- ✓ D 1a lần đầu chạy gói gốc
+    · 1a: nơi đặt gói đã nhận lời gọi goi.json — không mở lại
+- ✗ D 1b tải gói THỬ 1 nền (goi.json + tệp) (gói GOC)
+- ✗ D 1c mở lại → gói THỬ 1, ma_goi_web = sha THỬ 1 (gói GOC)
+- ✓ D 1d sau 15 giây vẫn THỬ 1 (không tải lại màn, không quay về)
+- ✓ D 2a mở lại → chạy THỬ 2 (không gọi goiSanSang)
+    · quay về sau 15 s kể từ lúc mở
+- ✓ D 2b ~10 giây sau tự quay về THỬ 1
+Detected file type 'PNG' from extension
+Wrote screenshot to: /Users/runner/work/APP-KH-IOS/APP-KH-IOS/ket_qua/d2_ve_thu1.png
+- ✓ D 2b2 màn CÓ NỘI DUNG sau khi quay về (ảnh > 1 MB, như chup IOS-1)
+- ✓ D 2c mở lại → THỬ 1
+- ✓ D 2d không tải lại gói THỬ 2 (gói hỏng)
+    · thư mục gói trên máy: 1111111111111111111111111111111111111111-1796366385 
+- ✓ D 2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)
+    · gói báo từ lúc mở: NEN THU1 
+    · nhật ký D8 (giây từ lúc mở gói NEN): vào nền 1.3 · quay lại 18.7 · hết giờ 29.2
+- ✓ D 8a vào nền XA ngưỡng: ≤ 5 s sau khi mở gói thử
+- ✓ D 8b ở nền ≥ 10 s (hẹn 10 s cũ đã quá hạn khi còn ở nền), nhật ký có 'quay lại'
+- ✓ D 8c kết tội ≥ 9,5 s SAU khi quay lại (không kết tội ngay)
+- ✓ D 8d rồi về THỬ 1
+- ✓ D 9a khung NGẮT tải tệp lớn hơn co (nơi đặt gói thấy App bỏ giữa chừng)
+- ✓ D 9b không nhận gói LON, vẫn THỬ 1
+- ✓ D 11 goi.json nhả chậm: khung NGẮT trong ~15 s (App còn mở)
+    · 11b: nơi đặt gói thấy App ngắt sau 16 s kể từ lúc App chạy
+- ✓ D 11b goi.json nhả chậm ĐẦU trả lời: khung NGẮT trong ≤ 30 s kể từ lúc App chạy (hạn tổng 15 s)
+- ✓ D 11c sau khi ngắt, App vẫn chạy THỬ 1
+- ✓ D 3 gói KY (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 gói THIEU (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 gói BAM (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)
+- ✓ D 3 gói CAUNOI (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 gói CU (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 CU: số 1 ≤ gói đang chạy → không tải tệp nào
+- ✓ D 4a dung: true → mở lại lần 1 về gói gốc
+- ✓ D 4b mở lại lần 2 vẫn gói gốc
+- ✓ D 6a (chuẩn bị) chạy gói CUA
+    · thử đổi gói: {"cua":"CUA","thu_dat":"/Users/runner/Library/Developer/CoreSimulator/Devices/BE90A0DD-4E58-45F4-8BB6-C93A3D1E28AF/data/Containers/Data/Application/FCF3C96C-CADC-45B6-BD0E-BA25A4E6FABE/Library/NoCloud/ionic_built_snapshots/8888888888888888888888888888888888888888-1796366395/assets"}
+- ✓ D 6b App web gọi setServerBasePath (WebView + tên lớp mã hoá): bị chặn, màn tải lại vẫn gói CUA (B5)
+- ✓ D 10 sha từng hỏng ký lại số mới → tải lại, chạy
+- ✓ D 12 (chuẩn bị) THU2B đã báo sẵn sàng → là gói tốt đang chạy trước gói TAT
+- ✓ D 12a (chuẩn bị) mở App → gói TAT đang thử
+- ✓ D 12b tắt App khi đang thử → mở lại chạy gói tốt trước gói TAT
+- ✓ D 12c gói TAT vào danh sách hỏng: không tải lại
+- ✓ D 5a (chuẩn bị) chạy THỬ 1 ký lại (số 1796366397)
+- ✓ D 5b bản App mới từ Store → chạy gói gốc
+    · thư mục gói trên máy sau lần mở đầu của bản App mới: ''
+- ✓ D 5c goi.json ký trước gói gốc mới (số 1796366397 < 1796366404): không nhận, vẫn gốc (gốc mới thắng)
+- ✓ D 7 địa chỉ http: → không tải gì, vẫn gói gốc (B3 chỉ https)
+ci/mac_dung.sh: line 329: 33428 Terminated: 15          node cong_cu/pos_gia.js 8792 --phuc-vu "$PV" > "$KQ/may_goi_http.log" 2>&1
+- ✓ C2 trang thu cau noi (140 s)
+  · ket_qua_cau_noi.json: 16 lời gọi có kết quả
+- Tổng: 1735 s · HỎNG
+ci/mac_dung.sh: line 333:  9983 Terminated: 15          node cong_cu/pos_gia.js "$CONG" --thu "$LENH" > "$LOGT" 2>&1
+ci/mac_dung.sh: line 333: 10763 Terminated: 15          node cong_cu/may_goi_thu.js "$GOI_CONG" "$PV" "$TAM2/tls.pem" "$TAM2/tls_khoa.pem" > "$LOGG" 2>&1
