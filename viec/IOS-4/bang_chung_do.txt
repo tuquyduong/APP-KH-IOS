@@ -34,5 +34,16 @@ cổng băm Mac (tệp đổi) — ngoại lệ HOC-1(d) phiếu D3 đã báo tr
 ✗ A6 bộ dò pbxproj tự thử: bỏ dòng ở 1 cấu hình (cái cuối) → bắt đúng 1 cấu hình
 (1 ca xanh trên gốc, hồi quy: không Team ID trong kho. ✗ A5 = cổng Mac, không tính.)
 
-SỐ CA cong_cu/thu_IOS4.js: 57
+## 04.12 13:20 (chủ quán chọn A 13:13, ITMS-90683) — A7 câu AlwaysAndWhenInUse: thu_IOS4 mới với Info.plist, ci/kiem_ban_nop.sh, kiem_tra_truoc_khi_giao.js
+## bản 0740801 (trước A7): 44 đạt · 23 hỏng
+Ca A7 mới đỏ (9): Always lệch một chữ (bản cũ hỏng sai chỗ: "không xin vị trí nền") · thiếu khoá Always (bản cũ ĐẠT) · WhenInUse lệch Always đúng (hỏng 2 chỗ) ·
+Info.plist kho chưa có khoá Always · K-plist C5 Always lệch / thiếu không bắt.
+Đỏ thêm (14, đúng ý): bản .app giả "đủ điều kiện" nay có khoá Always → mọi ca A1/A2 trên bản cũ thêm 1 điều kiện sai "không xin vị trí nền".
+Xanh trên gốc (hồi quy): hai câu cùng lệch §8 → HỎNG 2 · NSLocationAlwaysUsageDescription → HỎNG · UIBackgroundModes location → HỎNG · Info.plist không Always/nền.
+Bài cũ sửa (duyệt 13:20): thu_IOS1 B3 + thu_IOS2 A1 (khoá Always ngoài băm IOS-1, thay bằng ca trùng câu WhenInUse); thu_IOS3 bản .app giả có khoá Always,
+ca "khoá vị trí nền" đổi sang NSLocationAlwaysUsageDescription (khoá AlwaysAndWhenInUse nay bắt buộc). thu_IOS2 TEP_MAC thêm App.entitlements (chặt hơn).
+
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS4.js: 66
 SỐ CA cong_cu/thu_IOS3.js: 73
