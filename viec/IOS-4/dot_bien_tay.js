@@ -31,6 +31,8 @@ const DOT_BIEN = [
   ['VS-bo-kiem-cau-noi-toi-da', KB, '(!coCn || cn.cau_noi <= khung)', 'true'], // 04.12 (2)
   ['VS-khung-khong-doc-duoc-van-dat', KB, 'Number.isInteger(khung) && khung >= 1 && (!coCn || cn.cau_noi <= khung)', '(isNaN(khung) || (khung >= 1 && (!coCn || cn.cau_noi <= khung)))'],
   ['VS-bo-dong-CODE_SIGN_ENTITLEMENTS', 'ios/App/App.xcodeproj/project.pbxproj', '\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n', ''], // 04.12 10:15 (A6): bỏ ở Debug
+  ['VS-cau-Always-lech-mot-chu', 'ios/App/App/Info.plist', '<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.',
+    '<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng giá.'], // 04.12 13:20 (A7)
   ['VS-cho-moi-localhost', KB, "/capacitor:\\/\\/localhost(?![\\w:.-])/g", "/[a-z]+:\\/\\/localhost/g"], // 04.12 (1): mở rộng quá đà
   ['VS-kiem-bo-CapacitorHttp', KB, 'c.plugins.CapacitorHttp.enabled)', 'false)'],
   ['VS-kiem-bo-so-ban-dung', KB, 'if (so) ok(', 'if (false) ok('],
