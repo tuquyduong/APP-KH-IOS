@@ -84,3 +84,20 @@ Trong lúc chờ, máy làm A + B + thu_IOS4 + lượt A5 (đủ để chạy, k
 - `npm test`: 23 đạt · 2 hỏng — chỉ cổng băm Mac của thu_IOS2 + thu_IOS3 (Câu hỏi 03.12: cần (a) duyệt "Bài thử cũ sửa" + (b) một lượt `[mac] goi`). thu_IOS3 còn đỏ thêm
   tới C2 vì lượt A5 có "- ✗ C3" (đúng ý: bản nộp thật chưa đạt).
 - **DỪNG** chờ trả lời Câu hỏi 03.12 và lời nhắn "làm khối C". Không làm khối C.
+
+## Trả lời Câu hỏi 03.12 — chat iPhone + chủ quán, 04.12 07:00 (chép lại)
+(a) ĐỒNG Ý thêm vào "Bài thử cũ sửa": thu_IOS3 bản .app giả "đạt" có cầu nối (cau_noi.json + goiSanSang); thu_IOS2 / thu_IOS3 nhận lượt Mac của IOS-4 vào danh sách — không nới ca nào.
+(b) Cho THÊM 1 lượt `[mac]` (tổng 4): lượt 2 = `[mac] goi` ngay sau phần dưới; lượt 3 = C2 sáng 07.12; lượt 4 = dự phòng 07.12. Trước lượt 2, cùng lần đẩy:
+  (1) `ci/kiem_ban_nop.sh` cho phép riêng chuỗi `capacitor://localhost`, vẫn chặn mọi localhost khác, 127.0.0.1, localhost:879x; 1 ca đạt + 1 ca hỏng;
+  (2) kiểm `cau_noi.json` ≤ số cầu nối khung hỗ trợ (đọc từ khung — hiện 1), ca hỏng `cau_noi: 2` + 1 đột biến tay.
+Phát hiện 2 (mac_dung.sh `chuan_bi_d` / `cau_noi_c` cùng kiểu lỗi set -e) → ghi sang việc sau (IOS-8). Phát hiện 1 + 3 → làm ở (1) + (2) dưới đây.
+
+## Làm theo trả lời 04.12
+- (1) `kiem_ban_nop.sh`: bỏ đúng `capacitor://localhost` (không dính cổng / đường dẫn: `(?![\w:.-])`) trước khi dò; ca thu_IOS4: chỉ `capacitor://localhost` → ĐẠT (đỏ trên gốc);
+  `capacitor://localhost` + `http://localhost` → HỎNG; `capacitor://localhost:8791` → HỎNG 2 điều kiện.
+- (2) đọc `static let CAU_NOI = n` trong `ios/App/App/TQDKhung.swift`; `cau_noi` của gói > n → HỎNG; không đọc được khung → HỎNG (thiếu cau_noi.json chỉ tính 1 lần ở dòng trên).
+  Ca thu_IOS4 `cau_noi: 2` + `không đọc được TQDKhung.swift` (đỏ trên gốc). Bản .app giả của thu_IOS3 / thu_IOS4 chép thêm TQDKhung.swift.
+- Đột biến tay thêm: VS-bo-kiem-cau-noi-toi-da, VS-khung-khong-doc-duoc-van-dat, VS-cho-moi-localhost → 22 bị bắt · 0 lọt.
+- thu_IOS4 A5 nhận lượt nop mà bản thật ĐẠT **hoặc** HỎNG đúng 2 điều kiện cầu nối, có ảnh hay không (một lượt đạt trọn là đủ); TEP_A5 thêm TQDKhung.swift.
+- Hệ quả: kiem_ban_nop.sh đổi → A5 (thu_IOS4) và cổng băm thu_IOS3 ĐỎ tới lượt 3 (C2, 07.12) — lượt 2 `[mac] goi` không chạy C3. thu_IOS2 phải XANH sau lượt 2.
+- `npm test` trước lượt 2: 22 đạt · 3 hỏng — chỉ 3 cổng băm Mac (thu_IOS2, thu_IOS3, thu_IOS4 A5). `thu_IOS4 --day-du`: 55 đạt · 1 hỏng (A5).
