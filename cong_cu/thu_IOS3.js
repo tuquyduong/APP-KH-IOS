@@ -99,7 +99,7 @@ ok(['TQDGoiDiaChi', 'TQDGoiKhoa'].every((k) => new RegExp('<key>' + k + '</key>\
 const KHOA = Buffer.from(crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x, 'base64url').toString('base64'); // khoá THỬ, chỉ trong bài
 const khoTam = (ten, goiThat) => { // kho tạm: script dựng / kiểm + goi_that + goi_web
   const r = path.join(tam, ten);
-  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); }
+  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); } // IOS-4: kiem đọc số cầu nối khung
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify(goiThat)); return r;
 };
 const bash = (cwd, a, env) => spawnSync('bash', a, { cwd, encoding: 'utf8', env: Object.assign({ PATH: process.env.PATH, HOME: process.env.HOME }, env || {}), timeout: 60000 });
