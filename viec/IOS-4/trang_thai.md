@@ -185,3 +185,9 @@ Phát hiện 5: chat đã gửi thư App KH (YEU_CAU_IOS_GUI_APPKH_04122026b.md)
 - thu_IOS1: B3 khoá Always trùng câu WhenInUse (13:20); **B5 → "Universal Link chỉ applinks:tuquyduong.com"**, **MAC = lượt 3 IOS-4 (07670b9)**,
   **TEP_MAC + App.entitlements** (13:50).
 - Kết quả: thu_IOS1 23 → 24 đạt · 1 hỏng (chỉ cổng Mac: lượt 3 HỎNG ở D 1b/1c — ca IOS-1 của lượt 3 đều ✓; xanh khi có lượt cùng băm ĐẠT / bù ✓).
+
+## Trả lời Câu hỏi lượt 4/5 — chat iPhone 04.12 14:45 (chép lại)
+Chọn (C) có chỉnh: đẩy `[mac] goi` lại NGAY làm lượt 4 (cùng băm lượt 3; D 1b/1c ✓ ở lượt 4 → thu_IOS2 xanh theo luật bù). Tổng lượt `[mac]` nâng lên 7:
+lượt 5 = C2 sáng 07.12, lượt 6–7 dự phòng. Lượt 4 vẫn hỏng D 1b/1c → ghi nhật ký App (thời điểm tải từng tệp) vào ## Câu hỏi và DỪNG, không sửa TQDGoi.swift.
+**Chuyển sang việc sau (IOS-8):** Phát hiện 7 — tải gói nền không có hạn tổng. Cũng ghi ở IOS-8: Phát hiện 2 (mac_dung.sh `chuan_bi_d` / `cau_noi_c` dựa lệnh cuối).
+- Lượt 4 đẩy: commit này (`[mac] goi`), chỉ đổi trang_thai.md (ngoài mọi danh sách băm) → cùng băm lượt 3.
