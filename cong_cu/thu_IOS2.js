@@ -27,7 +27,12 @@ ok(!!pl && !/UISupportedInterfaceOrientations~ipad/.test(pl), 'A1 không còn UI
 ok(JSON.stringify(mang('UIRequiredDeviceCapabilities')) === '["arm64"]', 'A1 UIRequiredDeviceCapabilities = arm64 (không armv7)');
 // Bỏ 5 khoá IOS-2 đụng tới (3 khoá A1 + 2 khoá B0) → phần còn lại phải TRÙNG Info.plist của IOS-1 (băm sau khi gộp khoảng trắng).
 const conLai = pl.replace(/<key>(UISupportedInterfaceOrientations(~ipad)?|UIRequiredDeviceCapabilities)<\/key>\s*<array>[\s\S]*?<\/array>/g, '')
-  .replace(/<key>(TQDGoiDiaChi|TQDGoiKhoa)<\/key>\s*<string>[^<]*<\/string>/g, '').replace(/\s+/g, ' ');
+  .replace(/<key>(TQDGoiDiaChi|TQDGoiKhoa)<\/key>\s*<string>[^<]*<\/string>/g, '')
+  .replace(/<key>NSLocationAlwaysAndWhenInUseUsageDescription<\/key>\s*<string>[^<]*<\/string>/g, '') // IOS-4 ITMS-90683 (duyệt 04.12 13:20) — ca riêng dưới
+  .replace(/\s+/g, ' ');
+const cauPl = (k) => (pl.match(new RegExp('<key>' + k + '</key>\\s*<string>([^<]*)</string>')) || [])[1];
+ok(!!cauPl('NSLocationWhenInUseUsageDescription') && cauPl('NSLocationAlwaysAndWhenInUseUsageDescription') === cauPl('NSLocationWhenInUseUsageDescription'),
+  'A1 NSLocationAlwaysAndWhenInUseUsageDescription có, trùng từng byte câu WhenInUse (IOS-4 ITMS-90683)');
 ok(sha(conLai) === '1e91c196d6fc4d52fb3b7c40c0893509321cd028d98eec5c452e45015a783e30', 'A1 các khoá khác của Info.plist giữ nguyên như IOS-1 (câu vị trí §8, tên, lối tắt…)');
 
 // A2 — biểu tượng: ĐÚNG tệp chủ quán đã xem (trùng băm), 1024×1024, RGB không kênh trong suốt (đọc đầu PNG)
@@ -105,7 +110,7 @@ const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', '
   'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'ios/.gitignore', 'ios/debug.xcconfig',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
-  'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
+  'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy', 'ios/App/App/App.entitlements' /* IOS-4 A6: thêm tệp = chặt hơn */,
   'ios/App/App/Base.lproj/LaunchScreen.storyboard', 'ios/App/App/Base.lproj/Main.storyboard',
   'ios/App/App/Assets.xcassets/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json', ICON,
   'ios/App/App/Assets.xcassets/Splash.imageset/Contents.json', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
