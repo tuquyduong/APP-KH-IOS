@@ -223,3 +223,24 @@ Phương án (chủ quán / chat chọn):
 - (c) Đổi luật 10 s (CLAUDE.md §3 — ngoài quyền máy; việc của chủ quán + chat).
 - (d) Chạy lại `[mac] goi` một lần nữa (lượt 5 hiện dành C2 07.12).
 - `npm test`: 22 đạt · 4 hỏng (như trước). DỪNG.
+
+## Trả lời sau lượt Mac 4 — chat iPhone + chủ quán (chọn (A) 05.12) — chép lại
+KHÔNG chạy thêm lượt goi. Lượt 3 hỏng D 1b, lượt 4 qua D 1b nhưng hỏng D 1c — cùng code, hỏng khác chỗ = máy Mac chậm
+(`log_tu_cap_nhat.txt` lượt 4 dòng 6–8: mở gói thử 08:01:08 → 08:01:20 "không báo sẵn sàng trong 10 giây — về gói gốc").
+KHÔNG sửa TQDGoi.swift trong IOS-4. Lượt 5 = `[mac] nop` sáng 07.12, chỉ khi chat nhắn "làm khối C".
+
+## Ngoại lệ cổng Mac thu_IOS2 — chat duyệt tay 05.12
+Lượt 2 (9362135, cùng TQDGoi.swift / mac_dung.sh / gói thử) ĐẠT đủ; lượt 3 (07670b9) / 4 (85b7110) hỏng do máy Mac chậm, App quay về gói trước đúng thiết kế an toàn.
+Máy KHÔNG đổi code cổng (không nới — K8): `cong_cu/thu_IOS2.js` (và cổng Mac thu_IOS1 / thu_IOS3 dùng chung lượt 3) VẪN ĐỎ trong `npm test`; ngoại lệ là duyệt
+tay của chat, ghi ở đây để cổng / người soát đối chiếu.
+
+## Chuyển sang việc sau (IOS-8)
+- Nới hạn "báo sẵn sàng" của gói thử (10 → 20–30 giây, hoặc tính từ lúc trang tải xong) — TQDGoi/TQDKhung + CLAUDE.md §3 (chủ quán / chat).
+- Hạn tổng cho một lần tải gói nền (Phát hiện 7 — lượt 3 treo sau ~17 tệp, không lỗi, không hạn).
+- mac_dung.sh `chuan_bi_d` / `cau_noi_c` dựa lệnh cuối (Phát hiện 2 — trả lời 04.12).
+- (gợi ý) nhật ký nơi đặt gói ghi giờ từng yêu cầu — để đo được lần sau.
+
+## Giai đoạn A — 05.12 (sau A6 Universal Link, A7 câu Always, lượt Mac 2–4)
+- A1–A7 xong trên Linux: thu_IOS4 66 đạt · 1 hỏng (A5 chờ lượt nop), đột biến tay 24 bị bắt · 0 lọt. Lượt Mac đã dùng 4/7.
+- `npm test` 22 đạt · 4 hỏng — chỉ cổng Mac: thu_IOS1/2 (ngoại lệ duyệt tay ở trên), thu_IOS3 + thu_IOS4 A5 (chờ lượt 5 `[mac] nop`, khối C).
+- DỪNG — chờ lời nhắn "làm khối C".
