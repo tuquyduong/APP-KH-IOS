@@ -1,0 +1,5 @@
+chế độ: phat · giờ: 2026-12-05T09:13:27Z
+main APP-KH: 7abd353b69a215f5b58f66b619e1aca2fdaa87e5 · đang phát: (chưa có) · dựng: 7abd353b69a215f5b58f66b619e1aca2fdaa87e5
+✓ ký + kiểm đạt: ✓ goi.json 42 tệp · số 1796462023 · sha 7abd353b69a215f5b58f66b619e1aca2fdaa87e5 · cau_noi 1 → /tmp/tmp.lOoE3YKm8g/ra
+✓ Cloudflare: dự án tqd-goi đã có
+✓ đã phát · goi.tuquyduong.com trả: 7abd353b69a215f5b58f66b619e1aca2fdaa87e5
