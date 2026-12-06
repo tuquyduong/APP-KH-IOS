@@ -244,3 +244,12 @@ tay của chat, ghi ở đây để cổng / người soát đối chiếu.
 - A1–A7 xong trên Linux: thu_IOS4 66 đạt · 1 hỏng (A5 chờ lượt nop), đột biến tay 24 bị bắt · 0 lọt. Lượt Mac đã dùng 4/7.
 - `npm test` 22 đạt · 4 hỏng — chỉ cổng Mac: thu_IOS1/2 (ngoại lệ duyệt tay ở trên), thu_IOS3 + thu_IOS4 A5 (chờ lượt 5 `[mac] nop`, khối C).
 - DỪNG — chờ lời nhắn "làm khối C".
+
+## Khối C — lời nhắn "làm khối C" (chat, 06.12) — chép lại
+SHA main APP-KH = abb716838933c1096474d403251b365d2b471225 (đã có KH-IOS-WEB-1, -4, -5, KH-AASA-1, cau_noi.json = 1). Chưa có menu_that.json → menu mẫu IOS-3 (như B1).
+Lượt 5/7 = `[mac] nop` (bản nộp + 12 ảnh App Store). Xong C3 → ## Giai đoạn C, push, DỪNG, không PR.
+- C1: `bash ci/sha_app_kh.sh` → abb716838933c1096474d403251b365d2b471225 = SHA lời nhắn ✓. `goi_web.json` sha ab97385 → abb7168.
+- Dò Linux trước lượt Mac: `bash ci/lay_goi_web.sh` (POS giả) dựng abb7168 OK (2.0M); `www/cau_noi.json` = { "cau_noi": 1 }; goiSanSang có trong
+  `assets/index-*.js`; localhost CHỈ ở `http://localhost:8790` (POS giả — bản nộp dựng với POS thật); không `.map`. `thu_IOS4 --day-du` B4 6 màn ✓ trên gói mới
+  (slug / đường dẫn như ab97385). Màn 3 không menu thật = `mon/tra-pho-nhi-minh-muc` (pos_gia mẫu "Trà Phổ Nhĩ Minh mục").
+- Lượt 5 đẩy: commit `[mac] nop` kế tiếp.
