@@ -253,3 +253,21 @@ Lượt 5/7 = `[mac] nop` (bản nộp + 12 ảnh App Store). Xong C3 → ## Gia
   `assets/index-*.js`; localhost CHỈ ở `http://localhost:8790` (POS giả — bản nộp dựng với POS thật); không `.map`. `thu_IOS4 --day-du` B4 6 màn ✓ trên gói mới
   (slug / đường dẫn như ab97385). Màn 3 không menu thật = `mon/tra-pho-nhi-minh-muc` (pos_gia mẫu "Trà Phổ Nhĩ Minh mục").
 - Lượt 5 đẩy: commit `[mac] nop` kế tiếp.
+
+## Giai đoạn C — 06.12 02:57 UTC (máy Mac lượt 5/7, d81f618, `[mac] nop`, Tổng 2288 s · HỎNG — chỉ vì thiếu ảnh) — `viec/IOS-4/so_anh/luot5/tom_tat.md`
+- **C1 ✓** goi_web.json = abb7168 (khớp `bash ci/sha_app_kh.sh`).
+- **C2 bản nộp ✓ ĐẠT ĐỦ mọi điều kiện** (`c3_dung_ban_nop.log`): cầu nối (cau_noi.json 1 ≤ khung 1, goiSanSang), không localhost / pos_gia / .map, POS thật,
+  câu vị trí + câu Always §8, khoá gói thật, PrivacyInfo 9 loại trong App; 6 bản hỏng HỎNG đúng chỗ. thu_IOS4 A5 nhận lượt 5 → **thu_IOS4 67 đạt · 0 hỏng**.
+- **C2 ảnh: 7 / 12.** 1320×2868 đủ 6 (iPhone 17 Pro Max). 1206×2622 chỉ 1_trang_chu; màn 2–6 ✗ "App không gọi POS giả trong 45 s (App không chạy?)"
+  trên iPhone 17 Pro (bật 119 s — chậm). Cùng code, cùng bản chép, cỡ kia chạy đủ → nghi máy ảo chậm / App không mở sau cài lại (lệnh `simctl launch` không ghi lỗi).
+- Ảnh chép NGUYÊN BYTE từ ket-qua-mac → `viec/IOS-4/anh_app_store/<cỡ>/<số>_<tên>.png`; **xem: `viec/IOS-4/anh_app_store/xem.html`** (5 ô "CHƯA CÓ" ở 1206).
+  Đã xem 1320 trang chủ + chi tiết món: 9:41, pin đầy, vùng tai thỏ trống; dữ liệu MẪU (menu mẫu IOS-3 — chưa có menu_that.json → ảnh món là biểu tượng, không ảnh thật).
+- `npm test` 23 đạt · 3 hỏng — thu_IOS1/2 (ngoại lệ duyệt tay 05.12), thu_IOS3 (D 1b/1c lượt 3–4 + 5 ảnh 1206 + E1b, dưới).
+
+## Câu hỏi — 06.12 (khối C) — DỪNG
+1. **5 ảnh 1206×2622 còn thiếu.** Đề xuất: lượt 6/7 `[mac] nop` chạy lại (cùng tệp — ảnh 1320 lượt 6 sẽ khác byte, chọn bộ đủ 12 của MỘT lượt). Tuỳ chọn thêm (ci/mac_nop.sh,
+   trong Phạm vi): `chup_anh` ghi lỗi `simctl launch` + mở lại App 1 lần khi 45 s không có lời gọi — đổi băm → vẫn chỉ cần 1 lượt. Chờ chọn: (a) chạy lại nguyên,
+   (b) sửa ghi lỗi + mở lại rồi chạy, (c) chủ quán chụp tay 1206 / dùng ảnh 1320 cho cỡ 6,3 inch (App Store Connect tự co — tuỳ chủ quán).
+2. **thu_IOS3 E1 / E1b đọc ảnh ở `viec/IOS-3/anh_app_store/`** (bộ ảnh IOS-3, gói ab97385) → không bao giờ trùng ảnh lượt IOS-4. Đề xuất "Bài thử cũ sửa": E1 / E1b / E2
+   đọc `viec/IOS-4/anh_app_store/` (máy không tự sửa — chưa duyệt).
+3. **Ảnh dùng menu MẪU IOS-3** (lời nhắn: chưa có menu_that.json). Muốn ảnh có món / ảnh thật của quán → chủ quán đặt `viec/IOS-4/menu_that.json` + `anh_mon/` trước lượt 6.
