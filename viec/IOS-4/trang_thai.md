@@ -285,3 +285,16 @@ Xong lượt 6: cập nhật xem.html, ghi ## Giai đoạn C, push, DỪNG — k
 - Bài thử cũ sửa (duyệt 11:40): **thu_IOS3 E1 / E1b / E2 đọc `viec/IOS-4/anh_app_store/`** (hằng THU_MUC_ANH; bộ ảnh IOS-3 giữ làm lịch sử).
 - Thời gian: lượt 5 dùng 2288 s / hạn 2340 s (con_gio). Mỗi lần mở lại thêm ≤ ~50 s; nếu sắp hết giờ, e3 tự bỏ ảnh còn lại (ghi "bỏ qua — sắp hết 45 phút").
 - `npm test` trước lượt 6: 22 đạt · 4 hỏng — cổng Mac (mac_nop.sh đổi → lượt 5 lệch băm) + thu_IOS3 E1/E2 (5 ảnh 1206 thiếu). Lượt 6 đẩy: commit `[mac] nop` kế tiếp.
+
+## Giai đoạn C — 06.12 05:23 UTC (máy Mac lượt 6/7, dfeb047, `[mac] nop`, Tổng 1170 s · ĐẠT) — `viec/IOS-4/so_anh/luot6/tom_tat.md`
+- C3 bản nộp không ký + kiem_ban_nop ĐẠT + 6 bản hỏng HỎNG đúng chỗ; PrivacyInfo 9 loại trong App. **Đủ 12 ảnh cùng một lượt** (6 × 1206×2622 + 6 × 1320×2868),
+  mỗi ảnh lúc chụp POS giả nhận 17–33 lời gọi; không cần mở lại App lần nào. Ảnh chép NGUYÊN BYTE, thay toàn bộ ảnh lượt 5 → `viec/IOS-4/anh_app_store/<cỡ>/`;
+  **xem: `viec/IOS-4/anh_app_store/xem.html`** (12 ảnh, không còn ô "CHƯA CÓ").
+- Bài thử: thu_IOS4 71 đạt · 0 hỏng (MAC_A5 + lượt 6). thu_IOS3 E1 / E1b / E2 xanh; MAC thu_IOS3 = lượt 6 (lượt 3 / 5 lệch băm sau C2b).
+  `npm test` 23 đạt · 3 hỏng — còn lại chỉ cổng Mac phần `goi` (D 1b / 1c … của thu_IOS1 / 2 / 3 — lượt 3–4 hỏng, ngoại lệ chat duyệt tay 05.12; lượt `nop` không chạy phần goi).
+- Đã dùng 6/7 lượt `[mac]`; lượt 7 còn dự phòng, máy không tự dùng.
+
+## Phát hiện — 06.12 (lượt 6)
+- Ảnh **1206×2622 "1_trang_chu"**: máy Mac báo "không đặt được thanh trạng thái 9:41" → ảnh hiện giờ thật **5:10** (11 ảnh kia đúng 9:41, pin đầy; đã xem cắt
+  phần đầu cả 12 ảnh). Ảnh không sửa tay. Nếu chủ quán muốn đồng bộ 9:41: dùng lượt 7/7 dự phòng chụp lại (máy không tự đẩy), hoặc nộp như hiện tại
+  (Apple không bắt buộc 9:41). Không chặn việc — ghi rõ trong xem.html.
