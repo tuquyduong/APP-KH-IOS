@@ -271,3 +271,17 @@ Lượt 5/7 = `[mac] nop` (bản nộp + 12 ảnh App Store). Xong C3 → ## Gia
 2. **thu_IOS3 E1 / E1b đọc ảnh ở `viec/IOS-3/anh_app_store/`** (bộ ảnh IOS-3, gói ab97385) → không bao giờ trùng ảnh lượt IOS-4. Đề xuất "Bài thử cũ sửa": E1 / E1b / E2
    đọc `viec/IOS-4/anh_app_store/` (máy không tự sửa — chưa duyệt).
 3. **Ảnh dùng menu MẪU IOS-3** (lời nhắn: chưa có menu_that.json). Muốn ảnh có món / ảnh thật của quán → chủ quán đặt `viec/IOS-4/menu_that.json` + `anh_mon/` trước lượt 6.
+
+## Trả lời Câu hỏi khối C — chat iPhone 06.12 11:40 (chép lại)
+(1) Chọn (b): sửa ci/mac_nop.sh — không mở được App / không gọi POS giả → ghi lỗi + mở lại App 1 lần rồi chụp tiếp; đẩy lượt 6/7 `[mac] nop` chụp lại ĐỦ 12 ảnh cùng
+một lượt (thay toàn bộ ảnh lượt 5). (2) ĐỒNG Ý thu_IOS3 E1/E1b đọc ảnh ở viec/IOS-4/anh_app_store/ (Bài thử cũ sửa). (3) Giữ menu mẫu IOS-3, không menu_that.json.
+Xong lượt 6: cập nhật xem.html, ghi ## Giai đoạn C, push, DỪNG — không PR.
+
+## Làm theo 11:40
+- `ci/mac_nop.sh`: hàm mới `mo_app` (simctl launch ≤ 10 lần; hỏng hết → ghi dòng lỗi cuối vào tom_tat — trước đây nuốt lỗi; lỗi ra tệp, không `$(han …)` vì
+  `sleep` canh giờ của han giữ ống → treo 30 s) + `cho_goi` (≤ 45 s chờ lời gọi POS giả). `chup_anh`: 45 s không lời gọi → ghi "tắt + mở lại App 1 lần",
+  terminate + mo_app + cho_goi; vẫn không → HỎNG "kể cả sau khi mở lại", không chụp.
+- thu_IOS4 C2b ×4: chạy THẬT đoạn hàm bằng bash với xcrun / han / sleep giả (4 đỏ trên gốc). Đột biến: VS-chup-khong-mo-lai, VS-mo-app-nuot-loi → 26 bị bắt · 0 lọt.
+- Bài thử cũ sửa (duyệt 11:40): **thu_IOS3 E1 / E1b / E2 đọc `viec/IOS-4/anh_app_store/`** (hằng THU_MUC_ANH; bộ ảnh IOS-3 giữ làm lịch sử).
+- Thời gian: lượt 5 dùng 2288 s / hạn 2340 s (con_gio). Mỗi lần mở lại thêm ≤ ~50 s; nếu sắp hết giờ, e3 tự bỏ ảnh còn lại (ghi "bỏ qua — sắp hết 45 phút").
+- `npm test` trước lượt 6: 22 đạt · 4 hỏng — cổng Mac (mac_nop.sh đổi → lượt 5 lệch băm) + thu_IOS3 E1/E2 (5 ảnh 1206 thiếu). Lượt 6 đẩy: commit `[mac] nop` kế tiếp.
