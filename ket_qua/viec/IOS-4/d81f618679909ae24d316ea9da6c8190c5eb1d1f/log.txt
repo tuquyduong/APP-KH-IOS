@@ -1,0 +1,68 @@
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (3 s)
+- ✓ goi web (21 s)
+- Gói web: abb716838933c1096474d403251b365d2b471225 · 2.0M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (1 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (BE90A0DD-4E58-45F4-8BB6-C93A3D1E28AF)
+- ✓ xcodebuild (68 s)
+- (phần nop: bỏ mở / chụp App IOS-1 — phần goi chạy đủ; dành giờ cho 12 ảnh App Store + bản nộp, lượt 2 sát 39 phút)
+## IOS-3 bản nộp + ảnh App Store
+ci/mac_nop.sh: line 10:  1362 Terminated: 15          node cong_cu/pos_gia.js "$CONG" > "$KQ/pos_gia.log" 2>&1
+- ✓ C3 ban nop khong ky + kiem (dat) + 6 ban hong (73 s)
+- iPhone ảo ảnh 1206x2622: iPhone 17 Pro · iOS-26-2 (7A2652BF-7906-405B-8874-BDCBE0DAEEE8) · bật 119 s
+ci/mac_dung.sh: line 15:  7012 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 18:  8579 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52:  8990 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 10106 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 10493 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1206x2622 1_trang_chu (/trangchu)
+ci/mac_nop.sh: line 18: 11266 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✗ N ảnh 1206x2622 2_menu (/menu)
+ci/mac_nop.sh: line 18: 33292 Terminated: 15          "$@"
+- ✗ N ảnh 1206x2622 3_mon (/mon/tra-pho-nhi-minh-muc)
+ci/mac_nop.sh: line 18: 45913 Terminated: 15          "$@"
+- ✗ N ảnh 1206x2622 4_trac_nghiem (/trangchu → bấm "Xem kết")
+ci/mac_nop.sh: line 18: 59013 Terminated: 15          "$@"
+- ✗ N ảnh 1206x2622 5_ke_hoach (/kehoach)
+ci/mac_nop.sh: line 18: 71838 Terminated: 15          "$@"
+- ✗ N ảnh 1206x2622 6_tai_khoan (/mathanhvien)
+ci/mac_nop.sh: line 73: 79186 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- iPhone ảo ảnh 1320x2868: iPhone 17 Pro Max · iOS-26-2 (3E44926A-DE61-4F89-B5C6-C88573CF235E) · bật 68 s
+ci/mac_dung.sh: line 15: 79415 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 18: 81233 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52: 81425 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 82319 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 58: 82835 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 58: 83584 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 84265 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1320x2868 1_trang_chu (/trangchu)
+ci/mac_nop.sh: line 18: 85880 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52: 86083 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 86213 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 86479 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1320x2868 2_menu (/menu)
+ci/mac_nop.sh: line 18: 87206 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52: 87222 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 87319 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 87938 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1320x2868 3_mon (/mon/tra-pho-nhi-minh-muc)
+ci/mac_nop.sh: line 18: 88609 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52: 88818 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 89007 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 89607 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1320x2868 4_trac_nghiem (/trangchu → bấm "Xem kết")
+ci/mac_nop.sh: line 18: 90157 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52: 90173 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 90205 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 90904 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1320x2868 5_ke_hoach (/kehoach)
+ci/mac_nop.sh: line 18: 91364 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 52: 91535 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 91677 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 45: 91820 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+- ✓ N ảnh 1320x2868 6_tai_khoan (/mathanhvien)
+ci/mac_nop.sh: line 152: 92649 Terminated: 15          ( sleep "$g"; kill "$p" 2> /dev/null )
+ci/mac_nop.sh: line 153:  4045 Terminated: 15          node cong_cu/pos_gia.js "$CONG" --anh > "$LOGA" 2>&1
+- Tổng: 2288 s · HỎNG
