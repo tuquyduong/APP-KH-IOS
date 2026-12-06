@@ -163,7 +163,8 @@ ok(teamTrongKho.length === 0, 'A6 không ghi Team ID vào kho (DEVELOPMENT_TEAM 
 
 // ---- A5 — lượt Mac `[mac] nop`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại. ĐẠT khi CÓ MỘT lượt trong danh sách đạt trọn
 // (04.12: kiem_ban_nop.sh đổi sau lượt 1 → lượt 1 hết khớp; lượt 3 = C2 07.12 có ảnh, bản thật có thể ĐẠT nếu App KH đã gộp cầu nối — nhận cả hai)
-const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }]; // lượt 1/3 [mac] nop khong anh (03.12) — bản chép tom_tat: viec/IOS-4/so_anh/luot1/tom_tat.md
+const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }, // lượt 1 [mac] nop khong anh (03.12) — viec/IOS-4/so_anh/luot1/tom_tat.md (lệch băm từ 04.12)
+  { nhanh: 'viec/IOS-4', sha: 'd81f618' }]; // lượt 5/7 [mac] nop C2 (06.12, gói abb7168) — viec/IOS-4/so_anh/luot5/tom_tat.md
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/App.entitlements'];
