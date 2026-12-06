@@ -33,6 +33,8 @@ const DOT_BIEN = [
   ['VS-bo-dong-CODE_SIGN_ENTITLEMENTS', 'ios/App/App.xcodeproj/project.pbxproj', '\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n', ''], // 04.12 10:15 (A6): bỏ ở Debug
   ['VS-cau-Always-lech-mot-chu', 'ios/App/App/Info.plist', '<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.',
     '<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng giá.'], // 04.12 13:20 (A7)
+  ['VS-chup-khong-mo-lai', MN, `  if [ "$(grep -c ' /api/' "$LOGA" || true)" -le "$n" ]; then\n`, '  if false; then\n'], // 06.12 11:40 (C2b)
+  ['VS-mo-app-nuot-loi', MN, `  echo "    · $2: simctl launch hỏng 10 lần — $(tail -1 "$TAM3/mo_app.loi" 2> /dev/null | cut -c1-160)" >> "$TT"; return 1; }`, '  return 1; }'],
   ['VS-cho-moi-localhost', KB, "/capacitor:\\/\\/localhost(?![\\w:.-])/g", "/[a-z]+:\\/\\/localhost/g"], // 04.12 (1): mở rộng quá đà
   ['VS-kiem-bo-CapacitorHttp', KB, 'c.plugins.CapacitorHttp.enabled)', 'false)'],
   ['VS-kiem-bo-so-ban-dung', KB, 'if (so) ok(', 'if (false) ok('],
