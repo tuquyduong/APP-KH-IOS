@@ -212,18 +212,20 @@ const bk = (doc('kiem_tra_truoc_khi_giao.js') || '').includes("'--khong-thu'")
 ok(/^✓ K-RIENGTU /m.test(bk.stdout || ''), 'D4 bộ kiểm có K-RIENGTU và đạt');
 
 // ---- E1, E2 — ảnh App Store: 6 màn × 2 cỡ, PNG RGB không trong suốt, đúng cỡ; xem.html liệt kê đủ
+// IOS-4 (Bài thử cũ sửa — chat 06.12 11:40): bộ ảnh nộp nay ở viec/IOS-4/anh_app_store/ (gói abb7168); bộ IOS-3 (ab97385) giữ làm lịch sử
+const THU_MUC_ANH = 'viec/IOS-4/anh_app_store';
 const CO = { '1206x2622': [1206, 2622], '1320x2868': [1320, 2868] };
 const MAN = ['1_trang_chu', '2_menu', '3_mon', '4_trac_nghiem', '5_ke_hoach', '6_tai_khoan'];
 const loiAnh = [];
 for (const [co, [w, h]] of Object.entries(CO)) for (const m of MAN) {
-  const p = `viec/IOS-3/anh_app_store/${co}/${m}.png`;
+  const p = `${THU_MUC_ANH}/${co}/${m}.png`;
   let b = null; try { b = fs.readFileSync(path.join(GOC, p)); } catch {}
   if (!b) { loiAnh.push(p + ' thiếu'); continue; }
   if (b.readUInt32BE(16) !== w || b.readUInt32BE(20) !== h || b[24] !== 8 || b[25] !== 2 || b.includes(Buffer.from('tRNS'))) loiAnh.push(`${p} ${b.readUInt32BE(16)}×${b.readUInt32BE(20)} kiểu ${b[25]}`);
   else if (b.length < 300000) loiAnh.push(`${p} chỉ ${b.length} byte (màn trắng?)`);
 }
 ok(loiAnh.length === 0, 'E1 12 ảnh: 1206×2622 + 1320×2868, PNG RGB 8 bit không trong suốt, có nội dung' + (loiAnh.length ? ' — ' + loiAnh.slice(0, 3).join('; ') + (loiAnh.length > 3 ? ` (+${loiAnh.length - 3})` : '') : ''));
-const xem = doc('viec/IOS-3/anh_app_store/xem.html') || '';
+const xem = doc(`${THU_MUC_ANH}/xem.html`) || '';
 ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`))) && ['Trang chủ', 'Menu', 'Trắc nghiệm', 'Kế hoạch', 'Tài khoản'].every((t) => xem.includes(t)),
   'E2 xem.html hiện đủ 12 ảnh, tên màn dưới mỗi ảnh');
 
@@ -268,7 +270,7 @@ ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (�
 const gB = (a) => spawnSync('git', a, { cwd: GOC, maxBuffer: 1e8 });
 const loiNguon = [];
 for (const co of Object.keys(CO)) for (const m of MAN) {
-  let b = null; try { b = fs.readFileSync(path.join(GOC, `viec/IOS-3/anh_app_store/${co}/${m}.png`)); } catch {}
+  let b = null; try { b = fs.readFileSync(path.join(GOC, `${THU_MUC_ANH}/${co}/${m}.png`)); } catch {}
   const co1 = b && MAC.some((l) => {
     const du = String(gB(['rev-parse', '-q', '--verify', `${l.sha}^{commit}`]).stdout || '').trim();
     let tt = ''; try { tt = fs.readFileSync(path.join(GOC, l.ban), 'utf8'); } catch {}
