@@ -42,16 +42,27 @@ ban_chep() { # ban_chep <đường dẫn màn> <chữ nút> → $TAM3/m/App.app 
 thanh_trang_thai() { # 9:41 pin đầy; lượt 2: bộ cờ dài không ăn (ảnh 2:09) → thử lại đúng bộ cờ phần IOS-1 (ảnh trang_chu_390 có 9:41)
   han 30 xcrun simctl status_bar "$1" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 > /dev/null 2>&1 && return 0
   han 30 xcrun simctl status_bar "$1" override --time 9:41 --batteryLevel 100 --cellularBars 4 > /dev/null 2>&1; }
+mo_app() { # mo_app <udid> <nhãn> — simctl launch ≤ 10 lần; hỏng cả 10 → ghi dòng lỗi cuối vào tom_tat (IOS-4: trước đây nuốt lỗi)
+  # lỗi ra TỆP, không bọc `han` trong $(…): `sleep` canh giờ của han giữ ống → $(…) chờ đủ 30 s
+  for _ in $(seq 1 10); do han 30 xcrun simctl launch "$1" "$APP_ID" > /dev/null 2> "$TAM3/mo_app.loi" && return 0; sleep 2; done
+  echo "    · $2: simctl launch hỏng 10 lần — $(tail -1 "$TAM3/mo_app.loi" 2> /dev/null | cut -c1-160)" >> "$TT"; return 1; }
+cho_goi() { # cho_goi <số lời gọi trước> — ≤ 45 s chờ App gọi POS giả
+  for _ in $(seq 1 45); do [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$1" ] && return 0; sleep 1; done; return 1; }
 chup_anh() { # chup_anh <udid> <cỡ WxH> <tên> <đường dẫn> <chữ nút>
   local U=$1 W=${2%x*} H=${2#*x} ra="$KQ/anh/$2/$3.png" n
   ban_chep "$4" "$5" || return 1
   han 30 xcrun simctl terminate "$U" "$APP_ID" > /dev/null 2>&1; han 60 xcrun simctl uninstall "$U" "$APP_ID" > /dev/null 2>&1
   han 120 xcrun simctl install "$U" "$TAM3/m/App.app" || return 1
   n=$(grep -c ' /api/' "$LOGA" || true)
-  for _ in $(seq 1 10); do han 30 xcrun simctl launch "$U" "$APP_ID" > /dev/null 2>&1 && break; sleep 2; done
-  for _ in $(seq 1 45); do [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] && break; sleep 1; done
+  mo_app "$U" "$2/$3" || true
+  cho_goi "$n" || true
+  # IOS-4 lượt 5 (1206×2622: 5 màn "App không gọi POS giả trong 45 s", không lỗi nào được ghi) — chat 06.12 11:40 chọn (b): ghi lỗi + tắt, mở lại App 1 lần
+  if [ "$(grep -c ' /api/' "$LOGA" || true)" -le "$n" ]; then
+    echo "    · $2/$3: App không gọi POS giả trong 45 s — tắt + mở lại App 1 lần" >> "$TT"
+    han 30 xcrun simctl terminate "$U" "$APP_ID" > /dev/null 2>&1; mo_app "$U" "$2/$3 (mở lại)" || true; cho_goi "$n" || true
+  fi
   # lượt 2: POS giả nhận 0 lời gọi = App không chạy (ảnh ra màn hình chính iPhone) → hỏng, không chụp
-  [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] || { echo "    · $2/$3: App không gọi POS giả trong 45 s (App không chạy?)" >> "$TT"; return 1; }
+  [ "$(grep -c ' /api/' "$LOGA" || true)" -gt "$n" ] || { echo "    · $2/$3: App không gọi POS giả trong 45 s, kể cả sau khi mở lại (App không chạy?)" >> "$TT"; return 1; }
   thanh_trang_thai "$U" || echo "    · $2/$3: không đặt được thanh trạng thái 9:41" >> "$TT"
   sleep 10
   rm -f "$TAM3/tho.png"
