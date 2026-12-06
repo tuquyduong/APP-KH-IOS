@@ -48,5 +48,13 @@ ca "khoá vị trí nền" đổi sang NSLocationAlwaysUsageDescription (khoá A
 
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS2.js: 32
-SỐ CA cong_cu/thu_IOS4.js: 66
+## 06.12 11:40 (chat chọn (b)) — C2b chup_anh mở lại App 1 lần + ghi lỗi simctl launch: thu_IOS4 mới với ci/mac_nop.sh bản c482e24 (trước sửa): 67 đạt · 4 hỏng
+✗ C2b App gọi POS giả ngay → mở 1 lần, chụp, không mở lại (bản cũ không có mo_app / cho_goi — đoạn chạy thử rỗng)
+✗ C2b App chỉ gọi POS giả sau lần mở thứ 2 → ghi lỗi, mở lại 1 lần, chụp tiếp
+✗ C2b App không bao giờ gọi POS giả → mở lại đúng 1 lần rồi HỎNG, không chụp
+✗ C2b simctl launch hỏng → ghi dòng lỗi vào tom_tat (không nuốt lỗi), ảnh hỏng
+(A5 xanh trên gốc vì mac_nop.sh khi đó = tệp lượt 5; sau sửa đỏ tới lượt 6.) Đột biến: VS-chup-khong-mo-lai, VS-mo-app-nuot-loi.
+Bài cũ sửa (duyệt 06.12 11:40): thu_IOS3 E1 / E1b / E2 đọc viec/IOS-4/anh_app_store/ (số ca không đổi).
+
+SỐ CA cong_cu/thu_IOS4.js: 71
 SỐ CA cong_cu/thu_IOS3.js: 73
