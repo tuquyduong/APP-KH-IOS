@@ -161,6 +161,29 @@ const thieuA = PL.replace(/\n\s*<key>NSLocationAlwaysAndWhenInUseUsageDescriptio
 ok(thieuA !== PL && /^✗ C5 NSLocationAlwaysAndWhenInUse/m.test(boKiem([], { 'ios/App/App/Info.plist': thieuA })), 'A7 K-plist (C5): thiếu khoá Always → hỏng');
 ok(teamTrongKho.length === 0, 'A6 không ghi Team ID vào kho (DEVELOPMENT_TEAM / team-identifier / <TEAM>.com.tuquyduong.app)' + (teamTrongKho.length ? ' — ' + teamTrongKho.join(', ') : ''));
 
+// ---- C2b (chat 06.12 11:40, chọn (b)) — ci/mac_nop.sh chup_anh: App không gọi POS giả trong 45 s → ghi lỗi + tắt, mở lại App 1 lần; simctl launch hỏng → ghi lỗi.
+// Chạy THẬT các hàm mo_app / cho_goi / chup_anh (đoạn từ `mo_app() {` tới trước `e3() {`) bằng bash, xcrun / han / sleep giả; dừng ở bước đặt thanh trạng thái.
+const doanChup = (/\nmo_app\(\) \{[\s\S]*?\n(?=e3\(\) \{)/.exec(mn) || [''])[0];
+const chupGia = (kieu) => {
+  const d = fs.mkdtempSync(path.join(tam, 'chup-')), sh = path.join(d, 'thu.sh');
+  viet(sh, `TAM3=${JSON.stringify(d)}; TT="$TAM3/tt"; LOGA="$TAM3/loga"; KQ="$TAM3/kq"; APP_ID=com.tuquyduong.app; KIEU=${kieu}; : > "$LOGA"; : > "$TT"; : > "$TAM3/mo"
+han() { shift; "$@"; }; sleep() { :; }; ban_chep() { mkdir -p "$TAM3/m/App.app"; }
+thanh_trang_thai() { echo DEN_CHUP >> "$TT"; exit 0; }
+xcrun() { [ "$2" = launch ] || return 0; echo x >> "$TAM3/mo"; local k; k=$(wc -l < "$TAM3/mo")
+  case "$KIEU" in ngay) echo "GET /api/kh/toi" >> "$LOGA";; lan2) [ "$k" -ge 2 ] && echo "GET /api/kh/toi" >> "$LOGA";; hong) echo "An error was encountered processing the command (code=4): Unable to launch" >&2; return 1;; esac; return 0; }
+${doanChup}
+chup_anh U 1206x2622 2_menu menu ""; echo "MA=$?" >> "$TT"\n`);
+  const r = spawnSync('bash', [sh], { encoding: 'utf8', timeout: 60000 });
+  const tt = (() => { try { return fs.readFileSync(path.join(d, 'tt'), 'utf8'); } catch { return ''; } })();
+  const mo = (() => { try { return fs.readFileSync(path.join(d, 'mo'), 'utf8').split('\n').filter(Boolean).length; } catch { return -1; } })();
+  return { tt, mo, loi: r.stderr || '' };
+};
+const c1 = chupGia('ngay'), c2 = chupGia('lan2'), c3k = chupGia('chet'), c4 = chupGia('hong');
+ok(!!doanChup && /DEN_CHUP/.test(c1.tt) && c1.mo === 1 && !/mở lại/.test(c1.tt), 'C2b App gọi POS giả ngay → mở 1 lần, chụp, không mở lại' + (c1.tt ? '' : ' — ' + c1.loi.slice(0, 120)));
+ok(/tắt \+ mở lại App 1 lần/.test(c2.tt) && /DEN_CHUP/.test(c2.tt) && c2.mo === 2, `C2b App chỉ gọi POS giả sau lần mở thứ 2 → ghi lỗi, mở lại 1 lần, chụp tiếp (mở ${c2.mo} lần)`);
+ok(/kể cả sau khi mở lại/.test(c3k.tt) && !/DEN_CHUP/.test(c3k.tt) && /MA=1/.test(c3k.tt) && c3k.mo === 2, `C2b App không bao giờ gọi POS giả → mở lại đúng 1 lần rồi HỎNG, không chụp (mở ${c3k.mo} lần)`);
+ok(/simctl launch hỏng 10 lần — An error was encountered .*Unable to launch/.test(c4.tt) && /MA=1/.test(c4.tt), 'C2b simctl launch hỏng → ghi dòng lỗi vào tom_tat (không nuốt lỗi), ảnh hỏng');
+
 // ---- A5 — lượt Mac `[mac] nop`: đọc THẲNG nhánh ket-qua-mac (không tin bản chép), tệp ở sha = tệp hiện tại. ĐẠT khi CÓ MỘT lượt trong danh sách đạt trọn
 // (04.12: kiem_ban_nop.sh đổi sau lượt 1 → lượt 1 hết khớp; lượt 3 = C2 07.12 có ảnh, bản thật có thể ĐẠT nếu App KH đã gộp cầu nối — nhận cả hai)
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }, // lượt 1 [mac] nop khong anh (03.12) — viec/IOS-4/so_anh/luot1/tom_tat.md (lệch băm từ 04.12)
