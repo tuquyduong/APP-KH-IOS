@@ -59,7 +59,8 @@ grep -q "khoá CÔNG KHAI (Info.plist TQDGoiKhoa): $KHOA_CK\$" "$OUT.log" || dun
 node -e "const {kiemGoi}=require('./ci/ky_goi.js');const r=kiemGoi(require('fs').readFileSync(process.argv[1]+'/goi.json'),process.argv[2],Number(process.argv[3]));
   if(r.ma!=='OK'){console.error('✗ kiểm lại bằng khoá công khai: '+r.ma);process.exit(1)}" "$OUT" "$KHOA_CK" "$KHUNG_CAU_NOI" || dung "goi.json không qua kiểm bằng khoá công khai"
 ghi "✓ ký + kiểm đạt: $(tail -n +1 "$OUT.log" | head -1)"
-printf '/goi.json\n  Cache-Control: no-cache, max-age=0\n' > "$OUT/_headers"
+printf '/goi.json\n  Cache-Control: no-cache, max-age=0\n/*\n  X-Robots-Tag: noindex, nofollow\n' > "$OUT/_headers"
+printf 'User-agent: *\nDisallow: /\n' > "$OUT/robots.txt" # goi.tuquyduong.com chỉ để App iPhone tải gói — không cho máy tìm kiếm ghi nhận (ngoài goi.json, App không tải tệp này)
 printf 'không có\n' > "$OUT/404.html" # tắt trả index.html cho đường dẫn lạ (Pages)
 
 # 6. dự án Cloudflare Pages tqd-goi (tạo một lần, chạy lại vô hại) — cả chế độ thử, để chủ quán gắn tên miền goi.tuquyduong.com trước ngày phát
