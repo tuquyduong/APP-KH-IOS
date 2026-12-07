@@ -32,6 +32,9 @@ if [ "$CHE_DO" = tu_dong ] && [[ "$DANG" == DUNG* ]]; then ghi "⏸ đang bật 
 # 2. dựng gói web THẬT (POS thật) từ SHA
 node -e "const f='goi_web.json',j=require('./'+f);j.sha=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')" "$SHA"
 bash ci/lay_goi_web.sh www
+# Cloudflare Pages đọc _headers / _redirects làm CẤU HÌNH, KHÔNG phục vụ như tệp (→ 404) — App iPhone tải đủ từng tệp trong goi.json và bỏ cả gói nếu thiếu một tệp
+# (lỗi thật 05–07.12: bản TestFlight không nhận gói nào). Hai tệp này chỉ dùng cho Cloudflare của App web, vô dụng trong App → bỏ khỏi gói TRƯỚC khi ký.
+rm -f www/_headers www/_redirects
 OUT=$(mktemp -d)/ra
 
 if [ "$CHE_DO" = dung ]; then
@@ -72,3 +75,12 @@ npx --yes wrangler@4 pages deploy "$OUT" --project-name tqd-goi --branch main --
 sleep 20
 MOI=$(curl -fsS --max-time 20 "$DIA" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const g=JSON.parse(s);process.stdout.write((g.dung?'DUNG ':'')+g.sha)}catch{}})" || true)
 ghi "✓ đã phát · goi.tuquyduong.com trả: ${MOI:-(chưa đọc được — có thể bộ nhớ đệm)}"
+# 8. kiểm như App iPhone: tải TỪNG tệp trong goi.json từ chính địa chỉ thật, so cỡ + băm (bắt lỗi kiểu tệp không được phục vụ)
+node -e "
+const crypto=require('crypto');const goc=process.argv[1];
+(async()=>{const g=await (await fetch(goc,{cache:'no-store'})).json();const hong=[];
+for(const f of g.tep){try{const r=await fetch(new URL(f.duong_dan,goc),{cache:'no-store'});const b=Buffer.from(await r.arrayBuffer());
+ if(!r.ok||b.length!==f.co||crypto.createHash('sha256').update(b).digest('hex')!==f.bam_sha256)hong.push(f.duong_dan+' ('+r.status+', '+b.length+'/'+f.co+')')}catch(e){hong.push(f.duong_dan+' ('+e.message+')')}}
+if(hong.length){console.error('✗ App sẽ bỏ gói — tệp tải về sai: '+hong.join(', '));process.exit(1)}
+console.log('✓ kiểm như App: '+g.tep.length+' tệp đúng cỡ + băm ('+g.sha.slice(0,7)+'-'+g.so+')')})().catch(e=>{console.error('✗ '+e.message);process.exit(1)})" "$DIA" | tee -a "$OUT.kiem.log" || dung "gói đã phát nhưng App iPhone sẽ KHÔNG nhận (xem dòng ✗ trên)"
+ghi "$(tail -1 "$OUT.kiem.log")"
