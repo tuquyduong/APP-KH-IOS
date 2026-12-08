@@ -1,17 +1,21 @@
 import UIKit
+import PassKit
 import Capacitor
 
-// Plugin riêng của khung App iPhone — hợp đồng cầu nối v1 (thiet_ke/HOP_DONG_CAU_NOI_IOS.md) hàm 1 `thongTin`, hàm 2 `goiSanSang`.
+// Plugin riêng của khung App iPhone — hợp đồng cầu nối v1 (thiet_ke/HOP_DONG_CAU_NOI_IOS.md) hàm 1 `thongTin`, hàm 2 `goiSanSang`;
+// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`. Lỗi v2 trả bằng resolve `{ loi, ma? }` (iphone.js trả nguyên đối tượng).
 // IOS-2: tự cập nhật gói web (phần thuần ở TQDGoi.swift) — gói mới đang THỬ không gọi goiSanSang trong 10 giây → về gói tốt trước / gói gốc.
 @objc(TQDKhung)
-public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
+public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDelegate {
     public let identifier = "TQDKhung"
     public let jsName = "TQDKhung"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "thongTin", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "goiSanSang", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "goiSanSang", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "themTheVi", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "moCaiDat", returnType: CAPPluginReturnPromise)
     ]
-    static let CAU_NOI = 1 // số phiên bản hợp đồng cầu nối khung hỗ trợ
+    static let CAU_NOI = 2 // số phiên bản hợp đồng cầu nối khung hỗ trợ — nhận gói cau_noi 1 và 2
     static let CHO_SAN_SANG: TimeInterval = 10
     // Ba cờ theo MỘT cầu nối (ManChinh.instanceDescriptor đặt lại — cảnh nối lại khi tiến trình còn sống, soát vòng 1).
     static var daSanSang = false
@@ -37,6 +41,100 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin {
     @objc func goiSanSang(_ call: CAPPluginCall) {
         call.resolve([:])
         DispatchQueue.main.async { TQDKhung.sanSang() }
+    }
+
+    // MARK: v2 hàm 11 — thẻ hội viên vào Ví Apple. Gốc POS = public/pos_goc.txt MANG SẴN trong App (ci/lay_goi_web.sh ghi vite_pos_api; POS giả khi thử),
+    // đọc ở Bundle.main — KHÔNG ở thư mục gói đang chạy → gói web tải về không đổi được nơi token được gửi tới. Sai dạng / thiếu → rỗng → LOI_TAI.
+    static let MAU_GOC = #"^(https://[a-z0-9.-]+(:[0-9]+)?|http://(localhost|127\.0\.0\.1):[0-9]+)$"#
+    static let MAU_THE_VI = #"^/api/kh/the-vi([/?][A-Za-z0-9._~%&=/?+-]*)?$"#
+    static func khop(_ s: String, _ mau: String) -> Bool { s.range(of: mau, options: .regularExpression) == s.startIndex..<s.endIndex } // trọn chuỗi
+    static let posGoc: String = {
+        let s = (Bundle.main.url(forResource: "pos_goc.txt", withExtension: nil, subdirectory: "public")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return TQDKhung.khop(s, TQDKhung.MAU_GOC) ? s : ""
+    }()
+    static func urlTheVi(_ duongDan: String) -> URL? {
+        guard !TQDKhung.posGoc.isEmpty, TQDKhung.khop(duongDan, TQDKhung.MAU_THE_VI), !duongDan.contains(".."), !duongDan.contains("//") else { return nil }
+        return URL(string: TQDKhung.posGoc + duongDan)
+    }
+    var choVi: CAPPluginCall? // lời themTheVi đang chờ (đang tải hoặc bảng Ví đang mở) — một lúc MỘT lời
+    var theCho: PKPass?
+
+    @objc func themTheVi(_ call: CAPPluginCall) {
+        let duongDan = call.getString("duong_dan") ?? "", token = call.getString("token") ?? ""
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI_TAI", "ma": ""]) }
+            guard PKAddPassesViewController.canAddPasses() else { return call.resolve(["loi": "KHONG_HO_TRO"]) }
+            guard self.choVi == nil, let url = TQDKhung.urlTheVi(duongDan), !token.isEmpty, token.count <= 4096,
+                  token.unicodeScalars.allSatisfy({ $0.value > 0x20 && $0.value < 0x7f }) else { return call.resolve(["loi": "LOI_TAI", "ma": ""]) }
+            self.choVi = call // giữ chỗ TRƯỚC khi tải: bấm lần 2 trong lúc tải / bảng mở → LOI_TAI ngay, không mở bảng thứ hai
+            Task {
+                let (the, loi) = await TQDKhung.taiThe(url, token: token)
+                await MainActor.run { self.moBangVi(the, loi) }
+            }
+        }
+    }
+
+    func moBangVi(_ the: PKPass?, _ loi: [String: Any]?) {
+        guard let call = choVi else { return }
+        guard let the, let vc = PKAddPassesViewController(pass: the), let man = bridge?.viewController, man.presentedViewController == nil else {
+            choVi = nil
+            return call.resolve(loi ?? ["loi": "LOI_TAI", "ma": ""])
+        }
+        theCho = the
+        vc.delegate = self
+        man.present(vc, animated: true)
+    }
+
+    public func addPassesViewControllerDidFinish(_ controller: PKAddPassesViewController) {
+        controller.dismiss(animated: true)
+        guard let call = choVi, let the = theCho else { return }
+        choVi = nil; theCho = nil
+        call.resolve(PKPassLibrary().containsPass(the) ? ["da_them": true] : ["loi": "HUY"])
+    }
+
+    // Không đi theo chuyển hướng 3xx: token chỉ tới đúng gốc POS (3xx → khác 200 → LOI_TAI).
+    final class KhongChuyen: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
+    }
+    static let khongChuyen = KhongChuyen()
+
+    /// GET thẻ: (thẻ, nil) khi 200 + application/vnd.apple.pkpass + PKPass đọc được; (nil, { loi: LOI_TAI, ma: code }) khi POS trả khác 200; (nil, nil) lỗi khác.
+    static func taiThe(_ url: URL, token: String) async -> (PKPass?, [String: Any]?) {
+        let cf = URLSessionConfiguration.ephemeral
+        cf.timeoutIntervalForResource = 20
+        let phien = URLSession(configuration: cf, delegate: TQDKhung.khongChuyen, delegateQueue: nil)
+        defer { phien.finishTasksAndInvalidate() }
+        var yc = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        yc.httpShouldHandleCookies = false
+        yc.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // như App web gọi /api/kh (src/api.js); KHÔNG ghi nhật ký
+        yc.setValue("application/vnd.apple.pkpass", forHTTPHeaderField: "Accept")
+        guard let (du, tl) = try? await phien.data(for: yc), let h = tl as? HTTPURLResponse else {
+            NSLog("TQDKhung: thẻ Ví — không tải được (mạng / quá 20 giây)"); return (nil, nil)
+        }
+        guard h.statusCode == 200 else {
+            NSLog("TQDKhung: thẻ Ví — POS trả %ld", h.statusCode)
+            let ma = ((try? JSONSerialization.jsonObject(with: du)) as? [String: Any])?["code"] as? String ?? ""
+            return (nil, ["loi": "LOI_TAI", "ma": ma])
+        }
+        guard (h.value(forHTTPHeaderField: "Content-Type") ?? "").lowercased().hasPrefix("application/vnd.apple.pkpass"), du.count <= 10_000_000,
+              let the = try? PKPass(data: du) else { NSLog("TQDKhung: thẻ Ví — tệp tải về không phải thẻ hợp lệ"); return (nil, nil) }
+        return (the, nil)
+    }
+
+    // MARK: v2 hàm 14 — mở trang Cài đặt của App (sau TU_CHOI). Không thêm thư viện.
+    @objc func moCaiDat(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.trangCuaKhung(), let u = URL(string: UIApplication.openSettingsURLString) else { return call.resolve(["da_mo": false]) }
+            UIApplication.shared.open(u, options: [:]) { ok in call.resolve(["da_mo": ok]) }
+        }
+    }
+
+    /// B4 — hàm v2 chỉ chạy khi trang trong khung là của App (capacitor://localhost — gói TQDRouter cho phép), như luật v1.
+    func trangCuaKhung() -> Bool {
+        guard let u = bridge?.webView?.url, let goc = bridge?.config.localURL else { return false }
+        return u.scheme == goc.scheme && u.host == goc.host
     }
 
     static func sanSang() {
