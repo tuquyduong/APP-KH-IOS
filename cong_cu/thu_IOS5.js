@@ -46,7 +46,7 @@ ok(Object.entries(MONG).every(([t, v]) => (lk['node_modules/' + t] || {}).versio
   'A1 package-lock.json cùng 10 gói, cùng số');
 const cai = doc('ci/cai_capacitor.sh') || '';
 ok(Object.entries(MONG).every(([t, v]) => cai.includes(`${t}@${v}`)) && !/@capacitor\/[a-z-]+@\d+(?![.\d])/.test(cai), 'A1 ci/cai_capacitor.sh cài đúng 10 gói ghim số (không @8 trần)');
-const spm = doc('ios/App/CapApp-SPM/Package.swift') || '';
+const spm = boCT(doc('ios/App/CapApp-SPM/Package.swift') || ''); // Swift: bỏ chú thích trước khi so (/ra-soat vòng 3)
 ok([['CapacitorPushNotifications', 'push-notifications'], ['CapacitorFilesystem', 'filesystem'], ['CapacitorShare', 'share']]
   .every(([n, g]) => spm.includes(`.package(name: "${n}", path: "../../../node_modules/@capacitor/${g}")`) && spm.includes(`.product(name: "${n}", package: "${n}")`)),
 'A1 npx cap sync ios: CapApp-SPM/Package.swift có 3 gói mới');
@@ -181,9 +181,14 @@ ok(/guard let self, self\.trangCuaKhung\(\) else \{ return call\.resolve/.test(t
 // 3 tệp phải trùng BYTE bản đã dịch + chạy V2 trên iPhone ảo (lượt Mac 1, 2902ccd; lượt 2 1dd10f3 dựng bản nộp từ cùng tệp). Đổi tệp = cần lượt Mac mới rồi ghi băm mới.
 const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': 'a0179e4b59acf25eece2089bfe58ca0b558b59d075516f24785f22e60e5498cf',
   'ios/App/App/AppDelegate.swift': '0dc20cebf6d64e7b6ad7c8f1aa5b0f431fc471326161c5150d66d1702f700965',
-  'ci/lay_goi_web.sh': '40b646f6badce8d4b5bfc55c45a06d2bfad81969bdd02ed0a7d4991249f03971' };
+  'ci/lay_goi_web.sh': '40b646f6badce8d4b5bfc55c45a06d2bfad81969bdd02ed0a7d4991249f03971',
+  // /ra-soat vòng 3: cả các tệp TẠO RA kết luận "V2 đạt" trên Mac (hợp đồng máy đọc, trang thử, kịch bản, bộ chấm) — thu_IOS1/2/3 đỏ sẵn nên không che được
+  'cong_cu/hop_dong_v2.js': '4c19fdb2ac569f7217a0c6fc75f4b065fb023ee5b4550d5867a4f9652373c2ad',
+  'cong_cu/trang_thu_cau_noi/thu.js': 'f44fb7a4e6a2a0c2ff8a2b6b3bfec9a49b502f171ce41de49db372f2c0d974d6',
+  'ci/mac_dung.sh': 'a474357cc604d471b3cf6657208931a70720502be9f3ddd8b454eba93f8e5421',
+  'cong_cu/cham_trang_thu.js': 'f3d7bb7e2d71117e33ed731ee493fb1a9040d3ac6685812803abc4ab0ac362ed' };
 const lechMac = Object.entries(KHOA_MAC).filter(([p, h]) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex') !== h; } catch { return true; } });
-ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, ci/lay_goi_web.sh trùng byte bản đã chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd)'
+ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm trùng byte bản đã chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd)'
   + (lechMac.length ? ' — khác: ' + lechMac.map(([p]) => p).join(', ') : ''));
 
 // ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)
