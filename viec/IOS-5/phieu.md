@@ -43,7 +43,7 @@ Khung nhận gói web `cau_noi ≤ 2`, có đủ 4 cửa trên chạy được t
 - B4 Hàm mới gọi khi trang KHÔNG phải gói hợp lệ đang chạy (TQDRouter) → giữ luật v1 (bridge chỉ ở `capacitor://localhost`).
 
 ### C. Thử
-- C1 Bài MỚI `cong_cu/thu_IOS5.js` (đỏ trên main 35eb853): danh sách gói đúng 10 + ghim số · presentationOptions · entitlement production · PrivacyInfo 10 loại có DeviceID · `CAU_NOI = 2` ·
+- C1 Bài MỚI `cong_cu/thu_IOS5.js` (đỏ trên main b852ae0): danh sách gói đúng 10 + ghim số · presentationOptions · entitlement production · PrivacyInfo 10 loại có DeviceID · `CAU_NOI = 2` ·
   `themTheVi` chỉ nhận `/api/kh/the-vi…`, gốc lấy từ `pos_goc.txt` (không từ tham số) · không có `print(`/`NSLog(` chứa token · `ci/lay_goi_web.sh` ghi `pos_goc.txt`.
 - C2 `pos_gia.js` thêm `GET /api/kh/the-vi`: token đúng → trả tệp `.pkpass` MẪU (tự tạo trong bài thử, không ký thật — iPhone ảo sẽ báo không phải pass hợp lệ, CHẤP NHẬN là `LOI_TAI`);
   token sai → 401 `{ code: "KH_TOKEN_SAI" }`; tham số `?loi=THE_VI_CHUA_CAI` → 503 với mã đó.
