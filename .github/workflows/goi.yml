@@ -1,5 +1,6 @@
 # goi.yml — chat iPhone viết 03.12 (IOS-GOI). Máy KHÔNG sửa (.github/** là file cấm). Phát gói tự cập nhật App iPhone lên https://goi.tuquyduong.com.
-# Chạy: mỗi giờ (phút 17) — chỉ phát khi main APP-KH có bản mới; hoặc commit lên MAIN có dòng đầu chứa:
+# Chạy: (1) kho APP-KH báo khi main đổi (repository_dispatch app_kh_main) · (2) hẹn giờ dự phòng · (3) commit lên MAIN có dòng đầu chứa:
+# Tự động (1)(2) chỉ phát 05:00–18:00 giờ VN và chỉ khi main APP-KH khác gói đang phát.
 #   [goi] phát ngay main · [goi-thu] hoặc [goi-thu <sha>] dựng + ký + kiểm khoá, KHÔNG phát · [goi-dung] công tắc dừng (mọi App về gói mang sẵn).
 # Bí mật: TQD_GOI_KHOA_RIENG (chủ quán dán 03.12), CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID (chưa có → chỉ dựng + kiểm, không phát; lịch giờ bỏ qua).
 # Chỉ chạy trên nhánh main (code đã qua soát + chủ quán Merge). Kết quả tóm tắt (không bí mật) → nhánh ket-qua-mac, ket_qua/goi/<run>/tom_tat.txt.
@@ -9,6 +10,8 @@ on:
     - cron: '7,27,47 * * * *' # GitHub hay bỏ lượt hẹn giờ (05–08.12 chỉ chạy ~3 lần/ngày) → hẹn 3 lần/giờ; không có gì mới thì thoát trong ~1 phút
   push:
     branches: [main]
+  repository_dispatch:
+    types: [app_kh_main] # kho APP-KH báo ngay khi main đổi (chủ quán chọn A 08.12): có thay đổi mới phát
 permissions:
   contents: read
 concurrency:
@@ -16,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   phat:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || contains(github.event.head_commit.message, '[goi'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || contains(github.event.head_commit.message, '[goi'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -30,8 +33,12 @@ jobs:
           CO_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
         run: |
           DONG=$(printf '%s' "$MSG" | head -1)
-          if [ "$SU_KIEN" = schedule ]; then
-            [ "$CO_CF" = true ] && echo "che_do=tu_dong" >> "$GITHUB_OUTPUT" || echo "che_do=bo" >> "$GITHUB_OUTPUT"
+          GIO=$(TZ=Asia/Ho_Chi_Minh date +%H)
+          if [ "$SU_KIEN" = schedule ] || [ "$SU_KIEN" = repository_dispatch ]; then
+            # Ngoài giờ bán hàng (18:00–05:00 giờ VN) KHÔNG tự phát — thay đổi dồn tới lượt sáng; phát gấp ban đêm = commit [goi] (chat).
+            if [ "$CO_CF" != true ]; then echo "che_do=bo" >> "$GITHUB_OUTPUT"
+            elif [ "$((10#$GIO))" -ge 18 ] || [ "$((10#$GIO))" -lt 5 ]; then echo "⏸ $GIO giờ VN — ngoài giờ bán hàng, để lượt sáng"; echo "che_do=bo" >> "$GITHUB_OUTPUT"
+            else echo "che_do=tu_dong" >> "$GITHUB_OUTPUT"; fi
           elif [[ "$DONG" =~ \[goi-dung\] ]]; then echo "che_do=dung" >> "$GITHUB_OUTPUT"
           elif [[ "$DONG" =~ \[goi-thu([[:space:]]+([0-9a-f]{7,40}))?\] ]]; then echo "che_do=thu" >> "$GITHUB_OUTPUT"; echo "sha=${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
           elif [[ "$DONG" =~ \[goi\] ]]; then echo "che_do=phat" >> "$GITHUB_OUTPUT"
