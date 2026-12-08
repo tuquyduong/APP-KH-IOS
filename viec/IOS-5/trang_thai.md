@@ -78,6 +78,11 @@ Các lượt `goi` của IOS-4 chạy với gói cũ `ab97385` (chưa có cầu 
 `tao_goi_thu.js` với gói "không báo" chặn lời gọi goiSanSang của chính App web (thay hàm `TQDKhung.goiSanSang` bằng hàm rỗng trong đoạn tiêm), rồi 1 lượt `[mac] goi`.
 Máy KHÔNG sửa trong IOS-5: đổi `tao_goi_thu.js` làm lượt 1 hết khớp băm, và phiếu chỉ còn 1 lượt Mac (dùng cho bản nộp — dưới).
 
+## Lượt Mac 2 / 2 — `[mac] nop` đẩy 08.12 (lượt cuối phiếu cho)
+- Lý do: chạy lại `goi` không sửa được D (luật 10 giây + gói thử — Câu hỏi 2) → dùng lượt dự phòng cho BẢN NỘP thật (đường TestFlight thứ Năm): dựng bản lưu trữ,
+  `kiem_ban_nop.sh` trên Mac (khoá thông báo production, PrivacyInfo 10 loại + FileTimestamp trong App, cầu nối), 6 bản hỏng, 12 ảnh App Store.
+  Tệp khung / script KHÔNG đổi từ lượt 1 (chỉ `viec/`) → cùng băm: cổng thu_IOS1 (lượt 1 + 2) và thu_IOS4 A5 có thể xanh.
+
 ### Chỗ vá → đột biến (`viec/IOS-5/dot_bien_tay.js`)
 | Chỗ vá | Đột biến | Ca bắt |
 |---|---|---|
