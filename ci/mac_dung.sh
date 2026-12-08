@@ -105,7 +105,8 @@ anh() { xcrun simctl io "$UDID" screenshot "$KQ/$1" > /dev/null 2>&1 || true; }
 # ---- C2: trang thử cầu nối (bản chép App.app, public/index.html = trang thử) ----
 APP_C="$TAM2/c/App.app"; mkdir -p "$TAM2/c"; cp -R "$APP" "$APP_C"
 # IOS-5: CHỈ bản chép trang thử — khung gọi POS giả http://localhost:8790 (thẻ Ví) bằng URLSession → cho mạng cục bộ (Info.plist kho không đổi)
-/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$APP_C/Info.plist" > /dev/null 2>&1 || true
+/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$APP_C/Info.plist" > /dev/null 2>&1 || true
+/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$APP_C/Info.plist" > /dev/null 2>&1 || true
 cp cong_cu/trang_thu_cau_noi/index.html cong_cu/trang_thu_cau_noi/thu.js "$APP_C/public/"
 KQC="$TAM2/kq_cau_noi.jsonl"; : > "$KQC"
 lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] [giây chờ] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
