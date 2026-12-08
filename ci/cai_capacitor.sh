@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 npm install --save-exact --no-audit --no-fund \
   @capacitor/core@8.6.3 @capacitor/cli@8.6.3 @capacitor/ios@8.6.3 \
   @capacitor/app@8.1.2 @capacitor/local-notifications@8.3.1 @capacitor/app-launcher@8.0.1 @capacitor/geolocation@8.2.6 \
-  @capacitor/push-notifications@8 @capacitor/filesystem@8 @capacitor/share@8
+  @capacitor/push-notifications@8.1.3 @capacitor/filesystem@8.1.6 @capacitor/share@8.0.3
 if [ ! -d ios ]; then
   [ -f www/index.html ] || { mkdir -p www; echo '<!doctype html><title>tam</title>' > www/index.html; }
   npx cap add ios
