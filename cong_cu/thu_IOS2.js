@@ -106,7 +106,8 @@ ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT — IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac
 // (cong_cu/cong_mac.js, dùng chung thu_IOS1 / thu_IOS3). Sửa bất kỳ tệp nào → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, thêm lượt vào MAC. Trống → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-4', sha: '07670b9', ban: 'viec/IOS-4/so_anh/luot3/tom_tat.md' }]; // IOS-4 lượt 3 [mac] goi (HỎNG D 1b/1c — chờ lượt có ✓)
+const MAC = [{ nhanh: 'viec/IOS-5', sha: '2902ccd', ban: 'viec/IOS-5/so_anh/luot1/tom_tat.md' }, { nhanh: 'viec/IOS-5', sha: '1dd10f3', ban: 'viec/IOS-5/so_anh/luot2/tom_tat.md' }]; // IOS-5 lượt 1 goi (HỎNG D — Câu hỏi 2 IOS-5) + lượt 2 nop
+// IOS-4 lượt 3 (07670b9) bỏ: IOS-5 đổi TQDKhung, mac_dung, vec… → băm khác
 // IOS-4 lượt 2 (9362135) bỏ: A6/A7 đổi pbxproj, Info.plist, thêm App.entitlements → băm khác
 // IOS-3 lượt 5 (c7b01e2) bỏ: IOS-4 đổi ci/mac_nop.sh, pos_gia.js… → băm khác
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js',

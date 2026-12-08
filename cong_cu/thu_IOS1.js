@@ -74,7 +74,8 @@ ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.inclu
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
 // IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-4', sha: '07670b9', ban: 'viec/IOS-4/so_anh/luot3/tom_tat.md' }]; // IOS-4 lượt 3 [mac] goi (duyệt 04.12 13:50)
+const MAC = [{ nhanh: 'viec/IOS-5', sha: '2902ccd', ban: 'viec/IOS-5/so_anh/luot1/tom_tat.md' }, { nhanh: 'viec/IOS-5', sha: '1dd10f3', ban: 'viec/IOS-5/so_anh/luot2/tom_tat.md' }]; // IOS-5 lượt 1 [mac] goi + lượt 2 [mac] nop (cùng băm)
+// IOS-4 lượt 3 (07670b9, goi) bỏ: IOS-5 đổi Swift, gói, cấu hình → băm khác
 // IOS-3 lượt 5 (c7b01e2) bỏ: IOS-4 đổi pbxproj, Info.plist, thêm App.entitlements → băm khác
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ios/.gitignore', 'ios/debug.xcconfig',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
