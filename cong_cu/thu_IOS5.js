@@ -132,7 +132,7 @@ ok(gDung((json('goi_web.json') || {}).vite_pos_api || ''), `B2 goi_web.json vite
 ok(/guard self\.choVi == nil, let url = TQDKhung\.urlTheVi\(duongDan\), !token\.isEmpty, token\.count <= 4096,/.test(tTV), 'B2 token không rỗng, ≤ 4096 ký tự (cùng guard trước khi tải)');
 ok(/setValue\("Bearer \\\(token\)", forHTTPHeaderField: "Authorization"\)/.test(tTai) && /timeoutIntervalForResource = 20\b/.test(tTai) && /httpShouldHandleCookies = false/.test(tTai)
   && /timeoutInterval: 20\)/.test(tTai) && (tTai.match(/timeoutInterval\w*\s*[:=]/g) || []).length === 2,
-  'B2 gửi Authorization: Bearer <token> như App web (J1 = src/api.js), hạn 20 s, không cookie');
+  'B2 gửi Authorization: Bearer <token> như App web (hàm J1 trong bản dựng www/assets/index-*.js; src/api.js chưa đọc — người gác chặn clone), hạn 20 s, không cookie');
 ok(/statusCode == 200/.test(tTai) && /hasPrefix\("application\/vnd\.apple\.pkpass"\)/.test(tTai) && /PKPass\(data:/.test(tTai) && /\["code"\]/.test(tTai) && /"ma"/.test(tTai),
   'B2 200 + application/vnd.apple.pkpass → PKPass(data:); khác 200 → LOI_TAI + ma = code JSON');
 ok(/PKAddPassesViewController\.canAddPasses\(\)/.test(tTV) && /"KHONG_HO_TRO"/.test(tTV) && /PKPassLibrary\(\)\.containsPass/.test(tXong) && /"da_them": true/.test(tXong) && /"HUY"/.test(tXong),
