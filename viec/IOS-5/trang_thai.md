@@ -25,3 +25,75 @@ Máy KHÔNG sửa phiếu, KHÔNG viết lại lịch sử. Phiếu có đủ, H
 
 ## Người gác
 - `npm view` / `npm install` trực tiếp bị chặn (NPM-LENH) → cài 3 gói bằng `bash ci/cai_capacitor.sh` (tep_bash_them; ci/** trong Phạm vi; phiếu cho đúng 3 gói).
+
+## Giai đoạn A — 08.12 15:16 (thư viện + cấu hình)
+- Đã làm: 3 gói ghim số `@capacitor/push-notifications 8.1.3`, `@capacitor/filesystem 8.1.6`, `@capacitor/share 8.0.3` (cài qua `ci/cai_capacitor.sh`) → đúng 10 gói;
+  `npx cap sync ios` → `CapApp-SPM/Package.swift` có CapacitorPushNotifications / CapacitorFilesystem / CapacitorShare. `capacitor.config.json`:
+  `plugins.PushNotifications.presentationOptions = ["alert","sound"]` (không server, không CapacitorHttp). `App.entitlements`: thêm khoá thông báo đẩy `production`,
+  giữ applinks. Không UIBackgroundModes. `AppDelegate.swift` chuyển mã đăng ký / lỗi đăng ký cho plugin. PrivacyInfo + DeviceID → 10 loại; bộ kiểm K-PLUGIN 10 gói, K-RIENGTU 10.
+- Ai giữ "người nhận thông báo" của iOS (A4): bộ định tuyến của Capacitor (`NotificationRouter`, khung Capacitor đặt làm `UNUserNotificationCenter.delegate`) — chia theo loại:
+  thông báo ĐẨY (`trigger is UNPushNotificationTrigger`) → plugin Push; còn lại (nhắc việc cục bộ) → plugin LocalNotifications. Hai plugin không đè nhau; AppDelegate không đặt delegate.
+- Thêm ngoài chữ phiếu (bắt buộc của gói phiếu cho): Filesystem gọi "dấu thời gian tệp" → PrivacyInfo khai `FileTimestamp / C617.1` (README plugin; thiếu → Apple báo ITMS-91053). Xem Phát hiện 3.
+- Bài thử xanh (Linux): thu_IOS5 A1–A5; thu_IOS1 B1/B7/B4/B5, thu_IOS3 D2/D3, thu_IOS4 A4/A6 (bài cũ sửa).
+
+## Giai đoạn B — 08.12 15:16 (TQDKhung v2)
+- `CAU_NOI = 2` (nhận gói cầu nối 1 và 2, từ chối 3 — véc-tơ Node chạy thật). `themTheVi({duong_dan, token})`: chỉ `/api/kh/the-vi…`, gốc POS = `public/pos_goc.txt`
+  mang sẵn trong App (`ci/lay_goi_web.sh` ghi `vite_pos_api`), token 1–4096 ký tự in được, `Authorization: Bearer`, hạn 20 s, không cookie, KHÔNG theo chuyển hướng 3xx,
+  200 + `application/vnd.apple.pkpass` → bảng Ví; đóng bảng: có trong Ví → `{da_them:true}`, không → `HUY`; không thêm được thẻ → `KHONG_HO_TRO`; khác 200 → `LOI_TAI` + `ma`.
+  Token không bao giờ vào nhật ký. `moCaiDat()` → `{da_mo}`. Cả hai hàm chỉ chạy khi trang là của khung (B4).
+- Lỗi trả bằng `resolve({loi, ma?})` (App web iphone.js nhận đối tượng trả về như cũ) — xem Phát hiện 5.
+- Bài thử xanh: thu_IOS5 B1–B4 (đọc mã + chạy thật mẫu đường dẫn / gốc POS lấy nguyên từ Swift). Swift CHƯA dịch — chờ lượt Mac 1.
+
+## Giai đoạn C — 08.12 15:16 (thử trên Linux; lượt Mac chưa đẩy)
+- POS giả `GET /api/kh/the-vi` (token `the-vi-thu` → .pkpass mẫu không ký; sai → 401 KH_TOKEN_SAI; `?loi=THE_VI_CHUA_CAI` → 503). Trang thử thêm cặp v2 + 3 sự kiện push;
+  `ci/mac_dung.sh` chạy 9a, 9 (+ chờ registration), 11 × 3 ca + địa chỉ đầy đủ (bị từ chối), 12 (lưu `tuquyduong-du-lieu-thu.json` ~1 KB → Chia sẻ), 14 — chụp ảnh từng lệnh;
+  chấm bằng `cong_cu/cham_trang_thu.js`. CHỈ bản chép trang thử được gọi http://localhost (ATS). `kiem_ban_nop.sh` kiểm khoá thông báo = production.
+- `npm test`: 23 đạt · 5 hỏng — B2 (có sẵn) + 4 cổng băm Mac (thu_IOS1/2/3 có sẵn; thu_IOS4 A5 mới đỏ vì kiem_ban_nop.sh đổi → cần lượt Mac). `--day-du`: cùng 5, thu_IOS5 xanh cả dựng gói web.
+- Đột biến tay `node viec/IOS-5/dot_bien_tay.js`: **19 bị bắt · 0 lọt** (bảng dưới). Bằng chứng đỏ: `viec/IOS-5/bang_chung_do.txt` (5 bài đỏ trên b852ae0).
+- Còn: lượt Mac 1 `[mac] goi` (dịch Swift, trang thử v2 trên iPhone ảo, ảnh từng nút).
+
+### Chỗ vá → đột biến (`viec/IOS-5/dot_bien_tay.js`)
+| Chỗ vá | Đột biến | Ca bắt |
+|---|---|---|
+| gốc POS chỉ từ `pos_goc.txt` | VS-goc-pos-tu-tham-so | B2 themTheVi chỉ đọc duong_dan + token |
+| tiền tố `/api/kh/the-vi` | VS-bo-kiem-tien-to-the-vi | B2 nhận / từ chối đường dẫn |
+| CAU_NOI 2 | VS-CAU_NOI-ve-1 | B1 CAU_NOI = 2 |
+| DeviceID | VS-bo-DeviceID | K-RIENGTU |
+| khoá thông báo production | VS-entitlement-development | A3 |
+| token không vào nhật ký | VS-ghi-token-vao-nhat-ky | B2 không NSLog có token |
+| không theo 3xx | VS-di-theo-chuyen-huong | B2 chuyển hướng |
+| giữ chỗ trước khi tải | VS-giu-cho-sau-khi-tai | B2 lần bấm 2 |
+| canAddPasses | VS-bo-kiem-canAddPasses | B2 KHONG_HO_TRO |
+| containsPass | VS-dong-bang-luon-da-them | B2 da_them / HUY |
+| token ≤ 4096 | VS-token-khong-gioi-han | B2 token |
+| hạn 20 s | VS-han-tai-60s | B2 Bearer / 20 s |
+| B4 moCaiDat | VS-moCaiDat-bo-kiem-trang | B4 |
+| AppDelegate lỗi đăng ký | VS-AppDelegate-bo-bao-loi-dang-ky | A4 |
+| presentationOptions | VS-presentation-co-badge | A2 |
+| kiem_ban_nop khoá thông báo | VS-kiem-ban-nop-bo-aps | C5 |
+| lay_goi_web ghi `$POS` | VS-pos-goc-lay-tu-pos-gia | C1 |
+| POS giả 401 | VS-pos-gia-token-sai-van-200 | C2 |
+| bộ chấm Mac cau_noi 2 | VS-cham-nhan-cau-noi-1 | C3 bộ chấm |
+
+Tên đột biến: VS-goc-pos-tu-tham-so, VS-bo-kiem-tien-to-the-vi, VS-CAU_NOI-ve-1, VS-bo-DeviceID, VS-entitlement-development, VS-ghi-token-vao-nhat-ky,
+VS-di-theo-chuyen-huong, VS-giu-cho-sau-khi-tai, VS-bo-kiem-canAddPasses, VS-dong-bang-luon-da-them, VS-token-khong-gioi-han, VS-han-tai-60s,
+VS-moCaiDat-bo-kiem-trang, VS-AppDelegate-bo-bao-loi-dang-ky, VS-presentation-co-badge, VS-kiem-ban-nop-bo-aps, VS-pos-goc-lay-tu-pos-gia,
+VS-pos-gia-token-sai-van-200, VS-cham-nhan-cau-noi-1.
+
+## Phát hiện
+1. **B2 báo oan `.github/workflows/testflight.yml`** (có sẵn trên gốc) — tệp chat viết; máy không sửa `.github/**`. Chat xem lại chữ bị bắt là "khoá riêng dạng chữ".
+2. **Gói kéo theo** (chủ quán nên biết): `@capacitor/filesystem` 8.1.6 kéo gói Swift ngoài `ion-ios-filesystem` 2.0.1 (tải từ GitHub lúc dựng trên Mac) và gói npm
+   `@capacitor/synapse`. Đều do chính gói phiếu cho khai, ghim số trong lockfile / Package.swift của plugin.
+3. **FileTimestamp (chặn nộp nếu thiếu):** Filesystem đọc ngày tạo / sửa tệp → Apple bắt khai lý do `C617.1` trong PrivacyInfo (README plugin). Máy đã khai. Đây là khai
+   cách dùng API, không phải dữ liệu thu của khách → nhãn App Store Connect không đổi vì việc này; DeviceID (A5) thì CẦN khai thêm trên App Store Connect (chủ quán).
+4. **`Filesystem.deleteFile` không có trong bảng hợp đồng v2** — phiếu viết "App web xoá tệp tạm sau" (hàm 12). Khung không chặn hàm theo tên (plugin có sẵn deleteFile),
+   nhưng trang thử / bộ kiểm chỉ theo bảng → App KH nên thêm `Filesystem.deleteFile` vào khối máy đọc v2 nếu App web gọi nó.
+5. **Cách trả lỗi của themTheVi / moCaiDat:** khung trả `resolve({ loi: "LOI_TAI", ma })` / `{ loi: "HUY" }` / `{ loi: "KHONG_HO_TRO" }` (không reject) — App KH xác nhận iphone.js đọc `loi`.
+6. **Mã nhận thông báo** (sự kiện `registration`): plugin trả chuỗi hex CHỮ HOA (`PushNotificationsPlugin.swift:187` `%02X`) — App KH / POS lưu đúng dạng đó.
+7. **Mở App từ thông báo khi App đã tắt hẳn** dựa vào plugin giữ sự kiện tới khi App web nghe (`PushNotificationsHandler.swift:79` `retainUntilConsumed: true`) — iPhone ảo không nhận được thông báo đẩy thật → CHƯA KIỂM.
+8. **D3 — việc chủ quán trên Apple Developer (máy không bấm):** App ID `com.tuquyduong.app` phải BẬT "Push Notifications"; tạo khoá APNs (.p8) cho POS gửi thông báo
+   (dán ở chỗ POS đọc, không vào kho này). Bản TestFlight ký tự động (`testflight.yml`): lưu trữ `--khong-ky` rồi xuất có ký — CHƯA chắc khoá thông báo vào bản ký
+   (Xcode lấy từ App.entitlements + hồ sơ ký tự động có Push). Đề nghị chat thêm bước `codesign -d --entitlements :- <App.app>` sau khi xuất trong testflight.yml;
+   `kiem_ban_nop.sh` đã đọc `archived-expanded-entitlements.xcent` nếu bản có.
+9. `kiem_ban_nop.sh` KHÔNG bắt buộc có `public/pos_goc.txt` trong bản nộp (bản giả của thu_IOS3/4 không có tệp đó). Thiếu → thẻ Ví trả LOI_TAI (không lộ gì).
+   Bản nộp dựng bằng `ci/lay_goi_web.sh` luôn có tệp (C1 thu_IOS5).
