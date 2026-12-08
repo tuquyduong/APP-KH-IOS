@@ -110,9 +110,10 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         yc.httpShouldHandleCookies = false
         yc.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // như App web gọi /api/kh (src/api.js); KHÔNG ghi nhật ký
         yc.setValue("application/vnd.apple.pkpass", forHTTPHeaderField: "Accept")
-        guard let (du, tl) = try? await phien.data(for: yc), let h = tl as? HTTPURLResponse else {
+        guard let kq = try? await phien.data(for: yc), let h = kq.1 as? HTTPURLResponse else {
             NSLog("TQDKhung: thẻ Ví — không tải được (mạng / quá 20 giây)"); return (nil, nil)
         }
+        let du = kq.0
         guard h.statusCode == 200 else {
             NSLog("TQDKhung: thẻ Ví — POS trả %ld", h.statusCode)
             let ma = ((try? JSONSerialization.jsonObject(with: du)) as? [String: Any])?["code"] as? String ?? ""
