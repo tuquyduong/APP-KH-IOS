@@ -61,8 +61,10 @@ Chọn ít dòng nhất. Thêm `cong_cu/hop_dong_v2.js` (≈20 dòng) vì K4: 4 
 
 ## Đường song song cần canh
 - Hai lần bấm "Thêm vào Ví" liền nhau: bảng đang mở → lần 2 trả LOI_TAI ngay (không mở bảng thứ hai, lần 1 vẫn nhận kết quả).
-- Thông báo nhắc việc cục bộ vẫn đi đường cũ (router chia theo trigger) — Mac: lệnh LocalNotifications cũ giữ nguyên.
-- Gói web v1 không gọi hàm mới → khung v2 y như v1 (D tự cập nhật lượt Mac chạy lại đủ; gói cau_noi 1 vẫn nhận).
+- Thông báo nhắc việc cục bộ vẫn đi đường cũ (router chia theo trigger) — Mac: lệnh LocalNotifications cũ giữ nguyên. **Kết quả thật (sửa sau /ra-soat vòng 3):**
+  lượt Mac 1 MẤT bằng chứng — lệnh 6 / 16 ra `KHONG_TRA_LOI_25S` vì hạn chờ trang thử 45 s > Mac chờ 25 s (trang_thai.md Phát hiện 20) → CHƯA KIỂM trên Mac ở IOS-5.
+- Gói web v1 không gọi hàm mới → khung v2 y như v1 (gói cau_noi 1 vẫn nhận — swift vec Mac ĐẠT). Dự định "D tự cập nhật lượt Mac chạy lại đủ" KHÔNG đạt:
+  phần D hỏng ở lượt 1 (trang_thai.md Lượt Mac 1, Câu hỏi 2).
 
 ## Lượt Mac (≤ 2)
 1. `[mac] goi` sau khi khối A + B + C xanh trên Linux: dựng + D tự cập nhật + trang thử v2 (ảnh từng lệnh, log).
