@@ -133,7 +133,8 @@ const coCap = (ds2) => !!V2 && Array.isArray(ds2) && V2.CAP.every(([p, h]) => ds
 ok(coCap(tt.CHO_PHEP) && Array.isArray(tt.NGHE) && V2.NGHE.every(([, h]) => tt.NGHE.includes(h)), 'C3 trang thử có mọi cặp v2 (9a, 9, 10, 11, 12, 14) + nghe registration / registrationError / pushNotificationActionPerformed');
 ok(typeof tt.thay === 'function' && cap(tt.thay({ files: ['$KQ:27.uri'], x: 1 }, { 27: { uri: 'file:///c/t.json' } })) === '{"files":["file:///c/t.json"],"x":1}',
   'C3 trang thử nối lệnh: "$KQ:<id>.<trường>" → kết quả lệnh trước (uri writeFile → share)');
-const md = doc('ci/mac_dung.sh') || '', cn = than(md, 'cau_noi_c()');
+// thân hàm bash = từ "cau_noi_c() {" tới dòng "}" đầu tiên (không đếm ngoặc: chuỗi '^BAO {"mo":true' mở ngoặc không đóng)
+const md = doc('ci/mac_dung.sh') || '', cn = (md.match(/^cau_noi_c\(\) \{\n[\s\S]*?\n\}\n/m) || [''])[0];
 const L = (re) => re.test(cn);
 ok(/node cong_cu\/cham_trang_thu\.js "\$KQC" "\$KQ\/ket_qua_cau_noi\.json" "\$LOGT" "\$KQ" \| tee -a "\$TT"/.test(cn), 'C3 lượt Mac: chấm bằng cong_cu/cham_trang_thu.js, ca ghi vào tom_tat');
 { // bộ chấm chạy thật trên kết quả giả: bản đúng → thoát 0; mỗi chỗ sai → thoát 1
