@@ -194,16 +194,18 @@ ok(xr.status !== 0 && /khoá công khai/.test(xr.s), 'C2 ci/goi_that.json khoá 
 // ---- D1–D4 — PrivacyInfo.xcprivacy
 const dp = nap('ci/doc_plist.js');
 let pv = null; try { pv = dp.docPlist(PRIV); } catch {}
-const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo']
-  .map((x) => 'NSPrivacyCollectedDataType' + x); // IOS-4 A4: 7 → 9 loại (ngày sinh, ví)
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo', 'DeviceID']
+  .map((x) => 'NSPrivacyCollectedDataType' + x); // IOS-4 A4: 7 → 9 loại (ngày sinh, ví); IOS-5 A5 (Bài thử cũ sửa): + DeviceID (mã nhận thông báo) → 10
 const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
 ok(!!pv && pv.NSPrivacyTracking === false && Array.isArray(pv.NSPrivacyTrackingDomains) && pv.NSPrivacyTrackingDomains.length === 0, 'D1 PrivacyInfo: NSPrivacyTracking false, NSPrivacyTrackingDomains rỗng');
 ok(JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
   && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
-    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 9 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
+    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 10 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
 ok(!/Health|Fitness|Advertising|Analytics|ThirdPartyAdvertising|DeveloperAdvertising/.test(PRIV || 'Health'), 'D2 không khai Health / Fitness / quảng cáo / phân tích');
-ok(!!pv && Array.isArray(pv.NSPrivacyAccessedAPITypes) && pv.NSPrivacyAccessedAPITypes.length === 0 && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || ''),
-  'D3 NSPrivacyAccessedAPITypes rỗng (code kho không gọi API required reason — bảng trong ke_hoach.md)');
+// IOS-5 A1 (Bài thử cũ sửa): @capacitor/filesystem gọi stat (ngày tạo / sửa tệp) → README plugin bắt khai FileTimestamp lý do C617.1 (tệp trong App); không gì khác
+ok(!!pv && JSON.stringify(pv.NSPrivacyAccessedAPITypes) === '[{"NSPrivacyAccessedAPIType":"NSPrivacyAccessedAPICategoryFileTimestamp","NSPrivacyAccessedAPITypeReasons":["C617.1"]}]'
+  && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || '') && /FileTimestamp/.test(doc('viec/IOS-5/ke_hoach.md') || ''),
+  'D3 NSPrivacyAccessedAPITypes đúng 1 mục FileTimestamp / C617.1 (plugin Filesystem — bảng trong viec/IOS-3 + IOS-5 ke_hoach.md)');
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const res = (pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?\};/) || [''])[0];
 ok(/PrivacyInfo\.xcprivacy in Resources/.test(res) && /\/\* PrivacyInfo\.xcprivacy \*\/ = \{isa = PBXFileReference;[^}]*path = PrivacyInfo\.xcprivacy;/.test(pbx), 'D4 PrivacyInfo.xcprivacy trong target App (pbxproj: tệp + Resources)');
