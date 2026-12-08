@@ -52,6 +52,10 @@ Máy KHÔNG sửa phiếu, KHÔNG viết lại lịch sử. Phiếu có đủ, H
 - Đột biến tay `node viec/IOS-5/dot_bien_tay.js`: **19 bị bắt · 0 lọt** (bảng dưới). Bằng chứng đỏ: `viec/IOS-5/bang_chung_do.txt` (5 bài đỏ trên b852ae0).
 - Còn: lượt Mac 1 `[mac] goi` (dịch Swift, trang thử v2 trên iPhone ảo, ảnh từng nút).
 
+## Lượt Mac 1 / 2 — `[mac] goi` đẩy 08.12 (khối A + B + C xanh trên Linux: thu_IOS5 54/54, đột biến 19/19)
+- Lý do: dịch Swift v2 (TQDKhung, AppDelegate, 3 plugin SPM), chạy D tự cập nhật lại (CAU_NOI 2, gói cau_noi 3 bị từ chối), trang thử v2 (9a, 9, 11 × 4, 12, 14) — ảnh từng lệnh.
+- Đọc kết quả: `bash ci/doc_ket_qua_mac.sh`.
+
 ### Chỗ vá → đột biến (`viec/IOS-5/dot_bien_tay.js`)
 | Chỗ vá | Đột biến | Ca bắt |
 |---|---|---|
