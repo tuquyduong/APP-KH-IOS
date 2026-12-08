@@ -12,6 +12,8 @@ const json = (p) => { try { return JSON.parse(doc(p)); } catch { return null; } 
 const CAU = 'Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.';
 const PLUGIN_V1 = ['@capacitor/app', '@capacitor/local-notifications', '@capacitor/app-launcher', '@capacitor/geolocation'];
 const GOC_CAP = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'];
+// IOS-5 A1 (Bài thử cũ sửa): + 3 gói hợp đồng v2 — lấy từ cong_cu/hop_dong_v2.js (một chỗ, K4)
+const PLUGIN_V2 = (() => { try { return Object.values(require(path.join(GOC, 'cong_cu/hop_dong_v2.js')).GOI_NPM); } catch { return []; } })();
 
 // A1 — goi_web.json
 const gw = json('goi_web.json');
@@ -24,11 +26,11 @@ ok(!!ch && !(ch.server && ch.server.url), 'B2 không server.url');
 ok(!!ch && !(ch.plugins && ch.plugins.CapacitorHttp && ch.plugins.CapacitorHttp.enabled), 'B2 không bật CapacitorHttp');
 ok(!doc('capacitor.config.ts') && !doc('capacitor.config.js'), 'B2 chỉ một cấu hình capacitor.config.json (không .ts / .js đè)');
 
-// B1 / B7 — package.json: đủ 7 gói, KHÔNG gói nào khác (kể cả cordova-plugin-*), phiên bản ghim
+// B1 / B7 — package.json: đủ 10 gói (IOS-5: 7 + 3 v2), KHÔNG gói nào khác (kể cả cordova-plugin-*), phiên bản ghim
 const pk = json('package.json') || {};
 const dep = Object.assign({}, pk.dependencies, pk.devDependencies);
-ok(GOC_CAP.concat(PLUGIN_V1).every((t) => dep[t]), 'B1 package.json có core / cli / ios + 4 plugin hợp đồng v1');
-ok(Object.keys(dep).every((t) => GOC_CAP.includes(t) || PLUGIN_V1.includes(t)), 'B7 không gói / plugin nào ngoài 7 gói phiếu');
+ok(PLUGIN_V2.length === 3 && GOC_CAP.concat(PLUGIN_V1, PLUGIN_V2).every((t) => dep[t]), 'B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 3 plugin v2');
+ok(Object.keys(dep).length === 10 && Object.keys(dep).every((t) => GOC_CAP.includes(t) || PLUGIN_V1.includes(t) || PLUGIN_V2.includes(t)), 'B7 không gói / plugin nào ngoài 10 gói phiếu');
 ok(Object.values(dep).length > 0 && Object.values(dep).every((v) => /^\d+\.\d+\.\d+$/.test(v)), 'B7 mọi phiên bản ghim đúng số (không ^ ~)');
 ok(!!doc('package-lock.json'), 'B1 có package-lock.json');
 
@@ -54,8 +56,8 @@ ok(!timTep('ios', 'InfoPlist.strings').some((p) => /NSLocation/.test(doc(p) || '
 const entTep = timTep('ios', '.entitlements');
 let entB5 = null; try { entB5 = require(path.join(GOC, 'ci/doc_plist.js')).docPlist(doc('ios/App/App/App.entitlements')); } catch {}
 ok(JSON.stringify(entTep) === JSON.stringify([path.join('ios', 'App', 'App', 'App.entitlements')]) && !!entB5
-  && JSON.stringify(Object.keys(entB5)) === '["com.apple.developer.associated-domains"]'
-  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'B5 Universal Link chỉ applinks:tuquyduong.com');
+  && JSON.stringify(Object.keys(entB5).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && entB5['aps-environment'] === 'production' // IOS-5 A3
+  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'B5 Universal Link chỉ applinks:tuquyduong.com + aps-environment production (IOS-5)');
 // Mã định danh THẬT của App nằm ở project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER), không ở capacitor.config.json
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const bid = [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
@@ -65,7 +67,7 @@ ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'B3 PRODUCT_B
 const sw = timTep('ios', '.swift').map(doc).join('\n');
 ok(/jsName\s*=\s*"TQDKhung"/.test(sw) && /CAPPluginMethod\(name:\s*"thongTin"/.test(sw) && /CAPPluginMethod\(name:\s*"goiSanSang"/.test(sw)
   && /@objc\s+func\s+thongTin\s*\(/.test(sw) && /@objc\s+func\s+goiSanSang\s*\(/.test(sw), 'B4 plugin TQDKhung có hàm thongTin, goiSanSang');
-ok(/static let CAU_NOI = 1\b/.test(sw) && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 1, phien_ban_app, ma_goi_web');
+ok(/static let CAU_NOI = 2\b/.test(sw) /* IOS-5 B1 */ && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 2, phien_ban_app, ma_goi_web');
 ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.includes(`"${loaiLoiTat}": "https://tuquyduong.com/mathanhvien"`), 'B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien');
 // …còn việc DỊCH + MỞ App + VẼ Trang chủ do máy Mac chứng minh (thongTin / goiSanSang / lối tắt CHƯA ai gọi lúc chạy — CHƯA KIỂM ở IOS-1).
 // Mọi tệp theo dõi dưới ios/ + cấu hình Capacitor + gói + script dựng phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256).
