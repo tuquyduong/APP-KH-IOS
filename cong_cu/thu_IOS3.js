@@ -99,7 +99,7 @@ ok(['TQDGoiDiaChi', 'TQDGoiKhoa'].every((k) => new RegExp('<key>' + k + '</key>\
 const KHOA = Buffer.from(crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x, 'base64url').toString('base64'); // khoá THỬ, chỉ trong bài
 const khoTam = (ten, goiThat) => { // kho tạm: script dựng / kiểm + goi_that + goi_web
   const r = path.join(tam, ten);
-  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); }
+  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); } // IOS-4: kiem đọc số cầu nối khung
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify(goiThat)); return r;
 };
 const bash = (cwd, a, env) => spawnSync('bash', a, { cwd, encoding: 'utf8', env: Object.assign({ PATH: process.env.PATH, HOME: process.env.HOME }, env || {}), timeout: 60000 });
@@ -139,6 +139,7 @@ const PRIV = doc('ios/App/App/PrivacyInfo.xcprivacy');
 const plist = (o) => '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n' + Object.entries(o).map(([k, v]) => `<key>${k}</key>` + (Array.isArray(v)
   ? '<array>' + v.map((x) => typeof x === 'number' ? `<integer>${x}</integer>` : `<string>${x}</string>`).join('') + '</array>' : typeof v === 'boolean' ? (v ? '<true/>' : '<false/>') : `<string>${v}</string>`)).join('\n') + '\n</dict>\n</plist>\n';
 const INFO = { CFBundleIdentifier: 'com.tuquyduong.app', CFBundleDisplayName: 'Tứ Quý Đường', CFBundleShortVersionString: '1.0.0', CFBundleVersion: '12', NSLocationWhenInUseUsageDescription: CAU,
+  NSLocationAlwaysAndWhenInUseUsageDescription: CAU, // IOS-4 ITMS-90683 (chủ quán 04.12 13:13)
   UIDeviceFamily: [1], UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait'], TQDGoiDiaChi: DIA_CHI, TQDGoiKhoa: KHOA };
 const kiemBan = (ten, sua = {}, goiThat = { dia_chi: DIA_CHI, khoa_cong_khai: KHOA }, archive = false) => {
   const r = khoTam('k_' + ten, goiThat);
@@ -146,7 +147,8 @@ const kiemBan = (ten, sua = {}, goiThat = { dia_chi: DIA_CHI, khoa_cong_khai: KH
   const info = Object.assign({}, INFO, sua.info || {}); for (const k of sua.bo || []) delete info[k];
   viet(path.join(app, 'Info.plist'), plist(info));
   if (PRIV != null && !sua.khongRiengTu) viet(path.join(app, 'PrivacyInfo.xcprivacy'), PRIV);
-  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n' },
+  const tep = Object.assign({ 'index.html': `<!doctype html><script src="assets/a.js"></script>`, 'assets/a.js': `const P="${POS}";`, 'goi_web.txt': SHA + '\n', 'goi_so.txt': '1796400000\n',
+    'cau_noi.json': '{ "cau_noi": 1 }\n', 'cau_noi.js': 'window.goiSanSang=1;' }, // IOS-4 A2: bản nộp BẮT BUỘC có cầu nối
     sua.tep || {});
   for (const [p, s] of Object.entries(tep)) if (s != null) viet(path.join(app, 'public', p), s);
   const goc = Object.assign({ 'capacitor.config.json': '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDir":"www"}' }, sua.goc || {}); // Capacitor đọc ở GỐC App
@@ -161,7 +163,7 @@ const HONG = [
   ['có trang thử cầu nối', { tep: { 'thu.js': '/* TRANG_THU_CAU_NOI */' } }],
   ['chuỗi localhost', { tep: { 'assets/b.js': 'fetch("http://localhost:8790")' } }],
   ['chuỗi 127.0.0.1', { tep: { 'assets/b.js': 'x="127.0.0.1"' } }],
-  ['chuỗi 8791', { tep: { 'assets/b.css': 'a{b:8791}' } }],
+  ['chuỗi localhost:8791', { tep: { 'assets/b.css': 'a{b:url(//localhost:8791/x)}' } }], // IOS-4 A1: 8791 trần không còn chặn (chặn oan) — chỉ localhost:879x
   ['chuỗi pos_gia', { tep: { 'index.html': '<!-- pos_gia -->' } }],
   ['goi_web.txt khác sha goi_web.json', { tep: { 'goi_web.txt': '1'.repeat(40) + '\n' } }],
   ['thiếu địa chỉ POS thật', { tep: { 'assets/a.js': 'const P="https://example.com";' } }],
@@ -171,7 +173,7 @@ const HONG = [
   ['CFBundleIdentifier khác', { info: { CFBundleIdentifier: 'com.tuquyduong.app2' } }],
   ['CFBundleDisplayName khác', { info: { CFBundleDisplayName: 'Tu Quy Duong' } }],
   ['câu vị trí sai một chữ', { info: { NSLocationWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }],
-  ['khoá vị trí nền NSLocationAlways…', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU } }],
+  ['khoá vị trí nền NSLocationAlwaysUsageDescription', { info: { NSLocationAlwaysUsageDescription: CAU } }], // IOS-4: AlwaysAndWhenInUse nay BẮT BUỘC (ITMS-90683)
   ['UIBackgroundModes location', { info: { UIBackgroundModes: ['location'] } }],
   ['UIDeviceFamily có iPad', { info: { UIDeviceFamily: [1, 2] } }],
   ['có màn ngang', { info: { UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft'] } }],
@@ -192,12 +194,13 @@ ok(xr.status !== 0 && /khoá công khai/.test(xr.s), 'C2 ci/goi_that.json khoá 
 // ---- D1–D4 — PrivacyInfo.xcprivacy
 const dp = nap('ci/doc_plist.js');
 let pv = null; try { pv = dp.docPlist(PRIV); } catch {}
-const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent'].map((x) => 'NSPrivacyCollectedDataType' + x);
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo']
+  .map((x) => 'NSPrivacyCollectedDataType' + x); // IOS-4 A4: 7 → 9 loại (ngày sinh, ví)
 const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
 ok(!!pv && pv.NSPrivacyTracking === false && Array.isArray(pv.NSPrivacyTrackingDomains) && pv.NSPrivacyTrackingDomains.length === 0, 'D1 PrivacyInfo: NSPrivacyTracking false, NSPrivacyTrackingDomains rỗng');
 ok(JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
   && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
-    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 7 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
+    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 9 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
 ok(!/Health|Fitness|Advertising|Analytics|ThirdPartyAdvertising|DeveloperAdvertising/.test(PRIV || 'Health'), 'D2 không khai Health / Fitness / quảng cáo / phân tích');
 ok(!!pv && Array.isArray(pv.NSPrivacyAccessedAPITypes) && pv.NSPrivacyAccessedAPITypes.length === 0 && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || ''),
   'D3 NSPrivacyAccessedAPITypes rỗng (code kho không gọi API required reason — bảng trong ke_hoach.md)');
@@ -209,18 +212,20 @@ const bk = (doc('kiem_tra_truoc_khi_giao.js') || '').includes("'--khong-thu'")
 ok(/^✓ K-RIENGTU /m.test(bk.stdout || ''), 'D4 bộ kiểm có K-RIENGTU và đạt');
 
 // ---- E1, E2 — ảnh App Store: 6 màn × 2 cỡ, PNG RGB không trong suốt, đúng cỡ; xem.html liệt kê đủ
+// IOS-4 (Bài thử cũ sửa — chat 06.12 11:40): bộ ảnh nộp nay ở viec/IOS-4/anh_app_store/ (gói abb7168); bộ IOS-3 (ab97385) giữ làm lịch sử
+const THU_MUC_ANH = 'viec/IOS-4/anh_app_store';
 const CO = { '1206x2622': [1206, 2622], '1320x2868': [1320, 2868] };
 const MAN = ['1_trang_chu', '2_menu', '3_mon', '4_trac_nghiem', '5_ke_hoach', '6_tai_khoan'];
 const loiAnh = [];
 for (const [co, [w, h]] of Object.entries(CO)) for (const m of MAN) {
-  const p = `viec/IOS-3/anh_app_store/${co}/${m}.png`;
+  const p = `${THU_MUC_ANH}/${co}/${m}.png`;
   let b = null; try { b = fs.readFileSync(path.join(GOC, p)); } catch {}
   if (!b) { loiAnh.push(p + ' thiếu'); continue; }
   if (b.readUInt32BE(16) !== w || b.readUInt32BE(20) !== h || b[24] !== 8 || b[25] !== 2 || b.includes(Buffer.from('tRNS'))) loiAnh.push(`${p} ${b.readUInt32BE(16)}×${b.readUInt32BE(20)} kiểu ${b[25]}`);
   else if (b.length < 300000) loiAnh.push(`${p} chỉ ${b.length} byte (màn trắng?)`);
 }
 ok(loiAnh.length === 0, 'E1 12 ảnh: 1206×2622 + 1320×2868, PNG RGB 8 bit không trong suốt, có nội dung' + (loiAnh.length ? ' — ' + loiAnh.slice(0, 3).join('; ') + (loiAnh.length > 3 ? ` (+${loiAnh.length - 3})` : '') : ''));
-const xem = doc('viec/IOS-3/anh_app_store/xem.html') || '';
+const xem = doc(`${THU_MUC_ANH}/xem.html`) || '';
 ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`))) && ['Trang chủ', 'Menu', 'Trắc nghiệm', 'Kế hoạch', 'Tài khoản'].every((t) => xem.includes(t)),
   'E2 xem.html hiện đủ 12 ảnh, tên màn dưới mỗi ảnh');
 
@@ -246,8 +251,10 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-  { nhanh: 'viec/IOS-3', sha: 'c7b01e2', ban: 'viec/IOS-3/so_anh/luot5/tom_tat.md' }, // lượt 5 [mac] goi: IOS-1 + IOS-2 + khối A
-  { nhanh: 'viec/IOS-3', sha: '45b857d', ban: 'viec/IOS-3/so_anh/luot6/tom_tat.md' }, // lượt 6 [mac] nop: C3 + 12 ảnh App Store (cùng tệp lượt 5)
+  { nhanh: 'viec/IOS-4', sha: 'dfeb047', ban: 'viec/IOS-4/so_anh/luot6/tom_tat.md' }, // IOS-4 lượt 6 [mac] nop: C3 ✓ + đủ 12 ảnh
+  // IOS-4 lượt 3 (07670b9, goi) + lượt 5 (d81f618, nop) bỏ: C2b đổi ci/mac_nop.sh → băm khác (D 1b/1c: ngoại lệ chat duyệt tay 05.12)
+  // IOS-4 lượt 2 (9362135) bỏ: A6/A7 đổi pbxproj, Info.plist → băm khác
+  // IOS-3 lượt 5 (c7b01e2, goi) + lượt 6 (45b857d, nop) bỏ: IOS-4 đổi ci/kiem_ban_nop.sh, mac_nop.sh, PrivacyInfo… → băm khác
   // lượt 3 (61f1c39, nop) bỏ: tệp đã đổi sau lượt 4 → băm khác
 ];
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',
@@ -263,7 +270,7 @@ ok(k.dat, `A1/A2/A4/C3/E ${TEP_MAC.length} tệp trùng bản máy Mac ĐẠT (�
 const gB = (a) => spawnSync('git', a, { cwd: GOC, maxBuffer: 1e8 });
 const loiNguon = [];
 for (const co of Object.keys(CO)) for (const m of MAN) {
-  let b = null; try { b = fs.readFileSync(path.join(GOC, `viec/IOS-3/anh_app_store/${co}/${m}.png`)); } catch {}
+  let b = null; try { b = fs.readFileSync(path.join(GOC, `${THU_MUC_ANH}/${co}/${m}.png`)); } catch {}
   const co1 = b && MAC.some((l) => {
     const du = String(gB(['rev-parse', '-q', '--verify', `${l.sha}^{commit}`]).stdout || '').trim();
     let tt = ''; try { tt = fs.readFileSync(path.join(GOC, l.ban), 'utf8'); } catch {}

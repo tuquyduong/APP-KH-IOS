@@ -1,0 +1,60 @@
+# IOS-4 — bằng chứng bài thử ĐỎ trên code gốc (03.12, cây 48a7769 + bài thử mới cong_cu/thu_IOS4.js ở 7957b47, TRƯỚC khi sửa code)
+
+## cong_cu/thu_IOS4.js (bài MỚI) — 8 đạt · 40 hỏng trên gốc
+Lệnh: node cong_cu/thu_IOS4.js (không --day-du).
+8 ca xanh trên gốc (hồi quy, đúng ý): A1 bản đủ ĐẠT · A1 không SO_BAN_DUNG vẫn ĐẠT · A1 localhost:8791 / :8790 HỎNG (đã chặn bằng "localhost") ·
+A3 bộ dò tự thử · A4 không Health · A4 K-RIENGTU đạt trên PrivacyInfo gốc · B1 không menu → mẫu IOS-3.
+Ca đỏ (40):
+✗ A1 số 8791 trần trong css / js (mã băm, hằng) → ĐẠT, không chặn oan — ✗ gói web không chứa "8791"
+✗ A1 CapacitorHttp bật (gốc App, public) ×2 · CFBundleVersion khác SO_BAN_DUNG · có sourcemap .map — đều ĐẠT trên gốc
+✗ A2 thiếu cau_noi.json · cau_noi = 0 · cau_noi chuỗi · cau_noi.json hỏng · không .js có goiSanSang — đều ĐẠT trên gốc
+✗ A3 không hàm nào trong ci/*.sh dựa `set -e` — mac_nop.sh:c3()
+✗ A3 mac_nop.sh c3(): MỖI bước `|| exit 1` — thiếu: set -e | cp ci/goi_that.json …
+✗ A4 PrivacyInfo đúng 9 loại · K-RIENGTU khi THIẾU Info.plist → hỏng · K-RIENGTU với PrivacyInfo 7 loại → hỏng
+✗ A5 lượt Mac nop không ảnh — chưa có lượt Mac A5
+✗ B1/B2 menu đúng dạng (mm.docMenu is not a function — chưa có cong_cu/anh_app_store/menu.js) · B1 menu sai ×14 · B2 webp · B1 không phải JSON
+✗ B1 POS giả --anh với menu sai → DỪNG — vẫn chạy · B1 /api/kh/menu = menu thật · B2 ảnh món
+✗ B3 màn 2 / màn 3 · B3 không menu / menu sai · B3 máy mẫu với menu thật · B3 mac_nop lấy màn từ menu.js
+(B4 chỉ chạy với --day-du — không tính trong số ca dưới.)
+
+## cong_cu/thu_IOS3.js (bài cũ sửa — phiếu ## Bài thử cũ sửa: D2 7 → 9 loại, mẫu 8791; + C2 bản giả có cầu nối — Câu hỏi 03.12)
+Trên gốc bản sửa vẫn XANH ở các ca đổi (bản gốc: ca D2 xanh với 7 loại) — miễn A11 theo mục Bài thử cũ sửa. Bản GỐC thu_IOS3 chạy trên code đã vá ĐỎ ở D2 (7 loại) +
+cổng băm Mac (tệp đổi) — ngoại lệ HOC-1(d) phiếu D3 đã báo trước; ghi trong trang_thai.md.
+
+## 04.12 — thêm 5 ca cho trả lời chat + chủ quán (capacitor://localhost; cau_noi ≤ khung) — chạy thu_IOS4 mới với ci/kiem_ban_nop.sh bản 9593929 (trước sửa): 50 đạt · 3 hỏng
+✗ A1 chuỗi capacitor://localhost (nguồn trang của khung) → ĐẠT — ✗ gói web không chứa "localhost" — public/assets/c.js
+✗ A2 cau_noi = 2 > khung hỗ trợ (TQDKhung.CAU_NOI = 1) → kiem_ban_nop HỎNG đúng chỗ — ĐẠT
+✗ A2 không đọc được TQDKhung.swift (số cầu nối khung) → kiem_ban_nop HỎNG đúng chỗ — ĐẠT
+2 ca xanh trên gốc (hồi quy, đúng ý): capacitor://localhost cạnh http://localhost → HỎNG · capacitor://localhost:8791 → HỎNG 2 điều kiện.
+(A5 xanh trên gốc vì kiem_ban_nop.sh khi đó = tệp đã chạy Mac f7f8824; sau sửa đỏ đến lượt Mac nop kế — xem trang_thai.md.)
+
+## 04.12 (chat iPhone 10:15) — A6 Universal Link: thu_IOS4 mới chạy với pbxproj bản 9362135 + KHÔNG App.entitlements: 53 đạt · 4 hỏng
+✗ A6 App.entitlements đúng 1 khoá com.apple.developer.associated-domains, đúng 1 giá trị applinks:tuquyduong.com — thiếu / không đọc được
+✗ A6 pbxproj: target App trỏ CODE_SIGN_ENTITLEMENTS = App/App.entitlements ở MỌI cấu hình (Debug, Release) — thiếu / sai: Debug, Release
+✗ A6 bộ dò pbxproj tự thử: bỏ dòng ở 1 cấu hình (cái cuối) → bắt đúng 1 cấu hình
+(1 ca xanh trên gốc, hồi quy: không Team ID trong kho. ✗ A5 = cổng Mac, không tính.)
+
+## 04.12 13:20 (chủ quán chọn A 13:13, ITMS-90683) — A7 câu AlwaysAndWhenInUse: thu_IOS4 mới với Info.plist, ci/kiem_ban_nop.sh, kiem_tra_truoc_khi_giao.js
+## bản 0740801 (trước A7): 44 đạt · 23 hỏng
+Ca A7 mới đỏ (9): Always lệch một chữ (bản cũ hỏng sai chỗ: "không xin vị trí nền") · thiếu khoá Always (bản cũ ĐẠT) · WhenInUse lệch Always đúng (hỏng 2 chỗ) ·
+Info.plist kho chưa có khoá Always · K-plist C5 Always lệch / thiếu không bắt.
+Đỏ thêm (14, đúng ý): bản .app giả "đủ điều kiện" nay có khoá Always → mọi ca A1/A2 trên bản cũ thêm 1 điều kiện sai "không xin vị trí nền".
+Xanh trên gốc (hồi quy): hai câu cùng lệch §8 → HỎNG 2 · NSLocationAlwaysUsageDescription → HỎNG · UIBackgroundModes location → HỎNG · Info.plist không Always/nền.
+Bài cũ sửa (duyệt 13:20): thu_IOS1 B3 + thu_IOS2 A1 (khoá Always ngoài băm IOS-1, thay bằng ca trùng câu WhenInUse); thu_IOS3 bản .app giả có khoá Always,
+ca "khoá vị trí nền" đổi sang NSLocationAlwaysUsageDescription (khoá AlwaysAndWhenInUse nay bắt buộc). thu_IOS2 TEP_MAC thêm App.entitlements (chặt hơn).
+
+## 04.12 13:50 — thu_IOS1 B5 đổi (duyệt): "Universal Link chỉ applinks:tuquyduong.com" — đỏ trên cây trước A6 (0740801^ không có App.entitlements → ✗);
+## MAC thu_IOS1 = lượt 3 IOS-4 (07670b9), TEP_MAC thêm App.entitlements. Số ca không đổi.
+
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+## 06.12 11:40 (chat chọn (b)) — C2b chup_anh mở lại App 1 lần + ghi lỗi simctl launch: thu_IOS4 mới với ci/mac_nop.sh bản c482e24 (trước sửa): 67 đạt · 4 hỏng
+✗ C2b App gọi POS giả ngay → mở 1 lần, chụp, không mở lại (bản cũ không có mo_app / cho_goi — đoạn chạy thử rỗng)
+✗ C2b App chỉ gọi POS giả sau lần mở thứ 2 → ghi lỗi, mở lại 1 lần, chụp tiếp
+✗ C2b App không bao giờ gọi POS giả → mở lại đúng 1 lần rồi HỎNG, không chụp
+✗ C2b simctl launch hỏng → ghi dòng lỗi vào tom_tat (không nuốt lỗi), ảnh hỏng
+(A5 xanh trên gốc vì mac_nop.sh khi đó = tệp lượt 5; sau sửa đỏ tới lượt 6.) Đột biến: VS-chup-khong-mo-lai, VS-mo-app-nuot-loi.
+Bài cũ sửa (duyệt 06.12 11:40): thu_IOS3 E1 / E1b / E2 đọc viec/IOS-4/anh_app_store/ (số ca không đổi).
+
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS3.js: 73

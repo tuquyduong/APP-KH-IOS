@@ -17,6 +17,10 @@ const LENH = j >= 0 ? path.resolve(a[j + 1]) : null;
 // IOS-3 E3 --anh: dữ liệu MẪU cho ảnh App Store, theo hợp đồng /api/kh (APP-KH thiet_ke/HOP_DONG_API_KH.md v26 — chỉ đọc). Món, giá, nhóm lấy từ
 // APP-KH thiet_ke/app_kh_demo.html (bản demo chủ quán đã duyệt: CATS, PRODUCTS — giá size đầu). Khách mẫu "Khách Tứ Quý" 0900 000 000 — KHÔNG dữ liệu khách thật.
 const ANH = a.includes('--anh');
+// IOS-4 B1/B2 --anh [--menu <tệp>]: có menu thật (mặc định viec/IOS-4/menu_that.json — chat điền) → /api/kh/menu + ảnh món theo menu đó; menu sai → DỪNG.
+const k = a.indexOf('--menu');
+let MENU = null;
+if (ANH) try { MENU = require('./anh_app_store/menu.js').docMenu(k >= 0 ? path.resolve(a[k + 1]) : undefined); } catch (e) { console.error('✗ menu thật sai — ' + e.message); process.exit(1); }
 const NHOM = [['tra', 'Trà Đông Y'], ['ep', 'Nước ép Rau Củ Quả Thực Dưỡng'], ['cf', 'Cà phê'], ['ds', 'Dưỡng Sinh – Dưỡng Thể'], ['hq', 'Hoa quả']];
 const MON = [['tra-duong-nhan', 'Trà Dưỡng Nhan', 39000, 'tra', ['Đẹp da']], ['tra-ngoc-thanh', 'Trà Ngọc Thanh Thơm Người', 39000, 'tra', ['Đẹp da', 'Giải nhiệt']],
   ['tra-pho-nhi', 'Trà Phổ Nhĩ Minh mục', 45000, 'tra', ['Tỉnh táo', 'Ấm bụng'], 'Phổ Nhĩ chín ủ lâu năm, vị êm, hậu ngọt. Thêm cúc hoa và kỷ tử, uống ấm sau bữa ăn.', 'Trà Phổ Nhĩ chín, cúc hoa, kỷ tử'],
@@ -30,6 +34,9 @@ const KHACH = { sdt: '0900000000', ten: 'Khách Tứ Quý', ngay_tao: '2026-11-0
 function traAnh(phuong, p) { // đường /api/kh/* và /api/nd/* — trả null → 404
   const d = p.replace(/^\/api\/kh/, '');
   if (p === '/api/nd/ban-dang-chay') return { success: true, khong_doi: false, so_ban: 0, gia_tri: {} };
+  if (d === '/menu' && MENU) return { data: MENU.mon.map((m, i) => { const n = MENU.nhom.find((x) => x.ma === m.nhom);
+    return { ma: m.ma, ten: m.ten, nhom: m.nhom, nhom_ten: n.ten, nhom_thu_tu: n.thu_tu, gia: m.gia, con_hang: true, gia_hang: [], nhu_cau: [], the_chat: [], mo_ta: m.mo_ta,
+      cong_dung: '', thanh_phan: '', anh: m.duong_anh, thu_tu: i }; }) };
   if (d === '/menu') return { data: MON.map(([ma, ten, gia, nhom, nc, moTa, tp], i) => ({ ma, ten, nhom, nhom_ten: NHOM.find((n) => n[0] === nhom)[1],
     nhom_thu_tu: NHOM.findIndex((n) => n[0] === nhom), gia, con_hang: true, gia_hang: [], nhu_cau: nc, the_chat: [], mo_ta: moTa || '', cong_dung: '', thanh_phan: tp || '', anh: null, thu_tu: i })) };
   if (d === '/dang-nhap/mat-khau' || d === '/dang-nhap/xac-minh') return { token: 'anh-app-store', khach: KHACH };
@@ -41,7 +48,7 @@ function traAnh(phuong, p) { // đường /api/kh/* và /api/nd/* — trả null
   return null;
 }
 const KIEU = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
-  '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.txt': 'text/plain' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.txt': 'text/plain' };
 http.createServer((req, res) => {
   const nguon = req.headers.origin || '';
   if (/^capacitor:\/\/localhost$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(nguon)) {
@@ -60,6 +67,9 @@ http.createServer((req, res) => {
     let b = ''; req.on('data', (c) => { if (b.length < 65536) b += c; });
     return req.on('end', () => { console.log('BAO ' + b.replace(/\s*\n\s*/g, ' ')); res.writeHead(204); res.end(); });
   }
+  const anhMon = ANH && MENU && MENU.mon.find((m) => m.duong_anh === p); // hợp đồng /api/kh v21: ảnh ở /api/pos/products/anh/<id món>/<phiên bản>, không token
+  if (anhMon) { res.writeHead(200, { 'content-type': KIEU[path.extname(anhMon.tep_anh).toLowerCase()], 'cache-control': 'public, max-age=31536000, immutable' });
+    return fs.createReadStream(anhMon.tep_anh).pipe(res); }
   if (ANH && p.startsWith('/api/')) { const kq = traAnh(req.method, p); res.writeHead(kq ? 200 : 404, { 'content-type': 'application/json' }); return res.end(JSON.stringify(kq || { error: 'Không có', code: 'POS_GIA' })); }
   if (p.startsWith('/api/') || !WWW) { res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{"loi":"POS_GIA"}'); }
   let f = path.join(WWW, p);
