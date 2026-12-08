@@ -21,6 +21,16 @@ const cap = (o) => JSON.stringify(o);
 // thân một hàm Swift / bash: từ `dau` tới dấu } đóng khớp (đếm ngoặc) — rỗng nếu không thấy
 const than = (s, dau) => { const i = (s || '').indexOf(dau); if (i < 0) return ''; const j = s.indexOf('{', i); let d = 0;
   for (let k = j; k >= 0 && k < s.length; k++) { if (s[k] === '{') d++; else if (s[k] === '}' && --d === 0) return s.slice(i, k + 1); } return ''; };
+// bỏ chú thích Swift // và /* */ (giữ chuỗi "…", #"…"#) — /ra-soat vòng 1–2: mọi phép so trên mã Swift đi qua đây, chú thích không làm bài xanh
+const boCT = (s) => { let r = '', i = 0; const n = s.length;
+  while (i < n) {
+    if (s.startsWith('//', i)) { while (i < n && s[i] !== '\n') i++; continue; }
+    if (s.startsWith('/*', i)) { const j = s.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; }
+    if (s.startsWith('#"', i)) { const j = s.indexOf('"#', i + 2); const k = j < 0 ? n : j + 2; r += s.slice(i, k); i = k; continue; }
+    if (s[i] === '"') { let j = i + 1; while (j < n && s[j] !== '"' && s[j] !== '\n') j += s[j] === '\\' ? 2 : 1; r += s.slice(i, j + 1); i = j + 1; continue; }
+    r += s[i++];
+  }
+  return r; };
 const V2 = nap('cong_cu/hop_dong_v2.js');
 const TOKEN_THU = 'the-vi-thu'; // token "đúng" của POS giả (cong_cu/pos_gia.js) — không phải token thật
 
@@ -55,13 +65,14 @@ ok(!!ent && cap(Object.keys(ent).sort()) === '["aps-environment","com.apple.deve
 ok(!!doc('ios/App/App/Info.plist') && !/UIBackgroundModes/.test(doc('ios/App/App/Info.plist')), 'A3 Info.plist KHÔNG UIBackgroundModes');
 
 // ---- A4 — AppDelegate chuyển token / lỗi APNs cho Capacitor; không ai đặt UNUserNotificationCenter.delegate
-const ad = doc('ios/App/App/AppDelegate.swift') || '';
-ok(/didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data\)\s*\{\s*NotificationCenter\.default\.post\(name: \.capacitorDidRegisterForRemoteNotifications, object: deviceToken\)\s*\}/.test(ad),
+const adC = boCT(doc('ios/App/App/AppDelegate.swift') || '');
+ok(/didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data\)\s*\{\s*NotificationCenter\.default\.post\(name: \.capacitorDidRegisterForRemoteNotifications, object: deviceToken\)\s*\}/.test(adC),
   'A4 AppDelegate: didRegisterForRemoteNotificationsWithDeviceToken → post .capacitorDidRegisterForRemoteNotifications (token)');
-ok(/didFailToRegisterForRemoteNotificationsWithError error: Error\)\s*\{\s*NotificationCenter\.default\.post\(name: \.capacitorDidFailToRegisterForRemoteNotifications, object: error\)\s*\}/.test(ad),
+ok(/didFailToRegisterForRemoteNotificationsWithError error: Error\)\s*\{\s*NotificationCenter\.default\.post\(name: \.capacitorDidFailToRegisterForRemoteNotifications, object: error\)\s*\}/.test(adC),
   'A4 AppDelegate: didFailToRegisterForRemoteNotificationsWithError → post .capacitorDidFailToRegisterForRemoteNotifications');
 const swTat = spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter((p) => p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
-ok(!/UNUserNotificationCenter\.current\(\)\.delegate\s*=/.test(swTat), 'A4 mã khung không đặt UNUserNotificationCenter.delegate (NotificationRouter của Capacitor giữ, chia push / cục bộ)');
+const swTatC = boCT(swTat);
+ok(!/UNUserNotificationCenter\.current\(\)\.delegate\s*=/.test(swTatC), 'A4 mã khung không đặt UNUserNotificationCenter.delegate (NotificationRouter của Capacitor giữ, chia push / cục bộ)');
 
 // ---- A5 — PrivacyInfo 10 loại có DeviceID
 const pv = plist('ios/App/App/PrivacyInfo.xcprivacy');
@@ -73,9 +84,10 @@ ok(cap(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === cap(LOAI) && ds.e
 ok(!!pv && pv.NSPrivacyTracking === false && !/Health|Fitness/.test(doc('ios/App/App/PrivacyInfo.xcprivacy')), 'A5 vẫn KHÔNG Health, không theo dõi');
 
 // ---- B1 — CAU_NOI = 2; véc-tơ chung nhận 1, 2 — từ chối 3
-const sw = doc('ios/App/App/TQDKhung.swift') || '';
-const CN = Number((/^\s*static let CAU_NOI = (\d+)\b/m.exec(sw) || [])[1]);
-ok(CN === 2 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(sw), 'B1 CAU_NOI = 2 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
+const swC = boCT(doc('ios/App/App/TQDKhung.swift') || '');
+const cnDs = [...swC.matchAll(/\bstatic let CAU_NOI\b[^\n]*/g)].map((m) => m[0]);
+const CN = cnDs.length === 1 ? Number((/^static let CAU_NOI = (\d+)$/.exec(cnDs[0].trim()) || [])[1]) : NaN;
+ok(CN === 2 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC), 'B1 CAU_NOI = 2 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
 const vj = json('cong_cu/vec_thu_goi.json') || { ca: [] };
 const ky = nap('ci/ky_goi.js'), tao = nap('cong_cu/tao_vec_goi.js');
 let vec = null; try { vec = tao.taoVec(path.join(GOC, 'cong_cu/vec_thu_goi.json')); } catch {}
@@ -86,23 +98,12 @@ ok(chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c
 ok(chayCa(caCN(3, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)');
 
 // ---- B2 — themTheVi
-// /ra-soat vòng 1: phần B soi chữ bị lừa bằng chú thích / cách viết khác (7 đột biến lọt). Từ đây: (1) bỏ chú thích Swift bằng bộ tách có hiểu chuỗi
-// ("…", #"…"#) rồi mới so; (2) các chỗ an toàn so NGUYÊN câu lệnh (không chỉ "có chữ"); (3) nhật ký TQDKhung chỉ in giá trị trong danh sách cho phép.
-const boCT = (s) => { let r = '', i = 0; const n = s.length;
-  while (i < n) {
-    if (s.startsWith('//', i)) { while (i < n && s[i] !== '\n') i++; continue; }
-    if (s.startsWith('/*', i)) { const j = s.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; }
-    if (s.startsWith('#"', i)) { const j = s.indexOf('"#', i + 2); const k = j < 0 ? n : j + 2; r += s.slice(i, k); i = k; continue; }
-    if (s[i] === '"') { let j = i + 1; while (j < n && s[j] !== '"' && s[j] !== '\n') j += s[j] === '\\' ? 2 : 1; r += s.slice(i, j + 1); i = j + 1; continue; }
-    r += s[i++];
-  }
-  return r; };
-const swGoc = sw;
+// /ra-soat vòng 1–2: soi chữ bị lừa bằng chú thích / cách viết khác. Nên: (1) MỌI chỗ đọc Swift dùng swC / adC (đã bỏ chú thích — boCT ở đầu tệp);
+// (2) chỗ an toàn so NGUYÊN câu lệnh; (3) nhật ký chỉ in giá trị cho phép; (4) B-KHOA dưới: 3 tệp trùng byte bản đã chạy trên iPhone ảo.
 { const ct = boCT('a // b "c"\nx = "// k" /* y */ + #"//"# // z'); ok(ct === 'a \nx = "// k"  + #"//"# ', 'B (bộ tách) bỏ chú thích // và /* */, giữ "//" trong chuỗi'); }
-const swC = boCT(swGoc);
 const gon = (s) => s.replace(/\s+/g, ' ').trim();
-const pm = (sw.match(/pluginMethods: \[CAPPluginMethod\] = \[([\s\S]*?)\]/) || ['', ''])[1];
-ok(['thongTin', 'goiSanSang', 'themTheVi', 'moCaiDat'].every((f) => pm.includes(`CAPPluginMethod(name: "${f}", returnType: CAPPluginReturnPromise)`) && new RegExp(`@objc func ${f}\\(_ call: CAPPluginCall\\)`).test(sw)),
+const pm = (swC.match(/pluginMethods: \[CAPPluginMethod\] = \[([\s\S]*?)\]/) || ['', ''])[1];
+ok(['thongTin', 'goiSanSang', 'themTheVi', 'moCaiDat'].every((f) => pm.includes(`CAPPluginMethod(name: "${f}", returnType: CAPPluginReturnPromise)`) && new RegExp(`@objc func ${f}\\(_ call: CAPPluginCall\\)`).test(swC)),
   'B2/B3 TQDKhung đăng ký + có hàm themTheVi, moCaiDat (giữ thongTin, goiSanSang)');
 const tTV = than(swC, '@objc func themTheVi('), tURL = than(swC, 'static func urlTheVi('), tTai = than(swC, 'static func taiThe('), tXong = than(swC, 'func addPassesViewControllerDidFinish(');
 const tMo = than(swC, '@objc func moCaiDat('), tTrang = than(swC, 'func trangCuaKhung(');
@@ -111,20 +112,27 @@ const dungCall = [...tTV.matchAll(/\bcall\s*(\.\s*\w+|\[)/g)].map((m) => m[1].re
 ok(cap(gs) === '["duong_dan","token"]' && dungCall.every((x) => x === '.getString' || x === '.resolve') && (tTV.match(/\bcall\b/g) || []).length === dungCall.length + 2
   && /let url = TQDKhung\.urlTheVi\(duongDan\),/.test(tTV) && /await TQDKhung\.taiThe\(url, token: token\)/.test(tTV) && (tTV.match(/\burl\b/g) || []).length === 2,
 'B2 themTheVi chỉ đọc duong_dan + token (getString), không call.options / tham số khác; URL = urlTheVi(duongDan), chỉ url đó được tải');
-const posGoc = /static let posGoc: String = \{[\s\S]*?Bundle\.main\.url\(forResource: "pos_goc\.txt", withExtension: nil, subdirectory: "public"\)[\s\S]*?\}\(\)/.test(swC);
+// gốc POS: thân posGoc đúng NGUYÊN (chỉ Bundle.main, qua MAU_GOC) và chỉ một chỗ khai — /ra-soat vòng 2 (f): đọc pos_goc.txt ở thư mục gói đang chạy vẫn lọt
+const posGoc = (swC.match(/\bstatic let posGoc\b/g) || []).length === 1 && swC.includes(`    static let posGoc: String = {
+        let s = (Bundle.main.url(forResource: "pos_goc.txt", withExtension: nil, subdirectory: "public")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return TQDKhung.khop(s, TQDKhung.MAU_GOC) ? s : ""
+    }()
+`) && (swC.match(/pos_goc\.txt/g) || []).length === 1;
 ok(posGoc && !/\bcall\b/.test(tURL) && gon(tURL) === gon(`static func urlTheVi(_ duongDan: String) -> URL? {
         guard !TQDKhung.posGoc.isEmpty, TQDKhung.khop(duongDan, TQDKhung.MAU_THE_VI), !duongDan.contains(".."), !duongDan.contains("//") else { return nil }
         return URL(string: TQDKhung.posGoc + duongDan)
     }`), 'B2 urlTheVi đúng NGUYÊN: gốc = posGoc (public/pos_goc.txt của Bundle.main), đường dẫn khớp MAU_THE_VI, không "..", không "//"');
 // mẫu Swift chạy thật bằng JS (cú pháp mẫu dùng chung ICU / JS: chỉ ^ $ [] () ? * + | \.)
-const mau = (ten) => { const m = new RegExp(`static let ${ten} = #"([^"]*)"#`).exec(sw); try { return m && new RegExp(m[1]); } catch { return null; } };
+const mau = (ten) => { const ds = [...swC.matchAll(new RegExp(`static let ${ten}\\b[^\\n]*`, 'g'))].map((m) => m[0].trim());
+  const m = ds.length === 1 ? new RegExp(`^static let ${ten} = #"([^"]*)"#$`).exec(ds[0]) : null; try { return m && new RegExp(m[1]); } catch { return null; } };
 const MDD = mau('MAU_THE_VI'), MG = mau('MAU_GOC');
 const lt = /!duongDan\.contains\("\.\."\)/.test(tURL) && /!duongDan\.contains\("\/\/"\)/.test(tURL) && /MAU_THE_VI/.test(tURL);
 const ddDung = (s) => !!MDD && lt && MDD.test(s) && !s.includes('..') && !s.includes('//');
 ok(['/api/kh/the-vi', '/api/kh/the-vi?loi=THE_VI_CHUA_CAI', '/api/kh/the-vi/abc'].every(ddDung), 'B2 nhận /api/kh/the-vi, /api/kh/the-vi?loi=…, /api/kh/the-vi/…');
 ok(!['https://evil.vn/api/kh/the-vi', '//evil.vn/api/kh/the-vi', '/api/kh/the-vix', '/api/kh/toi', '/api/kh/the-vi/../toi', 'api/kh/the-vi', '/api/kh/the-vi@evil.vn',
   '/api/kh/the-vi\n', '/api/kh/the-vi//evil'].some(ddDung), 'B2 từ chối địa chỉ đầy đủ, //host, tiền tố khác, .., ký tự lạ');
-const gDung = (s) => !!MG && /MAU_GOC/.test(sw.slice(sw.indexOf('static let posGoc'), sw.indexOf('static let posGoc') + 400)) && MG.test(s);
+const gDung = (s) => !!MG && posGoc && MG.test(s);
 ok(['https://www.pos-tuquyduong.io.vn', 'http://localhost:8790'].every(gDung) && !['http://www.pos-tuquyduong.io.vn', 'https://a.vn/x', 'https://a.vn@b.vn', 'http://evil.vn:8790', ''].some(gDung),
   'B2 pos_goc.txt chỉ nhận https://<máy> hoặc POS giả http://localhost:<cổng>');
 // /ra-soat vòng 1 (K5): gốc POS bản thật = goi_web.json vite_pos_api (ci/lay_goi_web.sh:17 → pos_goc.txt) — sai dạng (/ cuối, chữ hoa, đường dẫn) → thẻ Ví luôn LOI_TAI lặng lẽ
@@ -145,8 +153,7 @@ ok(/willPerformHTTPRedirection response: HTTPURLResponse,\s*newRequest request: 
   && (swC.match(/\.data\(for:/g) || []).length === 1 && /await phien\.data\(for: yc\)/.test(tTai) && !/URLSession\.shared|\.dataTask\(|\.download/.test(swC),
 'B2 không đi theo chuyển hướng 3xx (token không rời gốc POS): tải DUY NHẤT qua phiên có KhongChuyen, không URLSession.shared');
 // nhật ký: không lối in nào khác NSLog trong mã khung; NSLog của TQDKhung chỉ in giá trị trong danh sách; không dòng nào (mọi tệp) nhắc token / header
-const swTatC = boCT(swTat);
-const inKhac = /\b(print|debugPrint|dump|os_log|Logger|CAPLog)\s*\(|\bos\.Logger\b/.test(swTatC);
+const inKhac = /\b(print|debugPrint|dump|os_log|Logger|CAPLog|NSLogv|fputs|fprintf|printf|vprintf|puts|perror|syslog)\s*\(|\bos\.Logger\b|\bFileHandle\b/.test(swTatC);
 const CHO_IN = new Set(['h.statusCode', 't.tot ?? ""', 'chay ?? "gốc"', 'TQDKhung.dangThu ? " (đang thử)" : ""', 've ?? "gốc"']);
 // đối số của mỗi NSLog( … ): tách theo dấu phẩy ngoài ngoặc / ngoài chuỗi; đối số đầu phải là MỘT chuỗi chữ
 const tachDS = (s, i) => { const ds = []; let d = 0, cur = '', j = i;
@@ -170,6 +177,14 @@ ok(/guard let self, self\.trangCuaKhung\(\) else \{ return call\.resolve/.test(t
         return u.scheme == goc.scheme && u.host == goc.host
     }`),
   'B4 hàm mới chỉ chạy khi trang là của khung (scheme + host = capacitor://localhost)');
+// B-KHOA — /ra-soat vòng 2: soi chữ phần B / A4 / C1 vẫn lừa được bằng cách viết khác (|| true, URL khác, mồi chuỗi…). Swift không chạy được trên Linux →
+// 3 tệp phải trùng BYTE bản đã dịch + chạy V2 trên iPhone ảo (lượt Mac 1, 2902ccd; lượt 2 1dd10f3 dựng bản nộp từ cùng tệp). Đổi tệp = cần lượt Mac mới rồi ghi băm mới.
+const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': 'a0179e4b59acf25eece2089bfe58ca0b558b59d075516f24785f22e60e5498cf',
+  'ios/App/App/AppDelegate.swift': '0dc20cebf6d64e7b6ad7c8f1aa5b0f431fc471326161c5150d66d1702f700965',
+  'ci/lay_goi_web.sh': '40b646f6badce8d4b5bfc55c45a06d2bfad81969bdd02ed0a7d4991249f03971' };
+const lechMac = Object.entries(KHOA_MAC).filter(([p, h]) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex') !== h; } catch { return true; } });
+ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, ci/lay_goi_web.sh trùng byte bản đã chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd)'
+  + (lechMac.length ? ' — khác: ' + lechMac.map(([p]) => p).join(', ') : ''));
 
 // ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)
 const lg = doc('ci/lay_goi_web.sh') || '';
