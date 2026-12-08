@@ -67,7 +67,7 @@ if (cauHinhTen && hop) {
   const choPhep = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'].concat(can.map((t) => GOI[t]));
   const la = Object.keys(dep).filter((t) => !choPhep.includes(t)); // danh sách cho phép tuyệt đối — kể cả cordova-plugin-*
   ok(la.length === 0, 'K-PLUGIN không gói / plugin nào ngoài hợp đồng', la.join(', '));
-  ok(Object.keys(dep).length === 10 && la.length === 0 && thieu.length === 0, 'K-PLUGIN đúng 10 gói (core, cli, ios + 7 plugin hợp đồng v1 + v2 — IOS-5)', Object.keys(dep).length + ' gói');
+  ok(Object.keys(dep).length === 10, 'K-PLUGIN đúng 10 gói (core, cli, ios + 7 plugin hợp đồng v1 + v2 — IOS-5)', Object.keys(dep).length + ' gói');
   const cauHinhKhac = ['capacitor.config.ts', 'capacitor.config.js'].filter((p) => doc(p) != null); // CLI nạp .ts / .js TRƯỚC .json
   ok(cauHinhKhac.length === 0, 'K-PLUGIN chỉ một cấu hình capacitor.config.json', cauHinhKhac.join(', '));
   const lock = doc('package-lock.json') || '';
