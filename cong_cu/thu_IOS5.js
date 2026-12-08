@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+// IOS-5 C1 — khung cầu nối v2: thư viện + cấu hình (A1–A5), Swift TQDKhung v2 (B1–B4), POS giả thẻ Ví (C2), trang thử + kịch bản Mac (C3), kiểm bản nộp (C5).
+// node cong_cu/thu_IOS5.js [thư_mục_gốc] [--day-du]  (mặc định: thư mục đang đứng). Dòng cuối "n đạt · m hỏng".
+// Swift không dịch được trên Linux → B đọc mã (thân hàm) + chạy thật mẫu đường dẫn / gốc POS lấy NGUYÊN từ mã Swift; chạy thật trên iPhone ảo ở lượt Mac (C5).
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+const { spawnSync, spawn } = require('child_process');
+const GOC = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) || '.');
+const DAY_DU = process.argv.includes('--day-du');
+let dat = 0, hong = 0;
+const ok = (dk, ten) => { if (dk) { dat++; console.log('✓ ' + ten); } else { hong++; console.log('✗ ' + ten); } };
+const doc = (p) => { try { return fs.readFileSync(path.join(GOC, p), 'utf8'); } catch { return null; } };
+const json = (p) => { try { return JSON.parse(doc(p)); } catch { return null; } };
+const nap = (p) => { try { return require(path.join(GOC, p)); } catch { return null; } };
+const dp = nap('ci/doc_plist.js');
+const plist = (p) => { try { return dp.docPlist(doc(p)); } catch { return null; } };
+const cap = (o) => JSON.stringify(o);
+// thân một hàm Swift / bash: từ `dau` tới dấu } đóng khớp (đếm ngoặc) — rỗng nếu không thấy
+const than = (s, dau) => { const i = (s || '').indexOf(dau); if (i < 0) return ''; const j = s.indexOf('{', i); let d = 0;
+  for (let k = j; k >= 0 && k < s.length; k++) { if (s[k] === '{') d++; else if (s[k] === '}' && --d === 0) return s.slice(i, k + 1); } return ''; };
+const V2 = nap('cong_cu/hop_dong_v2.js');
+const TOKEN_THU = 'the-vi-thu'; // token "đúng" của POS giả (cong_cu/pos_gia.js) — không phải token thật
+
+// ---- A1 — đúng 10 gói, ghim số; lock + script cài + Package.swift khớp
+const MONG = { '@capacitor/app': '8.1.2', '@capacitor/app-launcher': '8.0.1', '@capacitor/cli': '8.6.3', '@capacitor/core': '8.6.3', '@capacitor/geolocation': '8.2.6',
+  '@capacitor/ios': '8.6.3', '@capacitor/local-notifications': '8.3.1', '@capacitor/push-notifications': '8.1.3', '@capacitor/filesystem': '8.1.6', '@capacitor/share': '8.0.3' };
+const pk = json('package.json') || {};
+const dep = pk.dependencies || {};
+ok(cap(Object.keys(dep).sort()) === cap(Object.keys(MONG).sort()) && !pk.devDependencies && Object.entries(MONG).every(([t, v]) => dep[t] === v),
+  'A1 package.json ĐÚNG 10 gói, ghim số (push-notifications 8.1.3, filesystem 8.1.6, share 8.0.3 — 8.x khớp core 8.6.3)');
+const lk = (json('package-lock.json') || {}).packages || {};
+ok(Object.entries(MONG).every(([t, v]) => (lk['node_modules/' + t] || {}).version === v) && cap(Object.keys((lk[''] || {}).dependencies || {}).sort()) === cap(Object.keys(MONG).sort()),
+  'A1 package-lock.json cùng 10 gói, cùng số');
+const cai = doc('ci/cai_capacitor.sh') || '';
+ok(Object.entries(MONG).every(([t, v]) => cai.includes(`${t}@${v}`)) && !/@capacitor\/[a-z-]+@\d+(?![.\d])/.test(cai), 'A1 ci/cai_capacitor.sh cài đúng 10 gói ghim số (không @8 trần)');
+const spm = doc('ios/App/CapApp-SPM/Package.swift') || '';
+ok([['CapacitorPushNotifications', 'push-notifications'], ['CapacitorFilesystem', 'filesystem'], ['CapacitorShare', 'share']]
+  .every(([n, g]) => spm.includes(`.package(name: "${n}", path: "../../../node_modules/@capacitor/${g}")`) && spm.includes(`.product(name: "${n}", package: "${n}")`)),
+'A1 npx cap sync ios: CapApp-SPM/Package.swift có 3 gói mới');
+const bk = spawnSync(process.execPath, [path.join(GOC, 'kiem_tra_truoc_khi_giao.js'), '--khong-thu'], { cwd: GOC, encoding: 'utf8', timeout: 120000 }).stdout || '';
+for (const k of ['K-PLUGIN mọi plugin hợp đồng', 'K-PLUGIN không gói', 'K-PLUGIN đúng 10 gói', 'K-TQD', 'K-RIENGTU']) ok(new RegExp('^✓ ' + k, 'm').test(bk), `A1/A5/B2 bộ kiểm: "${k}…" có và đạt`);
+
+// ---- A2 — capacitor.config.json
+const ch = json('capacitor.config.json') || {};
+ok(cap(((ch.plugins || {}).PushNotifications || {}).presentationOptions) === '["alert","sound"]', 'A2 plugins.PushNotifications.presentationOptions = ["alert","sound"] (không badge)');
+ok(!!ch.appId && !('server' in ch) && !((ch.plugins || {}).CapacitorHttp), 'A2/B4 không server (url / allowNavigation), không CapacitorHttp');
+
+// ---- A3 — entitlements + Info.plist
+const ent = plist('ios/App/App/App.entitlements');
+ok(!!ent && cap(Object.keys(ent).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && ent['aps-environment'] === 'production'
+  && cap(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'A3 App.entitlements: aps-environment = production + giữ applinks:tuquyduong.com (đúng 2 khoá)');
+ok(!!doc('ios/App/App/Info.plist') && !/UIBackgroundModes/.test(doc('ios/App/App/Info.plist')), 'A3 Info.plist KHÔNG UIBackgroundModes');
+
+// ---- A4 — AppDelegate chuyển token / lỗi APNs cho Capacitor; không ai đặt UNUserNotificationCenter.delegate
+const ad = doc('ios/App/App/AppDelegate.swift') || '';
+ok(/didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data\)\s*\{\s*NotificationCenter\.default\.post\(name: \.capacitorDidRegisterForRemoteNotifications, object: deviceToken\)\s*\}/.test(ad),
+  'A4 AppDelegate: didRegisterForRemoteNotificationsWithDeviceToken → post .capacitorDidRegisterForRemoteNotifications (token)');
+ok(/didFailToRegisterForRemoteNotificationsWithError error: Error\)\s*\{\s*NotificationCenter\.default\.post\(name: \.capacitorDidFailToRegisterForRemoteNotifications, object: error\)\s*\}/.test(ad),
+  'A4 AppDelegate: didFailToRegisterForRemoteNotificationsWithError → post .capacitorDidFailToRegisterForRemoteNotifications');
+const swTat = spawnSync('git', ['ls-files', 'ios'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter((p) => p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
+ok(!/UNUserNotificationCenter\.current\(\)\.delegate\s*=/.test(swTat), 'A4 mã khung không đặt UNUserNotificationCenter.delegate (NotificationRouter của Capacitor giữ, chia push / cục bộ)');
+
+// ---- A5 — PrivacyInfo 10 loại có DeviceID
+const pv = plist('ios/App/App/PrivacyInfo.xcprivacy');
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo', 'DeviceID']
+  .map((x) => 'NSPrivacyCollectedDataType' + x).sort();
+const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
+ok(cap(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === cap(LOAI) && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
+  && cap(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'A5 PrivacyInfo ĐÚNG 10 loại (+ DeviceID), Linked, không Tracking, chỉ AppFunctionality');
+ok(!!pv && pv.NSPrivacyTracking === false && !/Health|Fitness/.test(doc('ios/App/App/PrivacyInfo.xcprivacy')), 'A5 vẫn KHÔNG Health, không theo dõi');
+
+// ---- B1 — CAU_NOI = 2; véc-tơ chung nhận 1, 2 — từ chối 3
+const sw = doc('ios/App/App/TQDKhung.swift') || '';
+const CN = Number((/^\s*static let CAU_NOI = (\d+)\b/m.exec(sw) || [])[1]);
+ok(CN === 2 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(sw), 'B1 CAU_NOI = 2 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
+const vj = json('cong_cu/vec_thu_goi.json') || { ca: [] };
+const ky = nap('ci/ky_goi.js'), tao = nap('cong_cu/tao_vec_goi.js');
+let vec = null; try { vec = tao.taoVec(path.join(GOC, 'cong_cu/vec_thu_goi.json')); } catch {}
+const caCN = (n, mong) => vj.ca.find((c) => c.truoc && c.truoc.cau_noi === n && !c.sau && !c.ky && !c.thay && c.mong === mong && Object.keys(c.truoc).length === 1);
+const chayCa = (c) => { const v = c && vec && vec.ca.find((x) => x.ten === c.ten); return v && ky ? ky.kiemGoi(Buffer.from(v.du_b64, 'base64'), vec.khoa, vec.cau_noi_toi_da).ma : null; };
+ok(vj.cau_noi_toi_da === CN, `B1 véc-tơ chung cau_noi_toi_da (${vj.cau_noi_toi_da}) = CAU_NOI của khung (Swift chạy cùng bộ trên Mac)`);
+ok(chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c.ten === 'dung-chuan')) === 'OK', 'B1 véc-tơ: gói cau_noi 1 và 2 → OK (Node chạy thật)');
+ok(chayCa(caCN(3, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)');
+
+// ---- B2 — themTheVi
+const pm = (sw.match(/pluginMethods: \[CAPPluginMethod\] = \[([\s\S]*?)\]/) || ['', ''])[1];
+ok(['thongTin', 'goiSanSang', 'themTheVi', 'moCaiDat'].every((f) => pm.includes(`CAPPluginMethod(name: "${f}", returnType: CAPPluginReturnPromise)`) && new RegExp(`@objc func ${f}\\(_ call: CAPPluginCall\\)`).test(sw)),
+  'B2/B3 TQDKhung đăng ký + có hàm themTheVi, moCaiDat (giữ thongTin, goiSanSang)');
+const tTV = than(sw, '@objc func themTheVi('), tURL = than(sw, 'static func urlTheVi('), tTai = than(sw, 'static func taiThe('), tXong = than(sw, 'func addPassesViewControllerDidFinish(');
+const tMo = than(sw, '@objc func moCaiDat('), tTrang = than(sw, 'func trangCuaKhung(');
+const gs = [...tTV.matchAll(/call\.get\w+\("([^"]*)"\)/g)].map((m) => m[1]);
+ok(cap(gs) === '["duong_dan","token"]' && /TQDKhung\.urlTheVi\(duongDan\)/.test(tTV), 'B2 themTheVi chỉ đọc duong_dan + token từ App web; URL dựng bằng urlTheVi(duongDan)');
+const posGoc = /static let posGoc: String = \{[\s\S]*?Bundle\.main\.url\(forResource: "pos_goc\.txt", withExtension: nil, subdirectory: "public"\)[\s\S]*?\}\(\)/.test(sw);
+ok(posGoc && /TQDKhung\.posGoc/.test(tURL) && !/call\b/.test(tURL), 'B2 gốc POS = public/pos_goc.txt của Bundle.main (gói tải về không đổi được), urlTheVi không đọc tham số call');
+// mẫu Swift chạy thật bằng JS (cú pháp mẫu dùng chung ICU / JS: chỉ ^ $ [] () ? * + | \.)
+const mau = (ten) => { const m = new RegExp(`static let ${ten} = #"([^"]*)"#`).exec(sw); try { return m && new RegExp(m[1]); } catch { return null; } };
+const MDD = mau('MAU_THE_VI'), MG = mau('MAU_GOC');
+const lt = /!duongDan\.contains\("\.\."\)/.test(tURL) && /!duongDan\.contains\("\/\/"\)/.test(tURL) && /MAU_THE_VI/.test(tURL);
+const ddDung = (s) => !!MDD && lt && MDD.test(s) && !s.includes('..') && !s.includes('//');
+ok(['/api/kh/the-vi', '/api/kh/the-vi?loi=THE_VI_CHUA_CAI', '/api/kh/the-vi/abc'].every(ddDung), 'B2 nhận /api/kh/the-vi, /api/kh/the-vi?loi=…, /api/kh/the-vi/…');
+ok(!['https://evil.vn/api/kh/the-vi', '//evil.vn/api/kh/the-vi', '/api/kh/the-vix', '/api/kh/toi', '/api/kh/the-vi/../toi', 'api/kh/the-vi', '/api/kh/the-vi@evil.vn',
+  '/api/kh/the-vi\n', '/api/kh/the-vi//evil'].some(ddDung), 'B2 từ chối địa chỉ đầy đủ, //host, tiền tố khác, .., ký tự lạ');
+const gDung = (s) => !!MG && /MAU_GOC/.test(sw.slice(sw.indexOf('static let posGoc'), sw.indexOf('static let posGoc') + 400)) && MG.test(s);
+ok(['https://www.pos-tuquyduong.io.vn', 'http://localhost:8790'].every(gDung) && !['http://www.pos-tuquyduong.io.vn', 'https://a.vn/x', 'https://a.vn@b.vn', 'http://evil.vn:8790', ''].some(gDung),
+  'B2 pos_goc.txt chỉ nhận https://<máy> hoặc POS giả http://localhost:<cổng>');
+ok(/token\.count <= 4096/.test(sw) && /!token\.isEmpty/.test(sw), 'B2 token không rỗng, ≤ 4096 ký tự');
+ok(/setValue\("Bearer \\\(token\)", forHTTPHeaderField: "Authorization"\)/.test(tTai) && /timeoutIntervalForResource = 20\b/.test(tTai) && /httpShouldHandleCookies = false/.test(tTai),
+  'B2 gửi Authorization: Bearer <token> như App web (J1 = src/api.js), hạn 20 s, không cookie');
+ok(/statusCode == 200/.test(tTai) && /hasPrefix\("application\/vnd\.apple\.pkpass"\)/.test(tTai) && /PKPass\(data:/.test(tTai) && /\["code"\]/.test(tTai) && /"ma"/.test(tTai),
+  'B2 200 + application/vnd.apple.pkpass → PKPass(data:); khác 200 → LOI_TAI + ma = code JSON');
+ok(/PKAddPassesViewController\.canAddPasses\(\)/.test(tTV) && /"KHONG_HO_TRO"/.test(tTV) && /PKPassLibrary\(\)\.containsPass/.test(tXong) && /"da_them": true/.test(tXong) && /"HUY"/.test(tXong),
+  'B2 không thêm được thẻ → KHONG_HO_TRO; đóng bảng: có trong Ví → { da_them: true }, không → HUY');
+ok(/choVi == nil/.test(tTV) && /self\.choVi = call/.test(tTV) && tTV.indexOf('self.choVi = call') < tTV.indexOf('taiThe('), 'B2 đang tải / bảng đang mở → lần bấm thứ hai trả LOI_TAI ngay (giữ chỗ TRƯỚC khi tải)');
+ok(/willPerformHTTPRedirection[\s\S]{0,200}completionHandler\(nil\)/.test(sw) && /delegate: TQDKhung\.khongChuyen/.test(tTai), 'B2 không đi theo chuyển hướng 3xx (token không rời gốc POS)');
+const nhatKy = swTat.split('\n').filter((d) => /\b(NSLog|print|CAPLog\.print)\(/.test(d));
+ok(nhatKy.length > 0 && !nhatKy.some((d) => /token|Bearer|Authorization/i.test(d)), 'B2 không dòng NSLog / print nào chứa token');
+// ---- B3, B4
+ok(/UIApplication\.openSettingsURLString/.test(tMo) && /"da_mo": ok/.test(tMo), 'B3 moCaiDat mở UIApplication.openSettingsURLString → { da_mo }');
+ok(/trangCuaKhung\(\)/.test(tTV) && /trangCuaKhung\(\)/.test(tMo) && /config\.localURL/.test(tTrang) && /\.scheme ==/.test(tTrang) && /\.host ==/.test(tTrang),
+  'B4 hàm mới chỉ chạy khi trang là của khung (scheme + host = capacitor://localhost)');
+
+// ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)
+const lg = doc('ci/lay_goi_web.sh') || '';
+ok(/^echo "\$POS" > "\$RA\/pos_goc\.txt"/m.test(lg), 'C1 ci/lay_goi_web.sh LUÔN ghi pos_goc.txt = $POS (vite_pos_api, hoặc POS giả)');
+if (DAY_DU && fs.existsSync(path.join(GOC, 'www/pos_gia.txt'))) ok((doc('www/pos_goc.txt') || '').trim() === (doc('www/pos_gia.txt') || '').trim(), 'C1 (--day-du) www/pos_goc.txt = POS giả');
+
+// ---- C3 — trang thử + kịch bản máy Mac
+const tt = nap('cong_cu/trang_thu_cau_noi/thu.js') || {};
+const coCap = (ds2) => !!V2 && Array.isArray(ds2) && V2.CAP.every(([p, h]) => ds2.some((c) => c[0] === p && c[1] === h));
+ok(coCap(tt.CHO_PHEP) && Array.isArray(tt.NGHE) && V2.NGHE.every(([, h]) => tt.NGHE.includes(h)), 'C3 trang thử có mọi cặp v2 (9a, 9, 10, 11, 12, 14) + nghe registration / registrationError / pushNotificationActionPerformed');
+ok(typeof tt.thay === 'function' && cap(tt.thay({ files: ['$KQ:27.uri'], x: 1 }, { 27: { uri: 'file:///c/t.json' } })) === '{"files":["file:///c/t.json"],"x":1}',
+  'C3 trang thử nối lệnh: "$KQ:<id>.<trường>" → kết quả lệnh trước (uri writeFile → share)');
+const md = doc('ci/mac_dung.sh') || '', cn = than(md, 'cau_noi_c()');
+const L = (re) => re.test(cn);
+ok(/t\.kq\.cau_noi===2/.test(cn), 'C3 lượt Mac: thongTin phải trả cau_noi 2');
+ok(L(/lenh \d+ PushNotifications checkPermissions/) && L(/lenh \d+ PushNotifications register\b/) && L(/PushNotifications\.registration/) && L(/lenh \d+ PushNotifications requestPermissions/),
+  'C3 lượt Mac: 9a checkPermissions, 9 register + chờ registration / registrationError, requestPermissions');
+ok(L(new RegExp(`TQDKhung themTheVi '\\{"duong_dan":"/api/kh/the-vi","token":"${TOKEN_THU}"\\}'`)) && L(/TQDKhung themTheVi '\{"duong_dan":"\/api\/kh\/the-vi","token":"sai"\}'/)
+  && L(new RegExp(`TQDKhung themTheVi '\\{"duong_dan":"/api/kh/the-vi\\?loi=THE_VI_CHUA_CAI","token":"${TOKEN_THU}"\\}'`)) && L(/TQDKhung themTheVi '\{"duong_dan":"http/),
+'C3 lượt Mac: 11 ba ca (đúng / token sai / chưa cài) + địa chỉ đầy đủ (bị từ chối)');
+ok(L(/lenh \d+ Filesystem writeFile '\{"path":"tuquyduong-du-lieu-thu\.json","data":"[^']{1000,}","directory":"CACHE","encoding":"utf8"\}'/) && L(/Share share '\{"files":\["\$KQ:\d+\.uri"\]\}'/)
+  && L(/anh c12_chia_se\.png/), 'C3 lượt Mac: 12 lưu tuquyduong-du-lieu-thu.json ≥ 1 KB vào Cache → bảng Chia sẻ (chụp)');
+ok(L(/TQDKhung moCaiDat/) && L(/anh c14_cai_dat\.png/), 'C3 lượt Mac: 14 mở Cài đặt (chụp)');
+ok(/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true"[^\n]*"\$APP_C\/Info\.plist"/.test(md) && !/NSAllowsLocalNetworking/.test(doc('ios/App/App/Info.plist') || ''),
+  'C3 chỉ BẢN CHÉP trang thử cho gọi POS giả http://localhost (Info.plist kho không đổi)');
+ok(/tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 3\b/.test(md), 'B1 lượt Mac D3: gói cau_noi 3 (> khung 2) không được nhận');
+
+// ---- C2 — POS giả GET /api/kh/the-vi (chạy thật)
+const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios5-'));
+const goi = (cong, p, tk) => new Promise((r) => {
+  const q = http.get({ host: '127.0.0.1', port: cong, path: p, headers: tk ? { authorization: 'Bearer ' + tk } : {} }, (res) => {
+    const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => r({ st: res.statusCode, ct: res.headers['content-type'] || '', b: Buffer.concat(b) }));
+  }); q.on('error', () => r({ st: 0, ct: '', b: Buffer.alloc(0) })); q.setTimeout(5000, () => q.destroy());
+});
+const maJson = (x) => { try { return JSON.parse(x.b).code; } catch { return null; } };
+
+(async () => {
+  try {
+    // ---- C5 — kiem_ban_nop.sh: App.entitlements có aps-environment (chạy thật trên App giả, bản chép script + tệp nó đọc)
+    const kb = (entTep) => {
+      const g = path.join(tam, 'kb' + Math.random().toString(36).slice(2));
+      for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'ios/App/App/TQDKhung.swift', 'goi_web.json', 'ci/goi_that.json']) {
+        const s = doc(p); if (s != null) { fs.mkdirSync(path.dirname(path.join(g, p)), { recursive: true }); fs.writeFileSync(path.join(g, p), s); }
+      }
+      fs.mkdirSync(path.join(g, 'ios/App/App'), { recursive: true }); fs.writeFileSync(path.join(g, 'ios/App/App/App.entitlements'), entTep);
+      fs.mkdirSync(path.join(g, 'App.app/public'), { recursive: true }); fs.writeFileSync(path.join(g, 'App.app/public/index.html'), '<!doctype html>');
+      const r = spawnSync('bash', [path.join(g, 'ci/kiem_ban_nop.sh'), path.join(g, 'App.app')], { encoding: 'utf8', timeout: 60000 });
+      return (String(r.stdout).split('\n').find((d) => /aps-environment/.test(d)) || '');
+    };
+    const E = (them) => `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n\t<key>com.apple.developer.associated-domains</key>\n\t<array>\n\t\t<string>applinks:tuquyduong.com</string>\n\t</array>\n${them}</dict>\n</plist>\n`;
+    const coAps = kb(E('\t<key>aps-environment</key>\n\t<string>production</string>\n')), khongAps = kb(E('')), dev = kb(E('\t<key>aps-environment</key>\n\t<string>development</string>\n'));
+    ok(/^✓ /.test(coAps) && /^✗ /.test(khongAps) && /^✗ /.test(dev), `C5 kiem_ban_nop.sh: entitlement aps-environment = production → ✓; thiếu / development → ✗ ("${khongAps.slice(0, 70)}")`);
+
+    // ---- C2 — POS giả
+    const cong = 18790 + Math.floor(Math.random() * 200);
+    const pos = spawn(process.execPath, [path.join(GOC, 'cong_cu/pos_gia.js'), String(cong)], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let log = ''; pos.stdout.on('data', (c) => { log += c; }); pos.stderr.on('data', (c) => { log += c; });
+    for (let i = 0; i < 50 && !/POS giả http/.test(log); i++) await new Promise((r) => setTimeout(r, 100));
+    const a = await goi(cong, '/api/kh/the-vi', TOKEN_THU), b = await goi(cong, '/api/kh/the-vi', 'sai'), c = await goi(cong, '/api/kh/the-vi');
+    const d = await goi(cong, '/api/kh/the-vi?loi=THE_VI_CHUA_CAI', TOKEN_THU);
+    pos.kill();
+    ok(a.st === 200 && a.ct === 'application/vnd.apple.pkpass' && a.b.slice(0, 4).equals(Buffer.from([0x50, 0x4b, 3, 4])) && a.b.includes('pass.json') && a.b.includes('"passTypeIdentifier"'),
+      `C2 POS giả: token đúng → 200 application/vnd.apple.pkpass, tệp ZIP mẫu có pass.json (không ký) (${a.st} ${a.ct})`);
+    ok(b.st === 401 && maJson(b) === 'KH_TOKEN_SAI' && c.st === 401 && maJson(c) === 'KH_TOKEN_SAI', `C2 POS giả: token sai / thiếu → 401 { code: "KH_TOKEN_SAI" } (${b.st}, ${c.st})`);
+    ok(d.st === 503 && maJson(d) === 'THE_VI_CHUA_CAI', `C2 POS giả: ?loi=THE_VI_CHUA_CAI → 503 { code: "THE_VI_CHUA_CAI" } (${d.st})`);
+    ok(/GET \/api\/kh\/the-vi/.test(log) && !log.includes(TOKEN_THU), 'C2 nhật ký POS giả không in token');
+  } finally { fs.rmSync(tam, { recursive: true, force: true }); }
+  console.log(`${dat} đạt · ${hong} hỏng`);
+  process.exit(hong ? 1 : 0);
+})();
