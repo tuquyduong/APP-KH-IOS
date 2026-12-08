@@ -328,3 +328,163 @@ BÀI HỌC:
 Cùng 5 lý do như tại 1146aa6 — đều là B2 testflight.yml + cổng Mac phần D (chờ chat, Câu hỏi 2). A16 (SỐ CA) đạt.
 
 HEAD ĐÃ KIỂM: a103bb2
+
+## /ra-soat vòng 2 — 08.12 (agent soát độc lập; báo cáo chép NGUYÊN, chỉ bỏ thụt lề khung)
+```
+KHÔNG ĐẠT
+
+Tôi không sửa gì trong kho: `git status --short` vẫn rỗng. Các lệnh đã chạy:
+- `node cong_cu/thu_IOS5.js` cho 56 đạt · 0 hỏng.
+- `npm test` cho 24 đạt · 4 hỏng (B2 testflight.yml và cổng Mac của thu_IOS1/2/3).
+- `node viec/IOS-5/dot_bien_tay.js` cho 28 bị bắt · 0 lọt.
+- `node tu_chay/cong.js tinh . b852ae0 HEAD viec/IOS-5` cho 2 lý do, đều là A7 (Câu hỏi 1). A19 đã hết đỏ.
+- Đột biến lừa mới, chạy trên bản chép: /tmp/claude-0/s/982897702275/scratchpad/lua2.js, lua3.js, lua4.js. **Viết 20 đột biến, 19 LỌT** (thu_IOS5 vẫn 56/56).
+- Không chạy cổng `chay`, vì cong.js:275/332/334 ghi tạm vào cây kho. Cũng không chạy `--day-du`, vì lệnh đó clone từ GitHub.
+
+Kiểm lại 4 lỗi vòng 1:
+- **L1 sửa chưa xong.** 8/8 đột biến đã ghi trong dot_bien_tay đều bị bắt, nhưng chỉ cần đổi cách viết là vẫn lừa được (xem LỖI 1–2).
+- **L2 sửa một phần.** Đã có ca vite_pos_api ở thu_IOS5:131. kiem_ban_nop vẫn chưa đòi pos_goc.txt; điều này đã ghi ở Phát hiện 12.
+- **L3 đã sửa.** Tôi đối chiếu log_tu_cap_nhat.txt dòng 6–8 và 13–15: THU2 mở lúc 43.397 và báo sẵn sàng lúc 45.317, tức ≈ 1,9 giây, khớp với trang_thai:66-71.
+- **L4 đã ghi rõ.** ke_hoach:13-14 nói đúng là src/api.js chưa đọc; chú thích Swift để lại cho Phát hiện 16.
+
+LỖI TÌM ĐƯỢC:
+1. **cong_cu/thu_IOS5.js:104-105, 120, 127 (và 59-62, 77-78) — vẫn đọc mã THÔ, chưa bỏ chú thích — K3 + K4.** Lời ở dòng 89-90 và trang_thai:271 nói "bỏ chú thích rồi mới so", nhưng `boCT` chỉ áp cho thân hàm phần B. Bốn hàm sau vẫn đọc `sw` / `ad` gốc: `mau()` (dòng 120), `gDung` (dòng 127, chỉ tìm chữ MAU_GOC trong cửa sổ 400 ký tự), `pm` và A4. Đột biến LỌT:
+   - (a) Để `MAU_THE_VI` đúng trong chú thích, còn hằng thật là `#"^/.*$"#`. Khi đó Swift nhận MỌI đường dẫn trên máy POS, kèm token. Đây chính là "bỏ kiểm tiền tố" mà phiếu C4 đòi bắt.
+   - (b) Làm như (a) với `MAU_GOC` → `#"^.*$"#`.
+   - (c) `return s // TQDKhung.MAU_GOC`: bỏ hẳn kiểm dạng gốc POS.
+   - (d) Cả hàm `didFailToRegister…` trong AppDelegate nằm trong `/* */`.
+   - (e) `/* static let CAU_NOI = 2 */` đứng trước, hằng thật `static let CAU_NOI = 1`. Đây là cách viết khác của VS-CAU_NOI-ve-1 trong phiếu, và thu_IOS1:70 cũng đọc thô. Tổng cộng **7 chỗ đọc thô, chưa chỗ nào được xử lý.**
+2. **TQDKhung.swift:51-55, 104-124 (bài thử ở thu_IOS5:114, 132-139) — các điều kiện an toàn vẫn chỉ kiểm "có chữ", nên lừa được — K3.** Đột biến LỌT:
+   - (f) **Gốc POS đọc từ thư mục gói ĐANG CHẠY**: `let g = (try? String(contentsOfFile: TQDKhung.thuMucChoPhep + "/pos_goc.txt")) ?? s`. Như vậy gói tải về đổi được nơi nhận token, trái phiếu B2/C1 và trái chính chú thích ở dòng 47. Regex dòng 114 chỉ đòi có chữ `Bundle.main.url(…pos_goc.txt…)`. Bản dài hơn của đột biến này bị bắt chỉ vì tình cờ vượt cửa sổ 400 ký tự của dòng 127.
+   - (g) `taiThe` gửi tới URL khác `url`: `URLRequest(url: URL(string: "https://evil.vn/x")!` cũng lọt. Gắn token vào chuỗi truy vấn `?t=`+token cũng lọt. Lý do: không có ca nào buộc `URLRequest(url: url`.
+   - (h) `containsPass(the) || true`, `canAddPasses() || true`, `hasPrefix("application/vnd.apple.pkpass") || true`. Đây cùng khuôn với lỗi (g) "return true ||" của vòng 1, nhưng vòng 1 chỉ vá cho `trangCuaKhung`. 3 chỗ song song chưa vá.
+   - (i) `timeoutIntervalForResource = 20 * 3` lọt vì `/= 20\b/` vẫn khớp.
+   - (j) `"ma": ""` thay cho `"ma": ma` (bỏ code JSON).
+   - (k) `fputs(token, stderr)`: fputs không nằm trong danh sách lối in ở dòng 149.
+   - (l) Bỏ `choVi = nil` ở moBangVi:81 hoặc ở :92. Sau lần lỗi đầu, mọi lần thêm thẻ sau đều LOI_TAI cho tới khi tắt App. moBangVi không có ca nào.
+   - (m) Bỏ điều kiện `presentedViewController == nil`.
+   - (n) Đặt một chuỗi `"""` chứa đúng thân `trangCuaKhung` trước hàm thật, rồi cho hàm thật là `{ true }`. Lọt vì `boCT` giữ chuỗi và `than()` lấy chỗ khớp đầu tiên. Cách này gượng ép, nhưng chứng tỏ B4 chưa khoá chắc.
+   - (o) ci/lay_goi_web.sh vẫn ghi đúng dòng 27, rồi ghi đè `echo "http://localhost:8790" > "$RA/pos_goc.txt"`.
+3. **Plugin Filesystem mở quyền ghi vào chỗ chứa gói tự cập nhật, không qua chữ ký — K4 (đường song song) + K5 ngược (mở rộng quyền, không ai ghi).** Căn cứ:
+   - node_modules/@capacitor/filesystem/ios/Sources/FilesystemPlugin/LegacyFilesystemImplementation.swift:175-176: `LIBRARY` → `.libraryDirectory`.
+   - IONFileStructures+Converters.swift:20-21: `.library` / `LIBRARY_NO_CLOUD`.
+   - Gói tự cập nhật nằm ở `Library/NoCloud/ionic_built_snapshots/<mã>/` (TQDGoi.swift:94-102). `coGoi` (TQDGoi.swift:103-104) chỉ xét có index.html, lúc mở App không băm lại.
+
+   Hệ quả: bất kỳ JS nào trong WebView (lỗi XSS, gói phụ thuộc bị chèn mã) gọi `Filesystem.writeFile({directory:'LIBRARY', path:'NoCloud/ionic_built_snapshots/<mã đang chạy>/index.html'})`, hoặc ghi `NoCloud/tqd_goi.json`, là chạy mã không ký và mã đó ở lại mãi. Việc này lách luật CLAUDE.md §3 "chỉ nhận gói có chữ ký". Hợp đồng v2 chỉ cần `writeFile` vào `CACHE`. Trước IOS-5, JS không ghi được tệp. Phát hiện 4 chỉ nói tới deleteFile, không nhắc chuyện này. Cần một `## Câu hỏi`, vì cách chặn (khung chặn `directory` ≠ CACHE, hoặc băm lại gói lúc mở) nằm ngoài chữ phiếu.
+4. **cong_cu/trang_thu_cau_noi/thu.js (hạn chờ 20000 → 45000) và ci/mac_dung.sh `lenh 6 … 25`, `lenh 16 … 25`, `lenh 29 … 25` — đổi hạn chờ ở một đầu mà không đổi đầu kia — K4.**
+   - Trên Mac lượt 1 (ket-qua-mac `…/IOS-5/2902ccd…/ket_qua_cau_noi.json`): id 6 `LocalNotifications.schedule`, id 16 và id 29 đều ra `KHONG_TRA_LOI_25S`.
+   - IOS-4 (85b7110…) và IOS-3 (c7b01e2…) ra `TREO_20S`, nghĩa là khi đó có bằng chứng lời gọi tới được plugin.
+   - Từ IOS-5, phần A4 "nhắc việc cục bộ vẫn như cũ" mất bằng chứng Mac. Ca 29 thì không biết có chạy hay không.
+   - cham_trang_thu.js không chấm các id này. Bước "✓ C2 trang thu cau noi" (luot1/tom_tat:120) che mất chuyện này.
+5. **Khẳng định sai hoặc thiếu căn cứ — K1.**
+   - ke_hoach.md:73 ghi "Hạn chờ trang thử 30 s → 45 s". Diff thu.js cho thấy thật ra là 20 s → 45 s.
+   - thu_IOS5.js:89-90 và trang_thai:271-277 ("phần B viết lại… bỏ chú thích") nói quá: xem LỖI 1–2, còn 19 kiểu lọt.
+   - TQDKhung.swift:111 "(src/api.js)" vẫn còn (đã có ở Phát hiện 16).
+
+NGHI NGỜ:
+- TQDKhung.swift:93 `containsPass`: chưa ai kiểm được là App không có quyền pass-type-identifiers thì hàm này luôn trả false (Phát hiện 11). Nhánh thành công chưa chạy lần nào.
+- TQDKhung.swift:80 `presentedViewController == nil`. Nếu bảng Chia sẻ (hàm 12) hoặc hộp `alert()` của App web đang mở, hoặc bảng Ví vừa đóng còn đang chạy hiệu ứng, thì thẻ tải xong vẫn trả LOI_TAI. Đây có thể là chặn oan, chưa kiểm.
+- App.entitlements đặt `aps-environment = production`. Bản dựng ký bằng hồ sơ phát triển (cài thử trên máy thật) có thể lỗi ký vì khoá không khớp hồ sơ. Phiếu A3 đòi production nên đây không phải lỗi của nhánh, nhưng chat nên biết.
+- MAU_THE_VI cho `%`, nên `%2e%2e` lọt qua (Phát hiện 14). Ngoài ra còn điều kiện token phải là ASCII in được (Phát hiện 15).
+- trang_thai:309 ghi `--day-du` 24/4 (thu_IOS5 57/57, thu_IOS4 74/74): tôi chưa chạy lại được (cần mạng).
+
+K2/K4 — tổng số chỗ cùng khuôn: 7 chỗ đọc mã thô (LỖI 1), 3 chỗ "|| true" song song với lỗi (g) vòng 1 (LỖI 2h), 1 đường ghi vào thư mục gói không qua chữ ký (LỖI 3), 3 lệnh Mac có hạn chờ lệch (LỖI 4). Chưa chỗ nào được xử lý.
+
+K5 — mọi luồng hợp lệ đi qua điều kiện mới:
+- Đường dẫn `/api/kh/the-vi`, `?loi=…`, `/the-vi/abc`: nhận (Mac 3/3).
+- Gốc POS thật `https://www.pos-tuquyduong.io.vn` và POS giả localhost: nhận (thu_IOS5:128, 131).
+- Token JWT / hex: nhận.
+- `trangCuaKhung`: nhận cả gói gốc lẫn gói tự cập nhật.
+- `cau_noi` 1 và 2: nhận (vec).
+- kiem_ban_nop với bản không ký: đạt (lượt 2).
+- Bài thử: `CHO_IN` (thu_IOS5:150) khớp đủ 5 NSLog hiện có. vite_pos_api thật khớp mẫu. Không thấy luồng hợp lệ nào hiện nay bị chặn.
+- Chỗ có thể chặn oan: ghi ở NGHI NGỜ (presentedViewController, token ASCII, ký tự truy vấn, `.xcent` development).
+
+Đường tiền (P3/P4): kho không có máy chủ, không có trường tiền; khung chỉ GET thẻ. Không áp dụng.
+P1 `client/dist/`: kho không có `client/`. Không áp dụng.
+
+NGHIỆM THU: 14/17 mục có bằng chứng · mục thiếu: B2, D1, D2
+- A1 ✓ thu_IOS5:32-44. Mac xcodebuild ✓.
+- A2 ✓ thu_IOS5:48-49.
+- A3 ✓ thu_IOS5:53-55. kiem_ban_nop lượt 2 ✓.
+- A4 ✓ yếu: AppDelegate.swift:42-44 và dòng trên; ke_hoach:6-10, tôi đã đối chiếu NotificationRouter.swift:12,40,52. Mac có `registrationError`. Bài thử bị lừa bằng `/* */` (LỖI 1d). Nhắc việc cục bộ mất bằng chứng Mac (LỖI 4).
+- A5 ✓ thu_IOS5:71-73. Bản nộp lượt 2 có DeviceID.
+- B1 ✓ Swift vec Mac, thu_IOS5:84-86. Bài Linux lừa được (LỖI 1e).
+- **B2 ✗ thiếu:** chưa đọc src/api.js (phiếu đòi file + dòng). "Gói tải về không đổi được gốc" không được khoá (LỖI 2f). Nhánh bảng Ví → da_them/HUY, KHONG_HO_TRO, 20 s, 3xx chưa chạy thật lần nào, và bài kiểm chữ lừa được (LỖI 2).
+- B3 ✓ luot1/tom_tat:116, ảnh c14. Trang Cài đặt riêng của App trên máy thật chưa kiểm.
+- B4 ✓ yếu: thu_IOS5:167-172; lừa được bằng mồi chuỗi (LỖI 2n).
+- C1 ✓ có bài, đỏ trên gốc (bang_chung_do: 13 đạt · 43 hỏng). Nhưng các mục "gốc không từ tham số" và "không in token" lừa được.
+- C2 ✓ thu_IOS5:247-258 chạy thật.
+- C3 ✓ luot1/tom_tat:109-119.
+- C4 ✓ 28 bị bắt · 0 lọt; đủ 6 đột biến phiếu đòi.
+- C5 ✓ đúng 2 lượt `[mac]`; kiem_ban_nop có kiểm aps.
+- **D1 ✗:** `npm test` 24/4. Cổng tinh đỏ 2 (A7). Cổng chạy đỏ 5 theo trang_thai:319-327 (tôi chưa chạy lại). Vẫn chờ chat duyệt ngoại lệ (Câu hỏi 1, 2).
+- **D2 ✗ (trạng thái thực tế):** Giai đoạn A, B, C đã ghi ở trang_thai:29-53, 97-103. Báo cáo 7 mục và câu "Ảnh hưởng tới POS / App KH: không" CHƯA có (grep viec/IOS-5 không thấy). Theo quy trình, phần này viết sau bước soát.
+- D3 ✓ Phát hiện 8.
+
+ĐƠN GIẢN:
+- thu_IOS5.js:88-172: khoảng 85 dòng gồm bộ bỏ chú thích, tách đối số và regex nguyên câu lệnh, mà vẫn lọt 19 kiểu. Gọn và chắc hơn: tách `urlTheVi` và phần đọc gốc POS thành hàm thuần, chạy bằng bộ Swift vec sẵn có trên Mac (như TQDGoi.kiem với vec_thu_goi.json), thêm 2–3 ca Mac (302, "@", "%2e%2e"), rồi bỏ phần lớn regex. Việc này cần lượt Mac của phiếu sau.
+- Dù chưa có lượt Mac: chỉ đọc qua MỘT biến đã bỏ chú thích (thay mọi `sw` / `ad` thô bằng `boCT(...)`) là bịt LỖI 1 chỉ với khoảng 3 dòng đổi.
+- TQDKhung.swift:69 kiểm token ASCII: phiếu không đòi, nên bỏ hoặc hỏi App KH.
+- ci/mac_dung.sh:185 `&&node` thiếu dấu cách (Phát hiện 17).
+
+CHƯA SOÁT ĐƯỢC:
+- Cổng `chay` (ghi tạm vào cây kho) và `--day-du` (cần mạng).
+- `PKPassLibrary.containsPass` khi App không có quyền loại thẻ; bảng Ví với thẻ ký thật; thông báo đẩy thật; trang Cài đặt riêng trên máy thật.
+- Ánh xạ chính xác `.notSyncedLibrary` trong ion-ios-filesystem (gói Swift ngoài, không có ở đây). Riêng đường `LIBRARY` + `NoCloud/…` thì đã đọc code xác nhận.
+- src/api.js của APP-KH; cách iphone.js v2 sẽ gọi themTheVi và Filesystem.
+- Bản TestFlight đã ký có mang aps-environment production không.
+
+BÀI HỌC:
+- **KHOÁ (bài thử):** mọi bài đọc mã Swift / bash phải đi qua MỘT hàm đọc đã bỏ chú thích. Bộ kiểm tĩnh nên bắt `cong_cu/thu_*.js` khi gọi `.test(sw)` / `.exec(sw)` trên mã thô. dot_bien_tay nên có sẵn khuôn đột biến "chú thích che" và "`|| true`" áp cho MỌI điều kiện Bool an toàn, không chỉ chỗ người soát đã chỉ.
+- **KHOÁ (Mac):** điều kiện an toàn của themTheVi (gốc POS, tiền tố, 3xx, URL tải = url đã kiểm) phải chạy thật bằng Swift vec hoặc ca Mac, không bằng regex.
+- **NGUYÊN TẮC (KHUON_LOI.md):** "Thêm plugin hệ thống = mở quyền mới cho JS. Phải liệt kê những gì JS giờ làm được mà trước không làm được, rồi đối chiếu với các luật an toàn (§3 chữ ký gói)." Đây là LỖI 3: Filesystem ghi được vào thư mục gói.
+- **NGUYÊN TẮC:** đổi hạn chờ hay giao thức ở một đầu (trang thử) thì phải grep mọi đầu chờ cùng chuỗi (mac_dung `lenh … 25`). Bước chung "✓" không thay được việc chấm từng ca, vì ca không có người chấm sẽ âm thầm mất bằng chứng (LỖI 4).
+```
+
+## Sửa vòng 2 — 08.12 (2 / 3 vòng)
+Mục "Sửa vòng 1" ở trên NÓI QUÁ: "bỏ chú thích rồi mới so" khi đó chỉ áp cho thân hàm phần B; người soát vòng 2 viết 20 đột biến, 19 lọt bài vòng 1.
+- **LỖI 1 (đọc mã thô — K3/K4, 7 chỗ):** `cong_cu/thu_IOS5.js` (93eed97): `boCT` chuyển lên đầu tệp; MỌI phép so trên Swift dùng bản đã bỏ chú thích — A4 `adC`,
+  không đặt delegate `swTatC`, B1 `CAU_NOI` (đúng MỘT dòng khai, đúng nguyên dạng), đăng ký hàm `pm`, mẫu `mau()` (đúng một dòng khai mỗi mẫu), `gDung`.
+  `cong_cu/thu_IOS1.js:70` (3c8650e): `CAU_NOI` đầu dòng + chỉ MỘT chỗ khai (chú thích chứa "static let CAU_NOI" thành chỗ thứ hai → đỏ). Đếm lại: 7/7 chỗ đã xử lý.
+- **LỖI 2 (điều kiện an toàn chỉ "có chữ" — K3):** (f) thân `posGoc` phải đúng NGUYÊN (chỉ `Bundle.main`, qua MAU_GOC) và `pos_goc.txt` chỉ xuất hiện một lần;
+  (k) thêm `fputs / fprintf / printf / puts / perror / syslog / NSLogv / FileHandle` vào lối in bị cấm; còn lại (g)(h)(i)(j)(l)(m)(n)(o) và mọi cách viết khác:
+  ca mới **B-KHOA** — `TQDKhung.swift`, `AppDelegate.swift`, `ci/lay_goi_web.sh` phải trùng BYTE bản đã dịch + chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd;
+  `git diff --stat 2902ccd HEAD` ba tệp: rỗng; sha256 ghi trong bài). Lý do chọn cách này: Swift không chạy được trên Linux, hết lượt Mac → không có ca chạy thật
+  mới; khoá byte vào bản ĐÃ chạy trên iPhone ảo là phép chặt nhất làm được, đổi tệp sau này = phải có lượt Mac mới rồi ghi băm mới (cùng ý cổng băm Mac của
+  thu_IOS1/2, nhưng không dính ca D). Đỏ trên gốc (thêm 1 ca đỏ — bang_chung_do.txt).
+  Chạy lại đúng 3 tệp đột biến của người soát (`lua2.js`, `lua3.js`, `lua4.js` trong nháp): **20 / 20 bị bắt** (đối chứng xanh 57/57).
+  `viec/IOS-5/dot_bien_tay.js` (4063117) thêm 11 đại diện các khuôn đó (VS-lua2-mau-the-vi-bong-chu-thich, VS-lua2-mau-goc-bong-chu-thich,
+  VS-lua2-posGoc-tu-goi-dang-chay, VS-lua2-posGoc-bo-kiem-mau, VS-lua2-CAU_NOI-bong-chu-thich, VS-lua2-AppDelegate-trong-chu-thich, VS-lua2-fputs-token,
+  VS-lua2-tai-may-khac, VS-lua2-containsPass-or-true, VS-lua2-moBangVi-khong-tra-cho, VS-lua2-lay-goi-ghi-de) → **39 bị bắt · 0 lọt**.
+- **LỖI 3 (Filesystem ghi được vào thư mục gói tự cập nhật — bảo mật):** đã đọc code xác nhận (dưới). Cách chặn đòi sửa Swift + lượt Mac, ngoài chữ phiếu → **Câu hỏi 3**.
+- **LỖI 4 (hạn chờ lệch hai đầu):** xác nhận — `cong_cu/trang_thu_cau_noi/thu.js` 20 s → 45 s (diff b852ae0), `ci/mac_dung.sh:154,155,157` vẫn chờ 25 s;
+  `viec/IOS-5/so_anh/mac/ket_qua_cau_noi.json:204-221` id 6 / 16 / 29 = `KHONG_TRA_LOI_25S`. Không sửa được (2 tệp đều trong băm lượt Mac, hết lượt) → Phát hiện 20;
+  A4 phần "nhắc việc cục bộ vẫn như cũ" ghi CHƯA KIỂM trên Mac ở IOS-5.
+- **LỖI 5 (K1):** `ke_hoach.md` dòng hạn chờ sửa "30 s" → "20 s" + ghi đầu Mac không đổi theo (180eb25). Câu nói quá của "Sửa vòng 1" ghi rõ ở trên.
+- Bằng chứng đỏ chạy lại 5 bài trên b852ae0 (5e9f602): thu_IOS1–4 ra y hệt, thu_IOS5 13 đạt · 44 hỏng; SỐ CA thu_IOS5 = 57.
+
+## Câu hỏi 3 — 08.12 (bảo mật tự cập nhật; KHÔNG chặn TestFlight 9 thử nội bộ — đề nghị chặn nộp App Store tới khi quyết)
+**Lời thường:** IOS-5 thêm plugin lưu tệp (Filesystem) để App web lưu tệp tạm rồi Chia sẻ (hàm 12). Plugin này cho JS ghi vào thư mục `LIBRARY` của App
+(`node_modules/@capacitor/filesystem/ios/Sources/FilesystemPlugin/LegacyFilesystemImplementation.swift:175-176`; bản mới `IONFileStructures+Converters.swift:20-21`).
+Gói web tự cập nhật nằm chính trong đó: `Library/NoCloud/ionic_built_snapshots/<mã gói>/` và tệp trạng thái `Library/NoCloud/tqd_goi.json`
+(`ios/App/App/TQDGoi.swift:94-102`); lúc mở App khung chỉ xét gói có `index.html` (`TQDGoi.swift:103-104`), KHÔNG băm / kiểm chữ ký lại.
+→ Nếu có mã lạ chạy được trong App (lỗi chèn mã XSS, thư viện web bị chèn mã), mã đó ghi đè `index.html` của gói đang chạy là **ở lại mãi, không qua chữ ký** —
+lách luật CLAUDE.md §3 "chỉ nhận gói có chữ ký" và công tắc dừng cập nhật. Trước IOS-5 JS không ghi được tệp. Hợp đồng v2 chỉ cần ghi vào `CACHE`.
+Chưa thử trên iPhone ảo (hết lượt Mac). Đường `LIBRARY_NO_CLOUD` của bản mới (ion-ios-filesystem, gói Swift tải lúc dựng) chưa đọc được ở đây.
+**Phương án (cần Swift + 1 lượt Mac — việc sau, chat chọn):**
+(A — đề xuất) Lúc mở App, `TQDGoi` kiểm lại chữ ký + băm từng tệp của gói đang chạy theo `goi.json` đã ký (đang có sẵn lúc tải); lệch → về gói gốc, xoá gói.
+  Chặn mọi cách ghi đè, không phụ thuộc plugin nào; tốn thêm thời gian lúc mở App (băm vài MB).
+(B) Khung chặn lời gọi Filesystem có `directory` khác `CACHE` (cần một lớp chặn ở cầu nối Capacitor — chưa rõ Capacitor 8 cho làm gọn không).
+(C) Bỏ plugin Filesystem, đổi cách App web chia sẻ tệp — đổi hợp đồng v2 (việc App KH).
+Máy KHÔNG tự làm (đổi Swift = lượt 1–2 hết khớp, phiếu hết lượt Mac).
+
+## Phát hiện (thêm sau /ra-soat vòng 2)
+20. **Hạn chờ trang thử 45 s, máy Mac chỉ chờ 25 s** (`ci/mac_dung.sh:154,155,157`): lượt Mac 1 mất bằng chứng `LocalNotifications.schedule` (id 6),
+    `LocalNotifications.requestPermissions` (id 16), `PushNotifications.requestPermissions` (id 29) — đều `KHONG_TRA_LOI_25S` (IOS-3 / IOS-4: `TREO_20S`, tức lời gọi
+    tới được plugin). `cong_cu/cham_trang_thu.js` không chấm các id này nên bước "✓ C2" che mất. Phiếu có lượt Mac sau: đổi 3 chỗ 25 → 50 (hoặc đọc chung một hằng)
+    và cho bộ chấm chấm cả id 6.
+21. **Bảng Ví có thể bị chặn oan khi đang có màn khác** (`TQDKhung.swift:80` `presentedViewController == nil`): đang mở bảng Chia sẻ (hàm 12), hộp `alert()` của App
+    web, hay bảng Ví vừa đóng còn hiệu ứng → thẻ tải xong vẫn trả LOI_TAI. CHƯA KIỂM; thử trên máy thật ở TestFlight 9.
+22. **`aps-environment = production` (phiếu A3) + ký bằng hồ sơ phát triển** (cài thử thẳng từ Xcode lên máy thật) có thể lỗi ký vì khoá không khớp hồ sơ —
+    không phải lỗi nhánh (bản TestFlight / App Store dùng hồ sơ phân phối), chat nên biết khi cài thử.
