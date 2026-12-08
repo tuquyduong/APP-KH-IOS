@@ -164,7 +164,7 @@ ok(L(/du=\$\(printf 'tqd%\.0s' \$\(seq 1 342\)\)/) && L(/lenh (\d+) Filesystem w
   && L(/Share share '\{"files":\["\$KQ:27\.uri"\]\}'/) && L(/lenh 27 Filesystem writeFile/)
   && L(/anh c12_chia_se\.png/), 'C3 lượt Mac: 12 lưu tuquyduong-du-lieu-thu.json ≥ 1 KB vào Cache → bảng Chia sẻ (chụp)');
 ok(L(/TQDKhung moCaiDat/) && L(/anh c14_cai_dat\.png/), 'C3 lượt Mac: 14 mở Cài đặt (chụp)');
-ok(/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true"[^\n]*"\$APP_C\/Info\.plist"/.test(md) && !/NSAllowsLocalNetworking/.test(doc('ios/App/App/Info.plist') || ''),
+ok(/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "\$APP_C\/Info\.plist"/.test(md) && !/NSAllowsLocalNetworking/.test(doc('ios/App/App/Info.plist') || ''),
   'C3 chỉ BẢN CHÉP trang thử cho gọi POS giả http://localhost (Info.plist kho không đổi)');
 ok(/tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 3\b/.test(md), 'B1 lượt Mac D3: gói cau_noi 3 (> khung 2) không được nhận');
 
