@@ -70,7 +70,8 @@ Chọn ít dòng nhất. Thêm `cong_cu/hop_dong_v2.js` (≈20 dòng) vì K4: 4 
 
 ## Đổi sau soát kế hoạch / khi làm
 - Bỏ `Filesystem.deleteFile` khỏi trang thử + hợp đồng máy đọc: bảng v2 của phiếu không có (phiếu chỉ nói "App web xoá tệp tạm sau") → `## Phát hiện` trong trang_thai.md.
-- Hạn chờ trang thử 30 s → 45 s (tải thẻ Ví 20 s + bảng Ví).
+- Hạn chờ trang thử 20 s → 45 s (tải thẻ Ví 20 s + bảng Ví) — `cong_cu/trang_thu_cau_noi/thu.js` (bản đầu dòng này ghi "30 s" — SAI, /ra-soat vòng 2).
+  Đầu kia KHÔNG đổi theo: `ci/mac_dung.sh` vẫn chờ 25 s ở lệnh 6, 16, 29 → lượt Mac 1 ra `KHONG_TRA_LOI_25S` thay vì `TREO_…` (Phát hiện 20, trang_thai.md).
 - **FileTimestamp (API "required reason")**: `@capacitor/filesystem` 8.1.6 gọi `stat` (ngày tạo / sửa tệp — `IONFileStructures+Converters.swift:45-46`); README plugin
   (mục "Apple Privacy Manifest Requirements") bắt App khai `NSPrivacyAccessedAPICategoryFileTimestamp` lý do `C617.1` (tệp trong vùng chứa của App). Thiếu → App Store Connect
   báo ITMS-91053 / trả bản. Đây là khai báo kỹ thuật bắt buộc của gói phiếu cho thêm (A1), không phải dữ liệu thu của khách (không đổi nhãn riêng tư) → khai đúng 1 mục,
