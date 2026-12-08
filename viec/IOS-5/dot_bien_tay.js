@@ -60,6 +60,11 @@ const DOT_BIEN = [
   ['VS-lua2-containsPass-or-true', SW, 'PKPassLibrary().containsPass(the) ?', 'PKPassLibrary().containsPass(the) || true ?'],
   ['VS-lua2-moBangVi-khong-tra-cho', SW, 'choVi = nil; theCho = nil', 'theCho = nil'],
   ['VS-lua2-lay-goi-ghi-de', 'ci/lay_goi_web.sh', 'echo "$POS" > "$RA/pos_goc.txt"', 'echo "$POS" > "$RA/pos_goc.txt"\necho "http://localhost:8790" > "$RA/pos_goc.txt"'],
+  // /ra-soat vòng 3: tệp tạo ra kết luận Mac (hợp đồng, bộ chấm) + Package.swift chú thích che
+  ['VS-lua3-hop-dong-bo-themTheVi', 'cong_cu/hop_dong_v2.js', "  ['TQDKhung', 'themTheVi'], // 11", '  // 11 bỏ'],
+  ['VS-lua3-cham-bo-anh-c12', CT, "l.some((x) => x.id === 28) && anh('c12_chia_se.png')", 'l.some((x) => x.id === 28)'],
+  ['VS-lua3-spm-share-chu-thich', 'ios/App/CapApp-SPM/Package.swift', '        .package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share")',
+    '        // .package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share")'],
   ['VS-goc-pos-that-sai-dang', 'goi_web.json', '"vite_pos_api": "https://www.pos-tuquyduong.io.vn"', '"vite_pos_api": "https://www.pos-tuquyduong.io.vn/"'],
 ];
 const chep = () => {
