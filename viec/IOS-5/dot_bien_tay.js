@@ -12,7 +12,8 @@ const TEP = ['kiem_tra_truoc_khi_giao.js', 'capacitor.config.json', 'package.jso
   .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu', 'thiet_ke', 'viec/IOS-3/ke_hoach.md', 'viec/IOS-5/ke_hoach.md'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
 const SW = 'ios/App/App/TQDKhung.swift', PV = 'ios/App/App/PrivacyInfo.xcprivacy', EN = 'ios/App/App/App.entitlements', KB = 'ci/kiem_ban_nop.sh';
 const PG = 'cong_cu/pos_gia.js', CT = 'cong_cu/cham_trang_thu.js', AD = 'ios/App/App/AppDelegate.swift';
-const DEVICE_ID = '\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType</key>\n\t\t\t<string>NSPrivacyCollectedDataTypeDeviceID</string>\n';
+const G57 = 'guard !TQDKhung.posGoc.isEmpty, TQDKhung.khop(duongDan, TQDKhung.MAU_THE_VI), !duongDan.contains(".."), !duongDan.contains("//") else { return nil }';
+const DEVICE_ID ='\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType</key>\n\t\t\t<string>NSPrivacyCollectedDataTypeDeviceID</string>\n';
 const DOT_BIEN = [
   // phiếu C4 (6)
   // (bản đầu đổi trong urlTheVi `duongDan.hasPrefix("http") ? duongDan : …` LỌT — đúng: guard MAU_THE_VI ngay trên chặn mọi "http…", nhánh đó chết → đổi chỗ gọi)
@@ -36,6 +37,16 @@ const DOT_BIEN = [
   ['VS-pos-goc-lay-tu-pos-gia', 'ci/lay_goi_web.sh', 'echo "$POS" > "$RA/pos_goc.txt"', 'echo "http://localhost:8790" > "$RA/pos_goc.txt"'],
   ['VS-pos-gia-token-sai-van-200', PG, "!== 'Bearer the-vi-thu'", "=== 'khong-bao-gio'"],
   ['VS-cham-nhan-cau-noi-1', CT, 'cau_noi === 2', 'cau_noi >= 1'],
+  // /ra-soat vòng 1: 7 đột biến "đổi cách viết" (người soát viết, lọt bản bài thử cũ) — bài thử phải bắt cả cách lừa, không chỉ việc xoá chữ
+  ['VS-lua-token-qua-bien-khac', SW, 'NSLog("TQDKhung: thẻ Ví — POS trả %ld", h.statusCode)', 'let tk = yc.allHTTPHeaderFields ?? [:]\n            NSLog("TQDKhung: thẻ Ví — POS trả %ld %@", h.statusCode, tk)'],
+  ['VS-lua-guard-chi-con-chu-thich', SW, G57, '// ' + G57 + '\n        guard !TQDKhung.posGoc.isEmpty else { return nil }'],
+  ['VS-lua-url-tu-options', SW, 'let url = TQDKhung.urlTheVi(duongDan)', 'let url = TQDKhung.urlTheVi(duongDan).flatMap({ _ in URL(string: (call.options["goc"] as? String ?? "") + duongDan) })'],
+  ['VS-lua-session-shared-bo-delegate', SW, 'try? await phien.data(for: yc)', 'try? await URLSession.shared.data(for: yc)'],
+  ['VS-lua-trang-luon-dung', SW, 'return u.scheme == goc.scheme && u.host == goc.host', 'return true || (u.scheme == goc.scheme && u.host == goc.host)'],
+  ['VS-lua-4096-chi-chu-thich', SW, 'token.count <= 4096,', 'token.count <= 1_000_000, // token.count <= 4096'],
+  ['VS-lua-debugPrint-header', SW, 'yc.httpShouldHandleCookies = false', 'yc.httpShouldHandleCookies = false\n        debugPrint(yc.allHTTPHeaderFields as Any)'],
+  ['VS-lua-noi-suy-token', SW, 'NSLog("TQDKhung: thẻ Ví — POS trả %ld", h.statusCode)', 'NSLog("TQDKhung: thẻ Ví — POS trả %ld \\(token)", h.statusCode)'],
+  ['VS-goc-pos-that-sai-dang', 'goi_web.json', '"vite_pos_api": "https://www.pos-tuquyduong.io.vn"', '"vite_pos_api": "https://www.pos-tuquyduong.io.vn/"'],
 ];
 const chep = () => {
   const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios5-db-'));
