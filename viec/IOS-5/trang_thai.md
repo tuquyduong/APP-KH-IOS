@@ -143,3 +143,25 @@ VS-pos-gia-token-sai-van-200, VS-cham-nhan-cau-noi-1.
    Bản nộp dựng bằng `ci/lay_goi_web.sh` luôn có tệp (C1 thu_IOS5).
 10. **Ảnh App Store lượt 2 khác byte ảnh kho** `viec/IOS-4/anh_app_store/` (vd `1206x2622/1_trang_chu.png` khác từ byte 49 — phần đầu PNG). Cùng gói web abb7168, cùng
     màn. Muốn cổng E1b của thu_IOS3 xanh: chép 12 ảnh lượt 2 (`ket_qua/viec/IOS-5/1dd10f3…/anh/`) vào kho ảnh — việc của phiếu có Phạm vi đó (ảnh nộp App Store).
+
+## Cổng — 08.12 tại 1146aa6 (mốc ghi tay b852ae0 — Câu hỏi 1)
+`node tu_chay/cong.js tinh . b852ae0 HEAD viec/IOS-5` (chạy trước, cây đã commit):
+```
+✗ [A7] viec/IOS-5/phieu.md / viec/IOS-5/bien_ban_soat.json đổi ở commit c67171c "IOS-5: phiếu — gốc b852ae0" — chỉ commit "PHIEU: IOS-5" của chủ quán được sửa phiếu
+✗ [A7] viec/IOS-5/phieu.md / viec/IOS-5/bien_ban_soat.json đổi ở commit f2eda7d "IOS-5: phiếu khung cầu nối v2 (thông báo, thẻ Ví, lưu tệp, mở Cài đặt)" — chỉ commit "PHIEU: IOS-5" của chủ quán được sửa phiếu
+✗ [A19] viec/IOS-5/trang_thai.md thiếu dòng "HEAD ĐÃ KIỂM: <SHA>" — ghi SAU lần kiểm cuối, sau mọi sửa của bước 11 (skill bước 11.4)
+```
+(A7 = Câu hỏi 1, tên commit phiếu; A19 = dòng dưới.) Phạm vi: không dòng ✗ nào.
+`node tu_chay/cong.js chay . b852ae0 HEAD viec/IOS-5`:
+```
+✗ [A13] `npm test` đỏ:
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+✗ [A11] bài thử `cong_cu/thu_IOS1.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS2.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ CỔNG ĐỎ (CHẠY) — 5 lý do
+```
+Cả 5: A13 = B2 testflight.yml (có sẵn) + cổng Mac thu_IOS1/2/3; A11 = cùng cổng Mac (ca D tự cập nhật — Câu hỏi 2; thu_IOS3 thêm E1b — Phát hiện 10).
+Ngoài cổng Mac, mọi ca của thu_IOS1/2/3 xanh; thu_IOS4 74/74, thu_IOS5 55/55 (`--day-du`), A16 (SỐ CA) đạt. Chờ chat duyệt ngoại lệ (Câu hỏi 2).
+
+HEAD ĐÃ KIỂM: 1146aa6
