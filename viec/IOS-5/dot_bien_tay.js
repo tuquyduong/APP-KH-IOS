@@ -15,7 +15,8 @@ const PG = 'cong_cu/pos_gia.js', CT = 'cong_cu/cham_trang_thu.js', AD = 'ios/App
 const DEVICE_ID = '\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType</key>\n\t\t\t<string>NSPrivacyCollectedDataTypeDeviceID</string>\n';
 const DOT_BIEN = [
   // phiếu C4 (6)
-  ['VS-goc-pos-tu-tham-so', SW, 'return URL(string: TQDKhung.posGoc + duongDan)', 'return URL(string: duongDan.hasPrefix("http") ? duongDan : TQDKhung.posGoc + duongDan)'],
+  // (bản đầu đổi trong urlTheVi `duongDan.hasPrefix("http") ? duongDan : …` LỌT — đúng: guard MAU_THE_VI ngay trên chặn mọi "http…", nhánh đó chết → đổi chỗ gọi)
+  ['VS-goc-pos-tu-tham-so', SW, 'let url = TQDKhung.urlTheVi(duongDan)', 'let url = URL(string: (call.getString("goc_pos") ?? TQDKhung.posGoc) + duongDan)'],
   ['VS-bo-kiem-tien-to-the-vi', SW, 'TQDKhung.khop(duongDan, TQDKhung.MAU_THE_VI), ', ''],
   ['VS-CAU_NOI-ve-1', SW, 'static let CAU_NOI = 2', 'static let CAU_NOI = 1'],
   ['VS-bo-DeviceID', PV, DEVICE_ID, '\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType</key>\n\t\t\t<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>\n'],
