@@ -3,7 +3,8 @@ IOS-5 — bằng chứng ĐỎ trên code gốc (bước 4, cổng A11 / A16)
 Cách chạy (giống cổng A11): mỗi bài một cây gốc riêng = `git archive b852ae0` (mốc^ — cha của commit phiếu f2eda7d; main sau PR #4) + ĐÚNG một bài thử bản HEAD
 + node_modules của kho. Lệnh: node <nháp>/chay_goc.js <kho> b852ae0 <nháp>/do cong_cu/thu_IOS1.js … cong_cu/thu_IOS5.js (chạy lại 08.12 sau vòng sửa 1 của
 /ra-soat — fa3becd cổng Mac bài cũ đối chiếu lượt Mac 1 + 2, 030fb76 / 33909bd thu_IOS5 phần B chặt hơn; chạy lại lần nữa sau vòng sửa 2 —
-93eed97 thu_IOS5 bỏ chú thích mọi chỗ + B-KHOA, 3c8650e thu_IOS1 CAU_NOI một chỗ khai: thu_IOS1–4 ra y hệt, thu_IOS5 thêm 1 ca đỏ B-KHOA). Cây gốc không phải kho git → cổng băm Mac đỏ thêm
+93eed97 thu_IOS5 bỏ chú thích mọi chỗ + B-KHOA, 3c8650e thu_IOS1 CAU_NOI một chỗ khai: thu_IOS1–4 ra y hệt, thu_IOS5 thêm 1 ca đỏ B-KHOA; sau vòng sửa 3 — 2abd9b4 B-KHOA thêm 4 tệp, Package.swift bỏ chú thích — chạy lại
+thu_IOS5: chỉ dòng B-KHOA đổi chữ, vẫn 13 đạt · 44 hỏng). Cây gốc không phải kho git → cổng băm Mac đỏ thêm
 "không phải kho git" (cổng đó đỏ SẴN trên gốc ở kho thật — ngoại lệ 05.12, xem trang_thai.md).
 
 Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều bài khoá — đều ĐỎ trên gốc, không cần miễn A11): thu_IOS1, thu_IOS2, thu_IOS3, thu_IOS4.
@@ -60,7 +61,7 @@ Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều b
 ✗ B2 không đi theo chuyển hướng 3xx (token không rời gốc POS): tải DUY NHẤT qua phiên có KhongChuyen, không URLSession.shared
 ✗ B3 moCaiDat mở UIApplication.openSettingsURLString → { da_mo }
 ✗ B4 hàm mới chỉ chạy khi trang là của khung (scheme + host = capacitor://localhost)
-✗ B-KHOA TQDKhung.swift, AppDelegate.swift, ci/lay_goi_web.sh trùng byte bản đã chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd) — khác: ios/App/App/TQDKhung.swift, ios/App/App/AppDelegate.swift, ci/lay_goi_web.sh
+✗ B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm trùng byte bản đã chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd) — khác: ios/App/App/TQDKhung.swift, ios/App/App/AppDelegate.swift, ci/lay_goi_web.sh, cong_cu/hop_dong_v2.js, cong_cu/trang_thu_cau_noi/thu.js, ci/mac_dung.sh, cong_cu/cham_trang_thu.js
 ✗ C1 ci/lay_goi_web.sh LUÔN ghi pos_goc.txt = $POS (vite_pos_api, hoặc POS giả)
 ✗ C3 trang thử có mọi cặp v2 (9a, 9, 10, 11, 12, 14) + nghe registration / registrationError / pushNotificationActionPerformed
 ✗ C3 trang thử nối lệnh: "$KQ:<id>.<trường>" → kết quả lệnh trước (uri writeFile → share)
