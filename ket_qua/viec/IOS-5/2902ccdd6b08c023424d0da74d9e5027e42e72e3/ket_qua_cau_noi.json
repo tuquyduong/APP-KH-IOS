@@ -1,0 +1,318 @@
+[
+ {
+  "id": 1,
+  "ten": "TQDKhung.thongTin",
+  "kq": {
+   "ma_goi_web": "abb716838933c1096474d403251b365d2b471225",
+   "cau_noi": 2,
+   "phien_ban_app": "1.0.0"
+  },
+  "ms": 155
+ },
+ {
+  "id": 2,
+  "ten": "TQDKhung.goiSanSang",
+  "kq": {},
+  "ms": 2
+ },
+ {
+  "id": 3,
+  "ten": "TQDKhung.goiSanSang",
+  "kq": {},
+  "ms": 3
+ },
+ {
+  "id": 4,
+  "ten": "LocalNotifications.checkPermissions",
+  "kq": {
+   "display": "prompt"
+  },
+  "ms": 67
+ },
+ {
+  "id": 5,
+  "ten": "LocalNotifications.getPending",
+  "kq": {
+   "notifications": []
+  },
+  "ms": 35
+ },
+ {
+  "id": 7,
+  "ten": "LocalNotifications.cancel",
+  "kq": null,
+  "ms": 33
+ },
+ {
+  "id": 8,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "location": "prompt",
+   "coarseLocation": "prompt"
+  },
+  "ms": 8
+ },
+ {
+  "id": 9,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "location": "granted",
+   "coarseLocation": "granted"
+  },
+  "ms": 10
+ },
+ {
+  "id": 10,
+  "ten": "Geolocation.requestPermissions",
+  "kq": {
+   "location": "granted",
+   "coarseLocation": "granted"
+  },
+  "ms": 11
+ },
+ {
+  "id": 11,
+  "ten": "Geolocation.getCurrentPosition",
+  "kq": {
+   "timestamp": 1796719865928.2131,
+   "coords": {
+    "altitude": 0,
+    "trueHeading": null,
+    "headingAccuracy": null,
+    "altitudeAccuracy": -1,
+    "magneticHeading": null,
+    "heading": null,
+    "speed": -1,
+    "latitude": 21.0285,
+    "accuracy": 5,
+    "longitude": 105.8542,
+    "course": null
+   }
+  },
+  "ms": 36
+ },
+ {
+  "id": 12,
+  "ten": "AppLauncher.openUrl",
+  "kq": {
+   "completed": true
+  },
+  "ms": 968
+ },
+ {
+  "id": 13,
+  "ten": "AppLauncher.openUrl",
+  "kq": {
+   "completed": false
+  },
+  "ms": 58
+ },
+ {
+  "id": 14,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "coarseLocation": "denied",
+   "location": "denied"
+  },
+  "ms": 70
+ },
+ {
+  "id": 15,
+  "ten": "Geolocation.getCurrentPosition",
+  "loi": {
+   "message": "Location permission request was denied.",
+   "code": "OS-PLUG-GLOC-0003"
+  },
+  "ms": 30
+ },
+ {
+  "id": 20,
+  "ten": "PushNotifications.checkPermissions",
+  "kq": {
+   "receive": "prompt"
+  },
+  "ms": 26
+ },
+ {
+  "id": 21,
+  "ten": "PushNotifications.register",
+  "kq": null,
+  "ms": 11
+ },
+ {
+  "id": 22,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "ma": "",
+   "loi": "LOI_TAI"
+  },
+  "ms": 268
+ },
+ {
+  "id": 23,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "loi": "LOI_TAI",
+   "ma": "KH_TOKEN_SAI"
+  },
+  "ms": 57
+ },
+ {
+  "id": 24,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "ma": "THE_VI_CHUA_CAI",
+   "loi": "LOI_TAI"
+  },
+  "ms": 36
+ },
+ {
+  "id": 25,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "loi": "LOI_TAI",
+   "ma": ""
+  },
+  "ms": 6
+ },
+ {
+  "id": 26,
+  "ten": "TQDKhung.moCaiDat",
+  "kq": {
+   "da_mo": true
+  },
+  "ms": 813
+ },
+ {
+  "id": 27,
+  "ten": "Filesystem.writeFile",
+  "kq": {
+   "uri": "file:///Users/runner/Library/Developer/CoreSimulator/Devices/BE90A0DD-4E58-45F4-8BB6-C93A3D1E28AF/data/Containers/Data/Application/150B7206-ABA3-4AC3-9A2E-047962CD42B1/Library/Caches/tuquyduong-du-lieu-thu.json"
+  },
+  "ms": 44
+ },
+ {
+  "id": 28,
+  "ten": "Share.share",
+  "loi": {
+   "message": "TREO_45S",
+   "code": null
+  },
+  "ms": 45017
+ },
+ {
+  "id": 6,
+  "ten": "LocalNotifications.schedule",
+  "loi": {
+   "message": "KHONG_TRA_LOI_25S"
+  }
+ },
+ {
+  "id": 16,
+  "ten": "LocalNotifications.requestPermissions",
+  "loi": {
+   "message": "KHONG_TRA_LOI_25S"
+  }
+ },
+ {
+  "id": 29,
+  "ten": "PushNotifications.requestPermissions",
+  "loi": {
+   "message": "KHONG_TRA_LOI_25S"
+  }
+ },
+ {
+  "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appUrlOpen",
+  "ok": true
+ },
+ {
+  "mo": true,
+  "nen_tang": "ios",
+  "native": true
+ },
+ {
+  "nghe_dang_ky": "App.appStateChange",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registration",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registrationError",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.pushNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": true
+  }
+ },
+ {
+  "nghe": "PushNotifications.registrationError",
+  "du": {
+   "error": "no valid “aps-environment” entitlement string found for application"
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": true
+  }
+ },
+ {
+  "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "mo": true,
+  "nen_tang": "ios",
+  "native": true
+ },
+ {
+  "nghe_dang_ky": "App.appUrlOpen",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appStateChange",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registration",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registrationError",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.pushNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ }
+]
