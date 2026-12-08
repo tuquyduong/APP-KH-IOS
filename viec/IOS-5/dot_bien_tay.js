@@ -9,7 +9,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const GOC = path.resolve(__dirname, '..', '..');
 const TEP = ['kiem_tra_truoc_khi_giao.js', 'capacitor.config.json', 'package.json', 'package-lock.json', 'goi_web.json']
-  .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu', 'viec/IOS-3/ke_hoach.md', 'viec/IOS-5/ke_hoach.md'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
+  .concat(spawnSync('git', ['ls-files', 'ios', 'ci', 'cong_cu', 'thiet_ke', 'viec/IOS-3/ke_hoach.md', 'viec/IOS-5/ke_hoach.md'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n').filter(Boolean));
 const SW = 'ios/App/App/TQDKhung.swift', PV = 'ios/App/App/PrivacyInfo.xcprivacy', EN = 'ios/App/App/App.entitlements', KB = 'ci/kiem_ban_nop.sh';
 const PG = 'cong_cu/pos_gia.js', CT = 'cong_cu/cham_trang_thu.js', AD = 'ios/App/App/AppDelegate.swift';
 const DEVICE_ID = '\t\t<dict>\n\t\t\t<key>NSPrivacyCollectedDataType</key>\n\t\t\t<string>NSPrivacyCollectedDataTypeDeviceID</string>\n';
