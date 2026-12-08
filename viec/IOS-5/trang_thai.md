@@ -304,3 +304,27 @@ BÀI HỌC:
 18. **`kiem_ban_nop.sh` chặn `.xcent` mang `development`** (dòng 97–99) — đúng ý cho bản nộp; nếu sau này kiểm một bản ký phát triển thì sẽ đỏ (hiện testflight.yml lưu
     trữ `--khong-ky`, không xảy ra).
 19. **Gói thử "không báo" của `cong_cu/tao_goi_thu.js` phải chặn lời gọi goiSanSang của chính App web** — việc của IOS-8 (Câu hỏi 2 (b)).
+
+## Cổng — 08.12 tại a103bb2 (sau vòng sửa 1; mốc ghi tay b852ae0 — Câu hỏi 1)
+`npm test`: 24 đạt · 4 hỏng (thu_IOS5 56/56, thu_IOS4 71/71). `node kiem_tra_truoc_khi_giao.js --day-du`: 24 đạt · 4 hỏng (thu_IOS5 57/57, thu_IOS4 74/74).
+4 hỏng = như trên: B2 testflight.yml (có sẵn, Phát hiện 1) + cổng Mac thu_IOS1/2/3 (ca D tự cập nhật chưa lần nào đạt — Câu hỏi 2; thu_IOS3 thêm E1b — Phát hiện 10).
+Đột biến tay: 28 bị bắt · 0 lọt.
+`node tu_chay/cong.js tinh . b852ae0 HEAD viec/IOS-5`:
+```
+✗ [A7] viec/IOS-5/phieu.md / viec/IOS-5/bien_ban_soat.json đổi ở commit c67171c "IOS-5: phiếu — gốc b852ae0" — chỉ commit "PHIEU: IOS-5" của chủ quán được sửa phiếu
+✗ [A7] viec/IOS-5/phieu.md / viec/IOS-5/bien_ban_soat.json đổi ở commit f2eda7d "IOS-5: phiếu khung cầu nối v2 (thông báo, thẻ Ví, lưu tệp, mở Cài đặt)" — chỉ commit "PHIEU: IOS-5" của chủ quán được sửa phiếu
+✗ [A19] "HEAD ĐÃ KIỂM: 1146aa6" cũ hơn commit 9dea41f đổi code — chạy lại bước kiểm rồi ghi lại dòng này
+✗ CỔNG ĐỎ (TĨNH) — 3 lý do
+```
+(A7 = Câu hỏi 1; A19 = dòng cuối tệp này.) `node tu_chay/cong.js chay . b852ae0 HEAD viec/IOS-5`:
+```
+✗ [A13] `npm test` đỏ:
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+✗ [A11] bài thử `cong_cu/thu_IOS1.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS2.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ CỔNG ĐỎ (CHẠY) — 5 lý do
+```
+Cùng 5 lý do như tại 1146aa6 — đều là B2 testflight.yml + cổng Mac phần D (chờ chat, Câu hỏi 2). A16 (SỐ CA) đạt.
+
+HEAD ĐÃ KIỂM: a103bb2
