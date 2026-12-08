@@ -675,3 +675,95 @@ phiếu sau; máy không tự lách người gác.
     `kiem_tra_truoc_khi_giao.js` K-TQD đọc Swift thô. Gom một tệp dùng chung ở việc sau (ngoài nhu cầu IOS-5).
 27. **Kết luận "không theo 3xx"** dựa vào việc `URLSession.data(for:)` (async) vẫn gọi delegate của phiên — chưa chạy thật lần nào (POS giả không trả 302) → CHƯA KIỂM
     (Phát hiện 13).
+
+## Câu hỏi 5 — 08.12 (hết 3 vòng sửa — skill bước 8: ghi câu hỏi và DỪNG)
+**Lời thường:** người soát độc lập chạy 3 vòng, cả 3 KHÔNG ĐẠT; máy đã sửa đủ 3 vòng (tối đa `cau_hinh.json`). Lỗi vòng 3 đã sửa / ghi hết (mục "Sửa vòng 3"),
+nhưng KHÔNG chạy vòng soát thứ 4 (quá số vòng sửa — nếu nó tìm thêm lỗi máy cũng không được sửa nữa). Các mục nghiệm thu còn thiếu đều chờ việc ngoài quyền máy:
+D1 (Câu hỏi 1 tên commit phiếu, Câu hỏi 2 cổng Mac phần D + B2 testflight.yml), B2 (Câu hỏi 4 src/api.js; nhánh thẻ ký thật / 3xx cần lượt Mac), C5 ảnh 9 / 11
+(Phát hiện 23, cần lượt Mac), cùng Câu hỏi 3 (bảo mật tự cập nhật). **Đề xuất:** chat soát vòng sửa 3 (từ 2abd9b4 tới HEAD) thay vòng soát 4, rồi quyết Câu hỏi 2–4;
+các việc cần lượt Mac (Câu hỏi 3 phương án A, Phát hiện 13, 20, 21, 23) gom vào một phiếu sau (IOS-8 hoặc mới).
+
+## Cổng — 08.12 tại a304c5c (lần kiểm CUỐI; mốc ghi tay b852ae0 — Câu hỏi 1)
+`npm test`: 24 đạt · 4 hỏng (thu_IOS5 57/57, thu_IOS4 71/71). `node kiem_tra_truoc_khi_giao.js --day-du`: 24 đạt · 4 hỏng (thu_IOS5 58/58, thu_IOS4 74/74).
+Đột biến tay: 42 bị bắt · 0 lọt. 4 hỏng: B2 testflight.yml (có sẵn, Phát hiện 1) + cổng Mac thu_IOS1/2/3 (Câu hỏi 2; thu_IOS3 E1b — Phát hiện 10).
+`node tu_chay/cong.js tinh . b852ae0 HEAD viec/IOS-5`: 2 dòng `✗ [A7]` (Câu hỏi 1) + `✗ [A19] "HEAD ĐÃ KIỂM: 65f65e0" cũ hơn commit 2abd9b4 đổi code` (= dòng cuối
+tệp này). Phạm vi: không dòng ✗ nào.
+`node tu_chay/cong.js chay . b852ae0 HEAD viec/IOS-5`:
+```
+✗ [A13] `npm test` đỏ:
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+✗ [A11] bài thử `cong_cu/thu_IOS1.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS2.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ CỔNG ĐỎ (CHẠY) — 5 lý do
+```
+CỔNG KHÔNG ĐẠT — cùng 5 lý do từ 1146aa6, đều chờ chat (Câu hỏi 2 + Phát hiện 1). A16 (SỐ CA) đạt.
+
+## Báo cáo 7 mục — 08.12
+**1. VIỆC.** IOS-5 — khung cầu nối v2 cho TestFlight 9: 3 plugin mới (thông báo đẩy, lưu tệp, chia sẻ), khoá thông báo production, PrivacyInfo 10 loại, TQDKhung v2
+(CAU_NOI 2, `themTheVi`, `moCaiDat`), POS giả thẻ Ví, trang thử + kịch bản Mac, kiểm bản nộp có khoá thông báo. **Chưa xong trọn**: cổng đỏ chờ chat (Câu hỏi 1–5).
+
+**2. ĐÃ SỬA.** `package.json` / `package-lock.json` / `ci/cai_capacitor.sh` / `ios/App/CapApp-SPM/Package.swift` (10 gói ghim số) · `capacitor.config.json`
+(presentationOptions alert + sound) · `ios/App/App/App.entitlements` (aps production) · `AppDelegate.swift` (chuyển mã / lỗi đăng ký APNs) · `PrivacyInfo.xcprivacy`
+(DeviceID + FileTimestamp C617.1) · `TQDKhung.swift` (v2) · `ci/lay_goi_web.sh` (pos_goc.txt) · `ci/mac_dung.sh` (ca v2, ATS chỉ bản chép) · `ci/kiem_ban_nop.sh`
+(aps) · `cong_cu/pos_gia.js` (thẻ Ví) · `cong_cu/trang_thu_cau_noi/thu.js`, `hop_dong_v2.js`, `cham_trang_thu.js`, `vec_thu_goi.json` · `kiem_tra_truoc_khi_giao.js`
+(K-PLUGIN 10 gói, K-TQD) · `cong_cu/thu_IOS1..4.js` (bài cũ sửa theo phiếu) · `cong_cu/thu_IOS5.js` (mới). 2 lượt `[mac]` (2902ccd goi, 1dd10f3 nop).
+
+**3. BÀI THỬ.** thu_IOS5 mới: ĐỎ trên b852ae0 13 đạt · 44 hỏng, XANH ở HEAD 57/57 (`--day-du` 58/58). thu_IOS1–4 sửa: đỏ trên gốc (bang_chung_do.txt), ở HEAD
+thu_IOS4 71/71; thu_IOS1/2/3 chỉ đỏ cổng băm Mac (ca D chưa lần nào đạt — Câu hỏi 2). Đột biến tay `viec/IOS-5/dot_bien_tay.js`: 42 bị bắt · 0 lọt.
+Mac lượt 1: mọi ca V2 trên iPhone ảo ĐẠT (cham_trang_thu); phần D HỎNG. Lượt 2: bản nộp ĐẠT + 6 bản hỏng HỎNG đúng chỗ + 12 ảnh App Store.
+Nghiệm thu, đếm đủ 17 mục:
+- A1 ✓ thu_IOS5 A1 (6 ca) + Mac xcodebuild 2 lượt.
+- A2 ✓ thu_IOS5 A2.
+- A3 ✓ thu_IOS5 A3 + kiem_ban_nop lượt 2 "✓ entitlement aps-environment = production".
+- A4 ✓ một phần: thu_IOS5 A4 (bỏ chú thích) + B-KHOA AppDelegate; Mac `registrationError`; ke_hoach.md:6-10 giải thích NotificationRouter. Nhắc việc cục bộ: CHƯA KIỂM trên Mac (Phát hiện 20).
+- A5 ✓ thu_IOS5 A5 + bản nộp lượt 2 có DeviceID.
+- B1 ✓ thu_IOS5 B1 + véc-tơ + swift vec Mac.
+- B2 ✗ một phần: LOI_TAI + ma (3 ca), chặn địa chỉ đầy đủ, nhật ký không token — chạy thật Mac; nhánh thẻ ký → bảng Ví → da_them / HUY, KHONG_HO_TRO, 20 s, 3xx: chỉ
+  đọc mã + B-KHOA, chưa chạy thật; file + dòng src/api.js: Câu hỏi 4.
+- B3 ✓ Mac `da_mo true` + ảnh c14 (trang Cài đặt chung trên iPhone ảo).
+- B4 ✓ thu_IOS5 B4 + B-KHOA; không có ca Mac trang lạ.
+- C1 ✓ thu_IOS5 đỏ trên gốc (bang_chung_do.txt).
+- C2 ✓ thu_IOS5 C2 chạy POS giả thật (200 / 401 / 503).
+- C3 ✓ trang thử 9a / 9 / 10 / 11 / 12 / 14 + kết quả JSON lượt 1 id 20–28.
+- C4 ✓ 42 / 0, đủ 6 đột biến phiếu đòi.
+- C5 ✗ một phần: đúng 2 lượt `[mac]`, kiem_ban_nop kiểm aps ✓; "ảnh từng nút" của 9 / 11 không chứng minh gì (Phát hiện 23).
+- D1 ✗ chờ chat: `npm test` 24/4, cổng đỏ (Câu hỏi 1, 2; Phát hiện 1).
+- D2 ✓ Giai đoạn A / B / C + báo cáo này + dòng dưới.
+- D3 ✓ Phát hiện 8 (chủ quán bật Push cho App ID, tạo khoá APNs — máy không bấm).
+→ 13 / 17 đủ, 4 thiếu (B2, C5 một phần, D1; A4 một phần) — đều cần lượt Mac / chat.
+
+**4. ĐÃ RÀ K4.** Đọc mã thô Swift trong bài thử: 8 chỗ (thu_IOS5 7 + thu_IOS1:70) → đều qua bộ bỏ chú thích / một chỗ khai; còn `kiem_tra_truoc_khi_giao.js`
+K-TQD và `thu_IOS3.js:25` (có sẵn — Phát hiện 26). Lối in token: `print / debugPrint / dump / os_log / Logger / CAPLog / NSLogv / fputs / fprintf / printf / puts /
+perror / syslog / FileHandle` cấm trong mọi Swift của khung; mọi NSLog trong Swift của khung có chữ đầu cố định, đối số chỉ thuộc 5 giá trị cho phép (mã HTTP, tên gói…), không dòng nào nhắc token / header. Phiên mạng: 2 chỗ (TQDKhung có chặn 3xx; TQDGoi không mang
+token). Đường ghi tệp lách chữ ký: 6 hàm Filesystem (Câu hỏi 3). Hạn chờ lệch hai đầu: 3 lệnh Mac (Phát hiện 20). Tệp tạo ra kết luận Mac: 7 tệp khoá B-KHOA.
+
+**5. CHƯA KIỂM.** Thông báo đẩy thật (iPhone ảo không APNs) và mở App từ thông báo khi App đã tắt; thẻ Ví ký thật → bảng Ví → da_them / HUY (Phát hiện 11, 25);
+chặn 3xx thật (Phát hiện 13, 27); `%2e%2e` (14); bảng Ví khi có màn khác (21); trang Cài đặt riêng của App trên máy thật; nhắc việc cục bộ trên Mac (20); luật quay về
+gói trước sau 10 giây — chưa có bằng chứng Mac đúng nghĩa, D 1c chưa rõ nguyên nhân (Câu hỏi 2); Filesystem ghi vào gói tự cập nhật — đọc code, chưa thử (Câu hỏi 3);
+bản TestFlight đã ký có mang aps production không (Phát hiện 8); src/api.js APP-KH (Câu hỏi 4); `--day-du` chạy được ở đây (có mạng gói), cổng `chay` chạy ở đây.
+
+**6. GIT.** Nhánh `viec/IOS-5`, đã push. Lần kiểm cuối tại a304c5c (dòng cuối). Không merge, không PR. 2 / 2 lượt `[mac]` đã dùng.
+
+**7. BÀI HỌC.** Mục dưới.
+
+**Ảnh hưởng tới POS / App KH: không.** Lệnh ra ngoài kho này: chỉ `git fetch` đọc APP-KH bên trong `ci/lay_goi_web.sh` (dựng gói web abb7168, `--day-du`) và trên
+máy Mac. Không commit / push / PR / issue ở APP-KH hay POS; không gọi POS thật (chỉ POS giả `cong_cu/pos_gia.js`); không dùng SĐT / dữ liệu khách thật.
+
+## Bài học
+Nguồn: 3 vòng /ra-soat (đều KHÔNG ĐẠT), nhật ký người gác (`.tu_chay_nhat_ky.jsonl`, cả kho: 34 lệnh bị chặn — B-PHANTICH 9, GIT-LENH 7, B-BIMAT-CHU 6, B-CD-VITRI 4,
+GIT-KEO 2, B-CHUONGTRINH 2, khác 4), 2 lượt Mac.
+- **KHOÁ (đã làm, trong Phạm vi):** bài thử đọc mã Swift phải bỏ chú thích trước khi so + so NGUYÊN câu lệnh / thân hàm (thu_IOS5, thu_IOS1:70); tệp chưa chạy được
+  trên Linux khoá byte vào bản đã chạy trên Mac, gồm cả tệp tạo ra kết luận (B-KHOA, 7 tệp); đột biến "chú thích che" / "|| true" / "cách viết khác" vào
+  dot_bien_tay (42). Lý do: vòng 1 lọt 7/7, vòng 2 lọt 19/20, vòng 3 lọt 6/7 — soi chữ không đủ.
+- **KHOÁ (đề xuất, ngoài Phạm vi / cần lượt Mac):** (a) bộ chấm Mac đòi ảnh các lệnh khác băm nhau + trang thử cuộn trước khi chụp (Phát hiện 23); (b) hạn chờ trang
+  thử và Mac đọc chung một hằng, bộ chấm chấm mọi id (Phát hiện 20); (c) bộ kiểm tĩnh: mỗi tệp trong danh sách băm Mac phải có ít nhất một bài đang XANH khoá nó (cổng
+  đỏ sẵn của thu_IOS1/2/3 che mọi lùi bước); (d) ca Mac 302 / "@" / "%2e%2e" (Phát hiện 13); (e) `kiem_ban_nop.sh` đòi pos_goc.txt (Phát hiện 12).
+- **NGUYÊN TẮC (đề xuất KHUON_LOI.md — tệp ngoài Phạm vi):**
+  K9 "Thêm plugin hệ thống = mở quyền mới cho JS". Đã gây: IOS-5 Filesystem ghi được vào gói tự cập nhật (Câu hỏi 3). Dấu hiệu: hợp đồng dùng 1 hàm, plugin mở 15.
+  Chặn: liệt kê MỌI hàm + mọi cách chỉ đường dẫn, đối chiếu luật an toàn (§3 chữ ký) trước khi thêm.
+  K10 "Giải thích lỗi Mac phải có mốc giờ trong log CÙNG lượt". Đã gây: IOS-5 ghi "máy Mac chậm" trong khi gói khác cùng lượt báo trong 2 giây. Dấu hiệu: nguyên
+  nhân không trích dòng log. Chặn: trích dòng log của cùng lượt; trích bằng chứng theo đường dẫn ket-qua-mac có sha lượt, không bản chép ngoài git.
+- **BỎ:** lệnh bị người gác chặn (B-PHANTICH, B-CD-VITRI, B-BIMAT-CHU, GIT-LENH…) — luật đã nêu rõ trong skill, máy viết lại lệnh đúng dạng ngay; không cần thêm luật.
+
+HEAD ĐÃ KIỂM: a304c5c
