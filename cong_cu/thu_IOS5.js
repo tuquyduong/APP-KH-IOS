@@ -135,13 +135,32 @@ ok(typeof tt.thay === 'function' && cap(tt.thay({ files: ['$KQ:27.uri'], x: 1 },
   'C3 trang thử nối lệnh: "$KQ:<id>.<trường>" → kết quả lệnh trước (uri writeFile → share)');
 const md = doc('ci/mac_dung.sh') || '', cn = than(md, 'cau_noi_c()');
 const L = (re) => re.test(cn);
-ok(/t\.kq\.cau_noi===2/.test(cn), 'C3 lượt Mac: thongTin phải trả cau_noi 2');
+ok(/node cong_cu\/cham_trang_thu\.js "\$KQC" "\$KQ\/ket_qua_cau_noi\.json" "\$LOGT" "\$KQ" \| tee -a "\$TT"/.test(cn), 'C3 lượt Mac: chấm bằng cong_cu/cham_trang_thu.js, ca ghi vào tom_tat');
+{ // bộ chấm chạy thật trên kết quả giả: bản đúng → thoát 0; mỗi chỗ sai → thoát 1
+  const t2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ios5-cham-'));
+  const DUNG = { 1: { cau_noi: 2 }, 20: { receive: 'prompt' }, 21: {}, 22: { loi: 'LOI_TAI', ma: '' }, 23: { loi: 'LOI_TAI', ma: 'KH_TOKEN_SAI' },
+    24: { loi: 'LOI_TAI', ma: 'THE_VI_CHUA_CAI' }, 25: { loi: 'LOI_TAI', ma: '' }, 26: { da_mo: true }, 27: { uri: 'file:///c/tuquyduong-du-lieu-thu.json' }, 28: {} };
+  const cham = (sua = {}, posLog = 'GET /api/kh/the-vi\n'.repeat(3), logApp = 'TQDKhung: thẻ Ví — POS trả 401\n') => {
+    const kq = { ...DUNG, ...sua };
+    fs.writeFileSync(path.join(t2, 'kq.jsonl'), Object.entries(kq).map(([id, v]) => JSON.stringify({ id: Number(id), kq: v })).join('\n') + '\n');
+    fs.writeFileSync(path.join(t2, 'pos.log'), posLog); fs.writeFileSync(path.join(t2, 'log_trang_thu.txt'), logApp);
+    for (const a of ['c9a_quyen.png', 'c9_dang_ky.png', 'c14_cai_dat.png', 'c12_chia_se.png']) fs.writeFileSync(path.join(t2, a), 'x');
+    return spawnSync(process.execPath, [path.join(GOC, 'cong_cu/cham_trang_thu.js'), path.join(t2, 'kq.jsonl'), path.join(t2, 'ra.json'), path.join(t2, 'pos.log'), t2], { encoding: 'utf8' }).status;
+  };
+  try {
+    ok(cham() === 0, 'C3 bộ chấm: kết quả đúng phiếu → ĐẠT');
+    ok([{ 1: { cau_noi: 1 } }, { 23: { loi: 'LOI_TAI', ma: '' } }, { 24: { loi: 'HUY' } }, { 22: { loi: 'KHONG_HO_TRO' } }, { 26: { da_mo: false } }, { 27: {} }]
+      .every((s) => cham(s) === 1) && cham({}, 'GET /api/kh/the-vi\n'.repeat(4)) === 1 && cham({}, undefined, 'Authorization: Bearer the-vi-thu') === 1,
+    'C3 bộ chấm: cau_noi 1 / ma sai / KHONG_HO_TRO / không mở Cài đặt / không uri / địa chỉ đầy đủ LỌT tới POS / token trong nhật ký → HỎNG');
+  } finally { fs.rmSync(t2, { recursive: true, force: true }); }
+}
 ok(L(/lenh \d+ PushNotifications checkPermissions/) && L(/lenh \d+ PushNotifications register\b/) && L(/PushNotifications\.registration/) && L(/lenh \d+ PushNotifications requestPermissions/),
   'C3 lượt Mac: 9a checkPermissions, 9 register + chờ registration / registrationError, requestPermissions');
 ok(L(new RegExp(`TQDKhung themTheVi '\\{"duong_dan":"/api/kh/the-vi","token":"${TOKEN_THU}"\\}'`)) && L(/TQDKhung themTheVi '\{"duong_dan":"\/api\/kh\/the-vi","token":"sai"\}'/)
   && L(new RegExp(`TQDKhung themTheVi '\\{"duong_dan":"/api/kh/the-vi\\?loi=THE_VI_CHUA_CAI","token":"${TOKEN_THU}"\\}'`)) && L(/TQDKhung themTheVi '\{"duong_dan":"http/),
 'C3 lượt Mac: 11 ba ca (đúng / token sai / chưa cài) + địa chỉ đầy đủ (bị từ chối)');
-ok(L(/lenh \d+ Filesystem writeFile '\{"path":"tuquyduong-du-lieu-thu\.json","data":"[^']{1000,}","directory":"CACHE","encoding":"utf8"\}'/) && L(/Share share '\{"files":\["\$KQ:\d+\.uri"\]\}'/)
+ok(L(/du=\$\(printf 'tqd%\.0s' \$\(seq 1 342\)\)/) && L(/lenh (\d+) Filesystem writeFile "\{\\"path\\":\\"tuquyduong-du-lieu-thu\.json\\",\\"data\\":\\"\$du\\",\\"directory\\":\\"CACHE\\",\\"encoding\\":\\"utf8\\"\}"/)
+  && L(/Share share '\{"files":\["\$KQ:27\.uri"\]\}'/) && L(/lenh 27 Filesystem writeFile/)
   && L(/anh c12_chia_se\.png/), 'C3 lượt Mac: 12 lưu tuquyduong-du-lieu-thu.json ≥ 1 KB vào Cache → bảng Chia sẻ (chụp)');
 ok(L(/TQDKhung moCaiDat/) && L(/anh c14_cai_dat\.png/), 'C3 lượt Mac: 14 mở Cài đặt (chụp)');
 ok(/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true"[^\n]*"\$APP_C\/Info\.plist"/.test(md) && !/NSAllowsLocalNetworking/.test(doc('ios/App/App/Info.plist') || ''),
