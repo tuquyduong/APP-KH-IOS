@@ -96,10 +96,12 @@ try {
 // C1 — trang thử chỉ gọi ĐÚNG các cặp plugin/hàm của khối máy đọc (hàm 1–8, 13), và không lọt vào gói web thật
 const hd = doc('thiet_ke/HOP_DONG_CAU_NOI_IOS.md') || '';
 let hop = null; try { hop = JSON.parse(hd.match(/<!-- HOP_DONG_CAU_NOI_MAY_DOC -->\s*```json\s*([\s\S]*?)```/)[1]); } catch {}
-const can = hop ? [...new Set(hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).map((c) => c.join('.')))].sort() : ['?'];
+// IOS-5 C3 (Bài thử cũ sửa): trang thử = cặp v1 (khối máy đọc) + cặp v2 (cong_cu/hop_dong_v2.js — chép phiếu IOS-5)
+let v2 = []; try { v2 = require(path.join(GOC, 'cong_cu/hop_dong_v2.js')).CAP; } catch {}
+const can = hop && v2.length ? [...new Set(hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).concat(v2).map((c) => c.join('.')))].sort() : ['?'];
 const tt = nap('cong_cu/trang_thu_cau_noi/thu.js');
 const coTrang = tt && Array.isArray(tt.CHO_PHEP) ? [...new Set(tt.CHO_PHEP.map((c) => c.join('.')))].sort() : [];
-ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1`);
+ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1 + v2`);
 ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.html') || '') && (doc('cong_cu/trang_thu_cau_noi/thu.js') || '').includes('TRANG_THU_CAU_NOI'), 'C1 trang thử có index.html + thu.js mang dấu TRANG_THU_CAU_NOI');
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT — IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac
