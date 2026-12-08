@@ -7,7 +7,7 @@
 name: Goi tu cap nhat
 on:
   schedule:
-    - cron: '7,27,47 * * * *' # dự phòng tới khi App KH có bao_iphone.yml; sau đó đổi còn 1 lần/ngày
+    - cron: '27 22 * * *' # dự phòng 1 lần/ngày 05:27 VN — App KH đã báo qua bao_iphone.yml (lượt báo đầu 08.12 16:49 đạt)
   push:
     branches: [main]
   repository_dispatch:
