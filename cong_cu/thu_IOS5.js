@@ -86,15 +86,36 @@ ok(chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c
 ok(chayCa(caCN(3, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)');
 
 // ---- B2 — themTheVi
+// /ra-soat vòng 1: phần B soi chữ bị lừa bằng chú thích / cách viết khác (7 đột biến lọt). Từ đây: (1) bỏ chú thích Swift bằng bộ tách có hiểu chuỗi
+// ("…", #"…"#) rồi mới so; (2) các chỗ an toàn so NGUYÊN câu lệnh (không chỉ "có chữ"); (3) nhật ký TQDKhung chỉ in giá trị trong danh sách cho phép.
+const boCT = (s) => { let r = '', i = 0; const n = s.length;
+  while (i < n) {
+    if (s.startsWith('//', i)) { while (i < n && s[i] !== '\n') i++; continue; }
+    if (s.startsWith('/*', i)) { const j = s.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; }
+    if (s.startsWith('#"', i)) { const j = s.indexOf('"#', i + 2); const k = j < 0 ? n : j + 2; r += s.slice(i, k); i = k; continue; }
+    if (s[i] === '"') { let j = i + 1; while (j < n && s[j] !== '"' && s[j] !== '\n') j += s[j] === '\\' ? 2 : 1; r += s.slice(i, j + 1); i = j + 1; continue; }
+    r += s[i++];
+  }
+  return r; };
+const swGoc = sw;
+{ const ct = boCT('a // b "c"\nx = "// k" /* y */ + #"//"# // z'); ok(ct === 'a \nx = "// k"  + #"//"# ', 'B (bộ tách) bỏ chú thích // và /* */, giữ "//" trong chuỗi'); }
+const swC = boCT(swGoc);
+const gon = (s) => s.replace(/\s+/g, ' ').trim();
 const pm = (sw.match(/pluginMethods: \[CAPPluginMethod\] = \[([\s\S]*?)\]/) || ['', ''])[1];
 ok(['thongTin', 'goiSanSang', 'themTheVi', 'moCaiDat'].every((f) => pm.includes(`CAPPluginMethod(name: "${f}", returnType: CAPPluginReturnPromise)`) && new RegExp(`@objc func ${f}\\(_ call: CAPPluginCall\\)`).test(sw)),
   'B2/B3 TQDKhung đăng ký + có hàm themTheVi, moCaiDat (giữ thongTin, goiSanSang)');
-const tTV = than(sw, '@objc func themTheVi('), tURL = than(sw, 'static func urlTheVi('), tTai = than(sw, 'static func taiThe('), tXong = than(sw, 'func addPassesViewControllerDidFinish(');
-const tMo = than(sw, '@objc func moCaiDat('), tTrang = than(sw, 'func trangCuaKhung(');
+const tTV = than(swC, '@objc func themTheVi('), tURL = than(swC, 'static func urlTheVi('), tTai = than(swC, 'static func taiThe('), tXong = than(swC, 'func addPassesViewControllerDidFinish(');
+const tMo = than(swC, '@objc func moCaiDat('), tTrang = than(swC, 'func trangCuaKhung(');
 const gs = [...tTV.matchAll(/call\.get\w+\("([^"]*)"\)/g)].map((m) => m[1]);
-ok(cap(gs) === '["duong_dan","token"]' && /TQDKhung\.urlTheVi\(duongDan\)/.test(tTV), 'B2 themTheVi chỉ đọc duong_dan + token từ App web; URL dựng bằng urlTheVi(duongDan)');
-const posGoc = /static let posGoc: String = \{[\s\S]*?Bundle\.main\.url\(forResource: "pos_goc\.txt", withExtension: nil, subdirectory: "public"\)[\s\S]*?\}\(\)/.test(sw);
-ok(posGoc && /TQDKhung\.posGoc/.test(tURL) && !/call\b/.test(tURL), 'B2 gốc POS = public/pos_goc.txt của Bundle.main (gói tải về không đổi được), urlTheVi không đọc tham số call');
+const dungCall = [...tTV.matchAll(/\bcall\s*(\.\s*\w+|\[)/g)].map((m) => m[1].replace(/\s/g, ''));
+ok(cap(gs) === '["duong_dan","token"]' && dungCall.every((x) => x === '.getString' || x === '.resolve') && (tTV.match(/\bcall\b/g) || []).length === dungCall.length + 2
+  && /let url = TQDKhung\.urlTheVi\(duongDan\),/.test(tTV) && /await TQDKhung\.taiThe\(url, token: token\)/.test(tTV) && (tTV.match(/\burl\b/g) || []).length === 2,
+'B2 themTheVi chỉ đọc duong_dan + token (getString), không call.options / tham số khác; URL = urlTheVi(duongDan), chỉ url đó được tải');
+const posGoc = /static let posGoc: String = \{[\s\S]*?Bundle\.main\.url\(forResource: "pos_goc\.txt", withExtension: nil, subdirectory: "public"\)[\s\S]*?\}\(\)/.test(swC);
+ok(posGoc && !/\bcall\b/.test(tURL) && gon(tURL) === gon(`static func urlTheVi(_ duongDan: String) -> URL? {
+        guard !TQDKhung.posGoc.isEmpty, TQDKhung.khop(duongDan, TQDKhung.MAU_THE_VI), !duongDan.contains(".."), !duongDan.contains("//") else { return nil }
+        return URL(string: TQDKhung.posGoc + duongDan)
+    }`), 'B2 urlTheVi đúng NGUYÊN: gốc = posGoc (public/pos_goc.txt của Bundle.main), đường dẫn khớp MAU_THE_VI, không "..", không "//"');
 // mẫu Swift chạy thật bằng JS (cú pháp mẫu dùng chung ICU / JS: chỉ ^ $ [] () ? * + | \.)
 const mau = (ten) => { const m = new RegExp(`static let ${ten} = #"([^"]*)"#`).exec(sw); try { return m && new RegExp(m[1]); } catch { return null; } };
 const MDD = mau('MAU_THE_VI'), MG = mau('MAU_GOC');
@@ -106,20 +127,48 @@ ok(!['https://evil.vn/api/kh/the-vi', '//evil.vn/api/kh/the-vi', '/api/kh/the-vi
 const gDung = (s) => !!MG && /MAU_GOC/.test(sw.slice(sw.indexOf('static let posGoc'), sw.indexOf('static let posGoc') + 400)) && MG.test(s);
 ok(['https://www.pos-tuquyduong.io.vn', 'http://localhost:8790'].every(gDung) && !['http://www.pos-tuquyduong.io.vn', 'https://a.vn/x', 'https://a.vn@b.vn', 'http://evil.vn:8790', ''].some(gDung),
   'B2 pos_goc.txt chỉ nhận https://<máy> hoặc POS giả http://localhost:<cổng>');
-ok(/token\.count <= 4096/.test(sw) && /!token\.isEmpty/.test(sw), 'B2 token không rỗng, ≤ 4096 ký tự');
-ok(/setValue\("Bearer \\\(token\)", forHTTPHeaderField: "Authorization"\)/.test(tTai) && /timeoutIntervalForResource = 20\b/.test(tTai) && /httpShouldHandleCookies = false/.test(tTai),
+// /ra-soat vòng 1 (K5): gốc POS bản thật = goi_web.json vite_pos_api (ci/lay_goi_web.sh:17 → pos_goc.txt) — sai dạng (/ cuối, chữ hoa, đường dẫn) → thẻ Ví luôn LOI_TAI lặng lẽ
+ok(gDung((json('goi_web.json') || {}).vite_pos_api || ''), `B2 goi_web.json vite_pos_api (${(json('goi_web.json') || {}).vite_pos_api}) khớp MAU_GOC của khung (bản thật không chặn oan thẻ Ví)`);
+ok(/guard self\.choVi == nil, let url = TQDKhung\.urlTheVi\(duongDan\), !token\.isEmpty, token\.count <= 4096,/.test(tTV), 'B2 token không rỗng, ≤ 4096 ký tự (cùng guard trước khi tải)');
+ok(/setValue\("Bearer \\\(token\)", forHTTPHeaderField: "Authorization"\)/.test(tTai) && /timeoutIntervalForResource = 20\b/.test(tTai) && /httpShouldHandleCookies = false/.test(tTai)
+  && /timeoutInterval: 20\)/.test(tTai) && (tTai.match(/timeoutInterval\w*\s*[:=]/g) || []).length === 2,
   'B2 gửi Authorization: Bearer <token> như App web (J1 = src/api.js), hạn 20 s, không cookie');
 ok(/statusCode == 200/.test(tTai) && /hasPrefix\("application\/vnd\.apple\.pkpass"\)/.test(tTai) && /PKPass\(data:/.test(tTai) && /\["code"\]/.test(tTai) && /"ma"/.test(tTai),
   'B2 200 + application/vnd.apple.pkpass → PKPass(data:); khác 200 → LOI_TAI + ma = code JSON');
 ok(/PKAddPassesViewController\.canAddPasses\(\)/.test(tTV) && /"KHONG_HO_TRO"/.test(tTV) && /PKPassLibrary\(\)\.containsPass/.test(tXong) && /"da_them": true/.test(tXong) && /"HUY"/.test(tXong),
   'B2 không thêm được thẻ → KHONG_HO_TRO; đóng bảng: có trong Ví → { da_them: true }, không → HUY');
 ok(/choVi == nil/.test(tTV) && /self\.choVi = call/.test(tTV) && tTV.indexOf('self.choVi = call') < tTV.indexOf('taiThe('), 'B2 đang tải / bảng đang mở → lần bấm thứ hai trả LOI_TAI ngay (giữ chỗ TRƯỚC khi tải)');
-ok(/willPerformHTTPRedirection[\s\S]{0,200}completionHandler\(nil\)/.test(sw) && /delegate: TQDKhung\.khongChuyen/.test(tTai), 'B2 không đi theo chuyển hướng 3xx (token không rời gốc POS)');
-const nhatKy = swTat.split('\n').filter((d) => /\b(NSLog|print|CAPLog\.print)\(/.test(d));
-ok(nhatKy.length > 0 && !nhatKy.some((d) => /token|Bearer|Authorization/i.test(d)), 'B2 không dòng NSLog / print nào chứa token');
+const tChuyen = than(swC, 'final class KhongChuyen');
+ok(/willPerformHTTPRedirection response: HTTPURLResponse,\s*newRequest request: URLRequest, completionHandler: @escaping \(URLRequest\?\) -> Void\) \{ completionHandler\(nil\) \}/.test(tChuyen)
+  && (tChuyen.match(/completionHandler\(/g) || []).length === 1
+  && /let phien = URLSession\(configuration: cf, delegate: TQDKhung\.khongChuyen, delegateQueue: nil\)/.test(tTai)
+  && (swC.match(/\.data\(for:/g) || []).length === 1 && /await phien\.data\(for: yc\)/.test(tTai) && !/URLSession\.shared|\.dataTask\(|\.download/.test(swC),
+'B2 không đi theo chuyển hướng 3xx (token không rời gốc POS): tải DUY NHẤT qua phiên có KhongChuyen, không URLSession.shared');
+// nhật ký: không lối in nào khác NSLog trong mã khung; NSLog của TQDKhung chỉ in giá trị trong danh sách; không dòng nào (mọi tệp) nhắc token / header
+const swTatC = boCT(swTat);
+const inKhac = /\b(print|debugPrint|dump|os_log|Logger|CAPLog)\s*\(|\bos\.Logger\b/.test(swTatC);
+const CHO_IN = new Set(['h.statusCode', 't.tot ?? ""', 'chay ?? "gốc"', 'TQDKhung.dangThu ? " (đang thử)" : ""', 've ?? "gốc"']);
+// đối số của mỗi NSLog( … ): tách theo dấu phẩy ngoài ngoặc / ngoài chuỗi; đối số đầu phải là MỘT chuỗi chữ
+const tachDS = (s, i) => { const ds = []; let d = 0, cur = '', j = i;
+  for (; j < s.length; j++) { const c = s[j];
+    if (c === '"') { let k = j + 1; while (k < s.length && s[k] !== '"') k += s[k] === '\\' ? 2 : 1; cur += s.slice(j, k + 1); j = k; continue; }
+    if ('([{'.includes(c)) d++;
+    if (')]}'.includes(c)) { if (d === 0) break; d--; }
+    if (c === ',' && d === 0) { ds.push(cur.trim()); cur = ''; continue; }
+    cur += c; }
+  ds.push(cur.trim()); return ds; };
+const cacLog = [...swC.matchAll(/\bNSLog\(/g)].map((m) => tachDS(swC, m.index + m[0].length));
+const doiSoLa = cacLog.flatMap((ds) => (/^"(?:[^"\\]|\\.)*"$/.test(ds[0]) && !/\\\(/.test(ds[0]) ? [] : ['đầu: ' + ds[0]]).concat(ds.slice(1).filter((x) => !CHO_IN.has(x))));
+ok(!inKhac && cacLog.length > 0 && doiSoLa.length === 0
+  && !swTatC.split('\n').some((d) => /\bNSLog\(/.test(d) && /token|Bearer|Authorization|allHTTPHeaderFields|\byc\b/i.test(d)),
+'B2 nhật ký không lộ token: chỉ NSLog, TQDKhung in chỉ giá trị cho phép (mã HTTP, tên gói)' + (doiSoLa.length ? ' — lạ: ' + doiSoLa.join(' | ') : '') + (inKhac ? ' — có lối in khác NSLog' : ''));
 // ---- B3, B4
 ok(/UIApplication\.openSettingsURLString/.test(tMo) && /"da_mo": ok/.test(tMo), 'B3 moCaiDat mở UIApplication.openSettingsURLString → { da_mo }');
-ok(/trangCuaKhung\(\)/.test(tTV) && /trangCuaKhung\(\)/.test(tMo) && /config\.localURL/.test(tTrang) && /\.scheme ==/.test(tTrang) && /\.host ==/.test(tTrang),
+ok(/guard let self, self\.trangCuaKhung\(\) else \{ return call\.resolve/.test(tTV) && /guard let self, self\.trangCuaKhung\(\), let u = URL/.test(tMo)
+  && gon(tTrang) === gon(`func trangCuaKhung() -> Bool {
+        guard let u = bridge?.webView?.url, let goc = bridge?.config.localURL else { return false }
+        return u.scheme == goc.scheme && u.host == goc.host
+    }`),
   'B4 hàm mới chỉ chạy khi trang là của khung (scheme + host = capacitor://localhost)');
 
 // ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)
