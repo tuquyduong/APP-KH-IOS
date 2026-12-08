@@ -28,6 +28,9 @@
 | C3 nối lệnh | trang thử thay `"$KQ:<id>.<trường>"` trong tham số bằng kết quả lệnh trước (uri của writeFile → share) | thêm "kịch bản" ngoài danh sách cặp hợp đồng |
 | C3 ATS | CHỈ bản chép trang thử (`APP_C`) thêm `NSAllowsLocalNetworking` bằng PlistBuddy (POS giả http://localhost) | sửa Info.plist kho — đổi App thật |
 | C5 kiểm bản nộp | `kiem_ban_nop.sh`: App.entitlements kho có `aps-environment = production` (+ `.xcent` trong bản ký nếu có) | đọc chữ ký bản không ký — không có |
+| Chặn chuyển hướng (soát kế hoạch) | URLSession có delegate `KhongChuyen` trả `completionHandler(nil)` cho mọi 3xx — token không theo chuyển hướng sang máy khác | để mặc định (theo chuyển hướng) |
+| Giữ chỗ bảng Ví (soát kế hoạch) | `choVi = call` TRƯỚC khi tải; lần bấm 2 trong lúc tải → LOI_TAI ngay | giữ chỗ sau tải — hai lần tải song song |
+| Chấm trang thử Mac | `cong_cu/cham_trang_thu.js` (đọc ket_qua_cau_noi.json + log App + log POS giả) thay dòng node -e trong mac_dung.sh; thu_IOS5 chạy nó trên kết quả giả đúng / 8 kiểu sai | viết điều kiện thẳng trong bash — không thử được trên Linux |
 | pos_goc trong bản nộp | không thêm kiểm bắt buộc (bản giả của thu_IOS3/4 không có tệp → phải sửa 2 bài cũ); bản nộp có `localhost` đã bị chặn sẵn; thu_IOS5 kiểm lay_goi_web ghi tệp | kiểm bắt buộc |
 
 Chọn ít dòng nhất. Thêm `cong_cu/hop_dong_v2.js` (≈20 dòng) vì K4: 4 nơi đọc cùng danh sách.
@@ -35,7 +38,7 @@ Chọn ít dòng nhất. Thêm `cong_cu/hop_dong_v2.js` (≈20 dòng) vì K4: 4 
 ## Bài thử cũ PHẢI sửa (phiếu đổi đúng điều chúng khoá — đều ĐỎ trên gốc sau khi sửa, A11 không cần miễn)
 - thu_IOS1: B1/B7 7 → 10 gói · B4 `CAU_NOI = 2` · B5 App.entitlements 2 khoá (thêm aps-environment production).
 - thu_IOS2: C1 trang thử = cặp hợp đồng v1 + v2 (`cong_cu/hop_dong_v2.js`).
-- thu_IOS3: D2 9 → 10 loại (DeviceID).
+- thu_IOS3: D2 9 → 10 loại (DeviceID) · D3 `NSPrivacyAccessedAPITypes` rỗng → đúng 1 mục FileTimestamp / C617.1 (xem dưới).
 - thu_IOS4: A2 ca "cau_noi > khung" 2 → 3 · A4 9 → 10 loại · A6 2 khoá entitlements.
 - Dữ liệu véc-tơ `cong_cu/vec_thu_goi.json` (phiếu B1 "bài thử vec cũ thêm ca"): `cau_noi_toi_da` 2; cau_noi 2 → OK, 3 → CAU_NOI.
 - Cổng băm Mac (thu_IOS1/2/3, thu_IOS4 A5): đỏ tới khi có lượt Mac mới cùng băm — đỏ SẴN trên gốc (ngoại lệ 05.12). Lượt 1 `[mac] goi` → thêm vào `MAC` nếu ĐẠT.
@@ -64,3 +67,11 @@ Chọn ít dòng nhất. Thêm `cong_cu/hop_dong_v2.js` (≈20 dòng) vì K4: 4 
 ## Lượt Mac (≤ 2)
 1. `[mac] goi` sau khi khối A + B + C xanh trên Linux: dựng + D tự cập nhật + trang thử v2 (ảnh từng lệnh, log).
 2. Dự phòng (sửa lỗi lượt 1, hoặc `[mac] nop` cho cổng thu_IOS3/thu_IOS4 A5 nếu lượt 1 ĐẠT và còn giờ).
+
+## Đổi sau soát kế hoạch / khi làm
+- Bỏ `Filesystem.deleteFile` khỏi trang thử + hợp đồng máy đọc: bảng v2 của phiếu không có (phiếu chỉ nói "App web xoá tệp tạm sau") → `## Phát hiện` trong trang_thai.md.
+- Hạn chờ trang thử 30 s → 45 s (tải thẻ Ví 20 s + bảng Ví).
+- **FileTimestamp (API "required reason")**: `@capacitor/filesystem` 8.1.6 gọi `stat` (ngày tạo / sửa tệp — `IONFileStructures+Converters.swift:45-46`); README plugin
+  (mục "Apple Privacy Manifest Requirements") bắt App khai `NSPrivacyAccessedAPICategoryFileTimestamp` lý do `C617.1` (tệp trong vùng chứa của App). Thiếu → App Store Connect
+  báo ITMS-91053 / trả bản. Đây là khai báo kỹ thuật bắt buộc của gói phiếu cho thêm (A1), không phải dữ liệu thu của khách (không đổi nhãn riêng tư) → khai đúng 1 mục,
+  sửa thu_IOS3 D3 (trước khoá "rỗng"). Push / Share: README không đòi khai.
