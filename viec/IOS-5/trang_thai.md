@@ -488,3 +488,21 @@ Máy KHÔNG tự làm (đổi Swift = lượt 1–2 hết khớp, phiếu hết 
     web, hay bảng Ví vừa đóng còn hiệu ứng → thẻ tải xong vẫn trả LOI_TAI. CHƯA KIỂM; thử trên máy thật ở TestFlight 9.
 22. **`aps-environment = production` (phiếu A3) + ký bằng hồ sơ phát triển** (cài thử thẳng từ Xcode lên máy thật) có thể lỗi ký vì khoá không khớp hồ sơ —
     không phải lỗi nhánh (bản TestFlight / App Store dùng hồ sơ phân phối), chat nên biết khi cài thử.
+
+## Cổng — 08.12 tại 65f65e0 (sau vòng sửa 2; mốc ghi tay b852ae0 — Câu hỏi 1)
+`npm test`: 24 đạt · 4 hỏng (thu_IOS5 57/57, thu_IOS4 71/71). `--day-du`: 24 đạt · 4 hỏng (thu_IOS5 58/58, thu_IOS4 74/74). Đột biến tay 39 bị bắt · 0 lọt.
+4 hỏng không đổi: B2 testflight.yml (có sẵn, Phát hiện 1) + cổng Mac thu_IOS1/2/3 (ca D tự cập nhật — Câu hỏi 2; thu_IOS3 thêm E1b — Phát hiện 10).
+`node tu_chay/cong.js tinh . b852ae0 HEAD viec/IOS-5`: 2 dòng `✗ [A7]` (Câu hỏi 1, như trên) + `✗ [A19] "HEAD ĐÃ KIỂM: a103bb2" cũ hơn commit 3c8650e đổi code`
+(= dòng cuối tệp này). Phạm vi: không dòng ✗ nào.
+`node tu_chay/cong.js chay . b852ae0 HEAD viec/IOS-5`:
+```
+✗ [A13] `npm test` đỏ:
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+✗ [A11] bài thử `cong_cu/thu_IOS1.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS2.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+✗ CỔNG ĐỎ (CHẠY) — 5 lý do
+```
+Cùng 5 lý do như tại 1146aa6 / a103bb2. A16 (SỐ CA) đạt.
+
+HEAD ĐÃ KIỂM: 65f65e0
