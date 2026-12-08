@@ -56,6 +56,28 @@ Máy KHÔNG sửa phiếu, KHÔNG viết lại lịch sử. Phiếu có đủ, H
 - Lý do: dịch Swift v2 (TQDKhung, AppDelegate, 3 plugin SPM), chạy D tự cập nhật lại (CAU_NOI 2, gói cau_noi 3 bị từ chối), trang thử v2 (9a, 9, 11 × 4, 12, 14) — ảnh từng lệnh.
 - Đọc kết quả: `bash ci/doc_ket_qua_mac.sh`.
 
+### Kết quả lượt 1 (2902ccd, 08.12 08:20 UTC, 2140 s · HỎNG) — `viec/IOS-5/so_anh/luot1/tom_tat.md` (chép nguyên byte)
+- ✓ npm ci, gói web (abb7168), cap sync, **xcodebuild (Swift v2 + 3 plugin dịch được)**, mở App, chụp trang chủ / mất mạng, **swift vec** (CAU_NOI 2: cau_noi 1, 2 nhận; 3 từ chối).
+- ✓ **Mọi ca V2 trên iPhone ảo** (cong_cu/cham_trang_thu.js): thongTin cau_noi 2 · 9a checkPermissions `prompt` · 9 register → `registrationError` (iPhone ảo không APNs —
+  đúng) · 11 token đúng → LOI_TAI (thẻ mẫu không ký) · token sai → `ma KH_TOKEN_SAI` · chưa cài → `ma THE_VI_CHUA_CAI` · địa chỉ đầy đủ → LOI_TAI, POS giả chỉ nhận 3/3
+  lời · 14 moCaiDat `da_mo true` · 12 writeFile Cache → uri, Share mở bảng (ảnh: "tuquyduong-du-lieu-thu · JSON · 1 KB") · nhật ký App (39 360 dòng) không có token.
+- Ảnh từng lệnh: c9a_quyen, c9_dang_ky, c11_dung / c11_token_sai / c11_chua_cai, c12_chia_se, c14_cai_dat (trên ket-qua-mac `ket_qua/viec/IOS-5/<sha>/`).
+  c14: iPhone ảo mở trang Cài đặt CHUNG (nút quay về "Tứ Quý Đường") — trang riêng của App trên máy thật: CHƯA KIỂM.
+- ✗ Phần D tự cập nhật (code TQDGoi / mac_dung phần D KHÔNG đổi ở IOS-5): D 1c · 2b · 2c · 2e · 8a–8d · 9b · 11c · 3 (KY, THIEU, BAM, CAUNOI, CU) · 12b · 5a.
+  Nhật ký `log_tu_cap_nhat.txt`: 08:34:33.5 mở gói THỬ 1 (đang thử) → 08:34:44.7 "không báo sẵn sàng trong 10 giây — về gói gốc" (máy Mac chậm: bật iPhone ảo 106 s,
+  swift vec 119 s / lượt ĐẠT IOS-4: 93 s, 95 s) = ĐÚNG kiểu hỏng lượt 4 IOS-4 (ngoại lệ chat 05.12, chuyển IOS-8). Rồi 08:35:45 gói THU2 — gói thử dựng để KHÔNG
+  báo — lại "báo sẵn sàng — giữ" → các ca sau lệch gói. Xem Câu hỏi 2.
+
+## Câu hỏi 2 — 08.12 (chặn: cổng Mac thu_IOS2 / thu_IOS3 xanh; KHÔNG chặn khung v2)
+**Lời thường:** phần thử "tự cập nhật" trên máy Mac hỏng vì HAI lý do, đều không do IOS-5:
+(1) như IOS-4 lượt 4: máy Mac chậm, gói thử mở lần đầu không kịp báo sẵn sàng trong 10 giây → khung quay về gói gốc đúng luật an toàn;
+(2) MỚI lộ ra: gói thử được dựng TỪ gói web thật (`cong_cu/tao_goi_thu.js`). Từ IOS-4 C1 gói web là `abb7168` — App web này TỰ gọi `TQDKhung.goiSanSang()` khi mở
+(`www/assets/index-*.js`: `useEffect(() => (QM(), …))`, `QM` = gọi goiSanSang một lần). Nên gói thử "không báo sẵn sàng" (THU2, NEN, TAT…) vẫn báo → bài thử D sai tiền đề.
+Các lượt `goi` của IOS-4 chạy với gói cũ `ab97385` (chưa có cầu nối) nên chưa lộ.
+**Đề xuất:** (a) chat duyệt ngoại lệ cổng Mac thu_IOS2 / thu_IOS3 cho IOS-5 như 05.12 (code tự cập nhật không đổi; V2 đạt đủ); (b) việc sau (IOS-8, cùng chỗ nới 10 giây):
+`tao_goi_thu.js` với gói "không báo" chặn lời gọi goiSanSang của chính App web (thay hàm `TQDKhung.goiSanSang` bằng hàm rỗng trong đoạn tiêm), rồi 1 lượt `[mac] goi`.
+Máy KHÔNG sửa trong IOS-5: đổi `tao_goi_thu.js` làm lượt 1 hết khớp băm, và phiếu chỉ còn 1 lượt Mac (dùng cho bản nộp — dưới).
+
 ### Chỗ vá → đột biến (`viec/IOS-5/dot_bien_tay.js`)
 | Chỗ vá | Đột biến | Ca bắt |
 |---|---|---|
