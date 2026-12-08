@@ -104,6 +104,8 @@ anh() { xcrun simctl io "$UDID" screenshot "$KQ/$1" > /dev/null 2>&1 || true; }
 
 # ---- C2: trang thử cầu nối (bản chép App.app, public/index.html = trang thử) ----
 APP_C="$TAM2/c/App.app"; mkdir -p "$TAM2/c"; cp -R "$APP" "$APP_C"
+# IOS-5: CHỈ bản chép trang thử — khung gọi POS giả http://localhost:8790 (thẻ Ví) bằng URLSession → cho mạng cục bộ (Info.plist kho không đổi)
+/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$APP_C/Info.plist" > /dev/null 2>&1 || true
 cp cong_cu/trang_thu_cau_noi/index.html cong_cu/trang_thu_cau_noi/thu.js "$APP_C/public/"
 KQC="$TAM2/kq_cau_noi.jsonl"; : > "$KQC"
 lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] [giây chờ] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
@@ -132,12 +134,29 @@ cau_noi_c() {
   xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_dong '^BAO {"mo":true' "$mo_truoc" 30
   lenh 14 Geolocation checkPermissions
   lenh 15 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
+  # ---- IOS-5 — hợp đồng v2 (9a, 9, 11, 12, 14); ảnh từng lệnh c<số hàm>_*.png. Chấm: cong_cu/cham_trang_thu.js ----
+  lenh 20 PushNotifications checkPermissions; anh c9a_quyen.png
+  local nd; nd=$(dem '^BAO {"nghe":"PushNotifications.registration')
+  lenh 21 PushNotifications register
+  cho_dong '^BAO {"nghe":"PushNotifications.registration' "$nd" 10 || true # iPhone ảo không APNs: registrationError / hết giờ là ĐÚNG (phiếu C3)
+  anh c9_dang_ky.png
+  lenh 22 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"the-vi-thu"}' 50; anh c11_dung.png
+  lenh 23 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"sai"}' 50; anh c11_token_sai.png
+  lenh 24 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi?loi=THE_VI_CHUA_CAI","token":"the-vi-thu"}' 50; anh c11_chua_cai.png
+  lenh 25 TQDKhung themTheVi '{"duong_dan":"http://localhost:8790/api/kh/the-vi","token":"the-vi-thu"}' 50 # địa chỉ đầy đủ → khung từ chối, không gửi
+  printf '{"id":26,"p":"TQDKhung","h":"moCaiDat","a":null}' > "$LENH"; sleep 6; anh c14_cai_dat.png # App Cài đặt mở → App vào nền
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_ket 26 TQDKhung moCaiDat null 30
+  local du; du=$(printf 'tqd%.0s' $(seq 1 342)) # 1026 ký tự (~1 KB)
+  lenh 27 Filesystem writeFile "{\"path\":\"tuquyduong-du-lieu-thu.json\",\"data\":\"$du\",\"directory\":\"CACHE\",\"encoding\":\"utf8\"}"
+  lenh 28 Share share '{"files":["$KQ:27.uri"]}' 50; anh c12_chia_se.png # bảng Chia sẻ còn mở (không bấm được) → TREO_45S là ĐÚNG
+  local mo2; mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng bảng Chia sẻ
   lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}" 25
   lenh 16 LocalNotifications requestPermissions null 25 # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
+  lenh 29 PushNotifications requestPermissions null 25 # cùng quyền thông báo của App (hộp trên còn mở) — hết giờ là ĐÚNG
   grep -E '^BAO \{"(mo|nghe|nghe_dang_ky)"' "$LOGT" | cut -c5- >> "$KQC"
-  node -e 'const fs=require("fs");const l=fs.readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map((s)=>{try{return JSON.parse(s)}catch{return{tho:s}}});
-    fs.writeFileSync(process.argv[2],JSON.stringify(l,null,1));const t=l.find((x)=>x.id===1);process.exit(t&&t.kq&&t.kq.cau_noi===1?0:1)' "$KQC" "$KQ/ket_qua_cau_noi.json"
+  xcrun simctl spawn "$UDID" log show --last 15m --predicate 'process == "App"' --style compact > "$KQ/log_trang_thu.txt" 2>&1 || true
+  node cong_cu/cham_trang_thu.js "$KQC" "$KQ/ket_qua_cau_noi.json" "$LOGT" "$KQ" | tee -a "$TT"
 }
 # C2 chạy SAU D (cuối script): bước C bật hộp hỏi quyền nhắc việc của iOS và hộp đó còn nằm trên màn hình (che các bước sau — lượt 5 ca D8).
 
@@ -162,7 +181,7 @@ chuan_bi_d() {
   node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 2 && node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 3 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/wcu" CU $SA 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 && node cong_cu/tao_goi_thu.js www "$TAM2/wtat" TAT $SB 0 || return 1
@@ -272,7 +291,7 @@ mo_cho; ca "11c sau khi ngắt, App vẫn chạy THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
   I=$(tai_index); phuc "$X"; mo_cho; sleep 8; mo_cho
-  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 2 / số cũ): không nhận, vẫn THỬ 1" la THU1
+  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 3 / số cũ): không nhận, vẫn THỬ 1" la THU1
   case $X in BAM) ca "3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)" test "$(tai_index)" -gt "$I";;
     CU) ca "3 CU: số 1 ≤ gói đang chạy → không tải tệp nào" test "$(tai_index)" = "$I";; esac
 done
