@@ -62,6 +62,8 @@ Máy KHÔNG sửa phiếu, KHÔNG viết lại lịch sử. Phiếu có đủ, H
   đúng) · 11 token đúng → LOI_TAI (thẻ mẫu không ký) · token sai → `ma KH_TOKEN_SAI` · chưa cài → `ma THE_VI_CHUA_CAI` · địa chỉ đầy đủ → LOI_TAI, POS giả chỉ nhận 3/3
   lời · 14 moCaiDat `da_mo true` · 12 writeFile Cache → uri, Share mở bảng (ảnh: "tuquyduong-du-lieu-thu · JSON · 1 KB") · nhật ký App (39 360 dòng) không có token.
 - Ảnh từng lệnh: c9a_quyen, c9_dang_ky, c11_dung / c11_token_sai / c11_chua_cai, c12_chia_se, c14_cai_dat (trên ket-qua-mac `ket_qua/viec/IOS-5/<sha>/`).
+  **Sửa sau /ra-soat vòng 3:** c9_dang_ky, c11_dung, c11_token_sai, c11_chua_cai TRÙNG BYTE nhau (cùng sha256 c82d478a…) — trang thử chỉ hiện tới lệnh #21, kết
+  quả 9 và 11 nằm ngoài màn (`anh()` ở `ci/mac_dung.sh:103` không cuộn) → 4 ảnh đó KHÔNG chứng minh gì; bằng chứng 9 / 11 chỉ là kết quả JSON + nhật ký (Phát hiện 23).
   c14: iPhone ảo mở trang Cài đặt CHUNG (nút quay về "Tứ Quý Đường") — trang riêng của App trên máy thật: CHƯA KIỂM.
 - ✗ Phần D tự cập nhật (code TQDGoi / TQDKhung phần tự cập nhật KHÔNG đổi ở IOS-5; `ci/mac_dung.sh` phần D chỉ đổi gói CAUNOI cau_noi 2 → 3 ở dòng 185 và nhãn
   dòng 295 — câu cũ "mac_dung phần D KHÔNG đổi" SAI, /ra-soat vòng 1 bắt): D 1c · 2b · 2c · 2e · 8a–8d · 9b · 11c · 3 (KY, THIEU, BAM, CAUNOI, CU) · 12b · 5a.
@@ -475,7 +477,11 @@ Chưa thử trên iPhone ảo (hết lượt Mac). Đường `LIBRARY_NO_CLOUD` 
 **Phương án (cần Swift + 1 lượt Mac — việc sau, chat chọn):**
 (A — đề xuất) Lúc mở App, `TQDGoi` kiểm lại chữ ký + băm từng tệp của gói đang chạy theo `goi.json` đã ký (đang có sẵn lúc tải); lệch → về gói gốc, xoá gói.
   Chặn mọi cách ghi đè, không phụ thuộc plugin nào; tốn thêm thời gian lúc mở App (băm vài MB).
-(B) Khung chặn lời gọi Filesystem có `directory` khác `CACHE` (cần một lớp chặn ở cầu nối Capacitor — chưa rõ Capacitor 8 cho làm gọn không).
+~~(B) Khung chặn lời gọi Filesystem có `directory` khác `CACHE`~~ — **SAI, bỏ (/ra-soat vòng 3, đã đọc code xác nhận):** gọi KHÔNG có `directory` thì plugin
+  dùng đường dẫn tuyệt đối (`CAPPluginCall+Accelerators.swift:13-14` mặc định `.raw`), và JS biết đường dẫn tuyệt đối của App (uri `writeFile` trả về
+  `file:///…/Library/Caches/…`). Plugin mở 15 hàm (`FilesystemPlugin.swift:16-30`), hợp đồng v2 chỉ dùng `writeFile`; ghi được tệp qua `writeFile`, `appendFile`,
+  `copy`, `rename`, `mkdir` và **`downloadFile`** (tải địa chỉ bất kỳ bằng mã gốc, không qua CSP / CORS của WebView, ghi thẳng vào thư mục gói). Muốn chặn ở cầu
+  nối thì phải chặn MỌI hàm ghi, mọi cách chỉ đường dẫn (thư mục, tuyệt đối, `..`) — dễ sót; phương án A không phụ thuộc cách ghi.
 (C) Bỏ plugin Filesystem, đổi cách App web chia sẻ tệp — đổi hợp đồng v2 (việc App KH).
 Máy KHÔNG tự làm (đổi Swift = lượt 1–2 hết khớp, phiếu hết lượt Mac).
 
@@ -506,3 +512,166 @@ Máy KHÔNG tự làm (đổi Swift = lượt 1–2 hết khớp, phiếu hết 
 Cùng 5 lý do như tại 1146aa6 / a103bb2. A16 (SỐ CA) đạt.
 
 HEAD ĐÃ KIỂM: 65f65e0
+
+## /ra-soat vòng 3 — 08.12 (agent soát độc lập; báo cáo chép NGUYÊN, chỉ bỏ thụt lề khung)
+```
+KHÔNG ĐẠT
+
+Tôi không sửa gì trong kho. Các lệnh đã chạy và kết quả:
+- `node cong_cu/thu_IOS5.js`: 57 đạt · 0 hỏng.
+- `npm test`: 24 đạt · 4 hỏng (B2 testflight.yml và cổng Mac của thu_IOS1/2/3, khớp trang_thai.md:493).
+- `node viec/IOS-5/dot_bien_tay.js`: 39 bị bắt · 0 lọt.
+- Chạy lại lua2.js, lua3.js, lua4.js của vòng 2: **20/20 bị bắt**. Câu "20/20" ở mục "Sửa vòng 2" là đúng.
+- Đột biến lừa mới /tmp/claude-0/s/982897702275/scratchpad/lua5.js: **6/7 LỌT** thu_IOS5.
+- sha256 của 3 tệp B-KHOA khớp bài thử. `git diff 2902ccd HEAD -- ios ci` rỗng.
+- Không đụng tệp cấm. Đúng 2 commit `[mac]`. Mọi tệp đổi nằm trong Phạm vi. Sau 65f65e0 chỉ đổi trang_thai.md.
+
+Kiểm 5 lỗi vòng 2:
+- **L1 (7 chỗ đọc mã thô) đã sửa.** thu_IOS5:68, 74, 87-90, 105, 127, 135; thu_IOS1:70.
+  - Còn 1 chỗ Swift thô chưa đếm: thu_IOS5:49 (Package.swift, xem LỖI 3).
+- **L2 đã sửa** bằng B-KHOA (thu_IOS5:180-187).
+- **L3 đã ghi** Câu hỏi 3, nhưng phương án (B) ghi sai (LỖI 1).
+- **L4 đã ghi** Phát hiện 20. Tôi đối chiếu so_anh/mac/ket_qua_cau_noi.json:204-221: id 6, 16, 29 đều ra `KHONG_TRA_LOI_25S`.
+- **L5 đã sửa** (ke_hoach.md:73-74).
+
+LỖI TÌM ĐƯỢC:
+1. trang_thai.md:475-478 (Câu hỏi 3, phương án B) — kê thiếu đường ghi tệp — K1 + K4. Phương án B: "khung chặn lời gọi Filesystem có `directory` khác `CACHE`". Cách này KHÔNG chặn được, vì:
+   - (a) Lời gọi KHÔNG ghi `directory` thì plugin dùng thẳng đường dẫn tuyệt đối (`.raw`): node_modules/@capacitor/filesystem/ios/Sources/FilesystemPlugin/CAPPluginCall+Accelerators.swift:13-14 và 63-65 → FilesystemLocationResolver.swift:13-14, 32-34.
+   - (b) JS đã biết đường dẫn tuyệt đối của vùng chứa App. Chính `writeFile` trả về uri `file:///…/Application/<id>/Library/Caches/…` (ket_qua_cau_noi.json id 27). Như vậy `writeFile({path:'file:///…/Library/NoCloud/ionic_built_snapshots/<mã>/index.html'})` không có `directory` vẫn qua được B.
+   - (c) Không chỉ `writeFile` ghi được tệp. Plugin còn mở `appendFile`, `copy`, `rename`, `mkdir` và **`downloadFile`** (FilesystemPlugin.swift:16-30). `downloadFile` tải một địa chỉ bất kỳ bằng mã gốc, không qua CSP / CORS của WebView, rồi ghi thẳng vào thư mục gói.
+   - Câu hỏi 3 chỉ nói tới "ghi vào LIBRARY". Phát hiện 4 chỉ nói tới deleteFile. Không chỗ nào liệt kê 15 hàm plugin mở ra so với 2 hàm hợp đồng cho (CLAUDE.md §2).
+   - Phương án A (băm lại gói lúc mở App) vẫn đúng. Câu hỏi phải sửa trước khi chat chọn.
+2. trang_thai.md:64 ("Ảnh từng lệnh: c9a_quyen, c9_dang_ky, c11_dung / c11_token_sai / c11_chua_cai …") — khẳng định sai — K1. Kèm theo cham_trang_thu.js:14, 20, 26, 28 kiểm ảnh chỉ bằng "cỡ > 0" — K3.
+   - 4 ảnh `c9_dang_ky.png`, `c11_dung.png`, `c11_token_sai.png`, `c11_chua_cai.png` **trùng byte** (sha256 c82d478a…, cùng 411665 B).
+   - Tôi đã mở c11_dung.png: trang thử chỉ hiện tới "#21 PushNotifications.register". Kết quả của 9 và 11 (#22–25) nằm ngoài màn, vì `anh()` ở ci/mac_dung.sh:103 chụp mà không cuộn.
+   - Phiếu C5 đòi "ảnh từng nút". Thực tế chỉ có nhật ký (đủ), còn ảnh của 9 và 11 không chứng minh gì. Bộ chấm vẫn cho ✓ vì chỉ đòi tệp ảnh tồn tại. Đột biến bỏ kiểm ảnh c12 trong bộ chấm cũng LỌT (lua5).
+3. thu_IOS5.js:180-187 (B-KHOA) và :49-51, :195-233 — B-KHOA khoá chưa đủ chỗ — K4. B-KHOA khoá 3 tệp Swift / bash, nhưng KHÔNG khoá những tệp đã cho ra kết luận "V2 đạt" trên Mac. Đột biến LỌT thu_IOS5 (lua5.js):
+   - `cong_cu/hop_dong_v2.js` bỏ `['TQDKhung','themTheVi']`. Ở `npm test` cũng không thấy: chỉ thu_IOS2 (vốn đã đỏ) tăng từ 4 lên 5 hỏng, dòng tổng vẫn "24 · 4".
+   - `cham_trang_thu.js` bỏ kiểm ảnh c12. Tệp này không nằm trong danh sách băm nào: thu_IOS1:80, thu_IOS2:113, thu_IOS3:264, thu_IOS4:194.
+   - Package.swift: gói Share chỉ còn trong chú thích. thu_IOS5:49 đọc Swift thô, trái câu "MỌI phép so trên Swift dùng bản đã bỏ chú thích" (trang_thai.md:447). Rủi ro thấp vì `cap sync` trên Mac viết lại tệp này.
+   - mac_dung.sh: ca 22 / ca 25 / bộ chấm chỉ còn trong chú thích → thu_IOS5 LỌT. thu_IOS4 A5 bắt được nhờ băm lượt 2 (thu_IOS4:194).
+   - Gốc rễ: thu_IOS1/2/3 đỏ sẵn (Câu hỏi 2) nên mọi lùi bước trong danh sách băm của chúng đều vô hình.
+4. viec/IOS-5/ke_hoach.md:64-65 — K1 nhẹ.
+   - Dòng 65: "D tự cập nhật lượt Mac chạy lại đủ". Sai: D hỏng (trang_thai.md:66-71).
+   - Dòng 64: "nhắc việc cục bộ vẫn đi đường cũ — Mac: lệnh LocalNotifications cũ giữ nguyên". Mâu thuẫn với dòng 74 và Phát hiện 20: mất bằng chứng Mac.
+5. trang_thai.md:68, 462 và một số chỗ khác trích `viec/IOS-5/so_anh/mac/…` — K1 nhẹ.
+   - Thư mục này KHÔNG có trong git (`git ls-files viec/IOS-5` không có) và trộn hai lượt: ket_qua_cau_noi.json, log_tu_cap_nhat.txt là lượt 1 (08:56); log.txt, tom_tat.md là lượt 2 (09:41).
+   - Nên trích đường dẫn trên ket-qua-mac: `ket_qua/viec/IOS-5/2902ccd…/` (commit 2681df1).
+6. TQDKhung.swift:111 "(src/api.js)" vẫn còn. Đã ghi ở Phát hiện 16. Không sửa được vì tệp bị khoá băm.
+
+NGHI NGỜ:
+- Phát hiện 11 (containsPass luôn false khi App không có quyền loại thẻ): theo trí nhớ của tôi, tiêu đề PassKit ghi containsPass trả YES kể cả khi App không có quyền đọc loại thẻ đó. Tức có thể ngược với Phát hiện 11. Tôi không có SDK ở đây nên CHƯA KIỂM. Nhánh thành công chưa chạy lần nào.
+- B-KHOA chặn oan:
+  - Máy Windows có autocrlf (kho không có .gitattributes) → băm khác → đỏ.
+  - Mọi phiếu sau sửa dù 1 byte TQDKhung.swift (kể cả sửa chú thích theo Phát hiện 16, hay vá Câu hỏi 3 bằng phương án B, Phát hiện 21) đều phải có lượt Mac rồi sửa băm trong thu_IOS5. Điều này chỉ ghi trong chú thích code, chưa có Phát hiện báo cho chat.
+- `presentedViewController == nil` (Phát hiện 21), token chỉ gồm ASCII (Phát hiện 15), MAU_THE_VI cho `%2e%2e` (Phát hiện 14): vẫn chưa kiểm.
+- Kết luận "chặn 3xx" dựa vào việc delegate của phiên vẫn được gọi khi dùng API `data(for:)` kiểu async. Chưa chạy thật lần nào.
+
+K3 (mục 1): bài thử có giá trị.
+- Bài đỏ trên gốc: bang_chung_do.txt:63, 79 cho 13 đạt · 44 hỏng, có ca B-KHOA.
+- Với 3 tệp bị khoá, đánh dấu suông không làm xanh được nữa: băm byte, 20/20 + 39/39.
+- Nhưng vì B-KHOA bắt MỌI thay đổi, 39/39 không còn đo được các regex phần B (mọi đột biến Swift dừng ở hash).
+- Ngoài 3 tệp đó, đánh dấu suông vẫn làm xanh: LỖI 2, LỖI 3.
+
+K4 (mục 2), số chỗ cùng khuôn:
+- Đọc mã thô: còn thu_IOS5:49 (Package.swift), thu_IOS5:48 (cai_capacitor.sh), thu_IOS5:201-233 (mac_dung.sh, có thu_IOS4 đỡ), kiem_tra_truoc_khi_giao.js:78-80 K-TQD (Swift thô). Thêm thu_IOS3:25 `boChuThich` là bản yếu hơn, không bỏ `/* */` (có sẵn từ trước).
+- Tệp cho ra kết luận V2 mà không được khoá: 3 tệp (hop_dong_v2.js, cham_trang_thu.js, trang_thu_cau_noi/thu.js; thu.js chỉ nằm trong danh sách đã đỏ).
+- Đường ghi tệp lách chữ ký: 6 hàm (writeFile không directory, appendFile, copy, rename, mkdir, downloadFile). Câu hỏi 3 chỉ kể 1 đường.
+
+K5 (mục 3), luồng hợp lệ đi qua điều kiện mới:
+- B-KHOA nhận: HEAD; clone LF; bản chép của dot_bien_tay; `--day-du` (không viết lại 3 tệp). Chặn oan: xem NGHI NGỜ.
+- Thẻ Ví:
+  - Đường dẫn `/api/kh/the-vi`, `?loi=`, `/abc`: Mac 3/3. Nhật ký log_trang_thu.txt có đủ 3 dòng "TQDKhung: thẻ Ví —" (tệp không phải thẻ / 401 / 503), không có token.
+  - Gốc thật và POS giả: nhận (thu_IOS5:136, 139).
+  - cau_noi 1 / 2: nhận.
+  - Bộ chấm: bản đúng ĐẠT, 8 kiểu sai HỎNG.
+- Không thấy ca bài thử nào chặn oan luồng hợp lệ.
+
+K1 (mục 4): LỖI 1, 2, 4, 5, 6. Câu "MỌI phép so trên Swift" ở trang_thai.md:447 nói hơi quá (Package.swift).
+
+Đường tiền (P3/P4): không áp dụng. Khung chỉ GET thẻ, không có trường tiền.
+P1 `client/dist/`: không áp dụng. Kho không có client/.
+
+NGHIỆM THU: 13/17 mục có bằng chứng · mục thiếu: B2, C5 (một phần), D1, D2
+- A1 ✓ thu_IOS5:42-54; Mac xcodebuild.
+- A2 ✓ thu_IOS5:58-59.
+- A3 ✓ thu_IOS5:63-65; kiem_ban_nop lượt 2.
+- A4 ✓ yếu: thu_IOS5:69-75; ke_hoach:6-9. Nhắc việc cục bộ mất bằng chứng Mac (Phát hiện 20).
+- A5 ✓ thu_IOS5:82-84; bản nộp có DeviceID.
+- B1 ✓ Swift vec Mac; thu_IOS5:90-98.
+- B2 ✗, hai phần:
+  - Máy làm sót: chưa có file + dòng `src/api.js` mà phiếu đòi, và không đưa lên thành `## Câu hỏi` (chỉ ghi ở ke_hoach / Phát hiện 16).
+  - Bị chặn ngoài quyền máy (hết lượt Mac): nhánh thẻ hợp lệ → da_them / HUY, KHONG_HO_TRO, 20 s, 3xx chưa chạy thật lần nào.
+- B3 ✓ Mac `da_mo true`. Trang Cài đặt riêng của App trên máy thật chưa kiểm.
+- B4 ✓ thu_IOS5:174-179 + B-KHOA. Không có ca Mac nào thử trang không phải của khung.
+- C1 ✓ đỏ trên gốc.
+- C2 ✓ thu_IOS5:262-273, chạy thật.
+- C3 ✓ ket_qua_cau_noi.json id 20-28; ảnh c12 thật.
+- C4 ✓ 39 / 0, đủ 6 đột biến phiếu đòi.
+- C5 một phần: 2 lượt ✓, kiem_ban_nop ✓. "Ảnh từng nút" thiếu cho 9 và 11 (LỖI 2). Máy làm sót; hết lượt Mac nên không chụp lại được.
+- D1 ✗ — bị chặn, chờ chat: npm test 24/4 (B2 có sẵn + cổng Mac, Câu hỏi 2). Cổng tĩnh A7 do tên commit phiếu (Câu hỏi 1).
+- D2 ✗ (trạng thái thực tế): Giai đoạn A, B, C đã ghi (trang_thai:29-53, 97-103). Báo cáo 7 mục + "Ảnh hưởng tới POS / App KH: không" CHƯA có — theo quy trình viết sau bước soát.
+- D3 ✓ Phát hiện 8.
+
+ĐƠN GIẢN (mục 8):
+- thu_IOS5:180-187: B-KHOA viết lại thứ đã có.
+  - TQDKhung.swift và lay_goi_web.sh đã nằm trong băm thu_IOS4 A5 (thu_IOS4:194-196, đang xanh với 1dd10f3, cùng byte 2902ccd).
+  - Gọn và chắc hơn: MỘT lệnh `cong_mac.kiemMac(GOC, [{nhanh:'viec/IOS-5', sha:'2902ccd'}], [AppDelegate.swift, TQDKhung.swift, lay_goi_web.sh, cham_trang_thu.js, trang_thu_cau_noi/thu.js, hop_dong_v2.js], [/^- ✓ V2 /])`. Cách này đối chiếu kết quả THẬT trên ket-qua-mac thay vì băm ghi tay, và bịt luôn LỖI 3.
+- thu_IOS5:100-179: khoảng 80 dòng regex phần B. Có B-KHOA thì không còn bắt thêm được gì. Giữ vài ca chạy thật (mẫu MAU_*, gDung), bỏ phần soi câu lệnh.
+- thu_IOS5:25-33 `boCT` và thu_IOS3:25 `boChuThich` là hai bộ bỏ chú thích khác nhau. Nên đưa vào một tệp dùng chung.
+- Nên có ca kiểm `hop_dong_v2.js` đúng bảng phiếu (danh sách cố định), để "hợp đồng" không tự so với chính nó (thu_IOS5:196).
+
+CHƯA SOÁT ĐƯỢC:
+- Cổng `chay` (ghi tạm vào cây kho) và `--day-du` (cần mạng).
+- PassKit containsPass khi không có quyền loại thẻ; thẻ ký thật; APNs thật; trang Cài đặt riêng của App.
+- Ánh xạ `.library` / `.notSyncedLibrary` trong ion-ios-filesystem (gói Swift ngoài, không có ở đây). Đường `.raw` thì đã đọc code xác nhận.
+- src/api.js của APP-KH; iphone.js v2 sẽ gọi themTheVi / Filesystem thế nào.
+- Hành vi chặn 3xx khi gọi URLSession `data(for:)` kiểu async.
+
+BÀI HỌC:
+- KHOÁ (bài thử): khoá "trùng bản Mac" phải gồm cả những tệp TẠO RA kết luận (bộ chấm, trang thử, hợp đồng máy đọc), và nên đối chiếu ket-qua-mac (cong_mac.kiemMac) thay vì băm ghi tay. Bộ kiểm tĩnh nên cấm cổng đỏ sẵn làm "che": mỗi tệp trong danh sách băm Mac phải có ít nhất một bài đang XANH khoá nó.
+- KHOÁ (bộ chấm Mac): ảnh từng lệnh phải khác nhau. Đòi băm ảnh khác nhau giữa các lệnh, hoặc cuộn / xoá nhật ký trước khi chụp. "Có tệp > 0 byte" không phải bằng chứng.
+- NGUYÊN TẮC (KHUON_LOI.md): "Thêm plugin hệ thống = liệt kê MỌI hàm plugin mở cho JS (không chỉ hàm hợp đồng dùng) và mọi cách chỉ đường dẫn (thư mục, đường dẫn tuyệt đối, `..`). Phương án chặn phải được thử với cả các cách đó trước khi đưa chat chọn."
+- NGUYÊN TẮC: trích bằng chứng Mac bằng đường dẫn trên ket-qua-mac (có sha lượt). Không trích bản chép cục bộ ngoài git, nhất là khi bản đó trộn nhiều lượt.
+```
+
+## Sửa vòng 3 — 08.12 (3 / 3 vòng — vòng sửa CUỐI)
+- **LỖI 1 (Câu hỏi 3 phương án B sai — K1/K4):** đọc lại code plugin: đúng như người soát (đường `.raw`, 15 hàm, `downloadFile`). Câu hỏi 3 gạch phương án B,
+  ghi đủ các đường ghi; phương án A giữ là đề xuất.
+- **LỖI 2 (ảnh 9 / 11 trùng byte — K1/K3):** xác nhận (`sha256sum` 4 ảnh c9_dang_ky, c11_* = c82d478a…; `ci/mac_dung.sh:103` chụp không cuộn). Sửa câu ở mục Lượt
+  Mac 1. Bộ chấm (`cong_cu/cham_trang_thu.js`) KHÔNG sửa: sửa xong cũng không chụp lại được (hết lượt Mac), và tệp đó nay được khoá byte vào bản đã chấm lượt 1
+  (dưới) → Phát hiện 23 + đề xuất KHOÁ cho phiếu có lượt Mac sau.
+- **LỖI 3 (B-KHOA chưa khoá tệp tạo ra kết luận — K4):** thu_IOS5 B-KHOA thêm `cong_cu/hop_dong_v2.js`, `cong_cu/trang_thu_cau_noi/thu.js`, `ci/mac_dung.sh`,
+  `cong_cu/cham_trang_thu.js` (`git diff --stat 2902ccd HEAD` 4 tệp: rỗng); `Package.swift` đọc qua `boCT` (2abd9b4). Đột biến của người soát `lua5.js`:
+  **7 / 7 bị bắt** (đối chứng 57/57). `dot_bien_tay.js` thêm VS-lua3-hop-dong-bo-themTheVi, VS-lua3-cham-bo-anh-c12, VS-lua3-spm-share-chu-thich (9bdccd5)
+  → **42 bị bắt · 0 lọt**. Cách `cong_mac.kiemMac` đối chiếu ket-qua-mac (người soát gợi ý) KHÔNG dùng: thu_IOS5 chạy trong bản chép của dot_bien_tay
+  không có nhánh ket-qua-mac; băm ghi tay = băm tệp tại 2902ccd (đã đối chiếu `git show 2902ccd:<tệp>`).
+- **LỖI 4 (ke_hoach.md:64-65 — K1):** ghi đúng: nhắc việc cục bộ mất bằng chứng Mac, D hỏng (14fa516).
+- **LỖI 5 (trích `viec/IOS-5/so_anh/mac/…` ngoài git, trộn lượt):** từ đây bằng chứng Mac trích theo nhánh ket-qua-mac: lượt 1 =
+  `ket_qua/viec/IOS-5/2902ccdd6b08c023424d0da74d9e5027e42e72e3/`, lượt 2 = `ket_qua/viec/IOS-5/1dd10f343ba751a80a3005b567bfcd8c8c6bd0c1/`. Các chỗ đã trích
+  `so_anh/mac/log_tu_cap_nhat.txt`, `so_anh/mac/ket_qua_cau_noi.json` là của lượt 1 (cùng tệp trên ket-qua-mac 2902ccd…). Bản chép `so_anh/luot1|luot2/tom_tat.md`
+  (trong git) không đổi.
+- **LỖI 6:** chú thích `TQDKhung.swift:111` — vẫn Phát hiện 16 (tệp khoá byte).
+- **B2 src/api.js không đưa lên Câu hỏi (máy làm sót):** → Câu hỏi 4.
+- Bằng chứng đỏ thu_IOS5 chạy lại trên b852ae0 (034ba32): 13 đạt · 44 hỏng (chỉ dòng B-KHOA đổi chữ); SỐ CA 57 không đổi.
+
+## Câu hỏi 4 — 08.12 (B2: phiếu đòi file + dòng `src/api.js` của APP-KH)
+**Lời thường:** phiếu B2 dặn đọc cách App web gửi token tới POS trong `src/api.js` (kho APP-KH) và ghi file + dòng. Người gác của máy chặn lệnh `git clone` kho
+APP-KH ở phiên này, nên máy chỉ đọc được bản DỰNG sẵn bên trong App (`www/assets/index-Dnikqfrk.js`, hàm `J1`: `.Authorization=\`Bearer ${u}\``) — cùng nghĩa, nhưng
+không phải file + dòng nguồn. **Đề xuất:** chat (hoặc App KH) dán file + dòng `src/api.js` ở `main` abb7168 nơi đặt `Authorization`, hoặc cho phép máy clone đọc ở
+phiếu sau; máy không tự lách người gác.
+
+## Phát hiện (thêm sau /ra-soat vòng 3)
+23. **Ảnh từng lệnh ở lượt Mac không chứng minh gì cho 9 / 11** (4 ảnh trùng byte; `ci/mac_dung.sh:103` chụp không cuộn). Bộ chấm `cong_cu/cham_trang_thu.js`
+    chỉ đòi ảnh có cỡ > 0. Đề xuất KHOÁ (phiếu có lượt Mac sau): trang thử cuộn tới / chỉ hiện kết quả lệnh vừa chạy trước khi chụp; bộ chấm đòi băm ảnh các lệnh
+    khác nhau. Phiếu C5 "ảnh từng nút": với 9 và 11 coi như THIẾU (chỉ có JSON + nhật ký).
+24. **B-KHOA làm mọi thay đổi sau này ở 7 tệp** (`TQDKhung.swift`, `AppDelegate.swift`, `ci/lay_goi_web.sh`, `ci/mac_dung.sh`, `cong_cu/hop_dong_v2.js`,
+    `cong_cu/trang_thu_cau_noi/thu.js`, `cong_cu/cham_trang_thu.js`) — kể cả sửa chú thích (Phát hiện 16, 17), vá Câu hỏi 3, Phát hiện 20, 21, 23 — phải có lượt
+    Mac ĐẠT rồi ghi băm mới vào `cong_cu/thu_IOS5.js`. Đây là ý định (mã chưa chạy trên Mac không được coi là đã kiểm), chat cần biết khi viết phiếu sau.
+    Máy Windows có `core.autocrlf` (kho không có `.gitattributes`) sẽ đỏ oan B-KHOA — kho dựng trên Linux / Mac nên chưa gặp.
+25. **Phát hiện 11 (containsPass) chưa chắc theo cả hai chiều:** người soát vòng 3 nhớ ngược với vòng 1 (containsPass có thể trả đúng kể cả khi App không có
+    quyền đọc loại thẻ). Không có SDK ở đây → CHƯA KIỂM; thử thật ở TestFlight 9 với thẻ ký thật.
+26. **Hai bộ bỏ chú thích khác nhau:** `cong_cu/thu_IOS5.js` (`boCT`, bỏ cả `/* */`) và `cong_cu/thu_IOS3.js:25` (`boChuThich`, có sẵn, không bỏ `/* */`).
+    `kiem_tra_truoc_khi_giao.js` K-TQD đọc Swift thô. Gom một tệp dùng chung ở việc sau (ngoài nhu cầu IOS-5).
+27. **Kết luận "không theo 3xx"** dựa vào việc `URLSession.data(for:)` (async) vẫn gọi delegate của phiên — chưa chạy thật lần nào (POS giả không trả 302) → CHƯA KIỂM
+    (Phát hiện 13).
