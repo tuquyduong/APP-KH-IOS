@@ -1,9 +1,9 @@
 IOS-5 — bằng chứng ĐỎ trên code gốc (bước 4, cổng A11 / A16)
 
 Cách chạy (giống cổng A11): mỗi bài một cây gốc riêng = `git archive b852ae0` (mốc^ — cha của commit phiếu f2eda7d; main sau PR #4) + ĐÚNG một bài thử bản HEAD
-+ node_modules của kho. Lệnh: node <nháp>/chay_goc.js <kho> b852ae0 <nháp>/do cong_cu/thu_IOS1.js … cong_cu/thu_IOS5.js (chạy lại 08.12 sau lần sửa bài cuối —
-d423434 cắt thân cau_noi_c, kiểm PlistBuddy riêng, 42e2f57 kho giả chép App.entitlements). Cây gốc không phải kho git → cổng băm Mac đỏ thêm "không phải kho git"
-(cổng đó đỏ SẴN trên gốc ở kho thật — ngoại lệ 05.12, xem trang_thai.md).
++ node_modules của kho. Lệnh: node <nháp>/chay_goc.js <kho> b852ae0 <nháp>/do cong_cu/thu_IOS1.js … cong_cu/thu_IOS5.js (chạy lại 08.12 sau vòng sửa 1 của
+/ra-soat — fa3becd cổng Mac bài cũ đối chiếu lượt Mac 1 + 2, 030fb76 / 33909bd thu_IOS5 phần B chặt hơn). Cây gốc không phải kho git → cổng băm Mac đỏ thêm
+"không phải kho git" (cổng đó đỏ SẴN trên gốc ở kho thật — ngoại lệ 05.12, xem trang_thai.md).
 
 Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều bài khoá — đều ĐỎ trên gốc, không cần miễn A11): thu_IOS1, thu_IOS2, thu_IOS3, thu_IOS4.
 
@@ -22,13 +22,13 @@ Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều b
 ✗ D2 đúng 10 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality
 ✗ D3 NSPrivacyAccessedAPITypes đúng 1 mục FileTimestamp / C617.1 (plugin Filesystem — bảng trong viec/IOS-3 + IOS-5 ke_hoach.md)
 ✗ A1/A2/A4/C3/E 26 tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
-✗ C3b log máy Mac từng ca con: bản nộp ĐẠT + PrivacyInfo trong App + 4 bản hỏng đều HỎNG đúng điều kiện — dfeb047: c3_dung_ban_nop.log không có "✓ BẢN NỘP ĐẠT"; dfeb047: c3_ban_nop.txt không có ./PrivacyInfo.xcprivacy; dfeb047: bản hỏng pos_gia không HỎNG đúng chỗ (không có public/pos_gia.txt)
+✗ C3b log máy Mac từng ca con: bản nộp ĐẠT + PrivacyInfo trong App + 4 bản hỏng đều HỎNG đúng điều kiện — chưa lượt nào có "- ✓ C3"
 ✗ E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả — chưa: 1206x2622/1_trang_chu, 1206x2622/2_menu, 1206x2622/3_mon (+9)
 68 đạt · 5 hỏng
 ===== cong_cu/thu_IOS4.js trên gốc b852ae0: thoát 1
 ✗ A4 PrivacyInfo đúng 10 loại (thêm OtherDataTypes = ngày sinh, OtherFinancialInfo = ví, DeviceID = mã nhận thông báo), Linked, không Tracking, chỉ AppFunctionality
 ✗ A6 App.entitlements đúng 2 khoá: associated-domains = applinks:tuquyduong.com, aps-environment = production — {"com.apple.developer.associated-domains":["applinks:tuquyduong.com"]}
-✗ A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac) — dfeb047: không có commit / cong_mac.js
+✗ A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac) — 1dd10f3: không có commit / cong_mac.js
 68 đạt · 3 hỏng
 ===== cong_cu/thu_IOS5.js trên gốc b852ae0: thoát 1
 ✗ A1 package.json ĐÚNG 10 gói, ghim số (push-notifications 8.1.3, filesystem 8.1.6, share 8.0.3 — 8.x khớp core 8.6.3)
@@ -46,17 +46,17 @@ Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều b
 ✗ B1 véc-tơ: gói cau_noi 1 và 2 → OK (Node chạy thật)
 ✗ B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)
 ✗ B2/B3 TQDKhung đăng ký + có hàm themTheVi, moCaiDat (giữ thongTin, goiSanSang)
-✗ B2 themTheVi chỉ đọc duong_dan + token từ App web; URL dựng bằng urlTheVi(duongDan)
-✗ B2 gốc POS = public/pos_goc.txt của Bundle.main (gói tải về không đổi được), urlTheVi không đọc tham số call
+✗ B2 themTheVi chỉ đọc duong_dan + token (getString), không call.options / tham số khác; URL = urlTheVi(duongDan), chỉ url đó được tải
+✗ B2 urlTheVi đúng NGUYÊN: gốc = posGoc (public/pos_goc.txt của Bundle.main), đường dẫn khớp MAU_THE_VI, không "..", không "//"
 ✗ B2 nhận /api/kh/the-vi, /api/kh/the-vi?loi=…, /api/kh/the-vi/…
 ✗ B2 pos_goc.txt chỉ nhận https://<máy> hoặc POS giả http://localhost:<cổng>
-✗ B2 token không rỗng, ≤ 4096 ký tự
-✗ B2 gửi Authorization: Bearer <token> như App web (J1 = src/api.js), hạn 20 s, không cookie
+✗ B2 goi_web.json vite_pos_api (https://www.pos-tuquyduong.io.vn) khớp MAU_GOC của khung (bản thật không chặn oan thẻ Ví)
+✗ B2 token không rỗng, ≤ 4096 ký tự (cùng guard trước khi tải)
+✗ B2 gửi Authorization: Bearer <token> như App web (hàm J1 trong bản dựng www/assets/index-*.js; src/api.js chưa đọc — người gác chặn clone), hạn 20 s, không cookie
 ✗ B2 200 + application/vnd.apple.pkpass → PKPass(data:); khác 200 → LOI_TAI + ma = code JSON
 ✗ B2 không thêm được thẻ → KHONG_HO_TRO; đóng bảng: có trong Ví → { da_them: true }, không → HUY
 ✗ B2 đang tải / bảng đang mở → lần bấm thứ hai trả LOI_TAI ngay (giữ chỗ TRƯỚC khi tải)
-✗ B2 không đi theo chuyển hướng 3xx (token không rời gốc POS)
-✗ B2 không dòng NSLog / print nào chứa token
+✗ B2 không đi theo chuyển hướng 3xx (token không rời gốc POS): tải DUY NHẤT qua phiên có KhongChuyen, không URLSession.shared
 ✗ B3 moCaiDat mở UIApplication.openSettingsURLString → { da_mo }
 ✗ B4 hàm mới chỉ chạy khi trang là của khung (scheme + host = capacitor://localhost)
 ✗ C1 ci/lay_goi_web.sh LUÔN ghi pos_goc.txt = $POS (vite_pos_api, hoặc POS giả)
@@ -74,11 +74,12 @@ Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều b
 ✗ C2 POS giả: token đúng → 200 application/vnd.apple.pkpass, tệp ZIP mẫu có pass.json (không ký) (404 application/json)
 ✗ C2 POS giả: token sai / thiếu → 401 { code: "KH_TOKEN_SAI" } (404, 404)
 ✗ C2 POS giả: ?loi=THE_VI_CHUA_CAI → 503 { code: "THE_VI_CHUA_CAI" } (404)
-11 đạt · 43 hỏng
+13 đạt · 43 hỏng
 
-Số ca ở HEAD (code đã vá, `node cong_cu/<bài>.js` không --day-du, kho thật). thu_IOS1–4 còn đỏ ĐÚNG cổng băm Mac (chờ lượt Mac IOS-5) — xem trang_thai.md.
+Số ca ở HEAD (code đã vá, `node cong_cu/<bài>.js` không --day-du, kho thật, 08.12 sau vòng sửa 1). thu_IOS1–3 còn đỏ ĐÚNG cổng băm Mac ở phần D tự cập nhật
+(ca D 1c / 2b / 2c / 2e chưa lần nào đạt; thu_IOS3 thêm E1b ảnh) — Câu hỏi 2 trong trang_thai.md.
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS2.js: 32
 SỐ CA cong_cu/thu_IOS3.js: 73
 SỐ CA cong_cu/thu_IOS4.js: 71
-SỐ CA cong_cu/thu_IOS5.js: 54
+SỐ CA cong_cu/thu_IOS5.js: 56
