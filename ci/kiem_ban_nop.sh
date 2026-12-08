@@ -91,6 +91,12 @@ ok(JSON.stringify(info.UIDeviceFamily) === '[1]', 'chỉ iPhone (UIDeviceFamily 
 const huong = [].concat(info.UISupportedInterfaceOrientations || [], info['UISupportedInterfaceOrientations~iphone'] || []);
 ok(huong.length > 0 && huong.every((h) => h === 'UIInterfaceOrientationPortrait'), 'chỉ màn dọc');
 ok(fs.existsSync(path.join(APP, 'PrivacyInfo.xcprivacy')), 'có PrivacyInfo.xcprivacy');
+// IOS-5 C5: thông báo "đơn sẵn sàng" cần entitlement aps-environment = production — ở App.entitlements của kho (bản không ký không mang entitlement), và ở
+// archived-expanded-entitlements.xcent của bản ĐÃ ký nếu có
+const aps = (s) => { try { return (docPlist(s) || {})['aps-environment']; } catch { return undefined; } };
+const xcent = path.join(APP, 'archived-expanded-entitlements.xcent');
+ok(aps(chu(path.join(GOC, 'ios/App/App/App.entitlements'))) === 'production' && (!fs.existsSync(xcent) || aps(chu(xcent)) === 'production'),
+  'entitlement aps-environment = production (thông báo đẩy — App.entitlements' + (fs.existsSync(xcent) ? ' + bản ký' : '') + ')');
 console.log(hong ? `✗ BẢN NỘP HỎNG — ${hong} điều kiện sai` : '✓ BẢN NỘP ĐẠT');
 process.exit(hong ? 1 : 0);
 JS
