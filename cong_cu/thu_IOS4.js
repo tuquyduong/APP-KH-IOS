@@ -34,7 +34,7 @@ const CF = '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDi
 let soBan = 0;
 const kiemBan = (sua = {}, env = { SO_BAN_DUNG: '12' }) => {
   const r = path.join(tam, 'k' + soBan++), app = path.join(r, 'ra/App.app');
-  for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null && !(sua.bo || []).includes(p)) viet(path.join(r, p), s); }
+  for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift', 'ios/App/App/App.entitlements' /* IOS-5 C5 */]) { const s = doc(p); if (s != null && !(sua.bo || []).includes(p)) viet(path.join(r, p), s); }
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }));
   viet(path.join(app, 'Info.plist'), plist(Object.fromEntries(Object.entries(Object.assign({}, INFO, sua.info || {})).filter(([, v]) => v != null)))); // null = bỏ khoá
   viet(path.join(app, 'PrivacyInfo.xcprivacy'), doc('ios/App/App/PrivacyInfo.xcprivacy') || '');
