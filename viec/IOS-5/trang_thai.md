@@ -83,6 +83,19 @@ Máy KHÔNG sửa trong IOS-5: đổi `tao_goi_thu.js` làm lượt 1 hết kh�
   `kiem_ban_nop.sh` trên Mac (khoá thông báo production, PrivacyInfo 10 loại + FileTimestamp trong App, cầu nối), 6 bản hỏng, 12 ảnh App Store.
   Tệp khung / script KHÔNG đổi từ lượt 1 (chỉ `viec/`) → cùng băm: cổng thu_IOS1 (lượt 1 + 2) và thu_IOS4 A5 có thể xanh.
 
+### Kết quả lượt 2 (1dd10f3, 08.12 09:17 UTC, 1285 s · **ĐẠT**) — `viec/IOS-5/so_anh/luot2/tom_tat.md` (chép nguyên byte)
+- ✓ xcodebuild · ✓ C3 bản nộp KHÔNG ký + `kiem_ban_nop.sh` ĐẠT + 6 bản hỏng HỎNG đúng chỗ · ✓ 12 ảnh App Store (1206×2622, 1320×2868).
+- `c3_dung_ban_nop.log`: "✓ entitlement aps-environment = production (thông báo đẩy — App.entitlements)", "✓ có PrivacyInfo.xcprivacy", "✓ cau_noi của gói (1) ≤ số cầu nối
+  khung hỗ trợ (2)", "✓ BẢN NỘP ĐẠT". `c3_ban_nop.txt`: PrivacyInfo trong App có `NSPrivacyCollectedDataTypeDeviceID`. Bản không ký → không có `.xcent` (đúng).
+
+## Giai đoạn C — 08.12 (sau 2 lượt Mac; hết lượt phiếu cho)
+- Cổng Mac bài cũ trỏ sang lượt 1 + 2 của IOS-5 (fa3becd). `npm test`: **24 đạt · 4 hỏng**:
+  - `✗ B2 … testflight.yml` — có sẵn, tệp của chat (Phát hiện 1).
+  - `✗ T thu_IOS1 / thu_IOS2 / thu_IOS3` — CHỈ vì các ca D tự cập nhật "chưa lần nào đạt" (D 1c, 2b, 2c, 2e, 8c, 8d, 11c, 12b…) — Câu hỏi 2; thu_IOS3 thêm E1b:
+    12 ảnh App Store lượt 2 khác byte ảnh trong kho `viec/IOS-4/anh_app_store/` (ngoài Phạm vi IOS-5 — máy không thay; Phát hiện 10).
+  - thu_IOS4 (A5 bản nộp) **xanh** nhờ lượt 2. thu_IOS5 xanh 54/54.
+- Đề nghị chat: duyệt ngoại lệ cổng Mac thu_IOS1/2/3 cho IOS-5 (như 05.12) — khung v2 đạt đủ trên iPhone ảo, bản nộp đạt; phần D chờ IOS-8.
+
 ### Chỗ vá → đột biến (`viec/IOS-5/dot_bien_tay.js`)
 | Chỗ vá | Đột biến | Ca bắt |
 |---|---|---|
@@ -128,3 +141,5 @@ VS-pos-gia-token-sai-van-200, VS-cham-nhan-cau-noi-1.
    `kiem_ban_nop.sh` đã đọc `archived-expanded-entitlements.xcent` nếu bản có.
 9. `kiem_ban_nop.sh` KHÔNG bắt buộc có `public/pos_goc.txt` trong bản nộp (bản giả của thu_IOS3/4 không có tệp đó). Thiếu → thẻ Ví trả LOI_TAI (không lộ gì).
    Bản nộp dựng bằng `ci/lay_goi_web.sh` luôn có tệp (C1 thu_IOS5).
+10. **Ảnh App Store lượt 2 khác byte ảnh kho** `viec/IOS-4/anh_app_store/` (vd `1206x2622/1_trang_chu.png` khác từ byte 49 — phần đầu PNG). Cùng gói web abb7168, cùng
+    màn. Muốn cổng E1b của thu_IOS3 xanh: chép 12 ảnh lượt 2 (`ket_qua/viec/IOS-5/1dd10f3…/anh/`) vào kho ảnh — việc của phiếu có Phạm vi đó (ảnh nộp App Store).
