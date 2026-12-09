@@ -43,6 +43,18 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
 - Lượt 2/3 = `[mac] goi` lại (cùng tệp). Lượt 3/3 = `[mac] nop`. Hết lượt dự phòng → nếu lượt 2 HỎNG ca nào thì ghi Câu hỏi, không tự đẩy thêm.
 - Ước thời gian lượt goi: IOS-5 2140 s; IOS-6 thêm ~105 s ở trang thử (6/16/29 treo 50 s thay 25 s, 30, 31) → ~37–38 phút + ~3 phút chuẩn bị < 45 phút hạn job.
 
+## Lượt Mac 2/3 (31e965e, `[mac] goi`) — 09.12 09:53 UTC — HỎNG 2 ca (V2 28, 32), còn lại ĐẠT
+- Bản chép: `viec/IOS-6/so_anh/luot2/tom_tat.md`. Tổng 2296 s (~38 phút).
+- ĐẠT: xcodebuild (64 s), A4 (chỉ còn capacitor-swift-pm, ion-ios-geolocation), mọi ca D kể cả ca IOS-5 từng hỏng (1c, 2b, 2c, 2e, 8a–8d, 9b, 11c, 12b);
+  C1 (3 dòng `dau` "chan": true của THU2 / NEN / TAT, lời gọi goiSanSang của App web bị chặn); tệp tạm có lúc bảng mở, mất sau khi mở lại App;
+  V2 1–16, 20–27, 29, 30 (TREO_50S), 31 `{ok:true}`; ảnh từng lệnh khác băm; không token trong nhật ký.
+- Ca D 1c (Phát hiện 5): nhật ký trang THU1 = "dau co_T thongTin goi_goiSanSang goi_goiSanSang" → gói có báo; lỗi 1c của IOS-5 không tái hiện.
+- HỎNG V2 28 (2 MB + 1 byte) và 32 (700 000 "ệ"): `KHONG_TRA_LOI_60S`. Nguyên nhân (lỗi của công cụ thử, không phải khung): trang thử hỏi lệnh mỗi 0,7 giây,
+  máy Mac còn đang ghi tệp lệnh ~2 MB → POS giả (`cong_cu/pos_gia.js` /thu/lenh) đọc nửa tệp rồi XOÁ luôn → trang nhận JSON hỏng, lệnh mất
+  (pos_gia_thu.log không có dòng BAO id 28 / 32). Sửa: POS giả chỉ trả + xoá khi đọc được JSON đủ (4fc2642); ca thử chạy thật đỏ trên gốc (c8f7409);
+  đột biến `VS-pos-gia-tra-nua-tep` bị bắt (22 bị bắt · 0 lọt).
+- Lượt 3/3 = `[mac] goi` lại để chứng minh 28 / 32. Lượt `[mac] nop` (phiếu D3) không còn lượt → ghi `## Câu hỏi` sau khi lượt 3 có kết quả.
+
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
    package.json dòng 49–50). Gói Swift `ion-ios-filesystem` thì mất (Mac ghi `SourcePackages/checkouts` làm bằng chứng).
