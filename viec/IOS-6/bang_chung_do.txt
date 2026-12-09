@@ -8,7 +8,7 @@ thu_IOS6 trên gốc không có cong_cu/doc_swift.js (tệp mới) → bài dùn
 ca không đọc Swift (A1, A3, A4, C1, C3, C4) đỏ vì chính code gốc.
 
 Bài mới: cong_cu/thu_IOS6.js. Bài cũ sửa (phiếu D1 "sửa thu_IOS5 cho khớp"; thu_IOS1 B1/B7 + thu_IOS3 D3 đổi đúng điều phiếu A1/A3 đổi — đều ĐỎ trên gốc,
-không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5.
+không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5; sau lượt Mac 3 thêm thu_IOS2 (C5 — chỉ danh sách lượt Mac, đỏ trên gốc, xem cuối tệp).
 
 ===== cong_cu/thu_IOS1.js trên gốc 355d718: thoát 1
 ✗ B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 1 plugin v2 (push-notifications)
@@ -71,8 +71,27 @@ không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5.
 ✗ POS giả --thu: tệp lệnh dở (JSON hỏng) → trả {} và GIỮ tệp; tệp đủ → trả nguyên rồi xoá; hết lệnh → {} (1000 b, còn false; 4167 b, còn false)
 11 đạt · 37 hỏng
 
-Số ca ở HEAD (dòng tổng khi chạy trên code đã vá — npm test 09.12):
+(09.12, sau lượt Mac 3 ĐẠT — C5: thu_IOS1/2/3 đổi danh sách lượt Mac sang IOS-6 lượt 3 d7f2d82, thu_IOS5 băm B-KHOA mới (+ tao_goi_thu, pos_gia); commit 99a01cb.
+Chạy lại trên gốc 355d718, cùng cách — cả 4 bài thoát 1. thu_IOS2 là bài cũ sửa thêm (chỉ danh sách lượt Mac, C5): trên gốc đỏ ở cổng Mac — ở kho thật cũng
+đỏ vì tệp gốc khác băm d7f2d82.)
+===== cong_cu/thu_IOS1.js trên gốc 355d718: thoát 1 — 22 đạt · 3 hỏng (B1, B7, B4/C1 cổng Mac)
+===== cong_cu/thu_IOS2.js trên gốc 355d718: thoát 1
+✗ B3–D1 38 tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+31 đạt · 1 hỏng
+===== cong_cu/thu_IOS3.js trên gốc 355d718: thoát 1 — 69 đạt · 4 hỏng (D3, cổng Mac, C3b "chưa lượt nào có - ✓ C3", E1b)
+===== cong_cu/thu_IOS5.js trên gốc 355d718: thoát 1
+✗ A1 package.json ĐÚNG 8 gói, ghim số (push-notifications 8.1.3 — 8.x khớp core 8.6.3)
+✗ A1 package-lock.json cùng 8 gói, cùng số
+✗ A1 npx cap sync ios: CapApp-SPM/Package.swift có push-notifications, không Filesystem / Share
+✗ A1/A5/B2 bộ kiểm: "K-PLUGIN đúng 8 gói…" có và đạt
+✗ A1/A5/B2 bộ kiểm: "K-TQD…" có và đạt
+✗ B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-6 lượt Mac 3 d7f2d82) — khác: ios/Ap…
+✗ C3 lượt Mac: 12 (IOS-6: TQDKhung.luuTep) lưu tuquyduong-du-lieu-thu.json ≥ 1 KB → bảng Chia sẻ (chụp)
+47 đạt · 7 hỏng
+
+Số ca ở HEAD (dòng tổng khi chạy trên code đã vá — npm test 09.12, sau C5 99a01cb):
 SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
 SỐ CA cong_cu/thu_IOS3.js: 73
 SỐ CA cong_cu/thu_IOS5.js: 54
 SỐ CA cong_cu/thu_IOS6.js: 48
