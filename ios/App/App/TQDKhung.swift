@@ -263,6 +263,7 @@ class ManChinh: CAPBridgeViewController {
     var quanSatNap: NSKeyValueObservation? // IOS-6 C2: mốc giờ nạp trang (so với "nhận goiSanSang" và hết 10 giây trong nhật ký hệ thống)
 
     override func capacitorDidLoad() {
+        TQDKhung.xoaTepTam() // tệp chia sẻ sót lại khi App bị tắt lúc bảng Chia sẻ còn mở (bảng không kịp báo đóng)
         quanSatNap = webView?.observe(\.isLoading, options: [.new]) { _, d in
             if d.newValue == true { NSLog("TQDKhung: trang bắt đầu nạp") } else { NSLog("TQDKhung: trang nạp xong") }
         }
