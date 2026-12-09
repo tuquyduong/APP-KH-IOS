@@ -202,10 +202,10 @@ ok(JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.s
   && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
     && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 10 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
 ok(!/Health|Fitness|Advertising|Analytics|ThirdPartyAdvertising|DeveloperAdvertising/.test(PRIV || 'Health'), 'D2 không khai Health / Fitness / quảng cáo / phân tích');
-// IOS-5 A1 (Bài thử cũ sửa): @capacitor/filesystem gọi stat (ngày tạo / sửa tệp) → README plugin bắt khai FileTimestamp lý do C617.1 (tệp trong App); không gì khác
-ok(!!pv && JSON.stringify(pv.NSPrivacyAccessedAPITypes) === '[{"NSPrivacyAccessedAPIType":"NSPrivacyAccessedAPICategoryFileTimestamp","NSPrivacyAccessedAPITypeReasons":["C617.1"]}]'
-  && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || '') && /FileTimestamp/.test(doc('viec/IOS-5/ke_hoach.md') || ''),
-  'D3 NSPrivacyAccessedAPITypes đúng 1 mục FileTimestamp / C617.1 (plugin Filesystem — bảng trong viec/IOS-3 + IOS-5 ke_hoach.md)');
+// IOS-5 A1: @capacitor/filesystem gọi stat → khai FileTimestamp C617.1. IOS-6 A3: bỏ plugin đó, không mã nào còn dùng API ngày tệp (thu_IOS6 quét) → mảng RỖNG
+ok(!!pv && JSON.stringify(pv.NSPrivacyAccessedAPITypes) === '[]'
+  && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || '') && /FileTimestamp/.test(doc('viec/IOS-6/ke_hoach.md') || ''),
+  'D3 NSPrivacyAccessedAPITypes rỗng — IOS-6 bỏ plugin Filesystem, không mã nào dùng API ngày tệp (bảng trong viec/IOS-3 + IOS-6 ke_hoach.md)');
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const res = (pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?\};/) || [''])[0];
 ok(/PrivacyInfo\.xcprivacy in Resources/.test(res) && /\/\* PrivacyInfo\.xcprivacy \*\/ = \{isa = PBXFileReference;[^}]*path = PrivacyInfo\.xcprivacy;/.test(pbx), 'D4 PrivacyInfo.xcprivacy trong target App (pbxproj: tệp + Resources)');
