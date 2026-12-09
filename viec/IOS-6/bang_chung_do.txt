@@ -67,9 +67,12 @@ không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5.
 ✗ C1 ci/mac_dung.sh: gói "không báo" ĐÚNG THU2, NEN, TAT (chặn), còn lại báo; Mac chấm "chan": true của 3 gói (13 gói; 0: GOC,NEN,TAT,THU2)
 ✗ C2 trang gói thử gửi nhật ký có mốc giờ (dau, co_T, thongTin, goi_goiSanSang — khoá nhat_ky, không lẫn bộ đếm {"goi"}) + vẫn báo { goi, ma }
 11 đạt · 36 hỏng
+(09.12, sau lượt Mac 2 — thêm ca POS giả tệp lệnh dở, commit c8f7409; chạy lại trên gốc 355d718: thoát 1, ca mới đỏ)
+✗ POS giả --thu: tệp lệnh dở (JSON hỏng) → trả {} và GIỮ tệp; tệp đủ → trả nguyên rồi xoá; hết lệnh → {} (1000 b, còn false; 4167 b, còn false)
+11 đạt · 37 hỏng
 
 Số ca ở HEAD (dòng tổng khi chạy trên code đã vá — npm test 09.12):
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS3.js: 73
 SỐ CA cong_cu/thu_IOS5.js: 54
-SỐ CA cong_cu/thu_IOS6.js: 47
+SỐ CA cong_cu/thu_IOS6.js: 48
