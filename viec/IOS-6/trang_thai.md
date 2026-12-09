@@ -83,6 +83,9 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
    rồi máy chép tom_tat vào `viec/IOS-6/so_anh/luot4/`, thêm lượt đó vào danh sách Mac của thu_IOS3 / thu_IOS4, chạy lại kiểm, ra-soat, báo cáo.
    Phương án khác: chat tự đẩy `[mac] nop` trên nhánh này rồi báo máy SHA.
    Trong lúc chờ: máy KHÔNG đẩy `[mac]` nào nữa, dừng ở đây (các bước ra-soat / báo cáo cần kết quả lượt nop mới đủ).
+   **Sự cố (lỗi của máy):** commit 43da088 ghi câu hỏi này có chữ "[mac] nop" ngay trong dòng đầu → workflow (`contains(message, '[mac]')`) khởi động
+   một lượt Mac ngoài phép. Máy huỷ ngay bằng commit này (không có chữ đó; `cancel-in-progress` huỷ lượt đang chạy) — mất vài phút Mac. Kết quả lượt bị huỷ
+   (nếu nhánh ket-qua-mac có) KHÔNG dùng. Bài học: dòng đầu commit không bao giờ nhắc chữ mở ngoặc-mac-đóng ngoặc trừ khi cố ý chạy.
 
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
