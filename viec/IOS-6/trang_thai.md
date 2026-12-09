@@ -86,6 +86,7 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
    **Sự cố (lỗi của máy):** commit 43da088 ghi câu hỏi này có chữ "[mac] nop" ngay trong dòng đầu → workflow (`contains(message, '[mac]')`) khởi động
    một lượt Mac ngoài phép. Máy huỷ ngay bằng commit này (không có chữ đó; `cancel-in-progress` huỷ lượt đang chạy) — mất vài phút Mac. Kết quả lượt bị huỷ
    (nếu nhánh ket-qua-mac có) KHÔNG dùng. Bài học: dòng đầu commit không bao giờ nhắc chữ mở ngoặc-mac-đóng ngoặc trừ khi cố ý chạy.
+   Xác nhận (ket-qua-mac, 43da088, 11:16 UTC): `ket_qua_job.txt` = `cancelled`, chỉ chạy tới "✓ npm ci (2 s)" — không dựng, không dùng kết quả.
 
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
