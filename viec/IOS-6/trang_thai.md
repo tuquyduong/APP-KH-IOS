@@ -57,6 +57,33 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
 - 09.12: đẩy lượt 3/3 `[mac] goi`. Trước khi đẩy: thu_IOS6 48 đạt · 0 hỏng; npm test 24 đạt · 6 hỏng — 6 ô đỏ là B2 testflight.yml (phiếu cho phép) + cổng
   băm Mac của thu_IOS1–5 (tệp khung đổi so với lượt Mac cũ — C5 cập nhật SAU lượt ĐẠT). KHÔNG đẩy gì tới khi lượt 3 có kết quả.
 
+## Lượt Mac 3/3 (d7f2d82, `[mac] goi`) — 09.12 10:37 UTC — ĐẠT (tổng 2015 s)
+- Bản chép: `viec/IOS-6/so_anh/luot3/tom_tat.md` (dòng cuối "- Tổng: 2015 s · ĐẠT").
+- V2 28 (2 MB + 1 byte) và 32 (700 000 "ệ") → `{"loi":"LOI"}` ✓ — sửa POS giả đúng chỗ. Mọi ca khác giữ ĐẠT: D 1c, 2b, 2c, 2e, 8a–8d, 9b, 11c, 12b, D C1;
+  V2 30 bảng Chia sẻ (TREO_50S, ảnh c12), V2 31 `{ok:true}` (ảnh c15); A4 chỉ còn capacitor-swift-pm, ion-ios-geolocation.
+
+## Giai đoạn C5 — 09.12 (sau lượt Mac 3)
+- thu_IOS1 / thu_IOS2 / thu_IOS3: danh sách lượt Mac = IOS-6 lượt 3 (d7f2d82); bỏ IOS-5 lượt 1/2 và IOS-6 lượt 2 (băm khác — ghi lý do ở chú thích).
+- thu_IOS5 B-KHOA: băm mới từ d7f2d82 + thêm `cong_cu/tao_goi_thu.js`, `cong_cu/pos_gia.js` (cùng tạo kết luận trên Mac — chặt hơn).
+- Bằng chứng đỏ trên gốc chạy lại cho 4 bài sửa, thêm `SỐ CA cong_cu/thu_IOS2.js: 32` (bang_chung_do.txt).
+- `npm test` sau C5: 27 đạt · 3 hỏng — thu_IOS1, 2, 5, 6 XANH. Còn ĐỎ:
+  - B2 testflight.yml (phiếu D4 cho phép);
+  - thu_IOS3: cổng Mac thiếu ca `- ✓ C3 ban nop` + 12 ca `- ✓ N ảnh …`; C3b "chưa lượt nào có - ✓ C3"; E1b (phiếu D4 cho phép riêng E1b);
+  - thu_IOS4 A5 "lượt Mac nop … 1dd10f3: tệp đã chạy Mac khác tệp hiện tại".
+  Hai ô thu_IOS3 (cổng Mac + C3b) và thu_IOS4 A5 CHỈ hết khi có lượt `[mac] nop` trên tệp hiện tại → Câu hỏi 1.
+
+## Câu hỏi
+1. **Xin thêm 1 lượt `[mac] nop` (chặn D3 / D4).** Phiếu D3 cho 3 lượt: goi, nop, dự phòng. Máy đã dùng cả 3 cho `goi`:
+   - lượt 1 bị huỷ do CHÍNH máy đẩy thêm commit khi lượt đang chạy (lỗi của máy, không phải GitHub thiếu máy → phiếu tính là đã dùng);
+   - lượt 2 hỏng 2 ca vì POS giả đọc nửa tệp lệnh (lỗi công cụ thử, đã sửa);
+   - lượt 3 ĐẠT trọn.
+   Còn thiếu lượt `nop` (bản nộp không ký, 8 gói) → thu_IOS3 (cổng Mac: C3 + 12 ảnh N; C3b) và thu_IOS4 A5 còn đỏ. Không có lượt này thì không chứng minh được
+   bản nộp đúng sau khi bỏ 2 plugin.
+   **Đề xuất:** chủ quán cho máy thêm đúng 1 lượt `[mac] nop` (máy đẩy một commit chỉ sửa `trang_thai.md`, dòng đầu `IOS-6 [mac] nop`, ~10–15 phút Mac),
+   rồi máy chép tom_tat vào `viec/IOS-6/so_anh/luot4/`, thêm lượt đó vào danh sách Mac của thu_IOS3 / thu_IOS4, chạy lại kiểm, ra-soat, báo cáo.
+   Phương án khác: chat tự đẩy `[mac] nop` trên nhánh này rồi báo máy SHA.
+   Trong lúc chờ: máy KHÔNG đẩy `[mac]` nào nữa, dừng ở đây (các bước ra-soat / báo cáo cần kết quả lượt nop mới đủ).
+
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
    package.json dòng 49–50). Gói Swift `ion-ios-filesystem` thì mất (Mac ghi `SourcePackages/checkouts` làm bằng chứng).
