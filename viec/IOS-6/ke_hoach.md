@@ -51,25 +51,28 @@ as `UIWindowScene`; `#available(iOS 16.0, *)` → `AppStore.requestReview(in:)`,
 Mac: chạy khi KHÔNG có hộp hỏi quyền (hộp hệ thống làm cảnh `foregroundInactive` → KHONG_CO_CANH oan) — đặt TRƯỚC ca 6 / 16 / 29.
 
 ## C1 — gói thử "không báo" chặn goiSanSang của App web
-`cong_cu/tao_goi_thu.js` tham số thứ 5: `1` = gói gọi goiSanSang · `0` = gói KHÔNG báo: đoạn tiêm đầu `<head>` gán `Plugins.TQDKhung.goiSanSang` = hàm rỗng
-(trả Promise) TRƯỚC khi App web chạy, báo `chan: true/false` vào nhật ký · `g` = gói gốc (không gọi, không chặn — GOC chạy như gói gốc, App web của nó vẫn gọi được).
+`cong_cu/tao_goi_thu.js` tham số thứ 5 (chỉ nhận `0` / `1`): `1` = gói gọi goiSanSang, lời gọi của App web vẫn tới khung · `0` = gói KHÔNG báo: đoạn tiêm đầu
+`<head>` gán `Plugins.TQDKhung.goiSanSang` = hàm không tới khung (trả Promise) TRƯỚC khi App web chạy, báo `chan: true` vào nhật ký.
+(Soát kế hoạch: BỎ chế độ `g` — GOC dùng `1`: gói gốc gọi thêm goiSanSang vô hại vì `batDauTai` có cờ `daTai`, `sanSang` có cờ `daSanSang`.)
 Phương án B (bọc `Capacitor.nativePromise`) chặn mọi đường nhưng nhiều dòng hơn và đổi cầu nối chung — không cần vì App web chỉ dùng đường `Plugins.TQDKhung`.
-Gói "không báo" trong `ci/mac_dung.sh` (liệt kê đủ, bài thử so đúng tập): **THU2, NEN, TAT**. Gói gốc: GOC (`g`). Còn lại (THU1, KY, THIEU, BAM, CAUNOI, CUA,
-LON, CU, THU2B) `1`.
+Gói "không báo" trong `ci/mac_dung.sh` (liệt kê đủ, bài thử so đúng tập): **THU2, NEN, TAT**. Còn lại (GOC, THU1, KY, THIEU, BAM, CAUNOI, CUA,
+LON, CU, THU2B) `1`. Mac chấm thêm ca `C1` (biến `CA_CHAN`): mọi dòng `dau` của THU2 / NEN / TAT mang `"chan":true`.
 
 ## C2 — nhật ký có mốc giờ (không đổi 10 giây, không đổi luật quay về)
-- Khung (NSLog có giờ, `log_tu_cap_nhat.txt`): `trang bắt đầu nạp` / `trang nạp xong` (KVO `webView.isLoading`), `bắt đầu đếm 10 giây` (henGio),
-  `trang gọi thongTin`, `nhận goiSanSang` (+ " (đang thử)"). Chữ mới không trùng chuỗi bộ đọc D8 tìm ("vào nền khi đang thử", "quay lại khi đang thử",
+- Khung (NSLog có giờ, `log_tu_cap_nhat.txt`, `log_1c.txt`): `trang bắt đầu nạp` / `trang nạp xong` (KVO `webView.isLoading`, gắn đầu `capacitorDidLoad`
+  — trước `loadWebView`), `nhận goiSanSang` (+ " (đang thử)"). (Soát kế hoạch: BỎ "bắt đầu đếm 10 giây" và "trang gọi thongTin" — đối số NSLog phải thuộc
+  CHO_IN của thu_IOS5 hoặc là chuỗi cố định; mốc "mở gói" đã có.) Chữ mới không trùng chuỗi bộ đọc D8 tìm ("vào nền khi đang thử", "quay lại khi đang thử",
   "không báo sẵn sàng", "mở gói").
-- Trang gói thử: `{"nhat_ky": TÊN, "su": …, "t": Date.now()}` vào POS giả (`pos_gia_thu.log`): `dau` (dòng đầu đoạn tiêm), `dom`, `co_T` (số lần chờ),
-  `thongTin` / `goiSanSang` (kết quả / lỗi), `loi` (window error, unhandledrejection, console.error). Khoá đầu `nhat_ky` — không lẫn với bộ đếm `^BAO {"goi"`.
+- Trang gói thử: `{"nhat_ky": TÊN, "su": …, "t": Date.now(), "chi": …}` vào POS giả (`pos_gia_thu.log`, Mac chép `nhat_ky_goi_thu.jsonl`): `dau` (dòng đầu
+  đoạn tiêm, chi.chan), `co_T` (thấy plugin), `thongTin`, `goi_goiSanSang` (mỗi lời gọi — của gói hay của App web). Khoá đầu `nhat_ky` — không lẫn bộ đếm `^BAO {"goi"`.
 - Lý do: IOS-5 lượt 1 `log_tu_cap_nhat.txt` dòng 6–8 — THỬ 1 mở 08:34:33.5, hết giờ 08:34:44.7, KHÔNG một lời nào từ trang (POS giả không nhận báo THU1,
   khung không nhận goiSanSang) trong khi trang gốc nạp lại trong CÙNG tiến trình gọi được (08:34:51 goi.json) → cần biết trang có nạp / JS có chạy không.
 
 ## C3 — một hằng hạn chờ
 `thu.js` khai `HAN_CHO_S = 50` (xuất ra module); trang dùng `HAN_CHO_S * 1000`; `ci/mac_dung.sh` đọc `HAN=$(node -p "require('./cong_cu/trang_thu_cau_noi/thu.js').HAN_CHO_S")`,
 `cho_ket` chờ `HAN + 10` cho MỌI lệnh (bỏ hết số chờ riêng 25 / 30 / 50 ở từng lệnh → không còn chỗ lệch). Bộ chấm đọc cùng hằng: ca treo đúng là
-`TREO_${HAN}S`; `KHONG_TRA_LOI_…` (máy Mac bỏ chờ) luôn HỎNG. Bộ chấm chấm MỌI id mà `cau_noi_c` phát (1–16, 20–31) — bài thử so tập id phát ↔ tập id chấm.
+`TREO_${HAN}S`; `KHONG_TRA_LOI_…` (máy Mac bỏ chờ) luôn HỎNG. Bộ chấm chấm MỌI id mà `cau_noi_c` phát (1–16, 20–32) — bài thử so tập id phát ↔ tập id chấm.
+Treo CHỈ được nhận ở 6, 16, 29 (hộp hỏi quyền đứng) và 30 (bảng Chia sẻ đứng); mọi id khác phải có kết quả đúng.
 Phương án B (tệp JSON chép vào App) thêm 1 tệp + 1 bước chép. Bỏ.
 
 ## C4 — ảnh từng lệnh
@@ -83,14 +86,15 @@ danh sách lượt Mac → lượt của IOS-6 (bài thử cũ sửa — đều 
 ## Ca thử ↔ nghiệm thu (`cong_cu/thu_IOS6.js`, mới; đỏ trên 355d718)
 | Mục | Ca |
 |---|---|
-| A1 | package.json ĐÚNG 8 gói ghim · lockfile không filesystem / share / ion, synapse chỉ do geolocation · Package.swift 6 plugin, không 2 tên · cai_capacitor.sh 8 gói · bộ kiểm K-PLUGIN "đúng 8" + "cấm" đạt; bản chép thêm lại filesystem → bộ kiểm ✗ |
+| A1 | package.json ĐÚNG 8 gói ghim · lockfile không filesystem / share / ion, synapse chỉ do geolocation · Package.swift 5 plugin, không 2 tên · cai_capacitor.sh 8 gói · bộ kiểm K-PLUGIN "đúng 8" + "cấm" đạt; bản chép thêm lại filesystem → bộ kiểm ✗ |
 | A2 | luuTep đăng ký + chỉ đọc `ten`, `noi_dung` · mẫu tên đúng chữ phiếu, chạy thật: nhận / từ chối 14 tên · 2 MB byte UTF-8 · thư mục temporaryDirectory/tqd_chia_se, không NoCloud / Library · xoá trước ghi · UIActivityViewController + sourceView · presentedViewController / choTep → LOI · completion: da_chia_se / HUY + xoá · trangCuaKhung · không reject |
 | A3 | NSPrivacyAccessedAPITypes rỗng · quét API ngày tệp ở node_modules + Swift khung: không còn · 10 loại không đổi |
-| A4 | không `FilesystemPlugin` / `SharePlugin` trong tệp ios/ theo dõi · node_modules không 2 gói · trang thử không Filesystem / Share, có luuTep + xinDanhGia · Mac có 3 ca luuTep + 1 xinDanhGia |
+| A4 | không `FilesystemPlugin` / `SharePlugin` trong tệp ios/ theo dõi · node_modules không 2 gói · trang thử không Filesystem / Share, có luuTep + xinDanhGia · Mac: 27 `../x.json` → LOI, 28 2 MB + 1 → LOI, 32 700 000 "ệ" → LOI, 30 hợp lệ → bảng (c12) + `ls tmp/tqd_chia_se` (CA_TMP) + sau khi mở lại tệp tạm đã xoá; sau xcodebuild ghi `SourcePackages/checkouts` (HỎNG nếu ion-ios-filesystem) + packageClassList không FilesystemPlugin / SharePlugin |
 | B1 | xinDanhGia: `import StoreKit`, MainActor, foregroundActive, iOS 16 AppStore / 15 SKStoreReviewController, KHONG_CO_CANH, không lưu / hẹn |
 | B2 | Info.plist + App.entitlements trùng byte gốc 355d718 · PrivacyInfo không thêm gì ngoài bỏ FileTimestamp · bộ chấm Mac: id xinDanhGia `{ ok: true }` |
-| C1 | chạy THẬT đoạn tiêm (vm, Capacitor giả): `0` → App web gọi goiSanSang không tới khung giả; `1` → tới; `g` → App web vẫn tới · tập gói `0` trong mac_dung = {THU2, NEN, TAT}, GOC = `g` |
-| C2 | (thêm) khung có 5 NSLog mới; CHO_SAN_SANG = 10 và thân hetGio trùng gốc · đoạn tiêm gửi `nhat_ky` có `t` |
+| C1 | chạy THẬT đoạn tiêm (vm, Capacitor giả): `0` → App web gọi goiSanSang không tới khung giả, dòng `dau` có `chan: true`; `1` → gói tự gọi + App web vẫn tới · tham số khác `0`/`1` → thoát ≠ 0 · tập gói `0` trong mac_dung = {THU2, NEN, TAT} (13 gói) · Mac chấm `CA_CHAN` |
+| C2 | (thêm) khung có 3 NSLog mới (KVO nạp trang × 2, nhận goiSanSang); CHO_SAN_SANG = 10 và thân hetGio trùng gốc · đoạn tiêm gửi `nhat_ky` (dau, co_T, thongTin, goi_goiSanSang) có `t` |
+| C5 | sau lượt Mac `goi` ĐẠT: KHOA_MAC thu_IOS5 băm mới + danh sách lượt Mac thu_IOS1–4 (cổng Mac `npm test`) |
 | C3 | HAN_CHO_S ≥ 50 ở thu.js, trang dùng nó · mac_dung đọc từ thu.js, không số chờ riêng · bộ chấm: tập id = tập id phát; 6 = KHONG_TRA_LOI → HỎNG; TREO_HAN → ĐẠT |
 | C4 | trang xoá nhật ký mỗi lệnh · bộ chấm: 2 ảnh trùng băm → HỎNG |
 | D2 | `viec/IOS-6/dot_bien_tay.js` ≥ 9 đột biến phiếu + thêm; chỉ tính "bị bắt" khi có dòng ✗ KHÁC dòng B-KHOA |
