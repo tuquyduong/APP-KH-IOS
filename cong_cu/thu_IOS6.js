@@ -143,7 +143,7 @@ ok(cn.includes(`lenh 27 TQDKhung luuTep '{"ten":"../x.json","noi_dung":"{}"}'`)
   && cn.includes('lenh 30 TQDKhung luuTep "{\\"ten\\":\\"tuquyduong-du-lieu-thu.json\\",\\"noi_dung\\":\\"$du\\"}"; anh c12_chia_se.png')
   && cn.includes(`node -e 'process.stdout.write(JSON.stringify({id:32,p:"TQDKhung",h:"luuTep",a:{ten:"tieng-viet.json",noi_dung:"ệ".repeat(700000)}}))' > "$LENH"; cho_ket 32 TQDKhung luuTep`)
   && /ls "\$\(xcrun simctl get_app_container "\$UDID" "\$APP_ID" data\)\/tmp\/tqd_chia_se"/.test(cn) && /CA_TMP/.test(cn)
-  && !/Filesystem|Share share/.test(md), 'A2/A4 lượt Mac: luuTep tên "../x.json" → LOI, 2 MB + 1 byte → LOI, 700 000 "ệ" (2,1 MB byte UTF-8) → LOI, hợp lệ ~1 KB → bảng Chia sẻ (ảnh c12) + tệp nằm ở tmp/tqd_chia_se');
+  && !/Filesystem writeFile|Share share/.test(md), 'A2/A4 lượt Mac: luuTep tên "../x.json" → LOI, 2 MB + 1 byte → LOI, 700 000 "ệ" (2,1 MB byte UTF-8) → LOI, hợp lệ ~1 KB → bảng Chia sẻ (ảnh c12) + tệp nằm ở tmp/tqd_chia_se');
 ok(/SourcePackages\/checkouts/.test(md) && /ion-ios-filesystem/.test(md) && /FilesystemPlugin\|SharePlugin/.test(md),
   'A1/A4 lượt Mac: ghi gói Swift đã tải (không ion-ios-filesystem) + packageClassList do cap sync sinh không FilesystemPlugin / SharePlugin');
 
