@@ -81,7 +81,8 @@ http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   // IOS-2 C2/D1 — điều khiển trang thử: GET /thu/lenh trả tệp lệnh (rồi xoá: mỗi lệnh một lần); POST /thu/bao ghi một dòng "BAO <json>" vào nhật ký.
   if (LENH && p === '/thu/lenh') {
-    let s = '{}'; try { s = fs.readFileSync(LENH, 'utf8'); fs.rmSync(LENH); } catch {}
+    // IOS-6: tệp lệnh lớn (luuTep 2 MB) còn đang ghi → JSON dở: KHÔNG trả, KHÔNG xoá (lượt Mac 2: lệnh 28 / 32 mất vì trang nhận nửa tệp)
+    let s = '{}'; try { const t = fs.readFileSync(LENH, 'utf8'); JSON.parse(t); s = t; fs.rmSync(LENH); } catch {}
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(s);
   }
   if (p === '/thu/bao' && req.method === 'POST') {
