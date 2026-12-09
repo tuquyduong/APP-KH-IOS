@@ -88,7 +88,7 @@ const NHAN = ['a.json', 'tuquyduong-du-lieu-2026-12-09.json', '_x.json', 'A' + '
 const LOAI = ['../x.json', '.x.json', 'a/b.json', '/a.json', 'a.txt', 'a.json\n', 'A' + 'b'.repeat(80) + '.json', '', '.json', 'a b.json', 'tệp.json', 'a.JSON', '..json', 'a.json/..'];
 ok(NHAN.every(tenDung), 'A2 tên tệp hợp lệ được nhận (mẫu NGUYÊN chữ phiếu, chạy thật): ' + NHAN.slice(0, 2).join(', ') + ', 80 ký tự, …');
 ok(MT && gLT && !LOAI.some(tenDung), 'A2 tên có "/", ".." / "." đầu, không .json, > 80 ký tự, dấu cách, chữ có dấu, xuống dòng → LOI');
-ok(gLT && (swC.match(/\bstatic let CO_TEP_TOI_DA\b[^\n]*/g) || []).join('|') === 'static let CO_TEP_TOI_DA = 2 * 1024 * 1024 // byte UTF-8',
+ok(gLT && (swC.match(/\bstatic let CO_TEP_TOI_DA\b[^\n]*/g) || []).map((d) => d.trim()).join('|') === 'static let CO_TEP_TOI_DA = 2 * 1024 * 1024', // swC đã bỏ chú thích
   'A2 noi_dung là chuỗi, đếm BYTE UTF-8 ≤ 2 MB (2 097 152); trang lạ / đang chia sẻ / có màn khác che → LOI (một guard trước khi ghi)');
 const xoa = 'static func xoaTepTam() { try? FileManager.default.removeItem(at: thuMucChiaSe) }';
 ok(swC.includes('static var thuMucChiaSe: URL { FileManager.default.temporaryDirectory.appendingPathComponent("tqd_chia_se", isDirectory: true) }') && swC.includes(xoa)
