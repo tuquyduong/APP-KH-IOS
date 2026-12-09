@@ -1,0 +1,13 @@
+# Máy Mac — IOS-1 C1 (fd1b32b, 09.12.2026 09:43 UTC) · phần: goi
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (3 s)
+- ✓ goi web (14 s)
+- Gói web: abb716838933c1096474d403251b365d2b471225 · 2.0M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (0 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (BE90A0DD-4E58-45F4-8BB6-C93A3D1E28AF)
+- ✓ xcodebuild (71 s)
+- Gói Swift đã tải (SourcePackages/checkouts): capacitor-swift-pm ion-ios-geolocation 
+- ✓ A4 không còn ion-ios-filesystem, packageClassList không FilesystemPlugin / SharePlugin
+- ✓ bat iPhone ao (107 s)
