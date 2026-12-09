@@ -67,11 +67,14 @@ if (cauHinhTen && hop) {
   const choPhep = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'].concat(can.map((t) => GOI[t]));
   const la = Object.keys(dep).filter((t) => !choPhep.includes(t)); // danh sách cho phép tuyệt đối — kể cả cordova-plugin-*
   ok(la.length === 0, 'K-PLUGIN không gói / plugin nào ngoài hợp đồng', la.join(', '));
-  ok(Object.keys(dep).length === 10, 'K-PLUGIN đúng 10 gói (core, cli, ios + 7 plugin hợp đồng v1 + v2 — IOS-5)', Object.keys(dep).length + ' gói');
+  ok(Object.keys(dep).length === 8, 'K-PLUGIN đúng 8 gói (core, cli, ios + 5 plugin hợp đồng v1 + v2 — IOS-6)', Object.keys(dep).length + ' gói');
   const cauHinhKhac = ['capacitor.config.ts', 'capacitor.config.js'].filter((p) => doc(p) != null); // CLI nạp .ts / .js TRƯỚC .json
   ok(cauHinhKhac.length === 0, 'K-PLUGIN chỉ một cấu hình capacitor.config.json', cauHinhKhac.join(', '));
   const lock = doc('package-lock.json') || '';
-  ok(!!lock && !/replit\.internal/.test(lock), 'K-K2 package-lock.json có và không chứa địa chỉ nội bộ Replit (KHUON_LOI K2)');
+  const BO = ['@capacitor/filesystem', '@capacitor/share']; // IOS-6: khung tự làm luuTep — hai gói này không được quay lại
+  const conBo = BO.filter((t) => dep[t] || lock.includes('"node_modules/' + t + '"'));
+  ok(conBo.length === 0, 'K-PLUGIN cấm ' + BO.join(', ') + ' (package.json + package-lock.json — IOS-6)', conBo.join(', '));
+  ok(!!lock &&!/replit\.internal/.test(lock), 'K-K2 package-lock.json có và không chứa địa chỉ nội bộ Replit (KHUON_LOI K2)');
   const bid = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((x) => x[1]);
   ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'C3b mã định danh thật (pbxproj PRODUCT_BUNDLE_IDENTIFIER) = com.tuquyduong.app', bid.join(', '));
   const swift = tep.filter((p) => p.startsWith('ios/') && p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
