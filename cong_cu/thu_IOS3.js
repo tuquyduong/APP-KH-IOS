@@ -253,8 +253,9 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-  { nhanh: 'viec/IOS-5', sha: '2902ccd', ban: 'viec/IOS-5/so_anh/luot1/tom_tat.md' }, // IOS-5 lượt 1 goi (HỎNG D — Câu hỏi 2 IOS-5)
-  { nhanh: 'viec/IOS-5', sha: '1dd10f3', ban: 'viec/IOS-5/so_anh/luot2/tom_tat.md' }, // IOS-5 lượt 2 nop: C3 ✓ + đủ 12 ảnh (ảnh khác byte ảnh kho viec/IOS-4 — Phát hiện)
+  { nhanh: 'viec/IOS-6', sha: 'd7f2d82', ban: 'viec/IOS-6/so_anh/luot3/tom_tat.md' }, // IOS-6 lượt 3 goi (ĐẠT); lượt nop của IOS-6: chưa có (Câu hỏi IOS-6)
+  // IOS-6 lượt 2 (31e965e) bỏ: sau lượt đó sửa cong_cu/pos_gia.js → băm khác
+  // IOS-5 lượt 1 (2902ccd, goi) + lượt 2 (1dd10f3, nop) bỏ: IOS-6 đổi gói, TQDKhung, trang thử, PrivacyInfo… → băm khác
   // IOS-4 lượt 6 (dfeb047, nop) bỏ: IOS-5 đổi kiem_ban_nop, PrivacyInfo, TQDKhung… → băm khác
   // IOS-4 lượt 3 (07670b9, goi) + lượt 5 (d81f618, nop) bỏ: C2b đổi ci/mac_nop.sh → băm khác (D 1b/1c: ngoại lệ chat duyệt tay 05.12)
   // IOS-4 lượt 2 (9362135) bỏ: A6/A7 đổi pbxproj, Info.plist → băm khác
