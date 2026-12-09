@@ -10,7 +10,8 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
-const { spawnSync } = require('child_process');
+const { spawnSync, spawn } = require('child_process');
+const http = require('http');
 const GOC = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) || '.');
 let dat = 0, hong = 0;
 const ok = (dk, ten) => { if (dk) { dat++; console.log('✓ ' + ten); } else { hong++; console.log('✗ ' + ten); } };
@@ -271,6 +272,20 @@ ok([{ 1: { kq: { cau_noi: 1 } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, {
     ok(['dau', 'co_T', 'thongTin', 'goi_goiSanSang'].every((x) => t1.includes(x)) && (k1.bao || []).filter((b) => b.nhat_ky).every((b) => typeof b.t === 'number')
       && (k1.bao || []).some((b) => b.goi === 'THU' && b.ma === '1'.repeat(40)),
     'C2 trang gói thử gửi nhật ký có mốc giờ (dau, co_T, thongTin, goi_goiSanSang — khoá nhat_ky, không lẫn bộ đếm {"goi"}) + vẫn báo { goi, ma }');
+    // POS giả --thu: tệp lệnh lớn (luuTep 2 MB) máy Mac còn đang ghi → KHÔNG trả nửa tệp, KHÔNG xoá (lượt Mac 2: lệnh 28 / 32 mất) — chạy thật
+    const tepL = path.join(tamGoc, 'lenh.json'), cong = 19090 + Math.floor(Math.random() * 200);
+    const pos = spawn(process.execPath, [path.join(GOC, 'cong_cu/pos_gia.js'), String(cong), '--thu', tepL], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let plog = ''; pos.stdout.on('data', (c) => { plog += c; }); pos.stderr.on('data', (c) => { plog += c; });
+    for (let i = 0; i < 50 && !/POS giả http/.test(plog); i++) await new Promise((r) => setTimeout(r, 100));
+    const hoi = () => new Promise((r) => { const q = http.get({ host: '127.0.0.1', port: cong, path: '/thu/lenh' }, (res) => { let b = ''; res.on('data', (c) => { b += c; }); res.on('end', () => r(b)); });
+      q.on('error', () => r(null)); q.setTimeout(5000, () => q.destroy()); });
+    const day = JSON.stringify({ id: 28, ten: 'TQDKhung.luuTep', tham: { ten: 'a.json', noi_dung: 'x'.repeat(4096) } });
+    fs.writeFileSync(tepL, day.slice(0, 1000)); const r1 = await hoi(), con1 = fs.existsSync(tepL);
+    fs.writeFileSync(tepL, day); const r2 = await hoi(), con2 = fs.existsSync(tepL);
+    const r3 = await hoi();
+    pos.kill();
+    ok(r1 === '{}' && con1 && r2 === day && !con2 && r3 === '{}',
+      `POS giả --thu: tệp lệnh dở (JSON hỏng) → trả {} và GIỮ tệp; tệp đủ → trả nguyên rồi xoá; hết lệnh → {} (${(r1 || '').length} b, còn ${con1}; ${(r2 || '').length} b, còn ${con2})`);
   } finally { fs.rmSync(tamGoc, { recursive: true, force: true }); }
   console.log(`${dat} đạt · ${hong} hỏng`);
   process.exit(hong ? 1 : 0);
