@@ -1,0 +1,75 @@
+IOS-6 — bằng chứng ĐỎ trên code gốc (bước 4, cổng A11 / A16)
+
+Cách chạy (giống cổng A11, tu_chay/cong.js:267-292): mỗi bài một cây gốc riêng = `git archive 355d718` (mốc^ — cha của commit phiếu 47fbd6c) + ĐÚNG một bài
+thử bản HEAD + node_modules của kho (8 gói, sau `npm ci`). Lệnh (nháp, không trong kho): node <nháp>/chay_goc.js <kho> 355d718 <nháp>/do
+cong_cu/thu_IOS1.js cong_cu/thu_IOS3.js cong_cu/thu_IOS5.js cong_cu/thu_IOS6.js — chạy 09.12 sau khi khối A/B/C xanh trên Linux (HEAD 0b60ce3 + các commit
+viec/IOS-6). Cây gốc không phải kho git → cổng băm Mac của bài cũ đỏ thêm "không phải kho git" (đỏ SẴN trên gốc ở kho thật — ngoại lệ 05.12).
+thu_IOS6 trên gốc không có cong_cu/doc_swift.js (tệp mới) → bài dùng bộ đọc rỗng dự phòng (dòng 23): các ca Swift đỏ cả vì mã chưa có lẫn vì thiếu bộ đọc;
+ca không đọc Swift (A1, A3, A4, C1, C3, C4) đỏ vì chính code gốc.
+
+Bài mới: cong_cu/thu_IOS6.js. Bài cũ sửa (phiếu D1 "sửa thu_IOS5 cho khớp"; thu_IOS1 B1/B7 + thu_IOS3 D3 đổi đúng điều phiếu A1/A3 đổi — đều ĐỎ trên gốc,
+không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5.
+
+===== cong_cu/thu_IOS1.js trên gốc 355d718: thoát 1
+✗ B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 1 plugin v2 (push-notifications)
+✗ B7 không gói / plugin nào ngoài 8 gói phiếu
+✗ B4/C1 27 tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+22 đạt · 3 hỏng
+===== cong_cu/thu_IOS3.js trên gốc 355d718: thoát 1
+✗ D3 NSPrivacyAccessedAPITypes rỗng — IOS-6 bỏ plugin Filesystem, không mã nào dùng API ngày tệp (bảng trong viec/IOS-3 + IOS-6 ke_hoach.md)
+✗ A1/A2/A4/C3/E 26 tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+✗ C3b log máy Mac từng ca con: bản nộp ĐẠT + PrivacyInfo trong App + 4 bản hỏng đều HỎNG đúng điều kiện — 1dd10f3: c3_dung_ban_nop.log không có "✓ BẢN NỘP ĐẠT"; …
+✗ E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả — chưa: 1206x2622/1_trang_chu, 1206x2622/2_menu, 1206x2622/3_mon (+9)
+69 đạt · 4 hỏng
+===== cong_cu/thu_IOS5.js trên gốc 355d718: thoát 1
+✗ A1 package.json ĐÚNG 8 gói, ghim số (push-notifications 8.1.3 — 8.x khớp core 8.6.3)
+✗ A1 package-lock.json cùng 8 gói, cùng số
+✗ A1 npx cap sync ios: CapApp-SPM/Package.swift có push-notifications, không Filesystem / Share
+✗ A1/A5/B2 bộ kiểm: "K-PLUGIN đúng 8 gói…" có và đạt
+✗ A1/A5/B2 bộ kiểm: "K-TQD…" có và đạt
+✗ C3 lượt Mac: 12 (IOS-6: TQDKhung.luuTep) lưu tuquyduong-du-lieu-thu.json ≥ 1 KB → bảng Chia sẻ (chụp)
+48 đạt · 6 hỏng
+===== cong_cu/thu_IOS6.js trên gốc 355d718: thoát 1
+✗ A1 package.json ĐÚNG 8 gói ghim số (bỏ @capacitor/filesystem, @capacitor/share)
+✗ A1 package-lock.json: đúng 8 gói cùng số, không còn filesystem / share
+✗ A1 @capacitor/synapse chỉ còn do geolocation 8.2.6 đòi (không mất theo filesystem — Phát hiện) (node_modules/@capacitor/filesystem, node_modules/@capacitor/geolocation)
+✗ A1 npx cap sync ios: CapApp-SPM/Package.swift ĐÚNG 5 plugin, không Filesystem / Share
+✗ A1 ci/cai_capacitor.sh cài ĐÚNG 8 gói ghim số
+✗ A1/A3 bộ kiểm: "K-PLUGIN đúng 8 gói", "K-PLUGIN cấm …" và K-RIENGTU (10 loại dữ liệu) có và đạt
+✗ A1 bộ kiểm chạy thật (bản chép): thêm lại filesystem vào package.json / share vào lockfile → "K-PLUGIN cấm" ĐỎ
+✗ A2/B1 TQDKhung đăng ký + có hàm luuTep (12), xinDanhGia (15); giữ thongTin, goiSanSang, themTheVi, moCaiDat
+✗ A2 luuTep chỉ đọc ten + noi_dung (getString), chỉ resolve
+✗ A2 tên tệp hợp lệ được nhận (mẫu NGUYÊN chữ phiếu, chạy thật): a.json, tuquyduong-du-lieu-2026-12-09.json, 80 ký tự, …
+✗ A2 tên có "/", ".." / "." đầu, không .json, > 80 ký tự, dấu cách, chữ có dấu, xuống dòng → LOI
+✗ A2 noi_dung là chuỗi, đếm BYTE UTF-8 ≤ 2 MB (2 097 152); trang lạ / đang chia sẻ / có màn khác che → LOI (một guard trước khi ghi)
+✗ A2 tệp tạm ở temporaryDirectory/tqd_chia_se (KHÔNG Library/NoCloud — chỗ gói tự cập nhật)
+✗ A2 mỗi lần: xoá thư mục tạm cũ → tạo mới → ghi <ten>; ghi hỏng → xoá + LOI
+✗ A2 mở UIActivityViewController với URL tệp trên màn khung (popover sourceView cho iPad); giữ chỗ choTep TRƯỚC khi mở bảng
+✗ A2 bảng đóng: LUÔN xoá tệp tạm; completed → { da_chia_se: true }, không → HUY; trả một lần, nhả chỗ
+✗ A3/B2 PrivacyInfo = bản gốc chỉ bỏ mục FileTimestamp / C617.1 (NSPrivacyAccessedAPITypes rỗng, 10 loại dữ liệu giữ nguyên)
+✗ A4 không tệp nào dưới ios/ (theo dõi) còn chữ FilesystemPlugin / SharePlugin
+✗ A2/B1 hợp đồng v2 máy đọc: hàm 12 = TQDKhung.luuTep, hàm 15 = TQDKhung.xinDanhGia; gói npm v2 chỉ còn push-notifications
+✗ A4 trang thử: bỏ Filesystem / Share (và nối lệnh $KQ), thêm TQDKhung.luuTep + xinDanhGia
+✗ A2/A4 lượt Mac: luuTep tên "../x.json" → LOI, 2 MB + 1 byte → LOI, 700 000 "ệ" (2,1 MB byte UTF-8) → LOI, hợp lệ ~1 KB → bảng Chia sẻ (ảnh c12) + tệp nằm ở tmp/tqd_chia_se
+✗ A1/A4 lượt Mac: ghi gói Swift đã tải (không ion-ios-filesystem) + packageClassList do cap sync sinh không FilesystemPlugin / SharePlugin
+✗ B1 xinDanhGia đúng NGUYÊN: luồng chính, cảnh foregroundActive, iOS 16+ AppStore.requestReview(in:) / 15 SKStoreReviewController; không cảnh → KHONG_CO_CANH; không hẹn, không lưu
+✗ B2 lượt Mac: xinDanhGia (ảnh c15) chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive)
+✗ C2 không đổi 10 giây (CHO_SAN_SANG) và không đổi luật quay về (thân hetGio trùng gốc)
+✗ C2 khung ghi nhật ký có giờ: trang bắt đầu nạp / nạp xong (KVO isLoading), nhận goiSanSang
+✗ C3 trang thử: MỘT hằng HAN_CHO_S (undefined) ≥ 50 s, lệnh treo quá HAN_CHO_S giây → TREO_<HAN>S
+✗ C3 ci/mac_dung.sh đọc HAN_CHO_S từ thu.js, mọi lệnh chờ CHO = HAN + 10 (không số riêng trong cho_ket)
+✗ C3 cau_noi_c: không lệnh nào tự đặt số chờ riêng (26 lệnh) — lạ: cho_ket 12 AppLauncher openUrl null 30 | lenh 22 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"the-vi-thu"}' 50
+✗ C3 bộ chấm chấm MỌI id trang thử nhận trên Mac (26 phát · 0 chấm, gồm 6, 16, 29)
+✗ C4 trang thử: mỗi lệnh mới XOÁ nhật ký trên màn (ảnh chỉ có lệnh vừa chạy)
+✗ C3 bộ chấm (kết quả giả đúng phiếu, treo đúng TREO_<HAN>S hoặc có kết quả) → ĐẠT
+✗ C1 gói "không báo" (0): đoạn tiêm thay Plugins.TQDKhung.goiSanSang TRƯỚC App web → lời gọi của App web KHÔNG tới khung (chạy thật, vm)
+✗ C1 tao_goi_thu.js: tham số báo sẵn sàng chỉ nhận 0 / 1
+✗ C1 ci/mac_dung.sh: gói "không báo" ĐÚNG THU2, NEN, TAT (chặn), còn lại báo; Mac chấm "chan": true của 3 gói (13 gói; 0: GOC,NEN,TAT,THU2)
+✗ C2 trang gói thử gửi nhật ký có mốc giờ (dau, co_T, thongTin, goi_goiSanSang — khoá nhat_ky, không lẫn bộ đếm {"goi"}) + vẫn báo { goi, ma }
+11 đạt · 36 hỏng
+
+Số ca ở HEAD (dòng tổng khi chạy trên code đã vá — npm test 09.12):
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS3.js: 73
+SỐ CA cong_cu/thu_IOS5.js: 54
+SỐ CA cong_cu/thu_IOS6.js: 47
