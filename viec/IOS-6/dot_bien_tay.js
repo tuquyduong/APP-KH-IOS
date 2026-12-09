@@ -38,6 +38,7 @@ const DOT_BIEN = [
   ['VS-cham-nhan-treo-moi-id', CT, '(!!treo && !!x && !!x.loi', '(!!x && !!x.loi'],
   ['VS-cham-bo-id-6', CT, "  [6, '3 schedule khi chưa có quyền (hộp hỏi quyền — treo được)', () => true, true],\n", ''],
   ['VS-cham-anh-trung-van-dat', CT, 'ca(trung.length === 0,', 'ca(true || trung.length === 0,'],
+  ['VS-pos-gia-tra-nua-tep', 'cong_cu/pos_gia.js', 'JSON.parse(t); s = t;', 's = t;'],
   ['VS-mac-GOC-khong-bao', MD, 'tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 1', 'tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0'],
 ];
 const chep = () => {
