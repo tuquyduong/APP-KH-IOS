@@ -26,11 +26,11 @@ ok(!!ch && !(ch.server && ch.server.url), 'B2 không server.url');
 ok(!!ch && !(ch.plugins && ch.plugins.CapacitorHttp && ch.plugins.CapacitorHttp.enabled), 'B2 không bật CapacitorHttp');
 ok(!doc('capacitor.config.ts') && !doc('capacitor.config.js'), 'B2 chỉ một cấu hình capacitor.config.json (không .ts / .js đè)');
 
-// B1 / B7 — package.json: đủ 10 gói (IOS-5: 7 + 3 v2), KHÔNG gói nào khác (kể cả cordova-plugin-*), phiên bản ghim
+// B1 / B7 — package.json: đủ 8 gói (IOS-5: 7 + 3 v2; IOS-6: bỏ filesystem + share → 7 + 1 v2), KHÔNG gói nào khác (kể cả cordova-plugin-*), phiên bản ghim
 const pk = json('package.json') || {};
 const dep = Object.assign({}, pk.dependencies, pk.devDependencies);
-ok(PLUGIN_V2.length === 3 && GOC_CAP.concat(PLUGIN_V1, PLUGIN_V2).every((t) => dep[t]), 'B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 3 plugin v2');
-ok(Object.keys(dep).length === 10 && Object.keys(dep).every((t) => GOC_CAP.includes(t) || PLUGIN_V1.includes(t) || PLUGIN_V2.includes(t)), 'B7 không gói / plugin nào ngoài 10 gói phiếu');
+ok(PLUGIN_V2.length === 1 && GOC_CAP.concat(PLUGIN_V1, PLUGIN_V2).every((t) => dep[t]), 'B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 1 plugin v2 (push-notifications)');
+ok(Object.keys(dep).length === 8 && Object.keys(dep).every((t) => GOC_CAP.includes(t) || PLUGIN_V1.includes(t) || PLUGIN_V2.includes(t)), 'B7 không gói / plugin nào ngoài 8 gói phiếu');
 ok(Object.values(dep).length > 0 && Object.values(dep).every((v) => /^\d+\.\d+\.\d+$/.test(v)), 'B7 mọi phiên bản ghim đúng số (không ^ ~)');
 ok(!!doc('package-lock.json'), 'B1 có package-lock.json');
 
