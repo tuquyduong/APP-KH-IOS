@@ -3,7 +3,7 @@
 //   GET  /thu/lenh → { id, p, h, a } (mỗi lệnh trả một lần) — trang gọi window.Capacitor.Plugins[p][h](a)
 //   POST /thu/bao  ← { id, ten, kq | loi: { message, code }, ms } · sự kiện nghe { nghe, du } · lúc mở { mo, nen_tang, native }
 // Chỉ gọi ĐÚNG các cặp của khối HOP_DONG_CAU_NOI_MAY_DOC (hàm 1–8, 13) + hợp đồng v2 (cong_cu/hop_dong_v2.js: 9a, 9, 10, 11, 12, 14, 15) — bài thu_IOS2 so CHO_PHEP.
-// IOS-6 C3: MỘT hằng hạn chờ HAN_CHO_S — ci/mac_dung.sh đọc chính hằng này (chờ HAN + 10 giây), cong_cu/cham_trang_thu.js chấm TREO_<HAN>S.
+// IOS-6 C3: MỘT hằng hạn chờ HAN_CHO_S — ci/mac_dung.sh đọc chính hằng này (chờ HAN + 10 giây), cong_cu/cham_trang_thu.js chấm đúng chữ treo của hằng này.
 // IOS-6 C4: mỗi lệnh mới xoá nhật ký trên màn → ảnh chụp sau lệnh nào chỉ có lệnh đó.
 'use strict';
 const HAN_CHO_S = 50; // thẻ Ví tải tới 20 s rồi mới mở bảng; bảng Chia sẻ / hộp quyền đứng tới khi máy Mac đóng
