@@ -35,6 +35,14 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
 - `npm test`: 24 đạt · 6 hỏng — còn đỏ: B2 testflight.yml (được phép) + cổng Mac thu_IOS1/2/3/4/5 (tệp đổi → cần lượt Mac mới; C5 ghi băm sau lượt ĐẠT).
 - Tiếp: lượt `[mac] goi` (lượt 1/3).
 
+## Lượt Mac 1/3 (fd1b32b, `[mac] goi`) — 09.12 ~09:50 — BỊ HUỶ giữa chừng (lỗi của máy)
+- `ket_qua_job.txt`: `cancelled`. Đã chạy được: npm ci ✓, gói web ✓, cap sync ✓, **xcodebuild ✓ (71 s — Swift mới dịch được: luuTep, xinDanhGia, KVO)**,
+  `Gói Swift đã tải: capacitor-swift-pm ion-ios-geolocation` → **✓ A4 không còn ion-ios-filesystem, packageClassList không FilesystemPlugin / SharePlugin**, bật iPhone ảo ✓.
+- Nguyên nhân: `.github/workflows/mac.yml` có `concurrency: cancel-in-progress: true` theo nhánh — máy đẩy thêm 2 commit (bang_chung_do, dot_bien_tay; không `[mac]`)
+  khi lượt đang chạy → GitHub huỷ lượt cũ (job mới bị bỏ qua vì không `[mac]`). Mất 1 lượt. Từ giờ: KHÔNG đẩy gì lên `viec/IOS-6` khi lượt Mac chưa có kết quả.
+- Lượt 2/3 = `[mac] goi` lại (cùng tệp). Lượt 3/3 = `[mac] nop`. Hết lượt dự phòng → nếu lượt 2 HỎNG ca nào thì ghi Câu hỏi, không tự đẩy thêm.
+- Ước thời gian lượt goi: IOS-5 2140 s; IOS-6 thêm ~105 s ở trang thử (6/16/29 treo 50 s thay 25 s, 30, 31) → ~37–38 phút + ~3 phút chuẩn bị < 45 phút hạn job.
+
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
    package.json dòng 49–50). Gói Swift `ion-ios-filesystem` thì mất (Mac ghi `SourcePackages/checkouts` làm bằng chứng).
