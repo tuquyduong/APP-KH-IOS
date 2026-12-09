@@ -144,7 +144,7 @@ ok(cn.includes(`lenh 27 TQDKhung luuTep '{"ten":"../x.json","noi_dung":"{}"}'`)
   && cn.includes(`node -e 'process.stdout.write(JSON.stringify({id:32,p:"TQDKhung",h:"luuTep",a:{ten:"tieng-viet.json",noi_dung:"ệ".repeat(700000)}}))' > "$LENH"; cho_ket 32 TQDKhung luuTep`)
   && /ls "\$\(xcrun simctl get_app_container "\$UDID" "\$APP_ID" data\)\/tmp\/tqd_chia_se"/.test(cn) && /CA_TMP/.test(cn)
   && !/Filesystem writeFile|Share share/.test(md), 'A2/A4 lượt Mac: luuTep tên "../x.json" → LOI, 2 MB + 1 byte → LOI, 700 000 "ệ" (2,1 MB byte UTF-8) → LOI, hợp lệ ~1 KB → bảng Chia sẻ (ảnh c12) + tệp nằm ở tmp/tqd_chia_se');
-ok(/SourcePackages\/checkouts/.test(md) && /ion-ios-filesystem/.test(md) && /FilesystemPlugin\|SharePlugin/.test(md),
+ok(/SourcePackages\/checkouts/.test(md) && /ion-ios-filesystem/.test(md) && md.includes("grep -q 'FilesystemPlugin\\|SharePlugin' ios/App/App/capacitor.config.json"),
   'A1/A4 lượt Mac: ghi gói Swift đã tải (không ion-ios-filesystem) + packageClassList do cap sync sinh không FilesystemPlugin / SharePlugin');
 
 // ---- B1 / B2 — xinDanhGia
@@ -265,7 +265,7 @@ ok([{ 1: { kq: { cau_noi: 1 } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, {
     ok(taoGoi('2').status !== 0 && taoGoi('').status !== 0, 'C1 tao_goi_thu.js: tham số báo sẵn sàng chỉ nhận 0 / 1');
     const goiThu = [...md.matchAll(/tao_goi_thu\.js www "\$TAM2\/\w+" ([A-Z0-9]+) \S+ ([01])\b/g)].map((m) => [m[1], m[2]]);
     const tap = (c) => goiThu.filter(([, x]) => x === c).map(([n]) => n).sort().join(',');
-    ok(goiThu.length === 13 && tap('0') === 'NEN,TAT,THU2' && /CA_CHAN/.test(md) && /"nhat_ky":"\(THU2\|NEN\|TAT\)","su":"dau"/.test(md),
+    ok(goiThu.length === 13 && tap('0') === 'NEN,TAT,THU2' && /CA_CHAN/.test(md) && md.includes(`grep '^BAO {"nhat_ky":"\\(THU2\\|NEN\\|TAT\\)","su":"dau"' "$LOGT"`), // mẫu grep BRE — \( \| giữ nguyên chữ
       `C1 ci/mac_dung.sh: gói "không báo" ĐÚNG THU2, NEN, TAT (chặn), còn lại báo; Mac chấm "chan": true của 3 gói (${goiThu.length} gói; 0: ${tap('0')})`);
     const t1 = (k1.bao || []).filter((b) => b.nhat_ky === 'THU').map((b) => b.su);
     ok(['dau', 'co_T', 'thongTin', 'goi_goiSanSang'].every((x) => t1.includes(x)) && (k1.bao || []).filter((b) => b.nhat_ky).every((b) => typeof b.t === 'number')
