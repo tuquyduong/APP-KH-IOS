@@ -118,7 +118,7 @@ KQC="$TAM2/kq_cau_noi.jsonl"; : > "$KQC"
 HAN=$(node -p "require('./cong_cu/trang_thu_cau_noi/thu.js').HAN_CHO_S"); CHO=$((HAN + 10))
 lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
   printf '{"id":%s,"p":"%s","h":"%s","a":%s}' "$1" "$2" "$3" "${4:-null}" > "$LENH"; cho_ket "$1" "$2" "$3"; }
-cho_ket() { # chỉ chờ kết quả lệnh <id> (lệnh đã ghi trước); mẫu "^BAO ." = "^BAO {" (giữ ngoặc cân cho bài thử đọc thân hàm)
+cho_ket() { # chỉ chờ kết quả lệnh <id> (lệnh đã ghi trước); dấu chấm sau "BAO" khớp dấu ngoặc mở (giữ ngoặc cân cho bài thử đọc thân hàm)
   if cho_dong "^BAO .\"id\":$1," 0 "$CHO"; then grep -m1 "^BAO .\"id\":$1," "$LOGT" | cut -c5- >> "$KQC"
   else echo "{\"id\":$1,\"ten\":\"$2.$3\",\"loi\":{\"message\":\"KHONG_TRA_LOI_${CHO}S\"}}" >> "$KQC"; fi; }
 cau_noi_c() {
