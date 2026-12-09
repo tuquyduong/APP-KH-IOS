@@ -54,6 +54,8 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
   (pos_gia_thu.log không có dòng BAO id 28 / 32). Sửa: POS giả chỉ trả + xoá khi đọc được JSON đủ (4fc2642); ca thử chạy thật đỏ trên gốc (c8f7409);
   đột biến `VS-pos-gia-tra-nua-tep` bị bắt (22 bị bắt · 0 lọt).
 - Lượt 3/3 = `[mac] goi` lại để chứng minh 28 / 32. Lượt `[mac] nop` (phiếu D3) không còn lượt → ghi `## Câu hỏi` sau khi lượt 3 có kết quả.
+- 09.12: đẩy lượt 3/3 `[mac] goi`. Trước khi đẩy: thu_IOS6 48 đạt · 0 hỏng; npm test 24 đạt · 6 hỏng — 6 ô đỏ là B2 testflight.yml (phiếu cho phép) + cổng
+  băm Mac của thu_IOS1–5 (tệp khung đổi so với lượt Mac cũ — C5 cập nhật SAU lượt ĐẠT). KHÔNG đẩy gì tới khi lượt 3 có kết quả.
 
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
