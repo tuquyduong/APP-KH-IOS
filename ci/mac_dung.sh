@@ -47,6 +47,11 @@ ghi "- iPhone ảo: $TEN ($UDID)"
 buoc "xcodebuild" xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
   -destination "id=$UDID" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO build || { ghi "DỪNG"; exit 1; }
 APP="$DD/Build/Products/Debug-iphonesimulator/App.app"
+# IOS-6 A1/A4: gói Swift Xcode đã tải không còn ion-ios-filesystem; packageClassList (cap sync sinh) không còn hai plugin đã bỏ
+ghi "- Gói Swift đã tải (SourcePackages/checkouts): $(ls "$DD/SourcePackages/checkouts" 2>/dev/null | tr '\n' ' ')"
+if ls "$DD/SourcePackages/checkouts" 2>/dev/null | grep -qi 'ion-ios-filesystem' || grep -q 'FilesystemPlugin\|SharePlugin' ios/App/App/capacitor.config.json; then
+  ghi "- ✗ A4 còn dấu vết plugin tệp / chia sẻ (ion-ios-filesystem hoặc FilesystemPlugin / SharePlugin)"; HONG=1
+else ghi "- ✓ A4 không còn ion-ios-filesystem, packageClassList không FilesystemPlugin / SharePlugin"; fi
 if [ "$PHAN" = nop ]; then ghi "- (phần nop: bỏ mở / chụp App IOS-1 — phần goi chạy đủ; dành giờ cho 12 ảnh App Store + bản nộp, lượt 2 sát 39 phút)"; else
 buoc "bat iPhone ao" xcrun simctl bootstatus "$UDID" -b || { ghi "DỪNG"; exit 1; }
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 --cellularBars 4 > /dev/null 2>&1 || true
@@ -109,11 +114,13 @@ APP_C="$TAM2/c/App.app"; mkdir -p "$TAM2/c"; cp -R "$APP" "$APP_C"
 /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$APP_C/Info.plist" > /dev/null 2>&1 || true
 cp cong_cu/trang_thu_cau_noi/index.html cong_cu/trang_thu_cau_noi/thu.js "$APP_C/public/"
 KQC="$TAM2/kq_cau_noi.jsonl"; : > "$KQC"
-lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] [giây chờ] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
-  printf '{"id":%s,"p":"%s","h":"%s","a":%s}' "$1" "$2" "$3" "${4:-null}" > "$LENH"; cho_ket "$@"; }
-cho_ket() { # chỉ chờ kết quả lệnh <id> (lệnh đã ghi trước)
-  if cho_dong "^BAO {\"id\":$1," 0 "${5:-30}"; then grep -m1 "^BAO {\"id\":$1," "$LOGT" | cut -c5- >> "$KQC"
-  else echo "{\"id\":$1,\"ten\":\"$2.$3\",\"loi\":{\"message\":\"KHONG_TRA_LOI_${5:-30}S\"}}" >> "$KQC"; fi; }
+# IOS-6 C3: MỘT hằng hạn chờ — trang thử treo sau HAN_CHO_S giây (TREO_<HAN>S), máy Mac chờ HAN + 10 giây cho MỌI lệnh (không số riêng)
+HAN=$(node -p "require('./cong_cu/trang_thu_cau_noi/thu.js').HAN_CHO_S"); CHO=$((HAN + 10))
+lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] — trang thử chạy, kết quả thô (giá trị / lỗi message+code) vào $KQC
+  printf '{"id":%s,"p":"%s","h":"%s","a":%s}' "$1" "$2" "$3" "${4:-null}" > "$LENH"; cho_ket "$1" "$2" "$3"; }
+cho_ket() { # chỉ chờ kết quả lệnh <id> (lệnh đã ghi trước); mẫu "^BAO ." = "^BAO {" (giữ ngoặc cân cho bài thử đọc thân hàm)
+  if cho_dong "^BAO .\"id\":$1," 0 "$CHO"; then grep -m1 "^BAO .\"id\":$1," "$LOGT" | cut -c5- >> "$KQC"
+  else echo "{\"id\":$1,\"ten\":\"$2.$3\",\"loi\":{\"message\":\"KHONG_TRA_LOI_${CHO}S\"}}" >> "$KQC"; fi; }
 cau_noi_c() {
   cai_lai "$APP_C" || return 1
   xcrun simctl privacy "$UDID" reset all "$APP_ID" > /dev/null 2>&1
@@ -128,35 +135,46 @@ cau_noi_c() {
   lenh 11 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
   anh c_trang_thu.png
   printf '{"id":12,"p":"AppLauncher","h":"openUrl","a":{"url":"https://zalo.me"}}' > "$LENH"; sleep 6
-  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_ket 12 AppLauncher openUrl null 30
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_ket 12 AppLauncher openUrl
   lenh 13 AppLauncher openUrl '{"url":"tel:0900000000"}'; sleep 3; xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; sleep 2
   local mo_truoc; mo_truoc=$(dem '^BAO {"mo":true')
   xcrun simctl privacy "$UDID" revoke location "$APP_ID"; sleep 2
   xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_dong '^BAO {"mo":true' "$mo_truoc" 30
   lenh 14 Geolocation checkPermissions
   lenh 15 Geolocation getCurrentPosition '{"enableHighAccuracy":true,"timeout":15000,"maximumAge":0}'
-  # ---- IOS-5 — hợp đồng v2 (9a, 9, 11, 12, 14); ảnh từng lệnh c<số hàm>_*.png. Chấm: cong_cu/cham_trang_thu.js ----
+  # ---- IOS-5 / IOS-6 — hợp đồng v2 (9a, 9, 11, 12, 14, 15); ảnh từng lệnh c<số hàm>_*.png (màn xoá nhật ký mỗi lệnh). Chấm MỌI id: cong_cu/cham_trang_thu.js ----
   lenh 20 PushNotifications checkPermissions; anh c9a_quyen.png
   local nd; nd=$(dem '^BAO {"nghe":"PushNotifications.registration')
   lenh 21 PushNotifications register
   cho_dong '^BAO {"nghe":"PushNotifications.registration' "$nd" 10 || true # iPhone ảo không APNs: registrationError / hết giờ là ĐÚNG (phiếu C3)
   anh c9_dang_ky.png
-  lenh 22 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"the-vi-thu"}' 50; anh c11_dung.png
-  lenh 23 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"sai"}' 50; anh c11_token_sai.png
-  lenh 24 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi?loi=THE_VI_CHUA_CAI","token":"the-vi-thu"}' 50; anh c11_chua_cai.png
-  lenh 25 TQDKhung themTheVi '{"duong_dan":"http://localhost:8790/api/kh/the-vi","token":"the-vi-thu"}' 50 # địa chỉ đầy đủ → khung từ chối, không gửi
+  lenh 22 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"the-vi-thu"}'; anh c11_dung.png
+  lenh 23 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi","token":"sai"}'; anh c11_token_sai.png
+  lenh 24 TQDKhung themTheVi '{"duong_dan":"/api/kh/the-vi?loi=THE_VI_CHUA_CAI","token":"the-vi-thu"}'; anh c11_chua_cai.png
+  lenh 25 TQDKhung themTheVi '{"duong_dan":"http://localhost:8790/api/kh/the-vi","token":"the-vi-thu"}' # địa chỉ đầy đủ → khung từ chối, không gửi
   printf '{"id":26,"p":"TQDKhung","h":"moCaiDat","a":null}' > "$LENH"; sleep 6; anh c14_cai_dat.png # App Cài đặt mở → App vào nền
-  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_ket 26 TQDKhung moCaiDat null 30
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null; cho_ket 26 TQDKhung moCaiDat
+  # IOS-6 hàm 12 luuTep: tên sai / quá 2 MB (đếm byte UTF-8) → LOI; hợp lệ → bảng Chia sẻ (không bấm được → TREO_<HAN>S là ĐÚNG) + tệp ở tmp/tqd_chia_se
+  lenh 27 TQDKhung luuTep '{"ten":"../x.json","noi_dung":"{}"}'
+  node -e 'process.stdout.write(JSON.stringify({id:28,p:"TQDKhung",h:"luuTep",a:{ten:"qua-co.json",noi_dung:"x".repeat(2 * 1024 * 1024 + 1)}}))' > "$LENH"; cho_ket 28 TQDKhung luuTep
+  node -e 'process.stdout.write(JSON.stringify({id:32,p:"TQDKhung",h:"luuTep",a:{ten:"tieng-viet.json",noi_dung:"ệ".repeat(700000)}}))' > "$LENH"; cho_ket 32 TQDKhung luuTep
   local du; du=$(printf 'tqd%.0s' $(seq 1 342)) # 1026 ký tự (~1 KB)
-  lenh 27 Filesystem writeFile "{\"path\":\"tuquyduong-du-lieu-thu.json\",\"data\":\"$du\",\"directory\":\"CACHE\",\"encoding\":\"utf8\"}"
-  lenh 28 Share share '{"files":["$KQ:27.uri"]}' 50; anh c12_chia_se.png # bảng Chia sẻ còn mở (không bấm được) → TREO_45S là ĐÚNG
+  lenh 30 TQDKhung luuTep "{\"ten\":\"tuquyduong-du-lieu-thu.json\",\"noi_dung\":\"$du\"}"; anh c12_chia_se.png
+  local tmp; tmp=$(ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/tmp/tqd_chia_se" 2>/dev/null | tr '\n' ' ')
+  CA_TMP="tệp tạm lúc bảng Chia sẻ mở: '$tmp'"; ghi "  · $CA_TMP"
+  [ "$tmp" = "tuquyduong-du-lieu-thu.json " ] || { ghi "- ✗ V2 12 tệp tạm không nằm ĐÚNG ở tmp/tqd_chia_se"; HONG=1; }
   local mo2; mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng bảng Chia sẻ
-  lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}" 25
-  lenh 16 LocalNotifications requestPermissions null 25 # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
+  tmp=$(ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/tmp/tqd_chia_se" 2>/dev/null | tr '\n' ' ')
+  ghi "  · tệp tạm sau khi tắt + mở lại App: '$tmp' (khung xoá lúc mở)"; [ -z "$tmp" ] || { ghi "- ✗ V2 12 tệp tạm sót sau khi mở lại"; HONG=1; }
+  # IOS-6 hàm 15 xinDanhGia: chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive → KHONG_CO_CANH)
+  lenh 31 TQDKhung xinDanhGia; sleep 2; anh c15_danh_gia.png
+  mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng hộp chấm sao (nếu iPhone ảo hiện)
+  lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
+  lenh 16 LocalNotifications requestPermissions # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
-  lenh 29 PushNotifications requestPermissions null 25 # cùng quyền thông báo của App (hộp trên còn mở) — hết giờ là ĐÚNG
+  lenh 29 PushNotifications requestPermissions # cùng quyền thông báo của App (hộp trên còn mở) — treo là ĐÚNG
   grep -E '^BAO \{"(mo|nghe|nghe_dang_ky)"' "$LOGT" | cut -c5- >> "$KQC"
-  xcrun simctl spawn "$UDID" log show --last 15m --predicate 'process == "App"' --style compact > "$KQ/log_trang_thu.txt" 2>&1 || true
+  xcrun simctl spawn "$UDID" log show --last 25m --predicate 'process == "App"' --style compact > "$KQ/log_trang_thu.txt" 2>&1 || true
   node cong_cu/cham_trang_thu.js "$KQC" "$KQ/ket_qua_cau_noi.json" "$LOGT" "$KQ" | tee -a "$TT"
 }
 # C2 chạy SAU D (cuối script): bước C bật hộp hỏi quyền nhắc việc của iOS và hộp đó còn nằm trên màn hình (che các bước sau — lượt 5 ca D8).
@@ -179,7 +197,8 @@ chuan_bi_d() {
     fs.writeFileSync(process.argv[1],k.privateKey.export({format:"der",type:"pkcs8"}).toString("base64"));
     fs.writeFileSync(process.argv[2],Buffer.from(k.publicKey.export({format:"jwk"}).x,"base64url").toString("base64"))' "$TAM2/rieng.b64" "$TAM2/cong.b64"
   ky() { TQD_GOI_KHOA_RIENG=$(cat "$TAM2/rieng.b64") node ci/ky_goi.js --so "$@" > /dev/null; } # ky <số> [--dung] <www> <ra>
-  node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
+  # IOS-6 C1: 0 = gói "không báo" CHẶN cả lời gọi goiSanSang của App web (chỉ THU2, NEN, TAT); GOC = gói gốc → 1 (lời gọi của App web tới khung)
+  node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 1 &&node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 3 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
@@ -230,6 +249,9 @@ if [ "$(grep -c 'GET /goi.json' "$LOGG" || true)" -le "$G0" ]; then # chỉ mở
 else ghi "    · 1a: nơi đặt gói đã nhận lời gọi goi.json — không mở lại"; fi
 cho_tai; ca "1b tải gói THỬ 1 nền (goi.json + tệp)" test "$(tai_index)" -ge 1
 mo_cho; ca "1c mở lại → gói THỬ 1, ma_goi_web = sha THỬ 1" test "$GOI:$MA" = "THU1:$S1"
+# IOS-6 C2: lượt IOS-5 1c hỏng không rõ vì sao — giữ nhật ký khung (nạp trang / nhận goiSanSang / hết giờ) + nhật ký trang THU1 để giải thích
+xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep 'TQDKhung' > "$KQ/log_1c.txt" || true
+ghi "    · 1c nhật ký trang THU1: $(grep '^BAO {"nhat_ky":"THU1"' "$LOGT" | sed 's/.*"su":"\([a-zA-Z_]*\)".*/\1/' | tr '\n' ' ')"
 anh d1_thu1.png
 N=$(dem '^BAO {"goi"'); sleep 15
 ca "1d sau 15 giây vẫn THỬ 1 (không tải lại màn, không quay về)" test "$(dem '^BAO {"goi"')" = "$N"
@@ -342,7 +364,12 @@ phuc THU1; cai_lai "$APP_H"; mo_cho; sleep 8; mo_cho
 ca "7 địa chỉ http: → không tải gì, vẫn gói gốc (B3 chỉ https)" test "$GOI:$(grep -c 'GET /goi.json' "$KQ/may_goi_http.log")" = "GOC:0"
 kill $HTTP_PID 2>/dev/null
 
-xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDGoi|TQDKhung' > "$KQ/log_tu_cap_nhat.txt" || true
+# IOS-6 C1: gói "không báo" chặn lời gọi goiSanSang của App web — dòng "dau" của THU2 / NEN / TAT phải mang "chan":true
+CA_CHAN=$(grep '^BAO {"nhat_ky":"\(THU2\|NEN\|TAT\)","su":"dau"' "$LOGT")
+ghi "    · gói không báo: $(echo "$CA_CHAN" | grep -c '"chan":true') dòng dau chặn · lời gọi goiSanSang bị chặn: $(grep -c '^BAO {"nhat_ky":"\(THU2\|NEN\|TAT\)","su":"goi_goiSanSang"' "$LOGT")"
+ca "C1 gói không báo (THU2, NEN, TAT) chặn goiSanSang của chính App web" test -n "$CA_CHAN" -a "$(echo "$CA_CHAN" | grep -vc '"chan":true')" = 0
+grep '^BAO {"nhat_ky"' "$LOGT" | cut -c5- > "$KQ/nhat_ky_goi_thu.jsonl"
+xcrun simctl spawn "$UDID" log show --last 90m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDGoi|TQDKhung' > "$KQ/log_tu_cap_nhat.txt" || true
 
 buoc "C2 trang thu cau noi" cau_noi_c
 ghi "  · ket_qua_cau_noi.json: $(grep -c '"id"' "$KQ/ket_qua_cau_noi.json" 2>/dev/null || echo 0) lời gọi có kết quả"
