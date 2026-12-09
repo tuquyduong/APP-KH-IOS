@@ -1,9 +1,11 @@
 import UIKit
 import PassKit
+import StoreKit
 import Capacitor
 
 // Plugin riêng của khung App iPhone — hợp đồng cầu nối v1 (thiet_ke/HOP_DONG_CAU_NOI_IOS.md) hàm 1 `thongTin`, hàm 2 `goiSanSang`;
-// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`. Lỗi v2 trả bằng resolve `{ loi, ma? }` (iphone.js trả nguyên đối tượng).
+// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`; IOS-6 hàm 12 `luuTep`, hàm 15 `xinDanhGia`.
+// Lỗi v2 trả bằng resolve `{ loi, ma? }` / `{ ok: false, ly_do }` (iphone.js trả nguyên đối tượng) — không reject.
 // IOS-2: tự cập nhật gói web (phần thuần ở TQDGoi.swift) — gói mới đang THỬ không gọi goiSanSang trong 10 giây → về gói tốt trước / gói gốc.
 @objc(TQDKhung)
 public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDelegate {
@@ -13,7 +15,9 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         CAPPluginMethod(name: "thongTin", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "goiSanSang", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "themTheVi", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "moCaiDat", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "moCaiDat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "luuTep", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "xinDanhGia", returnType: CAPPluginReturnPromise)
     ]
     static let CAU_NOI = 2 // số phiên bản hợp đồng cầu nối khung hỗ trợ — nhận gói cau_noi 1 và 2
     static let CHO_SAN_SANG: TimeInterval = 10
@@ -39,6 +43,7 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
     }
 
     @objc func goiSanSang(_ call: CAPPluginCall) {
+        NSLog("TQDKhung: nhận goiSanSang%@", TQDKhung.dangThu ? " (đang thử)" : "") // IOS-6 C2: mốc giờ (nhật ký hệ thống) để so với hết 10 giây
         call.resolve([:])
         DispatchQueue.main.async { TQDKhung.sanSang() }
     }
@@ -108,7 +113,7 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         defer { phien.finishTasksAndInvalidate() }
         var yc = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         yc.httpShouldHandleCookies = false
-        yc.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // như App web gọi /api/kh (src/api.js); KHÔNG ghi nhật ký
+        yc.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // như App web gọi /api/kh (APP-KH main 5252318 src/api.js:78); KHÔNG ghi nhật ký
         yc.setValue("application/vnd.apple.pkpass", forHTTPHeaderField: "Accept")
         guard let kq = try? await phien.data(for: yc), let h = kq.1 as? HTTPURLResponse else {
             NSLog("TQDKhung: thẻ Ví — không tải được (mạng / quá 20 giây)"); return (nil, nil)
@@ -129,6 +134,47 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         DispatchQueue.main.async { [weak self] in
             guard let self, self.trangCuaKhung(), let u = URL(string: UIApplication.openSettingsURLString) else { return call.resolve(["da_mo": false]) }
             UIApplication.shared.open(u, options: [:]) { ok in call.resolve(["da_mo": ok]) }
+        }
+    }
+
+    // MARK: v2 hàm 12 (IOS-6, thay gói Filesystem + Share) — ghi `noi_dung` vào tệp tạm `<ten>` rồi mở bảng Chia sẻ của iPhone.
+    // Tên: chữ / số / _ / - đầu, tối đa 80 ký tự, đuôi .json (không "/", không ".." / "." đầu). Nội dung ≤ 2 MB tính theo byte UTF-8.
+    // Tệp tạm ở tmp/ (KHÔNG Library/NoCloud — chỗ gói tự cập nhật), xoá khi bảng đóng và trước mỗi lần ghi. Một lúc MỘT bảng.
+    static let MAU_TEN_TEP = #"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}\.json$"#
+    static let CO_TEP_TOI_DA = 2 * 1024 * 1024 // byte UTF-8
+    static var thuMucChiaSe: URL { FileManager.default.temporaryDirectory.appendingPathComponent("tqd_chia_se", isDirectory: true) }
+    static func xoaTepTam() { try? FileManager.default.removeItem(at: thuMucChiaSe) }
+    var choTep: CAPPluginCall? // lời luuTep đang chờ bảng Chia sẻ đóng
+
+    @objc func luuTep(_ call: CAPPluginCall) {
+        let ten = call.getString("ten") ?? "", noiDung = call.getString("noi_dung")
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.trangCuaKhung(), self.choTep == nil, let man = self.bridge?.viewController, man.presentedViewController == nil,
+                  TQDKhung.khop(ten, TQDKhung.MAU_TEN_TEP), let du = noiDung?.data(using: .utf8), du.count <= TQDKhung.CO_TEP_TOI_DA else { return call.resolve(["loi": "LOI"]) }
+            TQDKhung.xoaTepTam()
+            let tep = TQDKhung.thuMucChiaSe.appendingPathComponent(ten)
+            guard (try? FileManager.default.createDirectory(at: TQDKhung.thuMucChiaSe, withIntermediateDirectories: true)) != nil,
+                  (try? du.write(to: tep)) != nil else { TQDKhung.xoaTepTam(); return call.resolve(["loi": "LOI"]) }
+            let vc = UIActivityViewController(activityItems: [tep], applicationActivities: nil)
+            vc.popoverPresentationController?.sourceView = man.view
+            vc.completionWithItemsHandler = { [weak self] _, xong, _, _ in
+                TQDKhung.xoaTepTam()
+                guard self?.choTep === call else { return }
+                self?.choTep = nil
+                call.resolve(xong ? ["da_chia_se": true] : ["loi": "HUY"])
+            }
+            self.choTep = call
+            man.present(vc, animated: true)
+        }
+    }
+
+    // MARK: v2 hàm 15 (IOS-6) — xin iPhone hiện hộp chấm sao. Apple quyết có hiện hay không (tối đa 3 lần / năm) → ok:true chỉ nghĩa là đã xin.
+    @objc func xinDanhGia(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let canh = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive })
+            else { return call.resolve(["ok": false, "ly_do": "KHONG_CO_CANH"]) }
+            if #available(iOS 16.0, *) { AppStore.requestReview(in: canh) } else { SKStoreReviewController.requestReview(in: canh) }
+            call.resolve(["ok": true])
         }
     }
 
@@ -214,7 +260,12 @@ class ManChinh: CAPBridgeViewController {
 
     override func router() -> Router { TQDRouter() }
 
+    var quanSatNap: NSKeyValueObservation? // IOS-6 C2: mốc giờ nạp trang (so với "nhận goiSanSang" và hết 10 giây trong nhật ký hệ thống)
+
     override func capacitorDidLoad() {
+        quanSatNap = webView?.observe(\.isLoading, options: [.new]) { _, d in
+            if d.newValue == true { NSLog("TQDKhung: trang bắt đầu nạp") } else { NSLog("TQDKhung: trang nạp xong") }
+        }
         bridge?.registerPluginInstance(TQDKhung())
         if TQDKhung.dangThu {
             // Đếm 10 giây LIÊN TỤC ở trước mặt (soát vòng 2–3): rời trước mặt → hẹn đang chờ mất hiệu lực; quay lại → đếm lại từ đầu.
