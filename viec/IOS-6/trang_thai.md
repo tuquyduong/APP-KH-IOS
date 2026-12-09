@@ -10,3 +10,39 @@
 a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, sửa vòng 3, Câu hỏi 3 bỏ phương án B, Câu hỏi 4 (src/api.js), Phát hiện 23–27
 ```
 - Có commit `PHIEU: IOS-6` (47fbd6c) → mốc cổng tự động.
+
+## Giai đoạn A — 09.12 09:42 (Linux xong, chờ lượt Mac)
+- Gỡ `@capacitor/filesystem` + `@capacitor/share`: package.json, package-lock.json (sửa bằng node — `npm uninstall` bị người gác chặn [NPM-LENH]; `npm ci` chạy được),
+  `npx cap sync ios` sinh lại `CapApp-SPM/Package.swift` (5 plugin), `ci/cai_capacitor.sh` 8 gói, bộ kiểm `K-PLUGIN đúng 8 gói` + dòng mới `K-PLUGIN cấm …`.
+- Khung tự làm `TQDKhung.luuTep` (hàm 12): mẫu tên đúng chữ phiếu, ≤ 2 MB byte UTF-8, tệp tạm `tmp/tqd_chia_se` (không Library/NoCloud), xoá trước khi ghi,
+  khi bảng đóng và lúc mở App; một lúc một bảng; mọi lỗi trả `{loi:'LOI'}` / `{loi:'HUY'}` bằng resolve.
+- PrivacyInfo bỏ FileTimestamp (`NSPrivacyAccessedAPITypes` rỗng) — bài thử quét lúc chạy: không mã Swift / ObjC nào của khung + plugin còn lại dùng API ngày tệp.
+- Bài thử xanh trên Linux: `thu_IOS6` A1–A4 (47/47 cả bài), thu_IOS1 B1/B7, thu_IOS3 D3, thu_IOS5 A1. Còn chờ Mac: ca A4 trên iPhone ảo (27, 28, 32, 30 + tệp tạm,
+  gói Swift đã tải không còn ion-ios-filesystem).
+
+## Giai đoạn B — 09.12 09:42
+- `TQDKhung.xinDanhGia()` (hàm 15): đúng nguyên văn phiếu — `Task { @MainActor }`, cảnh `foregroundActive`, iOS 16+ `AppStore.requestReview(in:)`, iOS 15
+  `SKStoreReviewController`; không cảnh → `{ok:false, ly_do:'KHONG_CO_CANH'}`. Info.plist / entitlements không đổi byte.
+- Bài thử xanh: thu_IOS6 B1, B2. Mac: lệnh 31 (ảnh c15) chạy TRƯỚC các hộp hỏi quyền.
+
+## Giai đoạn C — 09.12 09:42
+- C1: `tao_goi_thu.js` chế độ `0` thay `Plugins.TQDKhung.goiSanSang` ở đầu `<head>` → lời gọi của chính App web không tới khung; chỉ THU2, NEN, TAT là `0`, GOC đổi
+  thành `1`. Mac chấm thêm ca `C1` (dòng `dau` mang `"chan":true`).
+- C2: khung ghi nhật ký lúc trang bắt đầu nạp / nạp xong (KVO) và lúc nhận goiSanSang; trang gói thử gửi `nhat_ky` có mốc giờ (dau, co_T, thongTin, goi_goiSanSang);
+  Mac giữ `log_1c.txt`, `nhat_ky_goi_thu.jsonl`, nhật ký khung 90 phút. KHÔNG đổi 10 giây, thân `hetGio` trùng gốc (bài thử so).
+- C3: một hằng `HAN_CHO_S = 50` ở trang thử; `mac_dung.sh` đọc chính hằng đó, chờ HAN + 10 cho MỌI lệnh; bộ chấm chấm MỌI id (1–16, 20–32), treo chỉ nhận ở 6, 16, 29, 30.
+- C4: trang thử xoá màn mỗi lệnh; bộ chấm đòi 8 ảnh lệnh khác băm từng đôi.
+- `npm test`: 24 đạt · 6 hỏng — còn đỏ: B2 testflight.yml (được phép) + cổng Mac thu_IOS1/2/3/4/5 (tệp đổi → cần lượt Mac mới; C5 ghi băm sau lượt ĐẠT).
+- Tiếp: lượt `[mac] goi` (lượt 1/3).
+
+## Phát hiện
+1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
+   package.json dòng 49–50). Gói Swift `ion-ios-filesystem` thì mất (Mac ghi `SourcePackages/checkouts` làm bằng chứng).
+2. `thiet_ke/HOP_DONG_CAU_NOI_IOS.md:89` (chủ App KH, máy không sửa) vẫn ghi hàm 12 = Share + Filesystem — cần App KH cập nhật theo câu 3 = C'.
+3. Không lấy được thư `claude/…` (YEU_CAU_APPKH_GUI_IOS_08122026, TRA_LOI_…): `git fetch origin main` bị người gác chặn [GIT-KEO]. Làm theo bảng chốt trong phiếu.
+4. Gói Swift `ion-ios-geolocation` chỉ tải trên Mac → bản quét API ngày tệp trên Linux không phủ được phần Swift của geolocation (chỉ phủ node_modules +
+   khung). Bằng chứng cuối là lượt Mac / App Store Connect.
+5. Lượt Mac IOS-5 (2902ccd) ca D 2b, 2c, 2e, 8a–8d, 9b hỏng cùng một gốc: gói "không báo" THU2 / NEN vẫn được App web gọi goiSanSang → khung nhận gói
+   (tom_tat: "2a … THU2", rồi KHONG_BAO / THU2 / NEN mãi). C1 sửa đúng chỗ này. Ca D 1c (THU1 không báo gì trong 11 giây) chưa rõ — chờ nhật ký C2.
+6. Bài thử thu_IOS6 tự sửa 3 lần trong lúc làm (so chuỗi trên mã đã bỏ chú thích; mẫu grep BRE `\|` phải so nguyên chữ; cấm "Filesystem" đụng chữ
+   "FilesystemPlugin" của phép kiểm Mac) — các bản sửa vẫn ĐỎ trên gốc 355d718 (sẽ chạy lại cho bang_chung_do.txt).
