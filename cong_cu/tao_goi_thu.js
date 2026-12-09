@@ -8,15 +8,23 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+// IOS-6 C1: goiSanSang = 0 là gói "KHÔNG BÁO" thật — đoạn tiêm (chạy đầu <head>, trước App web) thay Plugins.TQDKhung.goiSanSang bằng hàm không tới
+//   khung, nên lời gọi của chính App web (bản dựng gọi Plugins.TQDKhung.goiSanSang()) cũng bị chặn. goiSanSang = 1: lời gọi vẫn tới khung.
+// IOS-6 C2: nhật ký có mốc giờ về POS giả { nhat_ky: TÊN, su, t, chi } — dau (đoạn tiêm chạy; chi.chan), co_T (thấy plugin), thongTin, goi_goiSanSang.
 const [nguon, ra, ten, sha, sanSang, cauNoi = '1'] = process.argv.slice(2);
-if (!/^[A-Z0-9]+$/.test(ten || '') || !/^[0-9a-f]{40}$/.test(sha || '')) { console.error('✗ cách dùng: <www> <ra> <TÊN> <sha40> <0|1> [cau_noi]'); process.exit(1); }
+if (!/^[A-Z0-9]+$/.test(ten || '') || !/^[0-9a-f]{40}$/.test(sha || '') || !['0', '1'].includes(sanSang)) {
+  console.error('✗ cách dùng: <www> <ra> <TÊN> <sha40> <0|1> [cau_noi]'); process.exit(1);
+}
 fs.rmSync(ra, { recursive: true, force: true });
 fs.cpSync(nguon, ra, { recursive: true });
 fs.writeFileSync(path.join(ra, 'goi_web.txt'), sha + '\n');
 fs.writeFileSync(path.join(ra, 'cau_noi.json'), JSON.stringify({ cau_noi: Number(cauNoi) }));
-const doan = `<script>(function(){var n=${JSON.stringify(ten)},s=${sanSang === '1' ? 1 : 0};
+const doan = `<script>(function(){var n=${JSON.stringify(ten)},s=${sanSang === '1' ? 1 : 0},B='http://localhost:8790/thu/bao';
+function nk(su,chi){fetch(B,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({nhat_ky:n,su:su,t:Date.now(),chi:chi||null})})}
+nk('dau',{chan:!s});
 function b(){var T=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TQDKhung;if(!T){return setTimeout(b,300)}
-T.thongTin().then(function(i){fetch('http://localhost:8790/thu/bao',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({goi:n,ma:i.ma_goi_web})})});
+nk('co_T');var o=T.goiSanSang;T.goiSanSang=function(a){nk('goi_goiSanSang',{chan:!s});return s?o.call(T,a):Promise.resolve({})};
+T.thongTin().then(function(i){nk('thongTin',{ma:i.ma_goi_web});fetch(B,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({goi:n,ma:i.ma_goi_web})})});
 if(s){setTimeout(function(){T.goiSanSang()},1500)}
 if(n==='CUA'&&!sessionStorage.getItem('da_do')){sessionStorage.setItem('da_do','1');setTimeout(function(){var C=window.Capacitor;
 C.nativePromise('WebView','getServerBasePath').then(function(r){var p=r.path+'/assets';
