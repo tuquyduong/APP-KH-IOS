@@ -104,8 +104,8 @@ ok(iXoa > 0 && iXoa < iTao && iTao < iGhi && tLT.includes('let tep = TQDKhung.th
 'A2 mỗi lần: xoá thư mục tạm cũ → tạo mới → ghi <ten>; ghi hỏng → xoá + LOI');
 // /ra-soat vòng 1 lỗi 3 (P9): tệp sót khi App bị tắt lúc bảng còn mở → khung xoá NGAY đầu capacitorDidLoad (trước khi trang nạp)
 const tDL = than(swC, 'override func capacitorDidLoad()');
-ok(/^override func capacitorDidLoad\(\) \{\s*TQDKhung\.xoaTepTam\(\)[ \t]*\n/.test(tDL) && (swC.match(/TQDKhung\.xoaTepTam\(\)/g) || []).length === 5,
-  'A2 mở App: lệnh ĐẦU của capacitorDidLoad xoá tệp tạm sót (xoaTepTam gọi đúng 5 chỗ: mở App, trước khi ghi, ghi hỏng, bảng đóng, IOS-7 present không nhận)');
+ok(/^override func capacitorDidLoad\(\) \{\s*TQDKhung\.xoaTepTam\(\)[ \t]*\n/.test(tDL) && (swC.match(/TQDKhung\.xoaTepTam\(\)/g) || []).length === 4,
+  'A2 mở App: lệnh ĐẦU của capacitorDidLoad xoá tệp tạm sót (xoaTepTam gọi đúng 4 chỗ: mở App, trước khi ghi, ghi hỏng, bảng đóng)');
 const tXong = than(tLT, 'vc.completionWithItemsHandler');
 ok(tLT.includes('let vc = UIActivityViewController(activityItems: [tep], applicationActivities: nil)') && tLT.includes('vc.popoverPresentationController?.sourceView = man.view')
   && tLT.indexOf('self.choTep = call') > 0 && tLT.indexOf('self.choTep = call') < tLT.indexOf('man.present(vc, animated: true)'),
