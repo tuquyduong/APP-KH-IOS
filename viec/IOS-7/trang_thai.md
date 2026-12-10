@@ -38,8 +38,8 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
 | nhánh `loi != nil` → LOI | VS-loi-tra-HUY |
 | `weak vc` | VS-vc-giu-manh |
 | NSLog "đã hiện" trong khối hoàn tất present | VS-bo-NSLog-da-hien |
-| kiểm `presentedViewController !== vc` | VS-bo-kiem-presentedViewController |
-| present hỏng nhả choTep | VS-present-hong-giu-choTep |
+| (phương án A) KHÔNG kiểm đồng bộ sau present | VS-kiem-dong-bo-sau-present |
+| giữ choTep TRƯỚC present | VS-choTep-sau-present |
 | ca 30b đòi dòng đã hiện (HONG=1) | VS-ca30-khong-doi-dong-da-hien, BV-go-ca-30b |
 | ca 30b đếm đúng chuỗi | VS-ca30-dem-moi-dong-khung |
 | ca C1 vế SO_CHAN | VS-C1-bo-ve-SO_CHAN |
@@ -89,3 +89,13 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
    **Cả hai cần thêm 1 lượt Mac:** lượt 2 = `[mac] goi` (chứng minh V2 30 TREO + tệp tạm có lúc bảng mở + 30b), lượt 3 = `[mac] nop`. Phiếu C3 chỉ cho 2
    lượt → xin chủ quán cho tổng **3 lượt** (thêm ~35 phút Mac ≈ 2 USD).
    Trong lúc chờ: máy KHÔNG đổi Swift, KHÔNG đẩy `[mac]`, chưa cập nhật danh sách lượt Mac của thu_IOS1–5 (lượt 1 HỎNG nên không dùng được làm lượt ĐẠT).
+   **Trả lời (chủ quán, 10.12):** "Chọn phương án A cho Câu hỏi 1; cho tổng 3 lượt Mac (lượt 2 goi, lượt 3 nop). Xong thì ra-soat và báo cáo."
+
+## Sửa theo phương án A — 10.12
+- TQDKhung.swift: bỏ dòng `if man.presentedViewController !== vc {…}`; giữ `man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }`
+  là câu cuối của luuTep (chú thích ghi lý do iOS 26). xoaTepTam lại 4 chỗ như IOS-6.
+- thu_IOS7 ca A3 thứ 2 đổi: present là câu CUỐI, không kiểm `presentedViewController !==` / `isBeingPresented` (16/16; đỏ trên gốc 2 / 14).
+  thu_IOS6: xoaTepTam 4 chỗ (49/49; đỏ trên gốc ở ô thân hàm báo). bang_chung_do.txt chạy lại cả hai.
+- Đột biến tay: bỏ 2 đột biến của dòng đã gỡ; thêm `VS-kiem-dong-bo-sau-present` (đưa lại kiểm đồng bộ — đúng lỗi lượt 1) và `VS-choTep-sau-present`
+  → **15 bị bắt · 0 lọt**.
+- Tiếp: lượt `IOS-7 [mac] goi` (2/3). KHÔNG đẩy gì khi lượt đang chạy.
