@@ -303,3 +303,14 @@ Agent soát thử `git clone` APP-KH (chỉ đọc) — người gác chặn, kh
 
 Phát hiện 10: `.github/workflows/mac.yml:1` chú thích "khi dòng đầu commit có [mac]" nhưng `:14` xét `contains(github.event.head_commit.message, '[mac]')` (cả lời)
 — lệch chú thích / mã (chat sở hữu tệp, máy không sửa).
+
+## Kiểm cuối — 10.12 (HEAD 005f15f, cây sạch)
+- `npm test`: 28 đạt · 2 hỏng · `npm test -- --day-du`: 28 đạt · 2 hỏng — đỏ: B2 testflight.yml (phiếu cho phép); thu_IOS3 (E1b được phép + ô cổng Mac vì 5 ảnh 1320 — Câu hỏi 2).
+- `node tu_chay/cong.js tinh . 47fbd6c^ HEAD viec/IOS-6`: chỉ ✗ [A19] (thiếu dòng HEAD ĐÃ KIỂM — dòng dưới).
+- `node tu_chay/cong.js chay . 47fbd6c^ HEAD viec/IOS-6`, NGUYÊN các dòng ✗:
+  ✗ [A13] `npm test` đỏ:
+  ✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+  ✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+  ✗ CỔNG ĐỎ (CHẠY) — 3 lý do
+  (cả 3 cùng gốc: B2 testflight.yml + thu_IOS3 ảnh 1320 / E1b — hết khi Câu hỏi 2 được trả lời / ảnh chụp lại.)
+HEAD ĐÃ KIỂM: 005f15f
