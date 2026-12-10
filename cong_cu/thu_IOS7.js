@@ -38,15 +38,16 @@ ok(sau[0] === 'TQDKhung.xoaTepTam()' && sau[1] === 'guard self?.choTep === call 
 ok(sau[3] === 'call.resolve(xong ? ["da_chia_se": true] : loi != nil ? ["loi": "LOI"] : ["loi": "HUY"])',
   'A2 trả đúng 3 nhánh: xong → { da_chia_se: true }; có lỗi → { loi: LOI }; còn lại (bảng đóng, không xong) → { loi: HUY }');
 
-// ---- A3 — present có khối hoàn tất NSLog + kiểm presentedViewController ngay sau present
+// ---- A3 — present có khối hoàn tất NSLog. Phương án A (chủ quán 10.12, Câu hỏi 1): KHÔNG kiểm presentedViewController ngay sau present —
+// iOS 26 gắn bảng trễ (lượt Mac 1 4aa2f59: kiểm đồng bộ → LOI + xoá tệp trong khi bảng vẫn hiện, ảnh c12).
 const PRESENT = 'man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }';
 const iP = tLT.indexOf(PRESENT);
 const dongSau = iP < 0 ? [] : tLT.slice(iP).split('\n').map((s) => s.trim()).filter(Boolean); // câu kế tiếp (chú thích đã bỏ)
 ok(iP > 0 && (tLT.match(/\.present\(/g) || []).length === 1 && (swC.match(/bảng Chia sẻ đã hiện/g) || []).length === 1,
   'A3 man.present(vc, animated: true) có khối hoàn tất NSLog "TQDKhung: bảng Chia sẻ đã hiện" (một chỗ duy nhất — chỉ in khi bảng hiện thật)');
-ok(dongSau[1] === 'if man.presentedViewController !== vc { TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) }'
+ok(iP > 0 && dongSau[1] === '}' && dongSau[2] === '}' && dongSau.length === 3 && !/presentedViewController\s*!==|isBeingPresented/.test(tLT)
   && tLT.indexOf('self.choTep = call') > 0 && tLT.indexOf('self.choTep = call') < iP,
-'A3 ngay sau present: màn không nhận bảng (presentedViewController !== vc) → xoá tệp, nhả choTep, trả LOI (choTep không kẹt)');
+'A3 (phương án A) present là câu CUỐI của luuTep: không kiểm đồng bộ presentedViewController sau present (iOS 26 gắn bảng trễ → LOI oan); giữ choTep TRƯỚC present');
 
 // ---- A4 — hợp đồng giữ như IOS-6
 const gs = [...tLT.matchAll(/call\.get\w+\("([^"]*)"\)/g)].map((m) => m[1]);
