@@ -239,3 +239,67 @@ Sửa được trên Linux, KHÔNG đổi tệp đã chạy Mac (băm cổng Mac
 KHÔNG sửa được mà không đổi Swift / ci/mac_dung.sh (đổi = băm khác = cần lượt Mac mới) → Câu hỏi 3: lỗi 1, 2, 4 và nghi ngờ "present hỏng → choTep kẹt".
 NGHI NGỜ "Đơn giản 1–4" (uốn chú thích theo bộ đếm, so chuỗi khó đọc, khoá hai lần, ghi lệnh bằng `mv`): đều đổi mac_dung / bài thử đã chạy Mac hoặc chỉ là
 cách viết — gom vào phiếu sau cùng Câu hỏi 3, không làm ở vòng này. /ra-soat vòng 2: CHƯA chạy — chờ trả lời Câu hỏi 2, 3 (vòng 2 sẽ lại vướng đúng hai câu đó).
+
+## Báo cáo 7 mục — 10.12 (CHƯA XONG: chờ Câu hỏi 2, 3)
+1. **VIỆC** — IOS-6: bỏ plugin Filesystem + Share (khung tự `luuTep`), thêm `xinDanhGia`, sửa bài thử Mac phần tự cập nhật (C1–C5), báo cáo.
+2. **ĐÃ SỬA**
+   - A: package.json / package-lock.json còn ĐÚNG 8 gói; Package.swift 5 plugin; ci/cai_capacitor.sh; bộ kiểm K-PLUGIN (đúng 8 gói + cấm 2 tên);
+     TQDKhung.swift `luuTep` (mẫu tên, ≤ 2 MB byte UTF-8, tmp/tqd_chia_se, xoá khi đóng / lúc mở App); PrivacyInfo bỏ FileTimestamp; hợp đồng v2 máy đọc; trang thử.
+   - B: TQDKhung.swift `xinDanhGia` (đúng nguyên văn phiếu).
+   - C: tao_goi_thu.js chặn goiSanSang của App web ở gói "không báo" + nhật ký có mốc giờ; khung NSLog nạp trang / nhận goiSanSang; một hằng HAN_CHO_S = 50
+     (thu.js) dùng chung với ci/mac_dung.sh; bộ chấm chấm mọi id + ảnh khác băm; pos_gia.js chỉ trả + xoá tệp lệnh khi JSON đủ; C5 cổng Mac thu_IOS1–5.
+   - Đã KHÔNG sửa (chờ Câu hỏi 3): hàm báo của bảng Chia sẻ (/ra-soat lỗi 1), dấu hiệu "bảng đã hiện" (lỗi 2), ca Mac C1 chấm số lời bị chặn (lỗi 4).
+3. **BÀI THỬ** — thu_IOS6 mới (49 ca; đỏ 37/49 trên gốc 355d718); sửa thu_IOS1 (25), thu_IOS2 (32), thu_IOS3 (73), thu_IOS4 (71), thu_IOS5 (54) — đều ĐỎ trên
+   gốc với kho git thật (bang_chung_do.txt). Đột biến tay: 27 bị bắt · 0 lọt. `npm test` và `npm test -- --day-du`: 28 đạt · 2 hỏng (B2 testflight.yml; thu_IOS3).
+   Lượt Mac: 3 (d7f2d82, goi) ĐẠT trọn; 4 (fb3db22, nop) C3 ✓, 5 ảnh 1320 ✗.
+4. **ĐÃ RÀ K4** — grep Filesystem / Share / FileTimestamp: không còn mã chạy nào (chỉ phép kiểm cấm + chú thích); mọi lệnh chờ ở mac_dung dùng `$CHO`
+   (thu_IOS6 ca "không lệnh nào tự đặt số chờ riêng"); bộ chấm có đủ 29 id trang thử nhận; đọc tệp do tiến trình khác ghi: chỉ /thu/lenh (đã sửa).
+   Hợp đồng App KH chưa cập nhật hàm 12 / 15 / mã lỗi → Phát hiện 2, 9.
+5. **CHƯA KIỂM** — Swift chỉ kiểm bằng đọc mã + iPhone ảo: luồng `da_chia_se` / `HUY` thật (iPhone ảo không bấm được bảng), hành vi bảng Chia sẻ iOS 13+ khi huỷ
+   một hoạt động (Câu hỏi 3), nhánh iOS 15 `SKStoreReviewController` (iPhone ảo chỉ iOS 26), hộp đánh giá có hiện hay không (do Apple); 5 ảnh App Store 1320
+   (Câu hỏi 2); tên tệp App web thật sẽ dùng (APP-KH chưa gọi luuTep); mã Swift của ion-ios-geolocation về API ngày tệp (Phát hiện 4).
+6. **GIT** — nhánh `viec/IOS-6`, mốc 47fbd6c^ = 355d718; mọi commit đã push. Lượt `[mac]`: fd1b32b (bị huỷ do máy đẩy thêm), 31e965e, d7f2d82, 43da088 (ngoài
+   phép, máy huỷ ngay ở bước npm ci), fb3db22 (chủ quán duyệt). Không merge, không PR.
+7. **BÀI HỌC** — mục `## Bài học` dưới.
+
+Đếm nghiệm thu (mỗi mục một dòng):
+- A1 ✓ thu_IOS6 A1 (8 gói, lockfile, Package.swift 5 plugin, cai_capacitor, K-PLUGIN chạy thật); luot3 "Gói Swift đã tải: capacitor-swift-pm ion-ios-geolocation".
+- A2 ✓ một phần — thu_IOS6 A2 (mẫu tên chạy thật + thân khop, 2 MB, tmp/tqd_chia_se, xoá 4 chỗ, guard); luot3 V2 27/28/32 LOI, 30 bảng mở + tệp tạm, mở lại xoá.
+  Còn Câu hỏi 3 (bảng báo khi chưa đóng).
+- A3 ✓ thu_IOS6 A3/B2 PrivacyInfo; thu_IOS3 D3; luot4 C3 ✓ (PrivacyInfo trong App).
+- A4 ✓ thu_IOS6 A4; luot3/luot4 "✓ A4 không còn ion-ios-filesystem…".
+- B1 ✓ thu_IOS6 B1 (nguyên văn); luot3 V2 31 `{ok:true}`.
+- B2 ✓ thu_IOS6 B2 (không thêm quyền / Info.plist / PrivacyInfo); luot3 V2 31.
+- C1 ✓ thu_IOS6 C1 (vm chạy thật); luot3 D 2b/2c/2e/8a–8d ✓, D C1 ✓ (ca yếu — Câu hỏi 3 lỗi 4).
+- C2 ✓ thu_IOS6 C2; luot3 nhật ký THU1 "dau co_T thongTin goi_goiSanSang".
+- C3 ✓ thu_IOS6 C3; luot3 V2 đủ id, 6 / 16 / 29 / 30 TREO_50S.
+- C4 ✓ thu_IOS6 C4; luot3 "ảnh từng lệnh khác nhau".
+- C5 ✓ thu_IOS5 KHOA_MAC (d7f2d82) xanh; thu_IOS1/2/3/4 danh sách lượt IOS-6.
+- D1 ✓ bang_chung_do.txt (thu_IOS6 đỏ trên gốc; thu_IOS5 sửa).
+- D2 ✓ dot_bien_tay.js 27 bị bắt · 0 lọt (đủ 9 đột biến phiếu).
+- D3 ✓ có điều kiện — goi ĐẠT (luot3), nop C3 ✓ (luot4); dùng 4 lượt thật + 1 lượt ngoài phép bị huỷ (lỗi của máy — Bài học).
+- D4 ✗ — còn đỏ thu_IOS3 ô cổng Mac (5 ảnh 1320, Câu hỏi 2) ngoài B2 + E1b được phép; /ra-soat vòng 1 KHÔNG ĐẠT, vòng 2 chờ Câu hỏi 3.
+- D5 ✓ Giai đoạn A, B, C, C5 + báo cáo này đã ghi + push.
+→ 15/16 có bằng chứng; D4 thiếu (chờ chủ quán).
+
+Ảnh hưởng tới POS / App KH: **không**. Lệnh ra ngoài kho này: không có — chỉ `git push` / `git fetch` nhánh của chính kho APP-KH-IOS (viec/IOS-6, ket-qua-mac).
+Agent soát thử `git clone` APP-KH (chỉ đọc) — người gác chặn, không chạy. Không gọi POS thật, không dữ liệu khách thật, không đụng bí mật.
+
+## Bài học
+1. **Đẩy commit khi lượt Mac đang chạy → GitHub huỷ lượt** (mac.yml `cancel-in-progress`; mất lượt 1). Ngăn: **KHOÁ** — đề xuất (ngoài Phạm vi: tu_chay / người gác):
+   chặn `git push` lên `viec/<MÃ>` khi commit `[mac]` gần nhất chưa có `ket_qua/<nhánh>/<sha>/` trên ket-qua-mac (đỏ trước: thử push ngay sau commit `[mac]`).
+2. **Chữ "[mac]" nằm trong lời commit kích lượt ngoài ý muốn** (43da088 — mac.yml xét `contains(message, '[mac]')` cả lời, dù chú thích ghi "dòng đầu").
+   Ngăn: **KHOÁ** — đề xuất người gác chặn commit có "[mac]" mà không mở đầu bằng `<MÃ> [mac] goi|nop` và đếm lượt theo phiếu; mac.yml (chat) chỉ xét dòng đầu.
+3. **POS giả đọc tệp lệnh đang ghi dở** (lượt 2 mất V2 28 / 32). Đã **KHOÁ** trong phạm vi: ca chạy thật thu_IOS6 + đột biến VS-pos-gia-tra-nua-tep.
+   **NGUYÊN TẮC** đề xuất (KHUON_LOI K9, ngoài Phạm vi): "tệp do tiến trình khác ghi → bên ghi ghi tạm rồi đổi tên; bên đọc không đoán đã đủ" — ví dụ lượt 2 IOS-6.
+4. **Bằng chứng đỏ "không phải kho git" là đỏ giả** (thu_IOS4 xanh thật trên gốc mà không ai biết). **KHOÁ** đề xuất (tu_chay/cong.js A11, ngoài Phạm vi):
+   cây gốc có `.git` trỏ kho thật (như dot_bien_tay) hoặc git worktree của mốc; ca đỏ trước: thu_IOS4 bản 99a01cb xanh trên gốc.
+5. **Hàm báo của hệ thống ≠ "đã đóng"** (Câu hỏi 3). **NGUYÊN TẮC** đề xuất KHUON_LOI: "completionWithItemsHandler có thể gọi khi bảng còn mở — chỉ dọn + trả
+   khi bảng đã rời màn"; KHOÁ đi kèm khi sửa (đột biến + dấu hiệu "bảng đã hiện" trên Mac).
+6. **Ca Mac "chờ hết giờ là đạt" cần dấu hiệu dương tính độc lập** (lỗi 2, 4). **NGUYÊN TẮC** — gom vào phiếu sửa Câu hỏi 3.
+7. **Mỗi chỗ vá ≥ 1 đột biến tay** (soát bắt thiếu 5) — đã **KHOÁ** trong phạm vi (dot_bien_tay 27 / 0).
+8. Người gác chặn (B-PHANTICH lệnh ghép / heredoc; B-BIMAT-CHU chạy bài có chữ TOKEN khi chưa commit; GIT-LENH check-ignore; B-CHUONGTRINH gh; B-CD-VITRI)
+   — **BỎ**: làm đúng hướng dẫn trong lời chặn, không lách.
+
+Phát hiện 10: `.github/workflows/mac.yml:1` chú thích "khi dòng đầu commit có [mac]" nhưng `:14` xét `contains(github.event.head_commit.message, '[mac]')` (cả lời)
+— lệch chú thích / mã (chat sở hữu tệp, máy không sửa).
