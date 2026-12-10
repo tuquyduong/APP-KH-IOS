@@ -25,7 +25,7 @@ cổng Mac thu_IOS1 / thu_IOS2 / thu_IOS3 (ca D chưa lần nào đạt — Câu
 ## A2 — `TQDKhung.luuTep({ ten, noi_dung })` (hàm 12)
 - **A (chọn):** thêm vào `TQDKhung.swift` (~30 dòng): `MAU_TEN_TEP` (đúng chữ phiếu, so trọn chuỗi bằng `khop` có sẵn — "a.json\n" không lọt), `CO_TEP_TOI_DA =
   2 * 1024 * 1024` byte UTF-8, thư mục `FileManager.default.temporaryDirectory/tqd_chia_se` (xoá cả thư mục rồi tạo lại mỗi lần), `UIActivityViewController([url])`
-  trên `bridge?.viewController` (popover `sourceView` + `sourceRect` cho iPad), `completionWithItemsHandler`: `completed` → `{ da_chia_se: true }` / không → `HUY`,
+  trên `bridge?.viewController` (popover chỉ `sourceView` — TQDKhung.swift:159; App chỉ chạy iPhone, pbxproj `TARGETED_DEVICE_FAMILY = 1` — sửa theo /ra-soat vòng 1 lỗi 8), `completionWithItemsHandler`: `completed` → `{ da_chia_se: true }` / không → `HUY`,
   LUÔN xoá thư mục tạm. Một lúc MỘT lần: `choTep` giữ chỗ + `presentedViewController == nil`; lỗi nào cũng `{ loi: 'LOI' }` bằng resolve.
   Giữ luật B4 IOS-5: hàm mới chỉ chạy khi trang là của khung (`trangCuaKhung()` → `LOI`) — trang lạ không ghi / mở bảng được.
 - B: tệp Swift riêng `TQDTep.swift` — phải sửa `project.pbxproj` (4 chỗ) → nhiều dòng + rủi ro dựng. Bỏ.
