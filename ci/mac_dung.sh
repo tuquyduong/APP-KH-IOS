@@ -160,6 +160,8 @@ cau_noi_c() {
   node -e 'process.stdout.write(JSON.stringify({id:32,p:"TQDKhung",h:"luuTep",a:{ten:"tieng-viet.json",noi_dung:"ệ".repeat(700000)}}))' > "$LENH"; cho_ket 32 TQDKhung luuTep
   local du; du=$(printf 'tqd%.0s' $(seq 1 342)) # 1026 ký tự (~1 KB)
   lenh 30 TQDKhung luuTep "{\"ten\":\"tuquyduong-du-lieu-thu.json\",\"noi_dung\":\"$du\"}"; anh c12_chia_se.png
+  local hien; hien=$(xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact 2>/dev/null | grep -c 'TQDKhung: bảng Chia sẻ đã hiện')
+  if [ "${hien:-0}" -ge 1 ]; then ghi "- ✓ V2 30b bảng Chia sẻ đã hiện (nhật ký khung: $hien dòng)"; else ghi "- ✗ V2 30b bảng Chia sẻ KHÔNG hiện (nhật ký khung thiếu dòng đã hiện)"; HONG=1; fi
   local tmp; tmp=$(ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/tmp/tqd_chia_se" 2>/dev/null | tr '\n' ' ')
   CA_TMP="tệp tạm lúc bảng Chia sẻ mở: '$tmp'"; ghi "  · $CA_TMP"
   [ "$tmp" = "tuquyduong-du-lieu-thu.json " ] || { ghi "- ✗ V2 12 tệp tạm không nằm ĐÚNG ở tmp/tqd_chia_se"; HONG=1; }
@@ -366,8 +368,10 @@ kill $HTTP_PID 2>/dev/null
 
 # IOS-6 C1: gói "không báo" chặn lời gọi goiSanSang của App web — dòng "dau" của THU2 / NEN / TAT phải mang "chan":true
 CA_CHAN=$(grep '^BAO {"nhat_ky":"\(THU2\|NEN\|TAT\)","su":"dau"' "$LOGT")
-ghi "    · gói không báo: $(echo "$CA_CHAN" | grep -c '"chan":true') dòng dau chặn · lời gọi goiSanSang bị chặn: $(grep -c '^BAO {"nhat_ky":"\(THU2\|NEN\|TAT\)","su":"goi_goiSanSang"' "$LOGT")"
-ca "C1 gói không báo (THU2, NEN, TAT) chặn goiSanSang của chính App web" test -n "$CA_CHAN" -a "$(echo "$CA_CHAN" | grep -vc '"chan":true')" = 0
+# IOS-7 B2: dấu hiệu dương tính — SỐ lời goiSanSang THẬT của App web mà đoạn tiêm chặn (không chỉ cờ "chan" gói tự khai ở dòng dau) phải ≥ 1
+SO_CHAN=$(grep '^BAO {"nhat_ky":"\(THU2\|NEN\|TAT\)","su":"goi_goiSanSang"' "$LOGT" | grep -c '"chan":true')
+ghi "    · gói không báo: $(echo "$CA_CHAN" | grep -c '"chan":true') dòng dau chặn · lời gọi goiSanSang bị chặn: $SO_CHAN"
+ca "C1 gói không báo (THU2, NEN, TAT) chặn goiSanSang của chính App web" test -n "$CA_CHAN" -a "$(echo "$CA_CHAN" | grep -vc '"chan":true')" = 0 -a "${SO_CHAN:-0}" -ge 1
 grep '^BAO {"nhat_ky"' "$LOGT" | cut -c5- > "$KQ/nhat_ky_goi_thu.jsonl"
 xcrun simctl spawn "$UDID" log show --last 90m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDGoi|TQDKhung' > "$KQ/log_tu_cap_nhat.txt" || true
 
