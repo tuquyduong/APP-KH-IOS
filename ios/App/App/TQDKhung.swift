@@ -167,9 +167,9 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
                 call.resolve(xong ? ["da_chia_se": true] : loi != nil ? ["loi": "LOI"] : ["loi": "HUY"])
             }
             self.choTep = call
-            man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") } // dấu hiệu cho máy Mac (ca V2 30b)
-            // màn không nhận bảng (không nằm trong cửa sổ / đang chuyển màn) → hàm báo không bao giờ gọi → dọn ngay, không để choTep kẹt
-            if man.presentedViewController !== vc { TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) }
+            // dấu hiệu cho máy Mac (ca V2 30b). KHÔNG kiểm presentedViewController ngay sau present: iOS 26 gắn bảng trễ ~3 giây
+            // (IOS-7 lượt Mac 1: kiểm đồng bộ → LOI + xoá tệp khi bảng vẫn hiện) — chủ quán chọn phương án A 10.12.
+            man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }
         }
     }
 
