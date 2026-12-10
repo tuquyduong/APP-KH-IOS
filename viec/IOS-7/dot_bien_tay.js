@@ -22,8 +22,10 @@ const DOT_BIEN = [
   ['VS-bo-ve-xong', SW, '&& !xong && loi == nil', '&& loi == nil'],
   ['VS-loi-tra-HUY', SW, 'loi != nil ? ["loi": "LOI"] : ["loi": "HUY"]', '["loi": "HUY"]'],
   ['VS-vc-giu-manh', SW, '{ [weak self, weak vc] loai,', '{ [weak self] loai,'],
-  ['VS-bo-kiem-presentedViewController', SW, '            if man.presentedViewController !== vc { TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) }\n', ''],
-  ['VS-present-hong-giu-choTep', SW, 'TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) }', 'TQDKhung.xoaTepTam(); call.resolve(["loi": "LOI"]) }'],
+  // phương án A (Câu hỏi 1): kiểm đồng bộ sau present quay lại → LOI oan trên iOS 26 (lượt Mac 1) — bài thử phải bắt
+  ['VS-kiem-dong-bo-sau-present', SW, 'man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }\n',
+    'man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }\n            if man.presentedViewController !== vc { TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) }\n'],
+  ['VS-choTep-sau-present', SW, '            self.choTep = call\n', ''],
   ['VS-ca30-dem-moi-dong-khung', MD, "grep -c 'TQDKhung: bảng Chia sẻ đã hiện')", "grep -c 'TQDKhung')"],
   ['VS-C1-bo-ve-SO_CHAN', MD, ' -a "${SO_CHAN:-0}" -ge 1', ''],
   ['VS-SO_CHAN-dem-dong-dau', MD, '"su":"goi_goiSanSang"\' "$LOGT" | grep -c', '"su":"dau"\' "$LOGT" | grep -c'],
