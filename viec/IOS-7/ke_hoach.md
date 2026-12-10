@@ -4,8 +4,16 @@
 ios/App/App/TQDKhung.swift:140-169 (luuTep), :84-92 (moBangVi — cùng khuôn `present`); ci/mac_dung.sh:155-178 (V2 27–32), :367-370 (ca C1);
 cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); cong_cu/thu_IOS6.js:84-117, :262-283; cong_cu/cong_mac.js; thu_IOS1/2/3/4/5 danh sách lượt Mac.
 
+> **SỬA SAU LƯỢT MAC 1 (10.12, /ra-soat vòng 1):** phần A3 dưới đây (dòng `if man.presentedViewController !== vc {…}` ngay sau `present`, lý do "UIKit gán
+> presentedViewController đồng bộ", ca thử A3 thứ 2, đột biến "bỏ kiểm presentedViewController / present hỏng không nhả choTep", và câu K5 "bảng hiện bình
+> thường → presentedViewController === vc") **ĐÃ BỎ**. Lượt Mac 1 (4aa2f59) chứng minh SAI trên iOS 26: bảng gắn vào màn trễ ~2,8 giây
+> (ket_qua log_trang_thu.txt dòng 57816 `presentingVC:(null)` 10:27:56.717 → dòng 58241 "đã hiện" 10:27:59.491) → kiểm đồng bộ trả LOI + xoá tệp khi bảng
+> vẫn hiện. Chủ quán chọn **phương án A** (trang_thai Câu hỏi 1): bỏ dòng kiểm, `present` là câu cuối của luuTep, giữ NSLog "đã hiện". Ca thử A3 thứ 2
+> nay là "present là câu CUỐI, không kiểm đồng bộ" (thu_IOS7); đột biến tương ứng: VS-kiem-dong-bo-sau-present, VS-choTep-sau-present.
+> KHÔNG làm lại cách cũ (kể cả cho moBangVi).
+
 ## A — Swift `luuTep` (TQDKhung.swift)
-- **Phương án A (chọn)** — sửa tại chỗ, 1 tệp, ~+4 dòng:
+- **Phương án A (chọn ban đầu — phần A3 đã bỏ, xem khung trên)** — sửa tại chỗ, 1 tệp, ~+4 dòng:
   ```swift
   vc.completionWithItemsHandler = { [weak self, weak vc] loai, xong, _, loi in
       if loai != nil && !xong && loi == nil && vc?.presentingViewController != nil { return } // A1: huỷ một lựa chọn bên trong, bảng còn mở
@@ -16,13 +24,12 @@ cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); c
   }
   self.choTep = call
   man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }
-  if man.presentedViewController !== vc { TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) } // A3: present không nhận
+  if man.presentedViewController !== vc { TQDKhung.xoaTepTam(); self.choTep = nil; call.resolve(["loi": "LOI"]) } // A3 — ĐÃ BỎ (sai trên iOS 26)
   ```
   - `weak vc`: bảng giữ hàm báo → hàm báo giữ bảng mạnh = vòng giữ nhau (rò bộ nhớ); `vc` đã giải phóng (nil) = bảng đã đóng → dọn (đúng A2).
   - Thứ tự 3 nhánh A2 (câu kỹ thuật trong Phạm vi — tự chọn): `xong` trước `loi` — iOS báo `completed = true` nghĩa là hoạt động đã xong; nếu
     cùng lúc có lỗi thì tệp đã đi → trả `da_chia_se` để App web không bảo khách làm lại. `!xong && loi != nil` → LOI; còn lại HUY.
-  - A3 kiểm NGAY sau `present` trên cùng luồng chính: UIKit gán `presentedViewController` đồng bộ khi chấp nhận trình bày (cả khi có hiệu ứng);
-    màn không nằm trong cửa sổ / đang có màn khác → giữ nil → khung dọn và trả LOI, `choTep` không kẹt.
+  - ~~A3 kiểm NGAY sau `present` … UIKit gán `presentedViewController` đồng bộ~~ — **SAI, ĐÃ BỎ**: iOS 26 gắn bảng trễ ~2,8 giây (lượt Mac 1).
 - Phương án B — tách hàm `dongBang(call, kq)` dùng chung cho hàm báo + nhánh present hỏng: +8 dòng, thêm một hàm dùng 2 lần; không lợi hơn → bỏ.
 - A4: tên hàm, tham số (`ten`, `noi_dung`), mã trả (`da_chia_se`, `HUY`, `LOI`) giữ nguyên; không sửa `thiet_ke/`, `cong_cu/hop_dong_v2.js`.
 
@@ -42,7 +49,7 @@ cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); c
   | `xoaTepTam` / `choTep = nil` / `resolve` nằm SAU câu bỏ qua | A1, A2 |
   | lệnh trả đúng 3 nhánh `da_chia_se` / `LOI` (loi != nil) / `HUY` | A2 |
   | `present` có khối hoàn tất NSLog "TQDKhung: bảng Chia sẻ đã hiện" | A3 |
-  | ngay sau `present`: `presentedViewController !== vc` → xoá tệp, nhả chỗ, LOI | A3 |
+  | ~~ngay sau `present`: `presentedViewController !== vc` → LOI~~ ĐÃ BỎ → nay: `present` là câu CUỐI, không kiểm đồng bộ | A3 |
   | tham số chỉ ten + noi_dung, mã trả ⊂ {da_chia_se, LOI, HUY}; thiet_ke/ + hop_dong_v2.js trùng gốc | A4 |
   | mac_dung: sau lệnh 30 đếm đúng chuỗi NSLog của Swift (so chéo), thiếu → HONG=1 | B1 |
   | mac_dung: ca C1 có vế `SO_CHAN -ge 1`, SO_CHAN đếm `goi_goiSanSang` của THU2/NEN/TAT | B2 |
@@ -50,7 +57,7 @@ cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); c
   sau lượt Mac: thu_IOS1/2/3/4/5 (danh sách lượt + băm KHOA_MAC).
 - C2 `viec/IOS-7/dot_bien_tay.js` (khuôn IOS-6): chép tệp vào thư mục tạm, đột biến, chạy thu_IOS7 → phải đỏ; đối chứng phải xanh. ≥ 5 đột biến phiếu
   (bỏ vế presentingViewController · bỏ vế loi == nil · xoá tệp trước khi xét bỏ qua · bỏ NSLog "đã hiện" · ca 30 không đòi dòng) + thêm: bỏ vế loai != nil,
-  bỏ vế !xong, LOI thành HUY, bỏ kiểm presentedViewController sau present, present hỏng không nhả choTep, C1 bỏ vế SO_CHAN, SO_CHAN đếm nhầm dòng dau.
+  bỏ vế !xong, LOI thành HUY, ~~bỏ kiểm presentedViewController sau present, present hỏng không nhả choTep~~ (đã thay: thêm lại kiểm đồng bộ, choTep sau present), C1 bỏ vế SO_CHAN, SO_CHAN đếm nhầm dòng dau.
 - C3 lượt Mac (tối đa 2): lượt 1 `IOS-7 [mac] goi` khi Linux xanh và mọi tệp đã chạy Mac đã chốt; lượt 2 `IOS-7 [mac] nop` — commit lượt 2 CHỈ đổi
   `viec/IOS-7/**` (bản chép tom_tat lượt 1) để băm tệp hai lượt trùng nhau. Không đẩy gì khi lượt đang chạy (Bài học IOS-6 1); chữ mở-ngoặc mac
   chỉ ở 2 commit đó (Bài học 2). Sau lượt: chép tom_tat vào `viec/IOS-7/so_anh/luot<n>/`, thay danh sách lượt Mac thu_IOS1/2/3/4 + băm KHOA_MAC thu_IOS5.
@@ -60,7 +67,7 @@ cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); c
 - Hàm báo gọi khi bảng đã đóng nhưng `presentingViewController` chưa về nil (đang chạy hiệu ứng đóng) → bỏ qua và không ai gọi lại → `choTep` kẹt tới khi
   tắt App. Theo tài liệu Apple hàm báo chạy sau khi bảng đóng xong; chưa thử được trên máy thật → ghi Phát hiện / CHƯA KIỂM (phiếu chốt đúng 4 vế, không tự thêm).
 - `moBangVi` (TQDKhung.swift:84-92, thẻ Ví) cùng khuôn `present` không kiểm → `choVi` có thể kẹt; ngoài phiếu → Phát hiện, không sửa.
-- Luồng hợp lệ KHÔNG bị chặn (K5): bảng hiện bình thường → `presentedViewController === vc` → không trả LOI; khách đóng bảng (`loai == nil`) → HUY + dọn;
+- Luồng hợp lệ KHÔNG bị chặn (K5): bảng hiện bình thường → (phương án A: không còn phép kiểm sau present) không trả LOI; khách đóng bảng (`loai == nil`) → HUY + dọn;
   khách xong → da_chia_se + dọn; tên / cỡ sai vẫn LOI như IOS-6 (ca Mac 27/28/32 giữ).
 - Dòng `TQDKhung: bảng Chia sẻ đã hiện` chỉ có ở khối hoàn tất `present` — không in khi present hỏng (dấu hiệu dương tính thật).
 
