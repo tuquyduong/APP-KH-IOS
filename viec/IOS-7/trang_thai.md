@@ -108,3 +108,18 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
 
 ## Giai đoạn C — lượt 3/3 (`IOS-7 [mac] nop`) — đẩy 10.12 ~12:40 UTC
 - Commit lượt 3 CHỈ đổi `viec/IOS-7/**` (bản chép luot2 + trạng thái) → băm tệp Mac trùng lượt 2. KHÔNG đẩy gì tới khi lượt 3 có kết quả.
+
+## Lượt Mac 3/3 (ddbd114, `IOS-7 [mac] nop`) — 10.12 12:43 UTC — C3 ĐẠT; ảnh 1206 3_mon ✗ (tổng 1240 s)
+- Bản chép: `viec/IOS-7/so_anh/luot3/tom_tat.md` (job success, mã thoát 1 chỉ vì một ảnh App Store).
+- ĐẠT: xcodebuild 57 s, A4, **C3 bản nộp không ký + kiểm (đạt) + 6 bản hỏng (52 s)**; ảnh 1206: 1, 2, 4, 5, 6 ✓; **ảnh 1320: cả 6 ✓** (lần đầu đủ — IOS-6 lượt 4 hỏng 5).
+- HỎNG: `N ảnh 1206x2622 3_mon` — không có dòng tệp ảnh, không ghi lý do (cùng nhóm iPhone ảo chụp ảnh — Phát hiện 5). Ô ảnh N, phiếu C4 cho phép.
+
+## Giai đoạn C — 10.12 ~13:25 UTC
+- C1 thu_IOS7 16/16 (đỏ trên gốc 2/14). C2 đột biến tay 15 bị bắt · 0 lọt. C3: 3 lượt Mac (chủ quán cho 3): 1 goi HỎNG (A3 cũ), 2 goi ĐẠT, 3 nop C3 ✓.
+- C3 cập nhật danh sách lượt Mac: thu_IOS1, thu_IOS2 = lượt 2; thu_IOS3 = lượt 2 + 3; thu_IOS4 A5 = lượt 3 (bỏ fb3db22); thu_IOS5 B-KHOA băm TQDKhung.swift +
+  mac_dung.sh từ lượt 2. thu_IOS6 không có danh sách lượt Mac. Cả 5 bài sửa ĐỎ trên gốc với kho git thật (bang_chung_do.txt, SỐ CA).
+- `npm test`: 30 đạt · 1 hỏng — chỉ thu_IOS3 (E1b + ô ảnh N 1206 3_mon), phiếu C4 cho phép.
+
+## Phát hiện (tiếp)
+5. Lượt 3: `N ảnh 1206x2622 3_mon` hỏng không để lại dòng ảnh / lý do trong tom_tat (ci/mac_nop.sh không ghi lý do khi chụp hỏng ở nhánh này), trong khi 1320 3_mon ✓.
+   Cùng dấu hiệu iPhone ảo chụp ảnh chập chờn (IOS-6 Phát hiện 7). Việc ảnh App Store sau: cho mac_nop.sh ghi lý do mỗi ảnh hỏng.
