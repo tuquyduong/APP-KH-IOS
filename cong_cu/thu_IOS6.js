@@ -84,11 +84,14 @@ let reTen = null; try { reTen = MT ? new RegExp(/#"(.*)"#/.exec(mauDs[0])[1]) : 
 const G_LT = `guard let self, self.trangCuaKhung(), self.choTep == nil, let man = self.bridge?.viewController, man.presentedViewController == nil,
                   TQDKhung.khop(ten, TQDKhung.MAU_TEN_TEP), let du = noiDung?.data(using: .utf8), du.count <= TQDKhung.CO_TEP_TOI_DA else { return call.resolve(["loi": "LOI"]) }`;
 const gLT = gon(tLT).includes(gon(G_LT));
-const tenDung = (s) => !!reTen && gLT && reTen.test(s); // khop() của khung so TRỌN chuỗi — như ^…$ không cờ m của JS
+// khop() của khung so TRỌN chuỗi — như ^…$ không cờ m của JS; /ra-soat vòng 1 lỗi 3 (P1): đọc NGUYÊN thân khop, một chỗ khai (swC đã bỏ chú thích)
+const KHOP = 'static func khop(_ s: String, _ mau: String) -> Bool { s.range(of: mau, options: .regularExpression) == s.startIndex..<s.endIndex }';
+const khopDung = (swC.match(/\bstatic func khop\b[^\n]*/g) || []).map((d) => d.trim()).join('|') === KHOP;
+const tenDung = (s) => !!reTen && gLT && khopDung && reTen.test(s);
 const NHAN = ['a.json', 'tuquyduong-du-lieu-2026-12-09.json', '_x.json', 'A' + 'b'.repeat(79) + '.json', 'a..json', '0.json'];
 const LOAI = ['../x.json', '.x.json', 'a/b.json', '/a.json', 'a.txt', 'a.json\n', 'A' + 'b'.repeat(80) + '.json', '', '.json', 'a b.json', 'tệp.json', 'a.JSON', '..json', 'a.json/..'];
 ok(NHAN.every(tenDung), 'A2 tên tệp hợp lệ được nhận (mẫu NGUYÊN chữ phiếu, chạy thật): ' + NHAN.slice(0, 2).join(', ') + ', 80 ký tự, …');
-ok(MT && gLT && !LOAI.some(tenDung), 'A2 tên có "/", ".." / "." đầu, không .json, > 80 ký tự, dấu cách, chữ có dấu, xuống dòng → LOI');
+ok(MT && gLT && khopDung && !LOAI.some(tenDung),'A2 tên có "/", ".." / "." đầu, không .json, > 80 ký tự, dấu cách, chữ có dấu, xuống dòng → LOI');
 ok(gLT && (swC.match(/\bstatic let CO_TEP_TOI_DA\b[^\n]*/g) || []).map((d) => d.trim()).join('|') === 'static let CO_TEP_TOI_DA = 2 * 1024 * 1024', // swC đã bỏ chú thích
   'A2 noi_dung là chuỗi, đếm BYTE UTF-8 ≤ 2 MB (2 097 152); trang lạ / đang chia sẻ / có màn khác che → LOI (một guard trước khi ghi)');
 const xoa = 'static func xoaTepTam() { try? FileManager.default.removeItem(at: thuMucChiaSe) }';
@@ -99,6 +102,10 @@ const iXoa = tLT.indexOf('TQDKhung.xoaTepTam()'), iTao = tLT.indexOf('createDire
 ok(iXoa > 0 && iXoa < iTao && iTao < iGhi && tLT.includes('let tep = TQDKhung.thuMucChiaSe.appendingPathComponent(ten)')
   && /\(try\? du\.write\(to: tep\)\) != nil else \{ TQDKhung\.xoaTepTam\(\); return call\.resolve\(\["loi": "LOI"\]\) \}/.test(tLT),
 'A2 mỗi lần: xoá thư mục tạm cũ → tạo mới → ghi <ten>; ghi hỏng → xoá + LOI');
+// /ra-soat vòng 1 lỗi 3 (P9): tệp sót khi App bị tắt lúc bảng còn mở → khung xoá NGAY đầu capacitorDidLoad (trước khi trang nạp)
+const tDL = than(swC, 'override func capacitorDidLoad()');
+ok(/^override func capacitorDidLoad\(\) \{\s*TQDKhung\.xoaTepTam\(\)[ \t]*\n/.test(tDL) && (swC.match(/TQDKhung\.xoaTepTam\(\)/g) || []).length === 4,
+  'A2 mở App: lệnh ĐẦU của capacitorDidLoad xoá tệp tạm sót (xoaTepTam gọi đúng 4 chỗ: mở App, trước khi ghi, ghi hỏng, bảng đóng)');
 const tXong = than(tLT, 'vc.completionWithItemsHandler');
 ok(tLT.includes('let vc = UIActivityViewController(activityItems: [tep], applicationActivities: nil)') && tLT.includes('vc.popoverPresentationController?.sourceView = man.view')
   && tLT.indexOf('self.choTep = call') > 0 && tLT.indexOf('self.choTep = call') < tLT.indexOf('man.present(vc, animated: true)'),
@@ -144,6 +151,9 @@ ok(cn.includes(`lenh 27 TQDKhung luuTep '{"ten":"../x.json","noi_dung":"{}"}'`)
   && cn.includes('lenh 30 TQDKhung luuTep "{\\"ten\\":\\"tuquyduong-du-lieu-thu.json\\",\\"noi_dung\\":\\"$du\\"}"; anh c12_chia_se.png')
   && cn.includes(`node -e 'process.stdout.write(JSON.stringify({id:32,p:"TQDKhung",h:"luuTep",a:{ten:"tieng-viet.json",noi_dung:"ệ".repeat(700000)}}))' > "$LENH"; cho_ket 32 TQDKhung luuTep`)
   && /ls "\$\(xcrun simctl get_app_container "\$UDID" "\$APP_ID" data\)\/tmp\/tqd_chia_se"/.test(cn) && /CA_TMP/.test(cn)
+  // /ra-soat vòng 1 lỗi 3 (P7, P8): hai ca tệp tạm phải làm lượt HỎNG thật — so NGUYÊN dòng, không chỉ dò chữ CA_TMP
+  && cn.includes(`[ "$tmp" = "tuquyduong-du-lieu-thu.json " ] || { ghi "- ✗ V2 12 tệp tạm không nằm ĐÚNG ở tmp/tqd_chia_se"; HONG=1; }`)
+  && cn.includes(`[ -z "$tmp" ] || { ghi "- ✗ V2 12 tệp tạm sót sau khi mở lại"; HONG=1; }`)
   && !/Filesystem writeFile|Share share/.test(md), 'A2/A4 lượt Mac: luuTep tên "../x.json" → LOI, 2 MB + 1 byte → LOI, 700 000 "ệ" (2,1 MB byte UTF-8) → LOI, hợp lệ ~1 KB → bảng Chia sẻ (ảnh c12) + tệp nằm ở tmp/tqd_chia_se');
 ok(/SourcePackages\/checkouts/.test(md) && /ion-ios-filesystem/.test(md) && md.includes("grep -q 'FilesystemPlugin\\|SharePlugin' ios/App/App/capacitor.config.json"),
   'A1/A4 lượt Mac: ghi gói Swift đã tải (không ion-ios-filesystem) + packageClassList do cap sync sinh không FilesystemPlugin / SharePlugin');
@@ -266,7 +276,9 @@ ok([{ 1: { kq: { cau_noi: 1 } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, {
     ok(taoGoi('2').status !== 0 && taoGoi('').status !== 0, 'C1 tao_goi_thu.js: tham số báo sẵn sàng chỉ nhận 0 / 1');
     const goiThu = [...md.matchAll(/tao_goi_thu\.js www "\$TAM2\/\w+" ([A-Z0-9]+) \S+ ([01])\b/g)].map((m) => [m[1], m[2]]);
     const tap = (c) => goiThu.filter(([, x]) => x === c).map(([n]) => n).sort().join(',');
-    ok(goiThu.length === 13 && tap('0') === 'NEN,TAT,THU2' && /CA_CHAN/.test(md) && md.includes(`grep '^BAO {"nhat_ky":"\\(THU2\\|NEN\\|TAT\\)","su":"dau"' "$LOGT"`), // mẫu grep BRE — \( \| giữ nguyên chữ
+    ok(goiThu.length === 13 && tap('0') === 'NEN,TAT,THU2' && md.includes(`CA_CHAN=$(grep '^BAO {"nhat_ky":"\\(THU2\\|NEN\\|TAT\\)","su":"dau"' "$LOGT")`) // mẫu grep BRE — \( \| giữ nguyên chữ
+      // /ra-soat vòng 1 lỗi 3 (P10): ca C1 so NGUYÊN dòng — có dòng dau của gói không báo, và KHÔNG dòng nào thiếu "chan":true
+      && md.includes(`ca "C1 gói không báo (THU2, NEN, TAT) chặn goiSanSang của chính App web" test -n "$CA_CHAN" -a "$(echo "$CA_CHAN" | grep -vc '"chan":true')" = 0`),
       `C1 ci/mac_dung.sh: gói "không báo" ĐÚNG THU2, NEN, TAT (chặn), còn lại báo; Mac chấm "chan": true của 3 gói (${goiThu.length} gói; 0: ${tap('0')})`);
     const t1 = (k1.bao || []).filter((b) => b.nhat_ky === 'THU').map((b) => b.su);
     ok(['dau', 'co_T', 'thongTin', 'goi_goiSanSang'].every((x) => t1.includes(x)) && (k1.bao || []).filter((b) => b.nhat_ky).every((b) => typeof b.t === 'number')
