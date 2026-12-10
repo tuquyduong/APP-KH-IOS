@@ -30,3 +30,18 @@ SỐ CA cong_cu/thu_IOS7.js: 16
 45 đạt · 4 hỏng
 (3 ô A3/A4 cuối đỏ chỉ vì cây archive không có node_modules / .git — đỏ THẬT là ô A2 đầu: thân hàm báo của IOS-7.)
 SỐ CA cong_cu/thu_IOS6.js: 49
+
+== C3 — bài cũ sửa danh sách lượt Mac (sau lượt 2 e78a89b goi ĐẠT + lượt 3 ddbd114 nop) — chạy trên gốc 10.12 ==
+Cây gốc có `.git` trỏ KHO THẬT (`gitdir: /home/user/APP-KH-IOS/.git`) + bản chép tom_tat luot2/luot3 → đỏ vì BĂM TỆP, không đỏ giả
+"không phải kho git" / "thiếu tom_tat" (Bài học IOS-6 số 4).
+- cong_cu/thu_IOS1.js trên gốc — thoát 1: ✗ B4/C1 27 tệp khung + script dựng trùng bản máy Mac ĐẠT — tệp ở e78a89b khác tệp hiện tại (băm f45b44cc51e2 ≠ 77839207e216) · 24 đạt · 1 hỏng
+- cong_cu/thu_IOS2.js trên gốc — thoát 1: ✗ B3–D1 38 tệp Swift + script Mac trùng bản máy Mac ĐẠT — tệp ở e78a89b khác tệp hiện tại (băm 51aa1e0338d1 ≠ c7562c0dc34c) · 31 đạt · 1 hỏng
+- cong_cu/thu_IOS3.js trên gốc — thoát 1: ✗ A1/A2/A4/C3/E 26 tệp — tệp ở e78a89b khác tệp hiện tại (băm fe9836376a36 ≠ c0bb43d5bff2); tệp ở ddbd114 khác … ; ✗ E1b · 71 đạt · 2 hỏng
+- cong_cu/thu_IOS4.js trên gốc — thoát 1: ✗ A5 lượt Mac nop … — ddbd114: tệp đã chạy Mac khác tệp hiện tại · 70 đạt · 1 hỏng
+- cong_cu/thu_IOS5.js trên gốc — thoát 1: ✗ B-KHOA … trùng byte bản đã chạy V2 trên iPhone ảo (IOS-7 lượt Mac 2 e78a89b) — khác: TQDKhung.swift, mac_dung.sh · 53 đạt · 1 hỏng
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS3.js: 73
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS5.js: 54
+(thu_IOS3 trên code đã vá: 71 đạt · 2 hỏng — E1b + ô ảnh N "1206x2622 3_mon" lượt 3; phiếu C4 cho phép.)
