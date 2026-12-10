@@ -8,7 +8,7 @@ thu_IOS6 trên gốc không có cong_cu/doc_swift.js (tệp mới) → bài dùn
 ca không đọc Swift (A1, A3, A4, C1, C3, C4) đỏ vì chính code gốc.
 
 Bài mới: cong_cu/thu_IOS6.js. Bài cũ sửa (phiếu D1 "sửa thu_IOS5 cho khớp"; thu_IOS1 B1/B7 + thu_IOS3 D3 đổi đúng điều phiếu A1/A3 đổi — đều ĐỎ trên gốc,
-không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5; sau lượt Mac 3 thêm thu_IOS2 (C5 — chỉ danh sách lượt Mac, đỏ trên gốc, xem cuối tệp).
+không cần miễn A11): thu_IOS1, thu_IOS3, thu_IOS5; sau lượt Mac 3 thêm thu_IOS2 (C5 — chỉ danh sách lượt Mac, đỏ trên gốc, xem cuối tệp); sau lượt 4 + /ra-soat vòng 1 thêm thu_IOS4 (A5).
 
 ===== cong_cu/thu_IOS1.js trên gốc 355d718: thoát 1
 ✗ B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 1 plugin v2 (push-notifications)
@@ -89,9 +89,24 @@ Chạy lại trên gốc 355d718, cùng cách — cả 4 bài thoát 1. thu_IOS2
 ✗ C3 lượt Mac: 12 (IOS-6: TQDKhung.luuTep) lưu tuquyduong-du-lieu-thu.json ≥ 1 KB → bảng Chia sẻ (chụp)
 47 đạt · 7 hỏng
 
-Số ca ở HEAD (dòng tổng khi chạy trên code đã vá — npm test 09.12, sau C5 99a01cb):
+(10.12, /ra-soat vòng 1 lỗi 3 + 7 — thu_IOS6 thêm ca, thu_IOS4 A5 bỏ lượt 1dd10f3 + thêm lượt 4 fb3db22. Chạy lại CẢ 6 bài trên gốc 355d718, lần này cây gốc có
+tệp `.git` trỏ về kho thật (gitdir — như viec/IOS-6/dot_bien_tay.js) → cổng Mac đọc ket-qua-mac THẬT, không còn đỏ giả "không phải kho git". Cả 6 bài thoát 1.)
+===== cong_cu/thu_IOS1.js trên gốc 355d718: thoát 1 — 22 đạt · 3 hỏng (B1, B7, B4/C1 cổng Mac "thiếu viec/IOS-6/so_anh/luot3/tom_tat.md")
+===== cong_cu/thu_IOS2.js trên gốc 355d718: thoát 1 — 31 đạt · 1 hỏng (B3–D1 cổng Mac "thiếu viec/IOS-6/so_anh/luot3/tom_tat.md")
+===== cong_cu/thu_IOS3.js trên gốc 355d718: thoát 1 — 69 đạt · 4 hỏng (D3, cổng Mac, C3b, E1b)
+===== cong_cu/thu_IOS4.js trên gốc 355d718: thoát 1
+✗ A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac) — fb3db22: tệp đã chạy Mac khác tệp hiện tại
+70 đạt · 1 hỏng
+===== cong_cu/thu_IOS5.js trên gốc 355d718: thoát 1 — 48 đạt · 6 hỏng (A1 ×3, K-PLUGIN, B-KHOA, C3 lượt Mac 12)
+===== cong_cu/thu_IOS6.js trên gốc 355d718: thoát 1 — 12 đạt · 37 hỏng; ca mới vòng 1:
+✗ A2 mở App: lệnh ĐẦU của capacitorDidLoad xoá tệp tạm sót (xoaTepTam gọi đúng 4 chỗ: mở App, trước khi ghi, ghi hỏng, bảng đóng)
+(ca đọc thân khop / HONG tệp tạm / dòng C1 nằm trong các ca A2 tên tệp, A2/A4 lượt Mac, C1 ci/mac_dung.sh — đều ✗ ở trên gốc)
+Bài cũ sửa thêm: thu_IOS4 (C5 + lỗi 7). Đột biến tay sau vòng 1: 27 bị bắt · 0 lọt.
+
+Số ca ở HEAD (dòng tổng khi chạy trên code đã vá — npm test 09.12, sau C5 99a01cb; thu_IOS4 / thu_IOS6 cập nhật 10.12 sau vòng sửa 1):
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS2.js: 32
 SỐ CA cong_cu/thu_IOS3.js: 73
 SỐ CA cong_cu/thu_IOS5.js: 54
-SỐ CA cong_cu/thu_IOS6.js: 48
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS6.js: 49
