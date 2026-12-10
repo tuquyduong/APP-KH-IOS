@@ -549,3 +549,7 @@ KHÔNG xoá tệp và KHÔNG báo xong sớm; thêm dấu hiệu "bảng Chia s�
     đúng bằng chứng đã bác lời cũ; con số thời gian ghi đúng cái đo được; nguyên tắc ghi đúng phạm vi.
 - **BỎ:** không dùng lại cách "kiểm `presentedViewController !== vc` ngay sau present" (kể cả cho `moBangVi`).
 - Người gác: không ghép lệnh / `git -C` / `for` / `bash -c`; tệp có `process.env` phải commit trước hoặc chạy qua `npm test`; chờ bằng `sleep` nền.
+
+Kiểm cuối trên 67be399 (cây sạch): `npm test` 30 đạt · 1 hỏng (chỉ thu_IOS3 E1b / ô ảnh N — phiếu C4 cho phép); cổng `tinh` ĐẠT; cổng `chay` trên e8b070b đỏ 3 lý do đều từ thu_IOS3 (sau đó chỉ đổi viec/IOS-7).
+
+HEAD ĐÃ KIỂM: 67be399
