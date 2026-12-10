@@ -30,11 +30,11 @@ cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); c
   - Thứ tự 3 nhánh A2 (câu kỹ thuật trong Phạm vi — tự chọn): `xong` trước `loi` — iOS báo `completed = true` nghĩa là hoạt động đã xong; nếu
     cùng lúc có lỗi thì tệp đã đi → trả `da_chia_se` để App web không bảo khách làm lại. `!xong && loi != nil` → LOI; còn lại HUY.
   - ~~A3 kiểm NGAY sau `present` … UIKit gán `presentedViewController` đồng bộ~~ — **SAI, ĐÃ BỎ**: iOS 26 gắn bảng trễ ~2,8 giây (lượt Mac 1).
-- Phương án B — tách hàm `dongBang(call, kq)` dùng chung cho hàm báo + nhánh present hỏng: +8 dòng, thêm một hàm dùng 2 lần; không lợi hơn → bỏ.
+- Phương án B — tách hàm `dongBang(call, kq)` dùng chung cho hàm báo + nhánh present hỏng (nhánh này ĐÃ BỎ cùng A3): +8 dòng, thêm một hàm dùng 2 lần; không lợi hơn → bỏ.
 - A4: tên hàm, tham số (`ten`, `noi_dung`), mã trả (`da_chia_se`, `HUY`, `LOI`) giữ nguyên; không sửa `thiet_ke/`, `cong_cu/hop_dong_v2.js`.
 
 ## B — ci/mac_dung.sh (dấu hiệu dương tính)
-- B1 (phương án A, chọn, +3 dòng): ngay sau `lenh 30 …; anh c12_chia_se.png` đếm dòng `TQDKhung: bảng Chia sẻ đã hiện` trong `log show --last 3m` của
+- B1 (phương án A, chọn, ~~+3~~ thực tế +2 dòng — `ci/mac_dung.sh:163-164`): ngay sau `lenh 30 …; anh c12_chia_se.png` đếm dòng `TQDKhung: bảng Chia sẻ đã hiện` trong `log show --last 3m` của
   process App; ghi `- ✓ V2 30b …` / `- ✗ V2 30b …` + `HONG=1`. Phương án B (bộ chấm cham_trang_thu.js đọc log_trang_thu.txt chụp cuối V2, 1 dòng): ít dòng hơn
   nhưng phiếu B1/C1 ghi "trong mac_dung.sh" và cửa sổ 25 phút cuối V2 xa ca 30 → chọn A (đúng chữ phiếu, nhật ký sát ca).
 - B2 (+1 dòng, sửa 2): đặt `SO_CHAN` = số dòng `goi_goiSanSang` của THU2 / NEN / TAT (lời gọi THẬT của App web bị đoạn tiêm chặn); ca C1 thêm vế
@@ -62,7 +62,7 @@ cong_cu/tao_goi_thu.js:25-27 (đoạn tiêm ghi `goi_goiSanSang` kèm `chan`); c
 - C3 lượt Mac (~~tối đa 2~~ → chủ quán cho tổng **3** ở Câu hỏi 1: lượt 1 4aa2f59 `goi` HỎNG, lượt 2 e78a89b `goi`, lượt 3 ddbd114 `nop`). Kế hoạch
   gốc: lượt 1 `IOS-7 [mac] goi` khi Linux xanh và mọi tệp đã chạy Mac đã chốt; lượt cuối `IOS-7 [mac] nop` — commit lượt cuối CHỈ đổi
   `viec/IOS-7/**` (bản chép tom_tat lượt trước) để băm tệp hai lượt trùng nhau. Không đẩy gì khi lượt đang chạy (Bài học IOS-6 1); chữ mở-ngoặc mac
-  chỉ ở 2 commit đó (Bài học 2). Sau lượt: chép tom_tat vào `viec/IOS-7/so_anh/luot<n>/`, thay danh sách lượt Mac thu_IOS1/2/3/4 + băm KHOA_MAC thu_IOS5.
+  chỉ ở ~~2~~ các commit lượt Mac (thực tế 3: 4aa2f59, e78a89b, ddbd114) (Bài học 2). Sau lượt: chép tom_tat vào `viec/IOS-7/so_anh/luot<n>/`, thay danh sách lượt Mac thu_IOS1/2/3/4 + băm KHOA_MAC thu_IOS5.
 - C4 `npm test`, `--day-du`, cổng `tinh` + `chay`; được đỏ: thu_IOS3 E1b / ô ảnh N (phiếu ghi 1320; thực tế lượt 3 hỏng ảnh 1206 3_mon — Phát hiện 9).
 
 ## Đường song song cần canh
