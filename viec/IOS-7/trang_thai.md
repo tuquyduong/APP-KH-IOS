@@ -99,3 +99,12 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
 - Đột biến tay: bỏ 2 đột biến của dòng đã gỡ; thêm `VS-kiem-dong-bo-sau-present` (đưa lại kiểm đồng bộ — đúng lỗi lượt 1) và `VS-choTep-sau-present`
   → **15 bị bắt · 0 lọt**.
 - Tiếp: lượt `IOS-7 [mac] goi` (2/3). KHÔNG đẩy gì khi lượt đang chạy.
+
+## Lượt Mac 2/3 (e78a89b, `IOS-7 [mac] goi`) — 10.12 12:00 UTC — ĐẠT trọn (tổng 2132 s)
+- Bản chép: `viec/IOS-7/so_anh/luot2/tom_tat.md` (job success, mã thoát 0, dòng cuối "- Tổng: 2132 s · ĐẠT").
+- **A1–A3 trên iPhone ảo:** V2 30 → `TREO_50S` (bảng mở, KHÔNG còn LOI oan); **tệp tạm lúc bảng mở: 'tuquyduong-du-lieu-thu.json'**; sau tắt + mở lại App: ''.
+- **B1:** "- ✓ V2 30b bảng Chia sẻ đã hiện (nhật ký khung: 1 dòng)". **B2:** "lời gọi goiSanSang bị chặn: 3", "- ✓ D C1 …".
+- Mọi ca khác ĐẠT: xcodebuild 72 s, A4, D 1a–12c, V2 1–16, 20–29, 31, 32, ảnh khác băm, không token.
+
+## Giai đoạn C — lượt 3/3 (`IOS-7 [mac] nop`) — đẩy 10.12 ~12:40 UTC
+- Commit lượt 3 CHỈ đổi `viec/IOS-7/**` (bản chép luot2 + trạng thái) → băm tệp Mac trùng lượt 2. KHÔNG đẩy gì tới khi lượt 3 có kết quả.
