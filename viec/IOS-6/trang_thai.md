@@ -87,6 +87,8 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
    một lượt Mac ngoài phép. Máy huỷ ngay bằng commit này (không có chữ đó; `cancel-in-progress` huỷ lượt đang chạy) — mất vài phút Mac. Kết quả lượt bị huỷ
    (nếu nhánh ket-qua-mac có) KHÔNG dùng. Bài học: dòng đầu commit không bao giờ nhắc chữ mở ngoặc-mac-đóng ngoặc trừ khi cố ý chạy.
    Xác nhận (ket-qua-mac, 43da088, 11:16 UTC): `ket_qua_job.txt` = `cancelled`, chỉ chạy tới "✓ npm ci (2 s)" — không dựng, không dùng kết quả.
+   **Trả lời (chủ quán, 10.12):** "Đồng ý thêm đúng 1 lượt [mac] nop như Câu hỏi 1. Xong thì ra-soat và báo cáo." → máy đẩy lượt 4 = `[mac] nop` (commit này),
+   không đẩy gì thêm tới khi có kết quả.
 
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
