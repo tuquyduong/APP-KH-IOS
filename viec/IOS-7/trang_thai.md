@@ -123,3 +123,14 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
 ## Phát hiện (tiếp)
 5. Lượt 3: `N ảnh 1206x2622 3_mon` hỏng không để lại dòng ảnh / lý do trong tom_tat (ci/mac_nop.sh không ghi lý do khi chụp hỏng ở nhánh này), trong khi 1320 3_mon ✓.
    Cùng dấu hiệu iPhone ảo chụp ảnh chập chờn (IOS-6 Phát hiện 7). Việc ảnh App Store sau: cho mac_nop.sh ghi lý do mỗi ảnh hỏng.
+
+## Kiểm trước /ra-soat — 10.12 (HEAD 487873b, cây sạch)
+- `npm test`: 30 đạt · 1 hỏng · `npm test -- --day-du`: 30 đạt · 1 hỏng — đỏ: thu_IOS3 (E1b + ô cổng Mac vì ô ảnh N "1206x2622 3_mon"), phiếu C4 cho phép.
+- `node tu_chay/cong.js tinh . 79189a9^ HEAD viec/IOS-7`: chỉ ✗ [A19] (thiếu dòng HEAD ĐÃ KIỂM — dòng dưới).
+- `node tu_chay/cong.js chay . 79189a9^ HEAD viec/IOS-7`, NGUYÊN các dòng ✗:
+  ✗ [A13] `npm test` đỏ:
+  ✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+  ✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+  ✗ CỔNG ĐỎ (CHẠY) — 3 lý do
+  (cả 3 cùng gốc thu_IOS3 E1b / ô ảnh N — phiếu C4 cho phép; không ✗ A16 / A17 / A12.)
+HEAD ĐÃ KIỂM: 487873b
