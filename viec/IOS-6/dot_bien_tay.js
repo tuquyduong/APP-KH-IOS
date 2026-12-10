@@ -38,7 +38,13 @@ const DOT_BIEN = [
   ['VS-cham-nhan-treo-moi-id', CT, '(!!treo && !!x && !!x.loi', '(!!x && !!x.loi'],
   ['VS-cham-bo-id-6', CT, "  [6, '3 schedule khi chưa có quyền (hộp hỏi quyền — treo được)', () => true, true],\n", ''],
   ['VS-cham-anh-trung-van-dat', CT, 'ca(trung.length === 0,', 'ca(true || trung.length === 0,'],
-  ['VS-pos-gia-tra-nua-tep', 'cong_cu/pos_gia.js', 'JSON.parse(t); s = t;', 's = t;'],
+  // /ra-soat vòng 1 lỗi 3 (P1, P9, P7, P8, P10)
+  ['VS-khop-khong-tron-chuoi', SW, 'options: .regularExpression) == s.startIndex..<s.endIndex }', 'options: .regularExpression) != nil }'],
+  ['VS-mo-App-khong-xoa-tep-tam', SW, 'override func capacitorDidLoad() {\n        TQDKhung.xoaTepTam()', 'override func capacitorDidLoad() {\n'],
+  ['VS-mac-tep-tam-sai-cho-van-dat', MD, 'tmp/tqd_chia_se"; HONG=1; }', 'tmp/tqd_chia_se"; }'],
+  ['VS-mac-tep-tam-sot-van-dat', MD, 'tệp tạm sót sau khi mở lại"; HONG=1; }', 'tệp tạm sót sau khi mở lại"; }'],
+  ['VS-mac-C1-luon-dung', MD, 'test -n "$CA_CHAN" -a "$(echo "$CA_CHAN" | grep -vc \'"chan":true\')" = 0', 'true'],
+  ['VS-pos-gia-tra-nua-tep','cong_cu/pos_gia.js', 'JSON.parse(t); s = t;', 's = t;'],
   ['VS-mac-GOC-khong-bao', MD, 'tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 1', 'tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 0'],
 ];
 const chep = () => {
