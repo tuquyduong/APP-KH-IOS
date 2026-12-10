@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      KHUNG_CAU_NOI: '1'
+      KHUNG_CAU_NOI: '2' # khung v2 (IOS-5/6) từ bản TestFlight dựng 10.12; bản 7–8 (khung v1) tự từ chối gói cầu nối 2 — chỉ máy thử của chủ quán
     steps:
       - name: Chọn chế độ
         id: cd
