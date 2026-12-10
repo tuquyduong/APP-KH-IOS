@@ -34,7 +34,7 @@ const CF = '{"appId":"com.tuquyduong.app","appName":"Tứ Quý Đường","webDi
 let soBan = 0;
 const kiemBan = (sua = {}, env = { SO_BAN_DUNG: '12' }) => {
   const r = path.join(tam, 'k' + soBan++), app = path.join(r, 'ra/App.app');
-  for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null && !(sua.bo || []).includes(p)) viet(path.join(r, p), s); }
+  for (const p of ['ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift', 'ios/App/App/App.entitlements' /* IOS-5 C5 */]) { const s = doc(p); if (s != null && !(sua.bo || []).includes(p)) viet(path.join(r, p), s); }
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify({ dia_chi: DIA_CHI, khoa_cong_khai: KHOA }));
   viet(path.join(app, 'Info.plist'), plist(Object.fromEntries(Object.entries(Object.assign({}, INFO, sua.info || {})).filter(([, v]) => v != null)))); // null = bỏ khoá
   viet(path.join(app, 'PrivacyInfo.xcprivacy'), doc('ios/App/App/PrivacyInfo.xcprivacy') || '');
@@ -68,7 +68,7 @@ const CA = [
   ['A2 cau_noi.json không phải JSON', { tep: { 'cau_noi.json': '{ cau_noi: 1 ' } }, CHO_CN],
   ['A1 capacitor://localhost hợp lệ NHƯNG cạnh đó có http://localhost', { tep: { 'assets/c.js': 'const a="capacitor://localhost",b="http://localhost/api";' } }, 'gói web không chứa "localhost"'],
   ['A1 capacitor://localhost:8791 (dính cổng — không phải nguồn trang khung)', { tep: { 'assets/c.js': 'fetch("capacitor://localhost:8791/x")' } }, 'localhost:879x', 2],
-  ['A2 cau_noi = 2 > khung hỗ trợ (TQDKhung.CAU_NOI = 1)', { tep: { 'cau_noi.json': '{ "cau_noi": 2 }' } }, 'số cầu nối khung hỗ trợ'],
+  ['A2 cau_noi = 3 > khung hỗ trợ (TQDKhung.CAU_NOI = 2 — IOS-5 B1)', { tep: { 'cau_noi.json': '{ "cau_noi": 3 }' } }, 'số cầu nối khung hỗ trợ'],
   ['A2 không đọc được TQDKhung.swift (số cầu nối khung)', { bo: ['ios/App/App/TQDKhung.swift'] }, 'không đọc được TQDKhung.swift'],
   // A7 — chủ quán 04.12 13:13 (ITMS-90683): khoá AlwaysAndWhenInUse bắt buộc, trùng từng byte câu §8; App vẫn không xin Always / nền
   ['A7 câu AlwaysAndWhenInUse lệch một chữ', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }, 'NSLocationAlwaysAndWhenInUseUsageDescription'],
@@ -100,17 +100,17 @@ const thieuExit = c3.filter((l) => !/^trap /.test(l) && !/\|\| exit 1$/.test(l) 
 ok(c3.length >= 10 && thieuExit.length === 0 && c3.filter((l) => /\|\| THAT=\$\?$/.test(l)).length === 1 && c3[c3.length - 1] === '[ "$THAT" = 0 ] || exit 1'
   && /buoc "C3 ban nop [^"]*" c3\n/.test(mn), 'A3 mac_nop.sh c3(): MỖI bước `|| exit 1`, kết luận bản thật (THAT) ở bước cuối' + (thieuExit.length ? ' — thiếu: ' + thieuExit.slice(0, 2).join(' | ') : ''));
 
-// ---- A4 — PrivacyInfo 9 loại; K-RIENGTU 9 loại, chạy cả khi thiếu Info.plist
+// ---- A4 — PrivacyInfo 10 loại (IOS-5 A5, Bài thử cũ sửa: + DeviceID); K-RIENGTU 10 loại, chạy cả khi thiếu Info.plist
 const dp = nap('ci/doc_plist.js');
 const PRIV = doc('ios/App/App/PrivacyInfo.xcprivacy') || '';
 let pv = null; try { pv = dp.docPlist(PRIV); } catch {}
-const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo']
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo', 'DeviceID']
   .map((x) => 'NSPrivacyCollectedDataType' + x);
 const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
-ok(ds.length === 9 && JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
+ok(ds.length === 10 && JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
   && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
     && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'),
-'A4 PrivacyInfo đúng 9 loại (thêm OtherDataTypes = ngày sinh, OtherFinancialInfo = ví), Linked, không Tracking, chỉ AppFunctionality');
+'A4 PrivacyInfo đúng 10 loại (thêm OtherDataTypes = ngày sinh, OtherFinancialInfo = ví, DeviceID = mã nhận thông báo), Linked, không Tracking, chỉ AppFunctionality');
 ok(!!pv && pv.NSPrivacyTracking === false && !/Health|Fitness|Advertising|Analytics/.test(PRIV), 'A4 không theo dõi, không Health / quảng cáo / phân tích');
 const boKiem = (bo, sua = {}) => { // chép bộ kiểm + tệp K-RIENGTU cần vào kho tạm, bỏ / sửa tệp, chạy --khong-thu
   const r = path.join(tam, 'bk' + soBan++);
@@ -128,9 +128,10 @@ ok(bay !== PRIV && /^✗ K-RIENGTU /m.test(boKiem([], { 'ios/App/App/PrivacyInfo
 // target App trỏ CODE_SIGN_ENTITLEMENTS = App/App.entitlements ở MỌI cấu hình; KHÔNG Team ID trong kho (ký tự động lấy từ Secrets)
 const ENT = doc('ios/App/App/App.entitlements');
 let ent = null; try { ent = dp.docPlist(ENT); } catch {}
-ok(!!ent && JSON.stringify(Object.keys(ent)) === '["com.apple.developer.associated-domains"]'
+// IOS-5 A3 (Bài thử cũ sửa): thêm đúng khoá aps-environment = production (thông báo đẩy), không khoá nào khác
+ok(!!ent && JSON.stringify(Object.keys(ent).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && ent['aps-environment'] === 'production'
   && JSON.stringify(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]',
-'A6 App.entitlements đúng 1 khoá com.apple.developer.associated-domains, đúng 1 giá trị applinks:tuquyduong.com' + (ent ? ' — ' + JSON.stringify(ent) : ' — thiếu / không đọc được'));
+'A6 App.entitlements đúng 2 khoá: associated-domains = applinks:tuquyduong.com, aps-environment = production' + (ent ? ' — ' + JSON.stringify(ent) : ' — thiếu / không đọc được'));
 // cấu hình của target App = danh sách trong "Build configuration list for PBXNativeTarget "App"" — mỗi cấu hình phải có đúng 1 dòng trỏ entitlements
 const entCauHinh = (pbx) => {
   const ds = (/\/\* Build configuration list for PBXNativeTarget "App" \*\/ = \{[^}]*?buildConfigurations = \(([^)]*)\)/.exec(pbx) || [])[1];
@@ -188,7 +189,9 @@ ok(/simctl launch hỏng 10 lần — An error was encountered .*Unable to launc
 // (04.12: kiem_ban_nop.sh đổi sau lượt 1 → lượt 1 hết khớp; lượt 3 = C2 07.12 có ảnh, bản thật có thể ĐẠT nếu App KH đã gộp cầu nối — nhận cả hai)
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }, // lượt 1 [mac] nop khong anh (03.12) — viec/IOS-4/so_anh/luot1/tom_tat.md (lệch băm từ 04.12)
   { nhanh: 'viec/IOS-4', sha: 'd81f618' }, // lượt 5/7 [mac] nop C2 (06.12, gói abb7168) — viec/IOS-4/so_anh/luot5/tom_tat.md (lệch băm từ C2b)
-  { nhanh: 'viec/IOS-4', sha: 'dfeb047' }]; // lượt 6/7 [mac] nop C2b (06.12, đủ 12 ảnh) — viec/IOS-4/so_anh/luot6/tom_tat.md
+  { nhanh: 'viec/IOS-4', sha: 'dfeb047' }, // lượt 6/7 [mac] nop C2b (06.12, đủ 12 ảnh) — viec/IOS-4/so_anh/luot6/tom_tat.md (lệch băm từ IOS-5)
+  { nhanh: 'viec/IOS-6', sha: 'fb3db22' }]; // IOS-6 lượt 4 [mac] nop (10.12) — viec/IOS-6/so_anh/luot4/tom_tat.md
+// IOS-5 lượt 2 (1dd10f3, nop) bỏ: IOS-6 bỏ 2 plugin, đổi PrivacyInfo / TQDKhung → băm khác (/ra-soat IOS-6 vòng 1 lỗi 7: giữ lại thì bài XANH trên gốc 355d718)
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/App.entitlements'];

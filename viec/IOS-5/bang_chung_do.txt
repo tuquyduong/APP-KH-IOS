@@ -1,0 +1,88 @@
+IOS-5 — bằng chứng ĐỎ trên code gốc (bước 4, cổng A11 / A16)
+
+Cách chạy (giống cổng A11): mỗi bài một cây gốc riêng = `git archive b852ae0` (mốc^ — cha của commit phiếu f2eda7d; main sau PR #4) + ĐÚNG một bài thử bản HEAD
++ node_modules của kho. Lệnh: node <nháp>/chay_goc.js <kho> b852ae0 <nháp>/do cong_cu/thu_IOS1.js … cong_cu/thu_IOS5.js (chạy lại 08.12 sau vòng sửa 1 của
+/ra-soat — fa3becd cổng Mac bài cũ đối chiếu lượt Mac 1 + 2, 030fb76 / 33909bd thu_IOS5 phần B chặt hơn; chạy lại lần nữa sau vòng sửa 2 —
+93eed97 thu_IOS5 bỏ chú thích mọi chỗ + B-KHOA, 3c8650e thu_IOS1 CAU_NOI một chỗ khai: thu_IOS1–4 ra y hệt, thu_IOS5 thêm 1 ca đỏ B-KHOA; sau vòng sửa 3 — 2abd9b4 B-KHOA thêm 4 tệp, Package.swift bỏ chú thích — chạy lại
+thu_IOS5: chỉ dòng B-KHOA đổi chữ, vẫn 13 đạt · 44 hỏng). Cây gốc không phải kho git → cổng băm Mac đỏ thêm
+"không phải kho git" (cổng đó đỏ SẴN trên gốc ở kho thật — ngoại lệ 05.12, xem trang_thai.md).
+
+Bài mới: cong_cu/thu_IOS5.js. Bài cũ sửa (phiếu đổi đúng điều bài khoá — đều ĐỎ trên gốc, không cần miễn A11): thu_IOS1, thu_IOS2, thu_IOS3, thu_IOS4.
+
+===== cong_cu/thu_IOS1.js trên gốc b852ae0: thoát 1
+✗ B1 package.json có core / cli / ios + 4 plugin hợp đồng v1 + 3 plugin v2
+✗ B7 không gói / plugin nào ngoài 10 gói phiếu
+✗ B5 Universal Link chỉ applinks:tuquyduong.com + aps-environment production (IOS-5)
+✗ B4 thongTin trả cau_noi: 2, phien_ban_app, ma_goi_web
+✗ B4/C1 27 tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+20 đạt · 5 hỏng
+===== cong_cu/thu_IOS2.js trên gốc b852ae0: thoát 1
+✗ C1 trang thử gọi đúng 1 cặp của hợp đồng v1 + v2
+✗ B3–D1 38 tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+30 đạt · 2 hỏng
+===== cong_cu/thu_IOS3.js trên gốc b852ae0: thoát 1
+✗ D2 đúng 10 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality
+✗ D3 NSPrivacyAccessedAPITypes đúng 1 mục FileTimestamp / C617.1 (plugin Filesystem — bảng trong viec/IOS-3 + IOS-5 ke_hoach.md)
+✗ A1/A2/A4/C3/E 26 tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+✗ C3b log máy Mac từng ca con: bản nộp ĐẠT + PrivacyInfo trong App + 4 bản hỏng đều HỎNG đúng điều kiện — chưa lượt nào có "- ✓ C3"
+✗ E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả — chưa: 1206x2622/1_trang_chu, 1206x2622/2_menu, 1206x2622/3_mon (+9)
+68 đạt · 5 hỏng
+===== cong_cu/thu_IOS4.js trên gốc b852ae0: thoát 1
+✗ A4 PrivacyInfo đúng 10 loại (thêm OtherDataTypes = ngày sinh, OtherFinancialInfo = ví, DeviceID = mã nhận thông báo), Linked, không Tracking, chỉ AppFunctionality
+✗ A6 App.entitlements đúng 2 khoá: associated-domains = applinks:tuquyduong.com, aps-environment = production — {"com.apple.developer.associated-domains":["applinks:tuquyduong.com"]}
+✗ A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac) — 1dd10f3: không có commit / cong_mac.js
+68 đạt · 3 hỏng
+===== cong_cu/thu_IOS5.js trên gốc b852ae0: thoát 1
+✗ A1 package.json ĐÚNG 10 gói, ghim số (push-notifications 8.1.3, filesystem 8.1.6, share 8.0.3 — 8.x khớp core 8.6.3)
+✗ A1 package-lock.json cùng 10 gói, cùng số
+✗ A1 ci/cai_capacitor.sh cài đúng 10 gói ghim số (không @8 trần)
+✗ A1 npx cap sync ios: CapApp-SPM/Package.swift có 3 gói mới
+✗ A1/A5/B2 bộ kiểm: "K-PLUGIN đúng 10 gói…" có và đạt
+✗ A1/A5/B2 bộ kiểm: "K-TQD…" có và đạt
+✗ A2 plugins.PushNotifications.presentationOptions = ["alert","sound"] (không badge)
+✗ A3 App.entitlements: aps-environment = production + giữ applinks:tuquyduong.com (đúng 2 khoá)
+✗ A4 AppDelegate: didRegisterForRemoteNotificationsWithDeviceToken → post .capacitorDidRegisterForRemoteNotifications (token)
+✗ A4 AppDelegate: didFailToRegisterForRemoteNotificationsWithError → post .capacitorDidFailToRegisterForRemoteNotifications
+✗ A5 PrivacyInfo ĐÚNG 10 loại (+ DeviceID), Linked, không Tracking, chỉ AppFunctionality
+✗ B1 CAU_NOI = 2 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)
+✗ B1 véc-tơ: gói cau_noi 1 và 2 → OK (Node chạy thật)
+✗ B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)
+✗ B2/B3 TQDKhung đăng ký + có hàm themTheVi, moCaiDat (giữ thongTin, goiSanSang)
+✗ B2 themTheVi chỉ đọc duong_dan + token (getString), không call.options / tham số khác; URL = urlTheVi(duongDan), chỉ url đó được tải
+✗ B2 urlTheVi đúng NGUYÊN: gốc = posGoc (public/pos_goc.txt của Bundle.main), đường dẫn khớp MAU_THE_VI, không "..", không "//"
+✗ B2 nhận /api/kh/the-vi, /api/kh/the-vi?loi=…, /api/kh/the-vi/…
+✗ B2 pos_goc.txt chỉ nhận https://<máy> hoặc POS giả http://localhost:<cổng>
+✗ B2 goi_web.json vite_pos_api (https://www.pos-tuquyduong.io.vn) khớp MAU_GOC của khung (bản thật không chặn oan thẻ Ví)
+✗ B2 token không rỗng, ≤ 4096 ký tự (cùng guard trước khi tải)
+✗ B2 gửi Authorization: Bearer <token> như App web (hàm J1 trong bản dựng www/assets/index-*.js; src/api.js chưa đọc — người gác chặn clone), hạn 20 s, không cookie
+✗ B2 200 + application/vnd.apple.pkpass → PKPass(data:); khác 200 → LOI_TAI + ma = code JSON
+✗ B2 không thêm được thẻ → KHONG_HO_TRO; đóng bảng: có trong Ví → { da_them: true }, không → HUY
+✗ B2 đang tải / bảng đang mở → lần bấm thứ hai trả LOI_TAI ngay (giữ chỗ TRƯỚC khi tải)
+✗ B2 không đi theo chuyển hướng 3xx (token không rời gốc POS): tải DUY NHẤT qua phiên có KhongChuyen, không URLSession.shared
+✗ B3 moCaiDat mở UIApplication.openSettingsURLString → { da_mo }
+✗ B4 hàm mới chỉ chạy khi trang là của khung (scheme + host = capacitor://localhost)
+✗ B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm trùng byte bản đã chạy V2 trên iPhone ảo (lượt Mac 1 2902ccd) — khác: ios/App/App/TQDKhung.swift, ios/App/App/AppDelegate.swift, ci/lay_goi_web.sh, cong_cu/hop_dong_v2.js, cong_cu/trang_thu_cau_noi/thu.js, ci/mac_dung.sh, cong_cu/cham_trang_thu.js
+✗ C1 ci/lay_goi_web.sh LUÔN ghi pos_goc.txt = $POS (vite_pos_api, hoặc POS giả)
+✗ C3 trang thử có mọi cặp v2 (9a, 9, 10, 11, 12, 14) + nghe registration / registrationError / pushNotificationActionPerformed
+✗ C3 trang thử nối lệnh: "$KQ:<id>.<trường>" → kết quả lệnh trước (uri writeFile → share)
+✗ C3 lượt Mac: chấm bằng cong_cu/cham_trang_thu.js, ca ghi vào tom_tat
+✗ C3 bộ chấm: kết quả đúng phiếu → ĐẠT
+✗ C3 lượt Mac: 9a checkPermissions, 9 register + chờ registration / registrationError, requestPermissions
+✗ C3 lượt Mac: 11 ba ca (đúng / token sai / chưa cài) + địa chỉ đầy đủ (bị từ chối)
+✗ C3 lượt Mac: 12 lưu tuquyduong-du-lieu-thu.json ≥ 1 KB vào Cache → bảng Chia sẻ (chụp)
+✗ C3 lượt Mac: 14 mở Cài đặt (chụp)
+✗ C3 chỉ BẢN CHÉP trang thử cho gọi POS giả http://localhost (Info.plist kho không đổi)
+✗ B1 lượt Mac D3: gói cau_noi 3 (> khung 2) không được nhận
+✗ C5 kiem_ban_nop.sh: entitlement aps-environment = production → ✓; thiếu / development → ✗ ("")
+✗ C2 POS giả: token đúng → 200 application/vnd.apple.pkpass, tệp ZIP mẫu có pass.json (không ký) (404 application/json)
+✗ C2 POS giả: token sai / thiếu → 401 { code: "KH_TOKEN_SAI" } (404, 404)
+✗ C2 POS giả: ?loi=THE_VI_CHUA_CAI → 503 { code: "THE_VI_CHUA_CAI" } (404)
+13 đạt · 44 hỏng
+
+Số ca ở HEAD (code đã vá, `node cong_cu/<bài>.js` không --day-du, kho thật, 08.12 sau vòng sửa 1). thu_IOS1–3 còn đỏ ĐÚNG cổng băm Mac ở phần D tự cập nhật
+(ca D 1c / 2b / 2c / 2e chưa lần nào đạt; thu_IOS3 thêm E1b ảnh) — Câu hỏi 2 trong trang_thai.md.
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS3.js: 73
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS5.js: 57

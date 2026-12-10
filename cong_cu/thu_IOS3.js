@@ -99,7 +99,7 @@ ok(['TQDGoiDiaChi', 'TQDGoiKhoa'].every((k) => new RegExp('<key>' + k + '</key>\
 const KHOA = Buffer.from(crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x, 'base64url').toString('base64'); // khoá THỬ, chỉ trong bài
 const khoTam = (ten, goiThat) => { // kho tạm: script dựng / kiểm + goi_that + goi_web
   const r = path.join(tam, ten);
-  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift']) { const s = doc(p); if (s != null) viet(path.join(r, p), s); } // IOS-4: kiem đọc số cầu nối khung
+  for (const p of ['ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js', 'goi_web.json', 'ios/App/App/TQDKhung.swift', 'ios/App/App/App.entitlements' /* IOS-5 C5 */]) { const s = doc(p); if (s != null) viet(path.join(r, p), s); } // IOS-4: kiem đọc số cầu nối khung
   viet(path.join(r, 'ci/goi_that.json'), JSON.stringify(goiThat)); return r;
 };
 const bash = (cwd, a, env) => spawnSync('bash', a, { cwd, encoding: 'utf8', env: Object.assign({ PATH: process.env.PATH, HOME: process.env.HOME }, env || {}), timeout: 60000 });
@@ -194,16 +194,18 @@ ok(xr.status !== 0 && /khoá công khai/.test(xr.s), 'C2 ci/goi_that.json khoá 
 // ---- D1–D4 — PrivacyInfo.xcprivacy
 const dp = nap('ci/doc_plist.js');
 let pv = null; try { pv = dp.docPlist(PRIV); } catch {}
-const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo']
-  .map((x) => 'NSPrivacyCollectedDataType' + x); // IOS-4 A4: 7 → 9 loại (ngày sinh, ví)
+const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo', 'DeviceID']
+  .map((x) => 'NSPrivacyCollectedDataType' + x); // IOS-4 A4: 7 → 9 loại (ngày sinh, ví); IOS-5 A5 (Bài thử cũ sửa): + DeviceID (mã nhận thông báo) → 10
 const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
 ok(!!pv && pv.NSPrivacyTracking === false && Array.isArray(pv.NSPrivacyTrackingDomains) && pv.NSPrivacyTrackingDomains.length === 0, 'D1 PrivacyInfo: NSPrivacyTracking false, NSPrivacyTrackingDomains rỗng');
 ok(JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === JSON.stringify([...LOAI].sort())
   && ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
-    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 9 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
+    && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'D2 đúng 10 loại dữ liệu, Linked true, Tracking false, chỉ AppFunctionality');
 ok(!/Health|Fitness|Advertising|Analytics|ThirdPartyAdvertising|DeveloperAdvertising/.test(PRIV || 'Health'), 'D2 không khai Health / Fitness / quảng cáo / phân tích');
-ok(!!pv && Array.isArray(pv.NSPrivacyAccessedAPITypes) && pv.NSPrivacyAccessedAPITypes.length === 0 && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || ''),
-  'D3 NSPrivacyAccessedAPITypes rỗng (code kho không gọi API required reason — bảng trong ke_hoach.md)');
+// IOS-5 A1: @capacitor/filesystem gọi stat → khai FileTimestamp C617.1. IOS-6 A3: bỏ plugin đó, không mã nào còn dùng API ngày tệp (thu_IOS6 quét) → mảng RỖNG
+ok(!!pv && JSON.stringify(pv.NSPrivacyAccessedAPITypes) === '[]'
+  && /API → chỗ gọi → lý do|API "required reason"/.test(doc('viec/IOS-3/ke_hoach.md') || '') && /FileTimestamp/.test(doc('viec/IOS-6/ke_hoach.md') || ''),
+  'D3 NSPrivacyAccessedAPITypes rỗng — IOS-6 bỏ plugin Filesystem, không mã nào dùng API ngày tệp (bảng trong viec/IOS-3 + IOS-6 ke_hoach.md)');
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const res = (pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?\};/) || [''])[0];
 ok(/PrivacyInfo\.xcprivacy in Resources/.test(res) && /\/\* PrivacyInfo\.xcprivacy \*\/ = \{isa = PBXFileReference;[^}]*path = PrivacyInfo\.xcprivacy;/.test(pbx), 'D4 PrivacyInfo.xcprivacy trong target App (pbxproj: tệp + Resources)');
@@ -251,7 +253,11 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-  { nhanh: 'viec/IOS-4', sha: 'dfeb047', ban: 'viec/IOS-4/so_anh/luot6/tom_tat.md' }, // IOS-4 lượt 6 [mac] nop: C3 ✓ + đủ 12 ảnh
+  { nhanh: 'viec/IOS-6', sha: 'd7f2d82', ban: 'viec/IOS-6/so_anh/luot3/tom_tat.md' }, // IOS-6 lượt 3 goi (ĐẠT)
+  { nhanh: 'viec/IOS-6', sha: 'fb3db22', ban: 'viec/IOS-6/so_anh/luot4/tom_tat.md' }, // IOS-6 lượt 4 nop (chủ quán duyệt 10.12): C3 ✓, ảnh 1320 2–6 ✗ (simctl launch hỏng)
+  // IOS-6 lượt 2 (31e965e) bỏ: sau lượt đó sửa cong_cu/pos_gia.js → băm khác
+  // IOS-5 lượt 1 (2902ccd, goi) + lượt 2 (1dd10f3, nop) bỏ: IOS-6 đổi gói, TQDKhung, trang thử, PrivacyInfo… → băm khác
+  // IOS-4 lượt 6 (dfeb047, nop) bỏ: IOS-5 đổi kiem_ban_nop, PrivacyInfo, TQDKhung… → băm khác
   // IOS-4 lượt 3 (07670b9, goi) + lượt 5 (d81f618, nop) bỏ: C2b đổi ci/mac_nop.sh → băm khác (D 1b/1c: ngoại lệ chat duyệt tay 05.12)
   // IOS-4 lượt 2 (9362135) bỏ: A6/A7 đổi pbxproj, Info.plist → băm khác
   // IOS-3 lượt 5 (c7b01e2, goi) + lượt 6 (45b857d, nop) bỏ: IOS-4 đổi ci/kiem_ban_nop.sh, mac_nop.sh, PrivacyInfo… → băm khác

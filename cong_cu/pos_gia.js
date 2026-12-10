@@ -47,6 +47,27 @@ function traAnh(phuong, p) { // đường /api/kh/* và /api/nd/* — trả null
   if (d === '/diem') return { points: 0, history: [] };
   return null;
 }
+// IOS-5 C2 — GET /api/kh/the-vi: Bearer đúng ('the-vi-thu', token THỬ — không phải token khách) → tệp .pkpass MẪU (ZIP chỉ-lưu có pass.json, KHÔNG ký:
+// iPhone ảo báo không phải thẻ hợp lệ → khung trả LOI_TAI, phiếu chấp nhận) · sai / thiếu → 401 KH_TOKEN_SAI · ?loi=THE_VI_CHUA_CAI → 503 mã đó. Không in token.
+function zipMau(ten, noiDung) {
+  const d = Buffer.from(noiDung), t = Buffer.from(ten), crc = require('zlib').crc32(d);
+  const dau = Buffer.alloc(30); dau.writeUInt32LE(0x04034b50, 0); dau.writeUInt16LE(10, 4); dau.writeUInt32LE(crc, 14); dau.writeUInt32LE(d.length, 18);
+  dau.writeUInt32LE(d.length, 22); dau.writeUInt16LE(t.length, 26);
+  const tt = Buffer.alloc(46); tt.writeUInt32LE(0x02014b50, 0); tt.writeUInt16LE(20, 4); tt.writeUInt16LE(10, 6); tt.writeUInt32LE(crc, 16); tt.writeUInt32LE(d.length, 20);
+  tt.writeUInt32LE(d.length, 24); tt.writeUInt16LE(t.length, 28);
+  const cuoi = Buffer.alloc(22); cuoi.writeUInt32LE(0x06054b50, 0); cuoi.writeUInt16LE(1, 8); cuoi.writeUInt16LE(1, 10); cuoi.writeUInt32LE(46 + t.length, 12);
+  cuoi.writeUInt32LE(30 + t.length + d.length, 16);
+  return Buffer.concat([dau, t, d, tt, t, cuoi]);
+}
+function theVi(req, res) {
+  const loi = (st, code) => { res.writeHead(st, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: code, code })); };
+  if (req.headers.authorization !== 'Bearer the-vi-thu') return loi(401, 'KH_TOKEN_SAI');
+  if (new URL(req.url, 'http://x').searchParams.get('loi') === 'THE_VI_CHUA_CAI') return loi(503, 'THE_VI_CHUA_CAI');
+  const pass = { formatVersion: 1, passTypeIdentifier: 'pass.com.tuquyduong.thu', serialNumber: 'THU-0900000000', teamIdentifier: 'THU', organizationName: 'Tứ Quý Đường (thử)',
+    description: 'Thẻ hội viên MẪU — không ký', storeCard: {} };
+  res.writeHead(200, { 'content-type': 'application/vnd.apple.pkpass' });
+  res.end(zipMau('pass.json', JSON.stringify(pass)));
+}
 const KIEU = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.txt': 'text/plain' };
 http.createServer((req, res) => {
@@ -60,13 +81,15 @@ http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   // IOS-2 C2/D1 — điều khiển trang thử: GET /thu/lenh trả tệp lệnh (rồi xoá: mỗi lệnh một lần); POST /thu/bao ghi một dòng "BAO <json>" vào nhật ký.
   if (LENH && p === '/thu/lenh') {
-    let s = '{}'; try { s = fs.readFileSync(LENH, 'utf8'); fs.rmSync(LENH); } catch {}
+    // IOS-6: tệp lệnh lớn (luuTep 2 MB) còn đang ghi → JSON dở: KHÔNG trả, KHÔNG xoá (lượt Mac 2: lệnh 28 / 32 mất vì trang nhận nửa tệp)
+    let s = '{}'; try { const t = fs.readFileSync(LENH, 'utf8'); JSON.parse(t); s = t; fs.rmSync(LENH); } catch {}
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(s);
   }
   if (p === '/thu/bao' && req.method === 'POST') {
     let b = ''; req.on('data', (c) => { if (b.length < 65536) b += c; });
     return req.on('end', () => { console.log('BAO ' + b.replace(/\s*\n\s*/g, ' ')); res.writeHead(204); res.end(); });
   }
+  if (p === '/api/kh/the-vi') return theVi(req, res); // IOS-5 C2 — thẻ Ví (cả chế độ thường lẫn --anh)
   const anhMon = ANH && MENU && MENU.mon.find((m) => m.duong_anh === p); // hợp đồng /api/kh v21: ảnh ở /api/pos/products/anh/<id món>/<phiên bản>, không token
   if (anhMon) { res.writeHead(200, { 'content-type': KIEU[path.extname(anhMon.tep_anh).toLowerCase()], 'cache-control': 'public, max-age=31536000, immutable' });
     return fs.createReadStream(anhMon.tep_anh).pipe(res); }

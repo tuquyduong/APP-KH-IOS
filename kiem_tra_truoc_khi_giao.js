@@ -56,22 +56,29 @@ if (plist != null) {
 if (cauHinhTen && hop) {
   let pk = {}; try { pk = JSON.parse(doc('package.json')); } catch {}
   const dep = Object.assign({}, pk.dependencies, pk.devDependencies);
-  const GOI = { App: '@capacitor/app', LocalNotifications: '@capacitor/local-notifications', AppLauncher: '@capacitor/app-launcher', Geolocation: '@capacitor/geolocation' };
-  const cap = hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).map((c) => c[0]);
+  // IOS-5: + hợp đồng v2 (cong_cu/hop_dong_v2.js — chép bảng phiếu IOS-5; thiếu tệp → chỉ v1)
+  let v2 = { CAP: [], GOI_NPM: {} }; try { v2 = require(path.join(GOC, 'cong_cu/hop_dong_v2.js')); } catch {}
+  const GOI = Object.assign({ App: '@capacitor/app', LocalNotifications: '@capacitor/local-notifications', AppLauncher: '@capacitor/app-launcher', Geolocation: '@capacitor/geolocation' }, v2.GOI_NPM);
+  const capHd = hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).concat(v2.CAP);
+  const cap = capHd.map((c) => c[0]);
   const can = [...new Set(cap.filter((t) => t !== 'TQDKhung'))];
   const thieu = can.filter((t) => !GOI[t] || !dep[GOI[t]]);
   ok(thieu.length === 0, 'K-PLUGIN mọi plugin hợp đồng có trong package.json', thieu.join(', '));
   const choPhep = ['@capacitor/core', '@capacitor/cli', '@capacitor/ios'].concat(can.map((t) => GOI[t]));
   const la = Object.keys(dep).filter((t) => !choPhep.includes(t)); // danh sách cho phép tuyệt đối — kể cả cordova-plugin-*
   ok(la.length === 0, 'K-PLUGIN không gói / plugin nào ngoài hợp đồng', la.join(', '));
+  ok(Object.keys(dep).length === 8, 'K-PLUGIN đúng 8 gói (core, cli, ios + 5 plugin hợp đồng v1 + v2 — IOS-6)', Object.keys(dep).length + ' gói');
   const cauHinhKhac = ['capacitor.config.ts', 'capacitor.config.js'].filter((p) => doc(p) != null); // CLI nạp .ts / .js TRƯỚC .json
   ok(cauHinhKhac.length === 0, 'K-PLUGIN chỉ một cấu hình capacitor.config.json', cauHinhKhac.join(', '));
   const lock = doc('package-lock.json') || '';
-  ok(!!lock && !/replit\.internal/.test(lock), 'K-K2 package-lock.json có và không chứa địa chỉ nội bộ Replit (KHUON_LOI K2)');
+  const BO = ['@capacitor/filesystem', '@capacitor/share']; // IOS-6: khung tự làm luuTep — hai gói này không được quay lại
+  const conBo = BO.filter((t) => dep[t] || lock.includes('"node_modules/' + t + '"'));
+  ok(conBo.length === 0, 'K-PLUGIN cấm ' + BO.join(', ') + ' (package.json + package-lock.json — IOS-6)', conBo.join(', '));
+  ok(!!lock &&!/replit\.internal/.test(lock), 'K-K2 package-lock.json có và không chứa địa chỉ nội bộ Replit (KHUON_LOI K2)');
   const bid = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((x) => x[1]);
   ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'C3b mã định danh thật (pbxproj PRODUCT_BUNDLE_IDENTIFIER) = com.tuquyduong.app', bid.join(', '));
   const swift = tep.filter((p) => p.startsWith('ios/') && p.endsWith('.swift')).map((p) => doc(p) || '').join('\n');
-  const tqd = hop.ham.flatMap((h) => h.goi || []).filter((c) => c[0] === 'TQDKhung').map((c) => c[1]);
+  const tqd = capHd.filter((c) => c[0] === 'TQDKhung').map((c) => c[1]);
   const thieuTqd = tqd.filter((f) => !new RegExp(`CAPPluginMethod\\(name:\\s*"${f}"`).test(swift) || !new RegExp(`@objc\\s+func\\s+${f}\\s*\\(`).test(swift));
   ok(tqd.length > 0 && thieuTqd.length === 0, 'K-TQD mọi hàm TQDKhung của hợp đồng có trong mã Swift', thieuTqd.join(', '));
   const long = Object.entries(dep).filter(([, v]) => !/^\d+\.\d+\.\d+$/.test(v)).map(([t, v]) => t + '@' + v);
@@ -103,12 +110,12 @@ const tepTrong = (d) => { try { return fs.readdirSync(path.join(GOC, d), { withF
 const lot = ['www', 'ios/App/App/public'].flatMap(tepTrong).filter((p) => /\.(html|js)$/.test(p) && (doc(p) || '').includes('TRANG_THU_CAU_NOI'));
 ok(lot.length === 0, 'K-TRANG-THU trang thử cầu nối không có trong www/ hay ios/App/App/public/', lot.join(', '));
 
-// K-RIENGTU (IOS-3 D, IOS-4 A4) — PrivacyInfo.xcprivacy: không theo dõi, 9 loại dữ liệu gắn với khách chỉ để App chạy (IOS-4: + ngày sinh OtherDataTypes,
-// + ví OtherFinancialInfo — khớp nhãn App Store), không sức khoẻ / quảng cáo / phân tích, có trong target App. Luôn chạy (thiếu Info.plist → hỏng, không bỏ qua).
+// K-RIENGTU (IOS-3 D, IOS-4 A4, IOS-5 A5) — PrivacyInfo.xcprivacy: không theo dõi, 10 loại dữ liệu gắn với khách chỉ để App chạy (IOS-4: + ngày sinh OtherDataTypes,
+// + ví OtherFinancialInfo — khớp nhãn App Store; IOS-5: + DeviceID = mã thiết bị APNs), không sức khoẻ / quảng cáo / phân tích, có trong target App. Luôn chạy (thiếu Info.plist → hỏng, không bỏ qua).
 const RIENG = 'ios/App/App/PrivacyInfo.xcprivacy';
 {
   let pv = null; try { pv = require(path.join(GOC, 'ci/doc_plist.js')).docPlist(doc(RIENG)); } catch {}
-  const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo'].map((x) => 'NSPrivacyCollectedDataType' + x).sort();
+  const LOAI = ['Name', 'PhoneNumber', 'PhysicalAddress', 'PreciseLocation', 'PurchaseHistory', 'UserID', 'OtherUserContent', 'OtherDataTypes', 'OtherFinancialInfo', 'DeviceID'].map((x) => 'NSPrivacyCollectedDataType' + x).sort();
   const ds = pv && Array.isArray(pv.NSPrivacyCollectedDataTypes) ? pv.NSPrivacyCollectedDataTypes : [];
   const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
   const res = (pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[\s\S]*?\};/) || [''])[0];
@@ -116,7 +123,7 @@ const RIENG = 'ios/App/App/PrivacyInfo.xcprivacy';
   if (!pv) loi.push('không đọc được ' + RIENG);
   else {
     if (pv.NSPrivacyTracking !== false || !Array.isArray(pv.NSPrivacyTrackingDomains) || pv.NSPrivacyTrackingDomains.length) loi.push('theo dõi phải false, không tên miền');
-    if (JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) !== JSON.stringify(LOAI)) loi.push('loại dữ liệu khác 9 loại đã duyệt');
+    if (JSON.stringify(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) !== JSON.stringify(LOAI)) loi.push('loại dữ liệu khác 10 loại đã duyệt');
     if (!ds.every((d) => d.NSPrivacyCollectedDataTypeLinked === true && d.NSPrivacyCollectedDataTypeTracking === false
       && JSON.stringify(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]')) loi.push('mỗi loại: Linked true, Tracking false, chỉ AppFunctionality');
     if (/Health|Fitness|Advertising|Analytics/.test(doc(RIENG))) loi.push('có khai sức khoẻ / quảng cáo / phân tích');
