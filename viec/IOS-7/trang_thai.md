@@ -59,3 +59,33 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
 ## Lượt Mac 1/2 (`IOS-7 [mac] goi`) — đẩy 10.12 ~10:05 UTC
 - Mục đích: V2 30 + dòng "bảng Chia sẻ đã hiện" (30b), D C1 có SO_CHAN ≥ 1, mọi ca khác giữ ĐẠT; Swift mới dịch được.
 - Trước khi đẩy: thu_IOS7 16/16, thu_IOS6 49/49, đột biến 15/0; `npm test` 26 đạt · 5 hỏng (chỉ ô cổng Mac thu_IOS1–5 + E1b). KHÔNG đẩy gì tới khi lượt có kết quả.
+
+## Lượt Mac 1/2 (4aa2f59, `IOS-7 [mac] goi`) — 10.12 09:59 UTC — HỎNG 2 ca (V2 30, V2 12 tệp tạm), còn lại ĐẠT (tổng 1921 s)
+- Bản chép: `viec/IOS-7/so_anh/luot1/tom_tat.md` (job success, mã thoát script 1).
+- ĐẠT: xcodebuild 68 s (Swift mới dịch được), A4, mọi ca D (1a–12c, 3, 4, 5, 6, 7) — **B2 ✓: "lời gọi goiSanSang bị chặn: 3", ca D C1 ✓**;
+  **B1 ✓: "V2 30b bảng Chia sẻ đã hiện (nhật ký khung: 1 dòng)"**; V2 1–16, 20–29, 31, 32 ✓; ảnh khác băm; không token trong nhật ký.
+- HỎNG: V2 30 `{"loi":"LOI"}` và "V2 12 tệp tạm không nằm ĐÚNG ở tmp/tqd_chia_se" (tệp tạm lúc bảng mở: '').
+- Nguyên nhân (đọc nhật ký, không đoán): **iOS 26 trình bày bảng Chia sẻ KHÔNG đồng bộ** — `log_trang_thu.txt` dòng 57816 (10:27:56.717)
+  `_UIActivityViewControllerPresentationController: initialized with presentedVC:<UIActivityViewController…> presentingVC:(null)`, rồi nạp cảnh từ xa
+  (`Install main view:<SHSheetRemoteSceneViewController…>` 57.271) và tới 57:59.491 mới `activityViewControllerDidAppear` + `TQDKhung: bảng Chia sẻ đã hiện`.
+  Phép kiểm A3 "ngay sau present `man.presentedViewController !== vc`" chạy lúc bảng chưa gắn → coi là "present không nhận" → xoá tệp, trả LOI,
+  trong khi bảng VẪN HIỆN (ảnh `so_anh/mac/c12_chia_se.png`: bảng "tuquyduong-du-lieu-thu · JSON", nút Save to Files, trang ghi `#30 → {"loi":"LOI"}`).
+  Với khách thật: bảng mở nhưng App web đã nhận LOI và tệp đã mất → bấm "Lưu vào Tệp" sẽ hỏng. **Bản hiện tại trên nhánh KHÔNG được nộp.**
+- Bài thử Linux không bắt được vì chỉ đọc mã (Swift không chạy trên Linux) — đúng lý do phiếu có lượt Mac. Bài học: phép kiểm "đồng bộ ngay sau present" phải
+  có bằng chứng trên iOS mới nhất trước khi thành nghiệm thu.
+- Theo Bài học IOS-6: KHÔNG tự đẩy lượt Mac thứ 2 để thử cách sửa (lượt còn lại là `nop` theo phiếu C3; sửa A3 cần thêm 1 lượt `goi`).
+
+## Câu hỏi
+1. **Nghiệm thu A3 (kiểm `presentedViewController` NGAY sau `present`) sai trên iOS 26 — chặn A3, C3, C4, nộp 12.12.**
+   Kể lại: lượt Mac 1 cho thấy iPhone (iOS 26) hiện bảng Chia sẻ trễ ~2,8 giây sau lệnh `present`. Lúc khung kiểm "ngay sau", bảng chưa gắn vào màn,
+   nên khung tưởng mở hỏng → xoá tệp + trả LOI, rồi bảng vẫn hiện ra. Khách bấm "Lưu vào Tệp" sẽ lỗi. Phần A1, A2, B1, B2 đã ĐẠT trên Mac.
+   **Đề xuất (ít dòng, an toàn nhất — phương án A):** BỎ dòng kiểm A3 (`if man.presentedViewController !== vc {…}`), GIỮ NSLog "đã hiện" trong khối hoàn tất
+   `present`. Khung trở lại đúng hành vi IOS-6 ở chỗ này (đã qua TestFlight) cộng với sửa A1/A2. Rủi ro còn lại: nếu `present` hỏng thật (rất hiếm — guard
+   `man.presentedViewController == nil` trước đó đã loại trường hợp có màn khác che) thì `choTep` kẹt tới khi tắt App, mọi luuTep sau trả LOI; tệp tạm
+   vẫn được xoá lúc mở App. Sửa: Swift −1 dòng; thu_IOS7 ca A3 đổi thành "KHÔNG có kiểm đồng bộ sau present" (+ thu_IOS6 xoaTepTam 4 chỗ); đột biến
+   tương ứng.
+   **Phương án B:** thay kiểm đồng bộ bằng kiểm TRỄ — đặt cờ trong khối hoàn tất `present`; sau 10 giây nếu cờ chưa bật mà `choTep` vẫn là lời này →
+   xoá tệp, nhả chỗ, trả LOI. Giữ được ý A3 (không kẹt) nhưng dựa vào hạn giờ (máy chậm > 10 giây → lỗi oan như lượt 1), +4 dòng.
+   **Cả hai cần thêm 1 lượt Mac:** lượt 2 = `[mac] goi` (chứng minh V2 30 TREO + tệp tạm có lúc bảng mở + 30b), lượt 3 = `[mac] nop`. Phiếu C3 chỉ cho 2
+   lượt → xin chủ quán cho tổng **3 lượt** (thêm ~35 phút Mac ≈ 2 USD).
+   Trong lúc chờ: máy KHÔNG đổi Swift, KHÔNG đẩy `[mac]`, chưa cập nhật danh sách lượt Mac của thu_IOS1–5 (lượt 1 HỎNG nên không dùng được làm lượt ĐẠT).
