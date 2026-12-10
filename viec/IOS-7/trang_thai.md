@@ -18,7 +18,7 @@ faaa189 Gộp IOS-5 + IOS-6 (khung cầu nối v2) — chủ quán duyệt 10.12
   `man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }`; ngay sau present `presentedViewController !== vc` → xoá tệp, nhả chỗ, LOI
   — **(ĐÃ BỎ — lượt Mac 1 chứng minh sai trên iOS 26; chủ quán chọn phương án A, xem Câu hỏi 1.)**
 - A4: tên hàm, tham số, mã trả giữ như IOS-6; thiet_ke/ + hop_dong_v2.js không đổi (thu_IOS7 so băm gốc).
-- Bài thử xanh: thu_IOS7 A1–A4 (12 ca), thu_IOS6 (sửa thân hàm báo + xoaTepTam 5 chỗ) 49/49. Còn: chạy Swift thật trên Mac (lượt 1).
+- Bài thử xanh: thu_IOS7 A1–A4 (12 ca), thu_IOS6 (sửa thân hàm báo + xoaTepTam 5 chỗ — **số 5 ĐÃ BỎ cùng A3, nay 4 chỗ**) 49/49. Còn: chạy Swift thật trên Mac (lượt 1).
 
 ## Giai đoạn B — 10.12 09:58 UTC
 - `ci/mac_dung.sh`: ngay sau lệnh 30 đếm dòng "TQDKhung: bảng Chia sẻ đã hiện" trong `log show --last 3m` của App → `- ✓ V2 30b …` / `- ✗ V2 30b …` + HONG=1.
@@ -231,9 +231,11 @@ BÀI HỌC (đầu vào bước 11):
    `completed = true` mà bảng vẫn mở (nếu có) → xoá tệp khi bảng còn mở. Cả hai CHƯA KIỂM (cần máy thật / TestFlight).
 8. `choTep` (luuTep) / `choVi` (moBangVi) không tự gỡ khi kẹt (hàm báo đến lúc bảng đang đóng dở và bị bỏ qua; `present` hỏng — rủi ro chủ quán chấp nhận ở
    phương án A) → mọi luuTep sau trả LOI tới khi tắt App (guard `TQDKhung.swift:152`). **Hướng cũ đã BỎ (/ra-soat vòng 2):** "nếu `choTep != nil` mà
-   `man.presentedViewController == nil` thì nhả chỗ cũ" — SAI cùng lý do lượt Mac 1: ~2,8 giây sau `present` bảng chưa gắn nên `presentedViewController`
-   vẫn nil → khách bấm Lưu hai lần trong lúc đó sẽ nhả chỗ + xoá tệp của bảng ĐANG hiện (đúng lỗi IOS-6 Câu hỏi 3); hiện nay bấm hai lần bị chặn đúng nhờ
-   `choTep == nil`. Nguyên tắc: trạng thái "bảng đang mở" chỉ lấy từ cờ của khung (`choTep` / `choVi`), chỉ nhả ở hàm báo đóng bảng; nếu cần tự gỡ thì phải
+   `man.presentedViewController == nil` thì nhả chỗ cũ" — SAI cùng lý do lượt Mac 1: ngay sau `present` bảng chưa gắn vào màn (#30 trả LOI oan) và chỉ
+   hiện ~2,8 giây sau ("did appear" 10:27:59.49; lúc `presentedViewController` thật được gán KHÔNG có trong nhật ký — khoảng nil là ước lượng, không phải
+   số đo; sửa sau /ra-soat vòng 3) → khách bấm Lưu hai lần trong lúc đó có thể nhả chỗ + xoá tệp của bảng ĐANG hiện (đúng lỗi IOS-6 Câu hỏi 3); hiện nay
+   bấm hai lần bị chặn đúng nhờ `choTep == nil`. Nguyên tắc (phạm vi: CHIỀU MỞ bảng — từ `present` tới khi bảng hiện; A1 vẫn dùng `presentingViewController`
+   ở chiều đóng bảng): trạng thái "bảng đang mở" lấy từ cờ của khung (`choTep` / `choVi`), chỉ nhả ở hàm báo đóng bảng; nếu cần tự gỡ thì phải
    có bằng chứng trên iOS mới nhất (lượt Mac), cần chủ quán / chat chốt — hiện CHƯA có hướng nào đã kiểm.
 9. B2: `SO_CHAN ≥ 1` cộng chung THU2 / NEN / TAT (`ci/mac_dung.sh:372`) — đúng chữ phiếu; chặt hơn là đòi từng gói ≥ 1 (lượt 2: tổng 3 = mỗi gói 1, nhưng
    bộ chấm chưa đòi). Ảnh hỏng lượt nộp là 1206 3_mon (phiếu C3 ghi 1320; C4 "ô ảnh N" gồm cả) — ô cổng Mac thu_IOS3 là ô gộp, lỗi ảnh này có thể che lỗi khác.
@@ -350,3 +352,200 @@ BÀI HỌC:
     `TQDKhung.swift:152` (luuTep) và `:85` (moBangVi) KHÔNG thấy một bảng khác đang trên đường hiện (~3 giây) → khách bấm thẻ Ví rồi Lưu tệp ngay → guard cho
     qua → bảng Chia sẻ có thể không hiện → `choTep` kẹt tới khi tắt App (rủi ro phương án A chủ quán đã nhận, nhưng xác suất cao hơn chữ "rất hiếm"). Không sửa
     lời Câu hỏi (chủ quán đã trả lời trên chữ đó) — ghi ở đây để chủ quán / chat biết khi mở phiếu sau. CHƯA KIỂM.
+
+## /ra-soat vòng 3 — 10.12 (agent độc lập mới, mốc 79189a9^, HEAD e8b070b) — chép nguyên báo cáo
+```
+ĐẠT
+
+Kết luận: mã Swift, hai ca Mac (B1, B2) và các bài thử làm đúng phiếu, theo phương án A chủ quán đã chọn. Tôi không tìm thấy lỗi nào trong mã. Cả 4 lỗi giấy tờ của vòng 2 và cả 4 lỗi của vòng 1 đều đã sửa thật. Vòng này chỉ còn 5 chỗ giấy tờ mức **nhẹ**: chúng không làm sai kết luận nào và không khuyên làm điều gì có hại. Không cần thêm lượt Mac.
+
+**Kiểm lại lỗi các vòng trước:**
+- **Vòng 2, lỗi 1** (Phát hiện 8 khuyên dùng `presentedViewController == nil` để biết bảng đã rời màn): đã sửa.
+  - `trang_thai.md:233-237`: hướng đó đã ghi ĐÃ BỎ, kèm lý do và nguyên tắc "trạng thái bảng lấy từ cờ của khung".
+  - `:51-52` (Phát hiện 1) ghi rõ "KHÔNG dùng".
+  - Tôi tìm khắp trang_thai.md và ke_hoach.md: không còn chỗ nào khuyên dùng `presentedViewController` làm dấu "bảng đang mở" hay "bảng đã rời màn".
+  - `ke_hoach.md:81` chỉ tả cái chặn sẵn có ở `TQDKhung.swift:152`. Cái chặn đúng ở đó là `choTep == nil`.
+- **Vòng 2, lỗi 2** (kế hoạch còn dòng cũ): đã sửa.
+  - `ke_hoach.md:56-57`: xoaTepTam vẫn 4 chỗ, ca C1 không cần sửa.
+  - `:62`: 3 lượt Mac do chủ quán cho, có sha từng lượt.
+  - `:66`: ảnh hỏng thực tế là 1206 3_mon.
+  - `:82-83`: chỗ "chưa chắc" đổi thành "lượt 1 chứng minh có".
+- **Vòng 2, lỗi 3** (`so_anh/mac/`): đã sửa. `trang_thai.md:75-76` giờ trỏ tới `origin/ket-qua-mac:…/4aa2f594…/c12_chia_se.png`.
+  - Tôi tính sha256 = 7a11e6cc…, khớp với trang_thai.
+  - Tôi mở ảnh xem: bảng "tuquyduong-du-lieu-thu · JSON", nút Save to Files, trang ghi `#30 → {"loi":"LOI"}`.
+  - `so_anh/mac/` chỉ còn được nhắc ở dạng "trước dẫn nhầm", ngoài ra là ở các báo cáo soát chép nguyên.
+- **Vòng 2, lỗi 4** (giờ lượt 1): đã sửa. `trang_thai.md:62` ghi 09:58:52, khớp `git log` của 4aa2f59.
+- **Vòng 1, 4 lỗi**:
+  - Khung ĐÃ BỎ ở `ke_hoach.md:7-13`.
+  - `trang_thai.md:109-111` chỉ còn nói "A3 trên iPhone ảo"; A1 và A2 ghi rõ chỉ có bằng chứng đọc mã.
+  - Phát hiện 1 đã bỏ lời khuyên cũ.
+  - Chú thích Swift không có căn cứ: đã ghi "CHƯA KIỂM" ở Phát hiện 6.
+- **Con số cũ:**
+  - "tối đa 2 lượt" và "ảnh 1320": đã sửa trong ke_hoach.
+  - "xoaTepTam 5": còn 1 chỗ ở `trang_thai.md:21` (xem lỗi 1 dưới đây).
+
+LỖI TÌM ĐƯỢC (cả 5 đều mức nhẹ):
+1. `viec/IOS-7/trang_thai.md:21` — Giai đoạn A vẫn ghi "thu_IOS6 (… + xoaTepTam 5 chỗ) 49/49", không kèm chữ ĐÃ BỎ. Ở dòng 18-19 ngay trên, phép kiểm A3 thì đã được ghi ĐÃ BỎ. Đây là dòng nhật ký có giờ, đúng ở lúc 09:58 (commit e797bf2). Dòng `:100` cũng đã ghi rõ "xoaTepTam lại 4 chỗ". — K1, nhẹ (con số cũ còn sót, chính là con số bạn hỏi).
+2. `trang_thai.md:234-235` (Phát hiện 8) và chú thích `TQDKhung.swift:170` ("~3 giây") — nói hơi quá so với nhật ký.
+   - Câu đang ghi: "~2,8 giây sau present … `presentedViewController` vẫn nil".
+   - Nhật ký lượt 1 (`log_trang_thu.txt` của 4aa2f59) chỉ chứng minh hai điều:
+     - Bảng không gắn vào màn ngay lúc `present` (#30 trả LOI).
+     - Có "Beginning presentation delay" lúc 10:27:57.290, rồi "Ending presentation delay" lúc 58.650. "view will appear" là 58.680, "did appear" là 59.490.
+   - Lúc `presentedViewController` thật sự được gán không có trong nhật ký. Khoảng ~1,9–2,8 giây là ước lượng, không phải số đo.
+   - Kết luận "không dùng nó làm dấu" vẫn đúng. — K1, nhẹ.
+3. `ke_hoach.md:37` ghi "B1 … +3 dòng", nhưng diff thực tế thêm 2 dòng (`mac_dung.sh:163-164`). — K1, nhẹ.
+4. `ke_hoach.md:33` (phương án B đã bỏ) còn nhắc "nhánh present hỏng", nhánh này không còn. `:65` ghi "chữ mở-ngoặc mac chỉ ở 2 commit đó"; thực tế có 3 commit `[mac]` (4aa2f59, e78a89b, ddbd114). Câu này nằm trong đoạn có nhãn "Kế hoạch gốc". — K1, nhẹ.
+5. `cong_cu/thu_IOS4.js:194` ghi lý do bỏ fb3db22 là "IOS-7 đổi TQDKhung → băm khác". Nhưng `ci/mac_dung.sh` cũng nằm trong danh sách tệp TEP_A5 và cũng đã đổi. Ý "giữ lại thì bài XANH trên gốc" thì đúng: tôi chạy `git diff --stat fb3db22 f3d7435 -- <TEP_A5>` và không có tệp nào khác. — K1, nhẹ (chú thích thiếu một tệp).
+
+NGHI NGỜ (đã ghi CHƯA KIỂM, Phát hiện, hoặc chủ quán đã nhận rủi ro):
+- `TQDKhung.swift:160`: câu "iOS 13+ gọi hàm báo khi huỷ bên trong mà bảng còn mở" chưa kiểm trên máy thật (Phát hiện 6). A1 và A2 chỉ có bằng chứng đọc mã; ca V2 30 trên Mac không làm hàm báo chạy lần nào.
+- Vế `loi == nil` khi ứng dụng ngoài (Zalo…) huỷ kèm lỗi; trường hợp hoạt động báo xong mà bảng còn mở; hàm báo đến lúc bảng đang đóng dở rồi bị bỏ qua, làm `choTep` kẹt. Đã ghi ở Phát hiện 2, 7, 8.
+- Nguyên tắc ở Phát hiện 8 ("trạng thái bảng chỉ lấy từ cờ của khung") rộng hơn mã: chính vế A1 (`TQDKhung.swift:163`, phiếu bắt buộc) dùng `vc?.presentingViewController != nil` để biết bảng còn mở, ở chiều đóng bảng. Không gây hại, nhưng câu chữ nên giới hạn vào "ngay sau present".
+- Cái chặn `presentedViewController == nil` (`:85`, `:152`) không thấy được một bảng khác đang trên đường hiện (Phát hiện 10).
+- Bài thử A3 (`thu_IOS7.js:48`) chỉ cấm hai mẫu chữ (`presentedViewController !==`, `isBeingPresented`) và đòi `present` là câu cuối. Một phép kiểm viết kiểu khác đặt TRƯỚC `present` (vd `DispatchQueue.main.async { if man.presentedViewController == nil … }`) sẽ lọt bài Linux. Chỗ chắn thật là khoá băm `thu_IOS5.js` KHOA_MAC, buộc chạy lại Mac.
+- B2: `SO_CHAN` cộng chung cả ba gói. Cờ `"chan"` trong dòng goi_goiSanSang cũng do đoạn tiêm tự khai (`tao_goi_thu.js:26`). Bằng chứng thật là việc dòng đó có mặt, tức App web đã gọi và đoạn tiêm đã nhận. Lượt 2: THU2, NEN, TAT mỗi gói 1 lời (tôi đọc `nhat_ky_goi_thu.jsonl` của e78a89b).
+- Phiếu C3 cho tối đa 2 lượt Mac, đã dùng 3. Câu trả lời của chủ quán (`trang_thai.md:96`) do máy chép vào trong chính commit `[mac]` e78a89b; tôi không đối chiếu được từ kho.
+- Ba commit 3177b3e, 09da240, 6272153 được tạo lúc 12:44, khi lượt 3 đang chạy (đẩy 12:43:05, có kết quả 13:05:59). Không xem được giờ đẩy. Lượt 3 vẫn kết thúc success.
+
+**Trả lời 8 mục soát:**
+1. **K3 — bài thử có giá trị không?** Có.
+   - `node cong_cu/thu_IOS7.js`: 16 đạt · 0 hỏng.
+   - Trên cây gốc f3d7435 (giải từ `git archive`): 2 đạt · 14 hỏng, khớp `bang_chung_do.txt:5-21`. Hai ca xanh là A4 "không đổi hợp đồng", xanh trên gốc là đúng.
+   - `node viec/IOS-7/dot_bien_tay.js`: đối chứng xanh 16/16, 15 bị bắt · 0 lọt, có đủ 5 đột biến phiếu đòi (`dot_bien_tay.js:15-19`).
+   - Bài có kiểm sự VẮNG MẶT mẫu nguy hiểm, không chỉ dấu hiệu: không xoá / nhả / trả trước câu bỏ qua (`thu_IOS7.js:33-35`); không còn câu nào sau `present` (`:48`).
+   - B1 và B2 được chạy thật bằng bash với nhật ký giả (`:73-82`, `:92-102`).
+2. **K4 — đường song song:** 2 chỗ mở bảng (`TQDKhung.swift:91`, `:172`), 1 hàm báo bảng Chia sẻ (`:162`), 1 hàm báo thẻ Ví (`:94`), 2 cái chặn dựa `presentedViewController` (`:85`, `:152`). `choTep` chỉ được nhả ở `:166`. Phần chưa xử lý (`moBangVi` kẹt `choVi`) đã ghi ở Phát hiện 1, ngoài phiếu.
+3. **K5 — chặn nhầm:**
+   - Đóng bằng X → HUY.
+   - Xong → `da_chia_se`.
+   - Có lỗi → LOI.
+   - Huỷ bên trong, không lỗi → bỏ qua.
+   - Bảng đã giải phóng → dọn (`:163-167`).
+   - Bấm hai lần → LOI nhờ `choTep` (`:152`).
+   - Ca 30b dùng cửa sổ nhật ký 3 phút; chỉ `luuTep` in dòng này, và các ca 27, 28, 32 trả LOI trước khi mở bảng, nên không ăn nhầm dòng của ca khác.
+   - `mac_dung.sh:7` là `set -uo pipefail`, không có `-e`, nên `grep -c` ra 0 không làm script dừng.
+   - Các luồng có thể sai: xem NGHI NGỜ.
+4. **K1:** 5 lỗi nhẹ ở trên. Các dẫn chứng tôi đã đối chiếu được:
+   - Nhật ký lượt 1, dòng 57816 (`presentingVC:(null)`, 10:27:56.717) và 58241 ("đã hiện", 59.491).
+   - 3 bản chép tom_tat trùng byte bản gốc trên `ket-qua-mac` (so mã băm blob 345f848…, 9e4e068…, a385d22…).
+   - luot2:112-116, :143; luot3:15, :42, :55.
+   - Giữa e78a89b và ddbd114 chỉ đổi `viec/IOS-7`.
+   - Từ 487873b tới HEAD chỉ đổi ke_hoach và trang_thai.
+   - Từ e78a89b tới HEAD không đổi gì trong `ios/` và `ci/`.
+   - IOS-6 lượt 3, V2 30 cũng ra TREO_50S.
+   - `viec/IOS-6/dot_bien_tay.js:23,33`.
+   - `thu_IOS6.js:107` (4 chỗ xoaTepTam).
+   - `tao_goi_thu.js:24-26`.
+   - Thẻ iPhone ảo iOS-26-2 (luot1:9).
+   - Kết quả bản TestFlight của f3d7435 là success (`ket-qua-mac` c4e228a).
+5. **Đường tiền:** không có. `luuTep` chỉ ghi nội dung App web gửi vào tệp tạm.
+6. **P1 — gói web:** không sửa `www/`, `ios/App/App/public` hay gói web.
+   - Mọi tệp đổi đều trong Phạm vi.
+   - `phieu.md` chỉ đổi ở commit PHIEU.
+   - Không đụng `.github`, `.claude`, `tu_chay`, `thiet_ke`, `CLAUDE.md`, `TIEN_DO_IOS.json`.
+   - Chỉ 3 commit có `[mac]` ở dòng đầu.
+7. **Nghiệm thu:** xem dòng NGHIỆM THU bên dưới.
+8. **Đơn giản:**
+   - Phần sửa Swift rất gọn: thêm 1 câu bỏ qua, 1 nhánh trả, 1 khối hoàn tất.
+   - Còn trùng lặp: `thu_IOS6.js:113-120` khoá lại nguyên thân hàm báo; `thu_IOS7.js:59-61` so băm trùng `thu_IOS5` KHOA_MAC; chú thích lịch sử ở `TQDKhung.swift:170-171`. Cả ba đã ghi lý do không làm ở `trang_thai.md:222-223`, `:345-346`.
+   - Nhỏ: thư mục tạm `tam` (`thu_IOS7.js:72`) chỉ được `try/finally` bọc phần B2.
+
+NGHIỆM THU: 11/11 mục có bằng chứng · mục thiếu: không có (C5 chỉ còn báo cáo 7 mục, ghi sau bản soát này)
+- A1 ✓, chỉ bằng đọc mã: `TQDKhung.swift:162-163`; `thu_IOS7.js:26-35`.
+- A2 ✓, chỉ bằng đọc mã: `TQDKhung.swift:164-167`; `thu_IOS7.js:38-39`.
+- A3 ✓ theo phương án A thay chữ phiếu (`trang_thai.md:96-100`): `TQDKhung.swift:172`; `thu_IOS7.js:43-50`; luot2:114 (30b ✓), :115 (tệp tạm còn lúc bảng mở), :143 (V2 30 TREO_50S, không còn LOI oan).
+- A4 ✓: `thu_IOS7.js:53-61` (xanh cả trên gốc).
+- B1 ✓: `mac_dung.sh:163-164`; `thu_IOS7.js:68-82`; luot2:114.
+- B2 ✓: `mac_dung.sh:372-374`; `thu_IOS7.js:86-102`; luot2:112-113 ("bị chặn: 3").
+- C1 ✓: 16/16 trên bản vá, 2/14 trên gốc (tôi chạy lại).
+- C2 ✓: 15 bị bắt · 0 lọt.
+- C3 ✓: 3 lượt (4aa2f59 hỏng, e78a89b ĐẠT, ddbd114 nộp, C3 ✓ ở luot3:15). Danh sách lượt Mac trong thu_IOS1–5 đã cập nhật (diff); thu_IOS6 không có danh sách.
+- C4 ✓:
+  - `npm test`: 30 đạt · 1 hỏng (chỉ thu_IOS3, ô ảnh N 1206 3_mon + E1b).
+  - Cổng `tinh`: ĐẠT (tôi chạy).
+  - Cổng `chay`: đỏ 3 lý do, cả 3 từ thu_IOS3 (tôi chạy; `--day-du` cũng 30/1).
+  - `HEAD ĐÃ KIỂM: 487873b` ở `trang_thai.md:142`.
+  - Nhánh trên GitHub trùng HEAD e8b070b (fetch).
+- C5 ✓ một phần: có Giai đoạn A, B, C trong trang_thai (`:15`, `:23`, `:115`, `:123`) và đã đẩy.
+
+CHƯA SOÁT ĐƯỢC:
+- Hành vi thật của hàm báo trên iPhone (huỷ bên trong, ứng dụng ngoài huỷ kèm lỗi, AirDrop, bảng đang đóng dở): iPhone ảo không bấm được bảng, ở đây không có máy thật.
+- Swift chỉ dịch được trên Mac. Tôi dựa vào bước xcodebuild ✓ của lượt 2 và lượt 3, cùng khoá băm.
+- Không xem được giờ đẩy từng commit, nên không kiểm được luật "không đẩy khi lượt Mac đang chạy".
+- Không đối chiếu được lời trả lời của chủ quán ngoài bản máy chép.
+- Không chạy lại thu_IOS1–5 trên cây gốc có `.git` trỏ kho thật: tránh để git ghi vào chỉ mục kho thật. Ở đây tôi tin `bang_chung_do.txt:34-41` và vòng 2 (đã chạy).
+- Người gác chặn `git fetch origin ket-qua-mac`, nên tôi đọc bản `origin/ket-qua-mac` đang có sẵn (đầu nhánh 6878c43, đã có kết quả cả 3 lượt).
+
+BÀI HỌC (đầu vào bước 11):
+- NGUYÊN TẮC: khi đánh dấu một phương án là ĐÃ BỎ trong nhật ký giai đoạn, đánh dấu cả các con số đi kèm nó trong cùng mục, không chỉ dòng mã (vd `trang_thai.md:21` "xoaTepTam 5").
+- NGUYÊN TẮC (K1): con số thời gian lấy từ nhật ký phải nói đúng cái đo được. "Bảng hiện sau ~2,8 giây" (did appear) khác với "`presentedViewController` nil trong ~2,8 giây" (không đo được).
+- NGUYÊN TẮC: nguyên tắc rút ra từ một lỗi phải ghi đúng phạm vi: "ngay sau present, không dùng `presentedViewController`". Không viết rộng thành "không bao giờ dùng", vì A1 vẫn dùng `presentingViewController` ở chiều đóng bảng.
+- KHOÁ (đề xuất, ngoài Phạm vi): bài thử phần "vắng mặt mẫu nguy hiểm" nên cấm theo ý chứ không theo chữ. Ví dụ: cấm mọi lần đọc `presentedViewController` trong `luuTep` ngoài cái chặn đầu hàm, thay vì chỉ cấm `!==` và `isBeingPresented`.
+
+Ảnh hưởng tới POS / App KH: không. Tôi không sửa, không commit, không push. Lệnh ra ngoài kho duy nhất là `git fetch origin viec/IOS-7` (đọc). Các tệp tạm chỉ nằm trong thư mục nháp `/tmp/claude-0/s/168123041598/scratchpad/` (cây gốc giải nén, ảnh c12 lượt 1).
+```
+
+## Vòng sửa 3 (nhẹ, theo /ra-soat vòng 3 — đã ĐẠT) — 10.12 — chỉ đổi `viec/IOS-7/**`, không soát lại (hết 3 vòng; chỉ chữ, không đổi kết luận)
+- Lỗi 1: Giai đoạn A ghi "số 5 ĐÃ BỎ cùng A3, nay 4 chỗ".
+- Lỗi 2 + NGHI NGỜ "nguyên tắc rộng hơn mã": Phát hiện 8 nói đúng cái đo được ("did appear" 10:27:59.49; lúc gán `presentedViewController` không có
+  trong nhật ký) và giới hạn nguyên tắc vào CHIỀU MỞ bảng. Chú thích `TQDKhung.swift:170` ("~3 giây") KHÔNG sửa (đổi băm → cần lượt Mac) — ghi CHƯA KIỂM.
+- Lỗi 3, 4: ke_hoach B1 "+2 dòng"; phương án B "nhánh present hỏng ĐÃ BỎ"; "các commit lượt Mac (thực tế 3)".
+- Lỗi 5 (chú thích `cong_cu/thu_IOS4.js:194` thiếu nhắc `ci/mac_dung.sh`): KHÔNG sửa — đổi bài thử sau khi đã kiểm vì một chú thích, lợi nhỏ; kết luận
+  của chú thích vẫn đúng (người soát đã chạy `git diff --stat`). Ghi CHƯA KIỂM.
+
+# BÁO CÁO CUỐI — IOS-7 (10.12)
+
+## 1. VIỆC
+Sửa hàm Lưu tệp của khung iPhone (`TQDKhung.luuTep`) để khi khách huỷ một lựa chọn bên trong bảng Chia sẻ (vd Mail, Lưu vào Tệp) mà bảng vẫn mở thì khung
+KHÔNG xoá tệp và KHÔNG báo xong sớm; thêm dấu hiệu "bảng Chia sẻ đã hiện" và đếm lời gọi bị chặn để máy Mac chứng minh được bằng dấu dương tính.
+
+## 2. ĐÃ SỬA (nghiệm thu 11/11 có bằng chứng — /ra-soat vòng 3 ĐẠT)
+- A1 ✓ (đọc mã) `ios/App/App/TQDKhung.swift:162-163` — hàm báo `[weak self, weak vc]`, câu đầu bỏ qua khi `loai != nil && !xong && loi == nil &&
+  vc?.presentingViewController != nil`; bài `cong_cu/thu_IOS7.js:26-35`.
+- A2 ✓ (đọc mã) `TQDKhung.swift:164-167` — xoá tệp tạm, nhả `choTep`, trả `da_chia_se` / `LOI` / `HUY`; `thu_IOS7.js:38-39`.
+- A3 ✓ theo **phương án A chủ quán chọn** (Câu hỏi 1): `present` có khối hoàn tất NSLog "TQDKhung: bảng Chia sẻ đã hiện", là câu cuối, KHÔNG kiểm đồng bộ
+  (`TQDKhung.swift:172`); lượt Mac 2: 30b ✓, tệp tạm còn lúc bảng mở, V2 30 TREO_50S (không còn LOI oan) — `so_anh/luot2/tom_tat.md:114-116, :143`.
+- A4 ✓ hợp đồng không đổi — `thu_IOS7.js:53-61` (so băm `thiet_ke/HOP_DONG_CAU_NOI_IOS.md`, `cong_cu/hop_dong_v2.js`).
+- B1 ✓ `ci/mac_dung.sh:163-164` — ca 30b đòi dòng "đã hiện" trong nhật ký máy; lượt 2 ✓.
+- B2 ✓ `ci/mac_dung.sh:372-374` — ca D C1 đòi `SO_CHAN ≥ 1`; lượt 2 "lời gọi goiSanSang bị chặn: 3".
+- C1 ✓ `cong_cu/thu_IOS7.js` 16 ca; C2 ✓ `viec/IOS-7/dot_bien_tay.js` 15 bị bắt · 0 lọt; C3 ✓ 3 lượt Mac (4aa2f59 goi HỎNG → Câu hỏi 1; e78a89b goi ĐẠT;
+  ddbd114 nop — C3 bản nộp ✓), danh sách lượt Mac thu_IOS1–5 cập nhật; C4 ✓ (dưới); C5 ✓ Giai đoạn A/B/C + báo cáo này.
+
+## 3. BÀI THỬ
+- `npm test` = `--day-du` = **30 đạt · 1 hỏng**; hỏng duy nhất thu_IOS3 (E1b 12 ảnh 1206 + ô ảnh N 1206 `3_mon`) — đúng phần phiếu C4 cho phép; muốn xanh cần
+  thêm 1 lượt Mac (đã dùng hết 3/3, không tự đẩy).
+- Cổng `tinh` ĐẠT; cổng `chay` đỏ 3 lý do, cả 3 từ thu_IOS3 (A13 ×2, A11).
+- Đỏ trên gốc f3d7435 (`bang_chung_do.txt`): thu_IOS7 2 đạt · 14 hỏng; thu_IOS6 45 · 4; thu_IOS1–5 đỏ ô băm.
+
+## 4. ĐÃ RÀ K4 (đường song song)
+- 2 chỗ mở bảng (`TQDKhung.swift:91` thẻ Ví, `:172` Chia sẻ); `choTep` chỉ nhả ở `:166`. `moBangVi` cùng khuôn (`choVi` có thể kẹt) — ngoài phiếu, Phát hiện 1.
+- 2 cái chặn `presentedViewController == nil` (`:85`, `:152`) không thấy bảng khác đang trên đường hiện trên iOS 26 — Phát hiện 10.
+
+## 5. CHƯA KIỂM
+- A1 / A2 chỉ có bằng chứng ĐỌC MÃ: iPhone ảo không bấm được trong bảng Chia sẻ → chưa thấy hàm báo chạy thật (huỷ bên trong, Zalo huỷ kèm lỗi, AirDrop,
+  bảng đóng dở) — cần TestFlight / máy thật. Phát hiện 2, 6, 7, 8.
+- Chú thích `TQDKhung.swift:160` (iOS 13+ báo khi huỷ bên trong) và `:170` ("~3 giây") chưa có căn cứ đo; không sửa vì đổi băm cần lượt Mac.
+- "NSLog không in khi present hỏng" — chưa có lượt nào present hỏng.
+- Chú thích `cong_cu/thu_IOS4.js:194` thiếu nhắc `ci/mac_dung.sh` (kết luận vẫn đúng).
+- thu_IOS3 E1b / ảnh 1206 `3_mon` đỏ (lượt 3 không ghi lý do) — phiếu cho phép.
+- Phiếu C3 ghi 2 lượt; đã dùng 3 theo trả lời chủ quán (Câu hỏi 1).
+
+## 6. GIT
+- Nhánh `viec/IOS-7`, đã đẩy (commit cuối là commit báo cáo này). Không merge, không PR. `[mac]` đúng 3 commit (4aa2f59, e78a89b, ddbd114).
+- Tệp đổi (đều trong Phạm vi): `ios/App/App/TQDKhung.swift`, `ci/mac_dung.sh`, `cong_cu/thu_IOS7.js` (mới), `cong_cu/thu_IOS1..6.js`, `viec/IOS-7/**`.
+- **Ảnh hưởng tới POS / App KH: không.** Lệnh ra ngoài máy: chỉ `git fetch` / `git push` nhánh `viec/IOS-7` và `git fetch` nhánh `ket-qua-mac` của chính kho
+  APP-KH-IOS. Không đụng kho APP-KH / POS, không gọi POS thật, không dùng dữ liệu khách thật, không đọc / tạo bí mật.
+
+## 7. BÀI HỌC
+- **KHOÁ** (đề xuất cho chat / tu_chay — ngoài Phạm vi, máy không tự làm):
+  - cổng đỏ khi trang_thai / ke_hoach dẫn `so_anh/mac/` (chỗ chép tạm bị ghi đè) — bằng chứng phải trỏ `ket_qua/<nhánh>/<sha>/…` hoặc tệp đã commit;
+  - bài thử "vắng mặt mẫu nguy hiểm" cấm theo Ý (mọi lần đọc `presentedViewController` trong `luuTep` ngoài cái chặn đầu hàm), không theo vài mẫu chữ.
+- **NGUYÊN TẮC** (đề xuất cho KHUON_LOI.md — máy không sửa):
+  - iOS 26 gắn bảng `present` TRỄ (~2,8 giây tới "did appear"): ở CHIỀU MỞ bảng không dùng `presentedViewController` làm dấu "bảng đang mở / đã rời màn";
+    trạng thái lấy từ cờ của khung, chỉ nhả ở hàm báo đóng bảng. Phép kiểm "đồng bộ ngay sau present" phải có bằng chứng trên iOS mới nhất trước khi
+    thành nghiệm thu.
+  - Ca Mac ĐẠT trên gốc không chứng minh bản vá; cần dấu hiệu dương tính (30b, SO_CHAN).
+  - Chủ quán đổi phương án → sửa kế hoạch + MỌI con số đi kèm (số chỗ, số lượt, cỡ ảnh) trong cùng commit; thay lời khuyên bị bác thì soát lời mới bằng
+    đúng bằng chứng đã bác lời cũ; con số thời gian ghi đúng cái đo được; nguyên tắc ghi đúng phạm vi.
+- **BỎ:** không dùng lại cách "kiểm `presentedViewController !== vc` ngay sau present" (kể cả cho `moBangVi`).
+- Người gác: không ghép lệnh / `git -C` / `for` / `bash -c`; tệp có `process.env` phải commit trước hoặc chạy qua `npm test`; chờ bằng `sleep` nền.
