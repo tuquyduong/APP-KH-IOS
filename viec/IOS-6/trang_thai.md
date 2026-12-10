@@ -105,6 +105,21 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
    **Trả lời (chủ quán, 10.12):** "Đồng ý thêm đúng 1 lượt [mac] nop như Câu hỏi 1. Xong thì ra-soat và báo cáo." → máy đẩy lượt 4 = `[mac] nop` (commit này),
    không đẩy gì thêm tới khi có kết quả.
 
+## Câu hỏi (thêm sau /ra-soat vòng 1 — xem mục "Vòng sửa 1" ở cuối tệp)
+3. **Bảng Chia sẻ (luuTep) có thể trả "HUY" và xoá tệp khi bảng CHƯA đóng — cần sửa Swift + kịch bản Mac → cần lượt Mac mới (chặn A2 / D4).**
+   Kể lại: trên iOS 13+, khách bấm Mail / "Lưu vào Tệp" rồi Huỷ thì bảng Chia sẻ VẪN MỞ nhưng iOS vẫn gọi hàm báo (`activityType` có, `completed` = false).
+   Khung hiện coi lần báo đó là "bảng đóng" (TQDKhung.swift:160-165): xoá tệp tạm, trả `HUY` cho App web → khách chọn tiếp "Lưu vào Tệp" trong cùng bảng thì
+   tệp đã mất. iPhone ảo không bấm được bảng nên chưa thử được — hành vi này theo tài liệu / kinh nghiệm, chưa có bằng chứng trên máy thật.
+   Cùng gốc: (lỗi 2) chưa có phép kiểm máy nào chứng minh bảng thật sự HIỆN — ca 30 chỉ nhận "treo 50 s"; (lỗi 4) ca Mac C1 chấm cờ do chính gói thử tự khai;
+   (nghi ngờ) `present` hỏng mà không báo → `choTep` kẹt tới khi tắt App.
+   **Đề xuất (ít dòng, an toàn):**
+   - Swift: trong hàm báo, nếu `activityType != nil && !completed` VÀ bảng còn trên màn (`vc.presentingViewController != nil`) → bỏ qua, chờ lần báo khi đóng;
+     `man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }`; nếu sau `present` mà `man.presentedViewController !== vc` → xoá tệp, nhả chỗ, trả LOI.
+   - ci/mac_dung.sh: ca 30 đòi thêm dòng "bảng Chia sẻ đã hiện" trong nhật ký hệ thống; ca C1 chấm SỐ lời `goi_goiSanSang` bị chặn ≥ 1 (không chỉ cờ tự khai).
+   - Bài thử + đột biến cho từng chỗ; rồi 2 lượt Mac (`goi` ~35 phút + `nop` ~40 phút).
+   **Phương án khác:** ghi thành phiếu sau (IOS-7…), IOS-6 dừng với lỗi này là Phát hiện. Máy KHÔNG tự sửa Swift lúc này vì mọi đổi Swift / mac_dung làm cổng Mac
+   của thu_IOS1/2/3/4/5 đỏ tới khi có lượt Mac mới, mà chủ quán chỉ duyệt đúng 1 lượt.
+
 ## Phát hiện
 1. `@capacitor/synapse` KHÔNG mất theo filesystem: `@capacitor/geolocation` 8.2.6 cũng đòi (package-lock.json mục geolocation; node_modules/@capacitor/geolocation/
    package.json dòng 49–50). Gói Swift `ion-ios-filesystem` thì mất (Mac ghi `SourcePackages/checkouts` làm bằng chứng).
@@ -119,6 +134,9 @@ a304c5c IOS-5 ra-soat 3: trang_thai — báo cáo soát vòng 3 chép nguyên, s
 7. Lượt 4 (fb3db22): iPhone ảo 17 Pro Max treo `simctl launch` (bị giết sau hạn `han`, 10 lần, cả sau tắt + mở lại App) từ ảnh 1320 thứ 2 — cùng dấu hiệu IOS-4 C2b.
    `ci/mac_nop.sh` chưa có bước khởi động lại iPhone ảo (`simctl shutdown` + `boot`) khi launch treo; thêm bước đó là việc của phiếu ảnh App Store sau, không làm ở IOS-6.
 8. Ca D 1c (Phát hiện 5) không tái hiện ở lượt 2 và 3: nhật ký trang THU1 có "dau co_T thongTin goi_goiSanSang" — gói báo đúng hạn.
+9. Hợp đồng cầu nối (thiet_ke/HOP_DONG_CAU_NOI_IOS.md — chủ App KH, máy không sửa): bảng v2 (dòng 83-89) chưa có hàm 15 `xinDanhGia`, hàng 12 vẫn ghi
+   `Share` + `Filesystem`; khối máy đọc `ma_loi` (dòng 114) chưa có `KHONG_CO_CANH` (cũng chưa có `HUY`, `LOI_TAI` của hàm 11). Cần App KH cập nhật
+   (bổ sung Phát hiện 2 — /ra-soat vòng 1 lỗi 9).
 
 ## /ra-soat vòng 1 — 10.12 (agent độc lập, mốc 47fbd6c^, HEAD ad2f4ae) — chép nguyên báo cáo
 ```
@@ -209,3 +227,15 @@ BÀI HỌC:
 - NGUYÊN TẮC (KHUON_LOI): tệp do tiến trình khác ghi thì bên ghi phải đổi tên nguyên khối (ghi tạm rồi `mv`); bên đọc không đoán tệp đã đủ.
 - NGUYÊN TẮC: mỗi chỗ vá có ít nhất 1 đột biến tay. Còn thiếu: xoá tệp tạm lúc mở App, `khop` so trọn chuỗi, các ca HONG của mac_dung.
 ```
+
+## Vòng sửa 1 (theo /ra-soat vòng 1) — 10.12
+Sửa được trên Linux, KHÔNG đổi tệp đã chạy Mac (băm cổng Mac giữ nguyên):
+- Lỗi 3: thu_IOS6 đọc NGUYÊN thân `khop` (P1); ca mới "lệnh ĐẦU của capacitorDidLoad xoá tệp tạm, xoaTepTam đúng 4 chỗ" (P9); hai ca tệp tạm của mac_dung
+  so nguyên dòng có `HONG=1` (P7, P8); ca C1 so nguyên dòng chấm (P10). dot_bien_tay thêm 5 đột biến → **27 bị bắt · 0 lọt**. thu_IOS6 49 đạt · 0 hỏng.
+- Lỗi 7: thu_IOS4 A5 bỏ lượt 1dd10f3 (lệch băm) → bài đỏ THẬT trên gốc. Chạy lại cả 6 bài trên gốc với `.git` trỏ kho thật (không đỏ giả) — bang_chung_do.txt.
+- Lỗi 8: ke_hoach.md sửa cho khớp mã (chỉ `sourceView`). Lỗi 9: Phát hiện 9.
+- Lỗi 6 (lỗi quy trình đẩy `[mac]`): đã ghi ở lượt 1 và Câu hỏi 1; đưa vào Bài học (đề xuất KHOÁ người gác — ngoài Phạm vi).
+- Lỗi 5 (D4 / D5): báo cáo 7 mục + `HEAD ĐÃ KIỂM` ghi ở cuối tệp; D4 còn chặn bởi Câu hỏi 2, 3.
+KHÔNG sửa được mà không đổi Swift / ci/mac_dung.sh (đổi = băm khác = cần lượt Mac mới) → Câu hỏi 3: lỗi 1, 2, 4 và nghi ngờ "present hỏng → choTep kẹt".
+NGHI NGỜ "Đơn giản 1–4" (uốn chú thích theo bộ đếm, so chuỗi khó đọc, khoá hai lần, ghi lệnh bằng `mv`): đều đổi mac_dung / bài thử đã chạy Mac hoặc chỉ là
+cách viết — gom vào phiếu sau cùng Câu hỏi 3, không làm ở vòng này. /ra-soat vòng 2: CHƯA chạy — chờ trả lời Câu hỏi 2, 3 (vòng 2 sẽ lại vướng đúng hai câu đó).
