@@ -260,3 +260,12 @@ BÀI HỌC: KHOÁ — trước khi gọi ca Mac hỏng là "chập chờn", đ�
     `mo_cho` tắt App (hạn mỗi lượt gọi 60 giây — TQDGoi.swift:159, chưa hết). TQDGoi.swift + phần D không đổi ở IOS-9; lượt 1, 2 cùng mã tự cập nhật ĐẠT. Nguyên nhân
     CHƯA RÕ (có thể một lần tải treo > 40 giây — lỗi thật, như IOS-5 1c "hỏng không rõ vì sao"). Đề xuất: lặp lại thì chuyển IOS-8 (bài thử bền / nhật ký từng tệp).
     Không sửa TQDGoi trong việc này.
+
+## Lượt Mac 5 (e171e4e, `IOS-9 [mac] nop`) — 12.12 10:05 UTC (17:05 VN) — ĐẠT trọn (tổng 1613 s)
+- Bản chép `viec/IOS-9/so_anh/luot5/tom_tat.md`. C3 bản nộp không ký + kiểm ĐẠT + 6 bản hỏng; 12 ảnh ✓. Mã = vòng sửa 1 (trước mục 1 vòng sửa 2).
+
+## Lượt Mac 6 — `[mac] goi` (đẩy 12.12 ~17:35 VN) — lý do chọn goi, không nop
+- Lời chat 17:20: "lượt 6 = `[mac] nop` … và nop chạy đủ ca D". Mã thật `ci/mac_dung.sh:55` (phần `nop` bỏ mở App) và `:83` (`if [ "$PHAN" != nop ]` — phần IOS-2: D, C2 trang
+  thử, V3) → lượt `nop` KHÔNG chạy ca D / V2 / V3. Chạy cả hai phần (không chữ goi/nop) ≈ 40 + 20 phút > hạn job 45 phút (`.github/workflows/mac.yml`). Thiếu nghiệm thu là
+  D3 (D 1b/1c + mọi ca trên mã hiện tại) → lượt 6 = `goi`. Bản nộp + ảnh: lượt 5 (e171e4e) ĐẠT trên mã chỉ khác mục 1 vòng sửa 2 (một dòng guard trong `docAsset`) —
+  thu_IOS3 / thu_IOS4 sẽ lệch băm với lượt 5: xem Câu hỏi (vòng sửa 2).

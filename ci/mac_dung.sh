@@ -208,6 +208,7 @@ cau_noi_c() {
   cp "$SND/tqd_tieng_d3a.caf" "$SND/khac.caf"; cp "$SND/tqd_tieng_d3a.caf" "$SND/tqd_tieng_x.aiff" # tệp KHÁC tiền tố / đuôi — xoaTieng không được đụng
   node -e 'process.stdout.write(JSON.stringify({id:45,p:"TQDKhung",h:"luuTieng",a:{id:"d3k",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 45 TQDKhung luuTieng
   node -e 'process.stdout.write(JSON.stringify({id:46,p:"TQDKhung",h:"luuTieng",a:{id:"d3a",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 46 TQDKhung luuTieng
+  [ "$(xattr "$SND/tqd_tieng_d3a.caf" 2>/dev/null | grep -c 'com_apple_backup_excludeItem')" = 1 ] && ghi "- ✓ V3 icloud46 tệp ghi đè cùng id (replaceItemAt) vẫn mang cờ không sao lưu" || { ghi "- ✗ V3 icloud46 tệp ghi đè cùng id THIẾU cờ không sao lưu"; HONG=1; } # vòng sửa 2
   lenh 47 TQDKhung xoaTieng '{"id":"d3b"}'
   lenh 49 TQDKhung xoaTieng '{"id":"../x"}'
   lenh 48 TQDKhung xoaTieng '{}'
