@@ -1,0 +1,428 @@
+{
+ "nhom": [
+  {
+   "ma": "tea",
+   "ten": "Trà đông y dưỡng thể",
+   "thu_tu": 1
+  },
+  {
+   "ma": "nm-89b7qs",
+   "ten": "Cà Phê",
+   "thu_tu": 2
+  },
+  {
+   "ma": "nm-njaywj",
+   "ten": "Các món dưỡng sinh & làm đẹp",
+   "thu_tu": 3
+  },
+  {
+   "ma": "topping",
+   "ten": "Topping",
+   "thu_tu": 4
+  },
+  {
+   "ma": "nm-kggsz4",
+   "ten": "Canh hầm bổ dưỡng",
+   "thu_tu": 5
+  },
+  {
+   "ma": "juice",
+   "ten": "Hoa quả & Nước hoa quả",
+   "thu_tu": 6
+  }
+ ],
+ "mon": [
+  {
+   "ma": "pos-43",
+   "ten": "Trà hoàng cúc hạ hoả",
+   "nhom": "tea",
+   "gia": 25000,
+   "mo_ta": "Giảm nóng trong, giải độc, nhiệt miệng, bứt rứt",
+   "anh": "pos-43.jpg"
+  },
+  {
+   "ma": "pos-55",
+   "ten": "Set Trà nướng Tứ Quý Đường (cho 2-3 người)",
+   "nhom": "tea",
+   "gia": 50000,
+   "mo_ta": "",
+   "anh": "pos-55.jpg"
+  },
+  {
+   "ma": "pos-58",
+   "ten": "Trà nhuận nhan",
+   "nhom": "tea",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-58.jpg"
+  },
+  {
+   "ma": "pos-62",
+   "ten": "Trà phổ nhĩ quýt 18 năm",
+   "nhom": "tea",
+   "gia": 35000,
+   "mo_ta": "",
+   "anh": "pos-62.jpg"
+  },
+  {
+   "ma": "pos-23",
+   "ten": "Trà Phổ Nhĩ Minh Mục (trà sáng mắt)",
+   "nhom": "tea",
+   "gia": 8000,
+   "mo_ta": "",
+   "anh": "pos-23.jpg"
+  },
+  {
+   "ma": "tea-1",
+   "ten": "Trà dưỡng nhan (hoạt huyết, đẹp da)",
+   "nhom": "tea",
+   "gia": 15000,
+   "mo_ta": "",
+   "anh": "tea-1.jpg"
+  },
+  {
+   "ma": "tea-2",
+   "ten": "Trà ngọc thanh (thơm người)",
+   "nhom": "tea",
+   "gia": 16000,
+   "mo_ta": "",
+   "anh": "tea-2.jpg"
+  },
+  {
+   "ma": "tea-3",
+   "ten": "An Mi Lộ (nước ngủ ngon)",
+   "nhom": "tea",
+   "gia": 50000,
+   "mo_ta": "",
+   "anh": "tea-3.jpg"
+  },
+  {
+   "ma": "pos-35",
+   "ten": "Sâm hầm thức khuya",
+   "nhom": "tea",
+   "gia": 85000,
+   "mo_ta": "",
+   "anh": "pos-35.jpg"
+  },
+  {
+   "ma": "pos-48",
+   "ten": "Trà matcha thanh mạt lục",
+   "nhom": "tea",
+   "gia": 35000,
+   "mo_ta": "",
+   "anh": "pos-48.jpg"
+  },
+  {
+   "ma": "pos-47",
+   "ten": "Trà tắc xí muội",
+   "nhom": "tea",
+   "gia": 15000,
+   "mo_ta": "",
+   "anh": "pos-47.jpg"
+  },
+  {
+   "ma": "pos-44",
+   "ten": "Trà bạch cúc kỳ tử minh mục (sáng mắt, dưỡng can, bổ khí huyết)",
+   "nhom": "tea",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-44.jpg"
+  },
+  {
+   "ma": "pos-41",
+   "ten": "Trà mai khôi hoa (giải uất, giảm căng thẳng,",
+   "nhom": "tea",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-41.jpg"
+  },
+  {
+   "ma": "pos-42",
+   "ten": "Trà lạc thần Artiso (giảm mở máu)",
+   "nhom": "tea",
+   "gia": 8000,
+   "mo_ta": "",
+   "anh": "pos-42.jpg"
+  },
+  {
+   "ma": "caphe-1",
+   "ten": "Cà Phê Đen",
+   "nhom": "nm-89b7qs",
+   "gia": 19000,
+   "mo_ta": "",
+   "anh": "caphe-1.jpg"
+  },
+  {
+   "ma": "pos-20",
+   "ten": "Cà Phê Nâu",
+   "nhom": "nm-89b7qs",
+   "gia": 20000,
+   "mo_ta": "",
+   "anh": "pos-20.jpg"
+  },
+  {
+   "ma": "pos-18",
+   "ten": "Cà Phê Muối",
+   "nhom": "nm-89b7qs",
+   "gia": 21000,
+   "mo_ta": "",
+   "anh": "pos-18.jpg"
+  },
+  {
+   "ma": "pos-21",
+   "ten": "Cafe muối thượng hạng",
+   "nhom": "nm-89b7qs",
+   "gia": 45000,
+   "mo_ta": "",
+   "anh": "pos-21.jpg"
+  },
+  {
+   "ma": "pos-39",
+   "ten": "Cafe đen kỳ tử",
+   "nhom": "nm-89b7qs",
+   "gia": 24000,
+   "mo_ta": "",
+   "anh": "pos-39.jpg"
+  },
+  {
+   "ma": "pos-40",
+   "ten": "Cafe nâu kỳ tử",
+   "nhom": "nm-89b7qs",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-40.jpg"
+  },
+  {
+   "ma": "pos-56",
+   "ten": "Trôi tầu tứ bảo",
+   "nhom": "nm-njaywj",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-56.jpg"
+  },
+  {
+   "ma": "pos-57",
+   "ten": "Tàu hũ bát bảo",
+   "nhom": "nm-njaywj",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-57.jpg"
+  },
+  {
+   "ma": "pos-61",
+   "ten": "Tàu hũ kim cương",
+   "nhom": "nm-njaywj",
+   "gia": 15000,
+   "mo_ta": "",
+   "anh": "pos-61.jpg"
+  },
+  {
+   "ma": "pos-34",
+   "ten": "Trôi tầu dưỡng khí",
+   "nhom": "nm-njaywj",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-34.jpg"
+  },
+  {
+   "ma": "pos-19",
+   "ten": "Tàu hũ sen hầm mộc quế hoa",
+   "nhom": "nm-njaywj",
+   "gia": 25000,
+   "mo_ta": "",
+   "anh": "pos-19.jpg"
+  },
+  {
+   "ma": "pos-29",
+   "ten": "Lê tuyết mật sương",
+   "nhom": "nm-njaywj",
+   "gia": 30000,
+   "mo_ta": "",
+   "anh": "pos-29.jpg"
+  },
+  {
+   "ma": "pos-60",
+   "ten": "Thạch hàm hương (thơm người)",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-60.jpg"
+  },
+  {
+   "ma": "pos-16",
+   "ten": "Tuyết Yến",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-16.jpg"
+  },
+  {
+   "ma": "pos-17",
+   "ten": "Liên Tuyết Tử",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-17.jpg"
+  },
+  {
+   "ma": "pos-15",
+   "ten": "Đào Giao",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-15.jpg"
+  },
+  {
+   "ma": "pos-38",
+   "ten": "Mộc quế hoa",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-38.jpg"
+  },
+  {
+   "ma": "pos-45",
+   "ten": "Nấm tuyết",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-45.jpg"
+  },
+  {
+   "ma": "pos-33",
+   "ten": "Thạch dưỡng nhan",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-33.jpg"
+  },
+  {
+   "ma": "pos-37",
+   "ten": "Thạch kim cương",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-37.jpg"
+  },
+  {
+   "ma": "pos-24",
+   "ten": "Táo đỏ",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-24.jpg"
+  },
+  {
+   "ma": "pos-32",
+   "ten": "Dừa khô",
+   "nhom": "topping",
+   "gia": 5000,
+   "mo_ta": "",
+   "anh": "pos-32.jpg"
+  },
+  {
+   "ma": "pos-54",
+   "ten": "Canh hầm an thần bồi khí",
+   "nhom": "nm-kggsz4",
+   "gia": 58000,
+   "mo_ta": "",
+   "anh": "pos-54.jpg"
+  },
+  {
+   "ma": "pos-52",
+   "ten": "Canh hầm bổ xương cốt cổ phương",
+   "nhom": "nm-kggsz4",
+   "gia": 38000,
+   "mo_ta": "",
+   "anh": "pos-52.jpg"
+  },
+  {
+   "ma": "pos-22",
+   "ten": "Canh hầm dưỡng nhan cổ phương",
+   "nhom": "nm-kggsz4",
+   "gia": 50000,
+   "mo_ta": "",
+   "anh": "pos-22.jpg"
+  },
+  {
+   "ma": "pos-59",
+   "ten": "Canh hầm linh chi lục bảo thải độc",
+   "nhom": "nm-kggsz4",
+   "gia": 55000,
+   "mo_ta": "",
+   "anh": "pos-59.jpg"
+  },
+  {
+   "ma": "pos-53",
+   "ten": "Canh hầm tăng vệ khí cổ phương",
+   "nhom": "nm-kggsz4",
+   "gia": 29000,
+   "mo_ta": "",
+   "anh": "pos-53.jpg"
+  },
+  {
+   "ma": "pos-49",
+   "ten": "Canh hầm đại bổ đông trùng nhân sâm",
+   "nhom": "nm-kggsz4",
+   "gia": 500000,
+   "mo_ta": "",
+   "anh": "pos-49.jpg"
+  },
+  {
+   "ma": "juice-1",
+   "ten": "Hồng Tân Sinh",
+   "nhom": "juice",
+   "gia": 50500,
+   "mo_ta": "thải độc gan",
+   "anh": "juice-1.jpg"
+  },
+  {
+   "ma": "pos-46",
+   "ten": "Hoa quả tươi thập cẩm cắt sẵn",
+   "nhom": "juice",
+   "gia": 15000,
+   "mo_ta": "",
+   "anh": "pos-46.jpg"
+  },
+  {
+   "ma": "juice-2",
+   "ten": "Lục Tân Khí",
+   "nhom": "juice",
+   "gia": 50500,
+   "mo_ta": "",
+   "anh": "juice-2.jpg"
+  },
+  {
+   "ma": "juice-5",
+   "ten": "Thanh Tân Dưỡng",
+   "nhom": "juice",
+   "gia": 49500,
+   "mo_ta": "",
+   "anh": "juice-5.jpg"
+  },
+  {
+   "ma": "juice-6",
+   "ten": "Tĩnh Nguyên Thủy",
+   "nhom": "juice",
+   "gia": 45500,
+   "mo_ta": "",
+   "anh": "juice-6.jpg"
+  },
+  {
+   "ma": "juice-7",
+   "ten": "Ôn Dương Lộ",
+   "nhom": "juice",
+   "gia": 40500,
+   "mo_ta": "",
+   "anh": "juice-7.jpg"
+  },
+  {
+   "ma": "juice-8",
+   "ten": "Tâm Vệ Lộ",
+   "nhom": "juice",
+   "gia": 45500,
+   "mo_ta": "",
+   "anh": "juice-8.jpg"
+  }
+ ]
+}
