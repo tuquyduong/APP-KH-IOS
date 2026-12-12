@@ -67,14 +67,17 @@ ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'B3 PRODUCT_B
 const sw = timTep('ios', '.swift').map(doc).join('\n');
 ok(/jsName\s*=\s*"TQDKhung"/.test(sw) && /CAPPluginMethod\(name:\s*"thongTin"/.test(sw) && /CAPPluginMethod\(name:\s*"goiSanSang"/.test(sw)
   && /@objc\s+func\s+thongTin\s*\(/.test(sw) && /@objc\s+func\s+goiSanSang\s*\(/.test(sw), 'B4 plugin TQDKhung có hàm thongTin, goiSanSang');
-ok(/^\s*static let CAU_NOI = 2\b/m.test(sw) && (sw.match(/\bstatic let CAU_NOI\b/g) || []).length === 1 /* IOS-5 B1; một chỗ khai — chú thích không che được (/ra-soat vòng 2) */ && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 2, phien_ban_app, ma_goi_web');
+ok(/^\s*static let CAU_NOI = 3\b/m.test(sw) && (sw.match(/\bstatic let CAU_NOI\b/g) || []).length === 1 /* IOS-5 B1; một chỗ khai — chú thích không che được (/ra-soat vòng 2) */ && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 3 (IOS-9), phien_ban_app, ma_goi_web');
 ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.includes(`"${loaiLoiTat}": "https://tuquyduong.com/mathanhvien"`), 'B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien');
 // …còn việc DỊCH + MỞ App + VẼ Trang chủ do máy Mac chứng minh (thongTin / goiSanSang / lối tắt CHƯA ai gọi lúc chạy — CHƯA KIỂM ở IOS-1).
 // Mọi tệp theo dõi dưới ios/ + cấu hình Capacitor + gói + script dựng phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256).
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
 // IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-7', sha: 'e78a89b', ban: 'viec/IOS-7/so_anh/luot2/tom_tat.md' }]; // IOS-7 lượt 2 [mac] goi (ĐẠT)
+const MAC = [{ nhanh: 'viec/IOS-9', sha: '362318e', ban: 'viec/IOS-9/so_anh/luot6/tom_tat.md' }]; // IOS-9 lượt 6 [mac] goi (vòng sửa 2 — ĐẠT trọn)
+// IOS-9 lượt 4 (605e741) bỏ: HỎNG D 1b/1c + vòng sửa 2 đổi TQDKhung, mac_dung → băm khác
+// IOS-9 lượt 2 (b9d9f69) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung, trang thử → băm khác
+// IOS-9 lượt 1 (53665fc) bỏ: HỎNG V3 40b (script chấm), mac_dung đổi sau lượt → băm khác. IOS-7 lượt 2 (e78a89b) bỏ: IOS-9 đổi TQDKhung, Info.plist, mac_dung → băm khác
 // IOS-7 lượt 1 (4aa2f59) bỏ: HỎNG V2 30 + Swift đổi sau lượt (phương án A) → băm khác. IOS-6 lượt 3 (d7f2d82) bỏ: IOS-7 đổi TQDKhung, mac_dung → băm khác
 // IOS-5 lượt 1 (2902ccd, goi) + lượt 2 (1dd10f3, nop) bỏ: IOS-6 bỏ 2 plugin (package.json, lockfile, Package.swift), đổi TQDKhung, mac_dung → băm khác
 // IOS-4 lượt 3 (07670b9, goi) bỏ: IOS-5 đổi Swift, gói, cấu hình → băm khác

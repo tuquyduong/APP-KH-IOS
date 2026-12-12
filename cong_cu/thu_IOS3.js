@@ -253,8 +253,12 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-  { nhanh: 'viec/IOS-7', sha: 'e78a89b', ban: 'viec/IOS-7/so_anh/luot2/tom_tat.md' }, // IOS-7 lượt 2 goi (ĐẠT)
-  { nhanh: 'viec/IOS-7', sha: 'ddbd114', ban: 'viec/IOS-7/so_anh/luot3/tom_tat.md' }, // IOS-7 lượt 3 nop: C3 ✓, 6 ảnh 1320 ✓, ảnh 1206 3_mon ✗
+  { nhanh: 'viec/IOS-9', sha: '362318e', ban: 'viec/IOS-9/so_anh/luot6/tom_tat.md' }, // IOS-9 lượt 6 goi (vòng sửa 2 — ĐẠT trọn)
+  // IOS-9 lượt 4 (605e741, goi) bỏ: HỎNG D 1b/1c + vòng sửa 2 đổi tệp. Lượt 5 (nop) GIỮ dù lệch băm (TQDKhung, mac_dung đổi ở vòng sửa 2) — bài ĐỎ tới khi có lượt nop trên mã cuối
+  { nhanh: 'viec/IOS-9', sha: 'e171e4e', ban: 'viec/IOS-9/so_anh/luot5/tom_tat.md' }, // IOS-9 lượt 5 nop
+  // IOS-9 lượt 2 (b9d9f69, goi) + lượt 3 (edf41c8, nop) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung, trang thử → băm khác
+  // IOS-9 lượt 1 (53665fc) bỏ: HỎNG V3 40b, mac_dung đổi sau lượt → băm khác
+  // IOS-7 lượt 2 (e78a89b, goi) + lượt 3 (ddbd114, nop) bỏ: IOS-9 đổi TQDKhung, Info.plist, mac_dung, vec, trang thử → băm khác
   // IOS-7 lượt 1 (4aa2f59) bỏ: HỎNG V2 30, Swift đổi sau lượt → băm khác
   // IOS-6 lượt 3 (d7f2d82, goi) + lượt 4 (fb3db22, nop) bỏ: IOS-7 đổi TQDKhung, mac_dung → băm khác
   // IOS-6 lượt 2 (31e965e) bỏ: sau lượt đó sửa cong_cu/pos_gia.js → băm khác

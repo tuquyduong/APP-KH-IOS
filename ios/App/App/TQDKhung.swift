@@ -1,10 +1,12 @@
 import UIKit
+import AVFoundation
+import CoreMedia
 import PassKit
 import StoreKit
 import Capacitor
 
 // Plugin riêng của khung App iPhone — hợp đồng cầu nối v1 (thiet_ke/HOP_DONG_CAU_NOI_IOS.md) hàm 1 `thongTin`, hàm 2 `goiSanSang`;
-// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`; IOS-6 hàm 12 `luuTep`, hàm 15 `xinDanhGia`.
+// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`; IOS-6 hàm 12 `luuTep`, hàm 15 `xinDanhGia`; v3 (IOS-9) hàm 16 `luuTieng`, 17 `xoaTieng`.
 // Lỗi v2 trả bằng resolve `{ loi, ma? }` / `{ ok: false, ly_do }` (iphone.js trả nguyên đối tượng) — không reject.
 // IOS-2: tự cập nhật gói web (phần thuần ở TQDGoi.swift) — gói mới đang THỬ không gọi goiSanSang trong 10 giây → về gói tốt trước / gói gốc.
 @objc(TQDKhung)
@@ -17,9 +19,11 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         CAPPluginMethod(name: "themTheVi", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "moCaiDat", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "luuTep", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "xinDanhGia", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "xinDanhGia", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "luuTieng", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "xoaTieng", returnType: CAPPluginReturnPromise)
     ]
-    static let CAU_NOI = 2 // số phiên bản hợp đồng cầu nối khung hỗ trợ — nhận gói cau_noi 1 và 2
+    static let CAU_NOI = 3 // số phiên bản hợp đồng cầu nối khung hỗ trợ — nhận gói cau_noi 1, 2 và 3
     static let CHO_SAN_SANG: TimeInterval = 10
     // Ba cờ theo MỘT cầu nối (ManChinh.instanceDescriptor đặt lại — cảnh nối lại khi tiến trình còn sống, soát vòng 1).
     static var daSanSang = false
@@ -158,9 +162,10 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
             let vc = UIActivityViewController(activityItems: [tep], applicationActivities: nil)
             vc.popoverPresentationController?.sourceView = man.view
             // IOS-7: iOS 13+ gọi hàm báo cả khi khách huỷ một lựa chọn BÊN TRONG (Mail, Lưu vào Tệp…) mà bảng vẫn mở → bỏ qua, chờ lần báo khi bảng đóng.
+            // IOS-9 C1: bỏ vế `loi == nil` — huỷ trong Zalo báo KÈM lỗi mà bảng vẫn mở → vẫn bỏ qua (không xoá tệp khi khách còn chọn nơi khác).
             // vc giữ YẾU: bảng giữ hàm báo, hàm báo giữ mạnh bảng = vòng giữ nhau (nếu vc đã giải phóng thì không còn bảng nào mở → dọn).
             vc.completionWithItemsHandler = { [weak self, weak vc] loai, xong, _, loi in
-                if loai != nil && !xong && loi == nil && vc?.presentingViewController != nil { return }
+                if loai != nil && !xong && vc?.presentingViewController != nil { return }
                 TQDKhung.xoaTepTam()
                 guard self?.choTep === call else { return }
                 self?.choTep = nil
@@ -180,6 +185,123 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
             else { return call.resolve(["ok": false, "ly_do": "KHONG_CO_CANH"]) }
             if #available(iOS 16.0, *) { AppStore.requestReview(in: canh) } else { SKStoreReviewController.requestReview(in: canh) }
             call.resolve(["ok": true])
+        }
+    }
+
+    // MARK: v3 hàm 16 / 17 (IOS-9) — tiếng khách tự ghi (blob MediaRecorder) thành chuông thông báo `Library/Sounds/tqd_tieng_<id>.caf` (iOS tìm `sound` ở đây).
+    // Linear PCM 16-bit mono 22 050 Hz, cắt ≤ 29 giây (chuông phải < 30 giây), tối đa 10 tệp. Đổi ở tmp/ rồi mới chuyển vào Library/Sounds — không để tệp dở.
+    // Mọi việc với tệp tiếng chạy trên MỘT hàng nối tiếp: hai lời gọi cùng lúc không vượt 10 tệp, không xoá giữa lúc ghi. Hàm 4 (nhắc + `sound`) đi thẳng plugin.
+    static let MAU_ID_TIENG = #"^[A-Za-z0-9_-]{1,40}$"#
+    static let TIENG_TOI_DA = 2 * 1024 * 1024 // byte SAU giải mã base64
+    static let GIAY_TOI_DA: Double = 29
+    static let SO_TIENG_TOI_DA = 10
+    static let TIEN_TO_TIENG = "tqd_tieng_"
+    static let hangTieng = DispatchQueue(label: "com.tuquyduong.app.tieng")
+    static var thuMucChuong: URL { FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Sounds", isDirectory: true) }
+    static func tepTieng() -> [URL] { // tệp tiếng CÓ THẬT trong Library/Sounds (phiếu E6: giới hạn 10 đếm theo đây)
+        ((try? FileManager.default.contentsOfDirectory(at: thuMucChuong, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix(TIEN_TO_TIENG) && $0.pathExtension == "caf" }
+    }
+
+    @objc func luuTieng(_ call: CAPPluginCall) {
+        let id = call.getString("id") ?? "", b64 = call.getString("du_lieu") ?? ""
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI"]) }
+            TQDKhung.hangTieng.async { call.resolve(TQDKhung.ghiTieng(id, b64)) }
+        }
+    }
+
+    static func ghiTieng(_ id: String, _ b64: String) -> [String: Any] {
+        guard khop(id, MAU_ID_TIENG), b64.utf8.count <= TIENG_TOI_DA / 3 * 4 + 8, let du = Data(base64Encoded: b64), !du.isEmpty, du.count <= TIENG_TOI_DA
+        else { return ["loi": "LOI"] }
+        let fm = FileManager.default, ten = TIEN_TO_TIENG + id + ".caf", dich = thuMucChuong.appendingPathComponent(ten)
+        guard fm.fileExists(atPath: dich.path) || tepTieng().count < SO_TIENG_TOI_DA else { return ["loi": "LOI"] } // ghi đè cùng id không tính là thêm
+        let tam = fm.temporaryDirectory.appendingPathComponent("tqd_tieng_tam_" + UUID().uuidString, isDirectory: true)
+        defer { try? fm.removeItem(at: tam) }
+        // Gợi ý loại tệp cho AudioToolbox: MediaRecorder của WebKit ghi mp4 ("ftyp" ở byte 4) → .m4a; khác → không đuôi (AudioToolbox tự dò)
+        let vao = tam.appendingPathComponent(du.count > 8 && du[4..<8] == Data("ftyp".utf8) ? "vao.m4a" : "vao"), ra = tam.appendingPathComponent("ra.caf")
+        guard (try? fm.createDirectory(at: tam, withIntermediateDirectories: true)) != nil, (try? du.write(to: vao)) != nil else { return ["loi": "LOI"] }
+        guard let giay = doiSangCaf(vao, ra) ?? docAsset(vao, ra) else { return ["loi": "KHONG_HO_TRO"] }
+        do {
+            try fm.createDirectory(at: thuMucChuong, withIntermediateDirectories: true)
+            if fm.fileExists(atPath: dich.path) { _ = try fm.replaceItemAt(dich, withItemAt: ra) } else { try fm.moveItem(at: ra, to: dich) }
+            // Vòng sửa 1: tiếng KHÔNG vào sao lưu iCloud / máy tính (câu micro: "chỉ lưu trên máy này"); đặt cờ hỏng → xoá tệp, LOI
+            var gt = URLResourceValues(); gt.isExcludedFromBackup = true
+            var tepDich = dich; try tepDich.setResourceValues(gt)
+        } catch { try? fm.removeItem(at: dich); return ["loi": "LOI"] }
+        return ["am_thanh": ten, "giay": giay]
+    }
+
+    /// Mọi định dạng AVFoundation đọc được → caf Linear PCM 16-bit mono 22 050 Hz, cắt ở 29 giây. Trả số giây (1 số lẻ); không đọc được / rỗng → nil.
+    static func doiSangCaf(_ vao: URL, _ ra: URL) -> Double? {
+        let hz: Double = 22_050
+        guard let tep = try? AVAudioFile(forReading: vao), tep.length > 0,
+              let dang = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: hz, channels: 1, interleaved: false),
+              let doi = AVAudioConverter(from: tep.processingFormat, to: dang),
+              let vb = AVAudioPCMBuffer(pcmFormat: tep.processingFormat, frameCapacity: 4096), let rb = AVAudioPCMBuffer(pcmFormat: dang, frameCapacity: 4096),
+              let tepRa = try? AVAudioFile(forWriting: ra, settings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: hz, AVNumberOfChannelsKey: 1,
+                  AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false], commonFormat: .pcmFormatFloat32, interleaved: false)
+        else { return nil }
+        let toiDa = AVAudioFrameCount(GIAY_TOI_DA * hz)
+        var daGhi: AVAudioFrameCount = 0, het = false
+        while daGhi < toiDa {
+            var loi: NSError?
+            let tt = doi.convert(to: rb, error: &loi) { _, trangThai in
+                if !het { vb.frameLength = 0; try? tep.read(into: vb); het = vb.frameLength == 0 }
+                trangThai.pointee = het ? .endOfStream : .haveData
+                return het ? nil : vb
+            }
+            if tt == .error { return nil }
+            rb.frameLength = min(rb.frameLength, toiDa - daGhi) // CẮT: không ghi quá 29 giây
+            if rb.frameLength > 0 { guard (try? tepRa.write(from: rb)) != nil else { return nil }; daGhi += rb.frameLength }
+            if tt == .endOfStream || rb.frameLength == 0 { break }
+        }
+        return daGhi > 0 ? (Double(daGhi) / hz * 10).rounded() / 10 : nil
+    }
+
+    /// Dự phòng (vòng sửa 1): MediaRecorder của WebKit ghi mp4 PHÂN MẢNH (moov không ghi thời lượng) — AVAudioFile có thể mở lỗi / báo 0 khung.
+    /// AVAssetReader giải mã thẳng ra LPCM Int16 mono 22 050 Hz, ghi caf bằng AVAudioFile, cắt ≤ 29 giây. Không đọc được → nil.
+    static func docAsset(_ vao: URL, _ ra: URL) -> Double? {
+        let hz: Double = 22_050, asset = AVURLAsset(url: vao)
+        guard let ray = asset.tracks(withMediaType: .audio).first, let doc = try? AVAssetReader(asset: asset),
+              let dang = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: hz, channels: 1, interleaved: true) else { return nil }
+        let out = AVAssetReaderTrackOutput(track: ray, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: hz, AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false])
+        guard doc.canAdd(out) else { return nil }
+        doc.add(out)
+        guard doc.startReading(), let tepRa = try? AVAudioFile(forWriting: ra, settings: dang.settings, commonFormat: .pcmFormatInt16, interleaved: true) else { return nil }
+        defer { doc.cancelReading() }
+        NSLog("TQDKhung: tiếng đọc bằng AVAssetReader (dự phòng mp4 phân mảnh)")
+        let toiDa = AVAudioFrameCount(GIAY_TOI_DA * hz)
+        var daGhi: AVAudioFrameCount = 0
+        while daGhi < toiDa, let mau = out.copyNextSampleBuffer(), let khoi = CMSampleBufferGetDataBuffer(mau) {
+            let n = min(AVAudioFrameCount(CMSampleBufferGetNumSamples(mau)), toiDa - daGhi) // CẮT: không ghi quá 29 giây
+            guard n > 0, let rb = AVAudioPCMBuffer(pcmFormat: dang, frameCapacity: n), let dich = rb.int16ChannelData?[0],
+                  CMBlockBufferCopyDataBytes(khoi, atOffset: 0, dataLength: Int(n) * 2, destination: dich) == kCMBlockBufferNoErr else { break }
+            rb.frameLength = n
+            guard (try? tepRa.write(from: rb)) != nil else { return nil }
+            daGhi += n
+        }
+        guard doc.status == .completed || daGhi >= toiDa else { return nil } // vòng sửa 2: đọc hỏng / dừng giữa chừng → KHÔNG báo thành công với tiếng cụt
+        return daGhi > 0 ? (Double(daGhi) / hz * 10).rounded() / 10 : nil
+    }
+
+    /// Tệp tạm đổi tiếng sót lại khi App bị tắt giữa lúc đổi (defer không kịp chạy) — dọn lúc mở App, trên hàng tiếng (không đụng lượt đang đổi).
+    static func xoaTiengTam() {
+        let fm = FileManager.default
+        ((try? fm.contentsOfDirectory(at: fm.temporaryDirectory, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("tqd_tieng_tam_") }.forEach { try? fm.removeItem(at: $0) }
+    }
+
+    @objc func xoaTieng(_ call: CAPPluginCall) {
+        let id = call.getString("id"), coId = call.options["id"] != nil // có khoá id mà không phải chuỗi hợp lệ → LOI (không xoá hết nhầm)
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI"]) }
+            TQDKhung.hangTieng.async {
+                if coId && !(id.map { TQDKhung.khop($0, TQDKhung.MAU_ID_TIENG) } ?? false) { return call.resolve(["loi": "LOI"]) }
+                let ds = id.map { [TQDKhung.thuMucChuong.appendingPathComponent(TQDKhung.TIEN_TO_TIENG + $0 + ".caf")] } ?? TQDKhung.tepTieng()
+                call.resolve(["da_xoa": ds.filter { (try? FileManager.default.removeItem(at: $0)) != nil }.count])
+            }
         }
     }
 
@@ -269,6 +391,7 @@ class ManChinh: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         TQDKhung.xoaTepTam() // tệp chia sẻ sót lại khi App bị tắt lúc bảng Chia sẻ còn mở (bảng không kịp báo đóng)
+        TQDKhung.hangTieng.async { TQDKhung.xoaTiengTam() } // IOS-9 vòng sửa 1: tệp tạm đổi tiếng sót lại
         quanSatNap = webView?.observe(\.isLoading, options: [.new]) { _, d in
             if d.newValue == true { NSLog("TQDKhung: trang bắt đầu nạp") } else { NSLog("TQDKhung: trang nạp xong") }
         }

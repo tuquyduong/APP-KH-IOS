@@ -68,7 +68,7 @@ const CA = [
   ['A2 cau_noi.json không phải JSON', { tep: { 'cau_noi.json': '{ cau_noi: 1 ' } }, CHO_CN],
   ['A1 capacitor://localhost hợp lệ NHƯNG cạnh đó có http://localhost', { tep: { 'assets/c.js': 'const a="capacitor://localhost",b="http://localhost/api";' } }, 'gói web không chứa "localhost"'],
   ['A1 capacitor://localhost:8791 (dính cổng — không phải nguồn trang khung)', { tep: { 'assets/c.js': 'fetch("capacitor://localhost:8791/x")' } }, 'localhost:879x', 2],
-  ['A2 cau_noi = 3 > khung hỗ trợ (TQDKhung.CAU_NOI = 2 — IOS-5 B1)', { tep: { 'cau_noi.json': '{ "cau_noi": 3 }' } }, 'số cầu nối khung hỗ trợ'],
+  ['A2 cau_noi = 4 > khung hỗ trợ (TQDKhung.CAU_NOI = 3 — IOS-9 B4; IOS-5: 2)', { tep: { 'cau_noi.json': '{ "cau_noi": 4 }' } }, 'số cầu nối khung hỗ trợ'],
   ['A2 không đọc được TQDKhung.swift (số cầu nối khung)', { bo: ['ios/App/App/TQDKhung.swift'] }, 'không đọc được TQDKhung.swift'],
   // A7 — chủ quán 04.12 13:13 (ITMS-90683): khoá AlwaysAndWhenInUse bắt buộc, trùng từng byte câu §8; App vẫn không xin Always / nền
   ['A7 câu AlwaysAndWhenInUse lệch một chữ', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }, 'NSLocationAlwaysAndWhenInUseUsageDescription'],
@@ -190,7 +190,9 @@ ok(/simctl launch hỏng 10 lần — An error was encountered .*Unable to launc
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }, // lượt 1 [mac] nop khong anh (03.12) — viec/IOS-4/so_anh/luot1/tom_tat.md (lệch băm từ 04.12)
   { nhanh: 'viec/IOS-4', sha: 'd81f618' }, // lượt 5/7 [mac] nop C2 (06.12, gói abb7168) — viec/IOS-4/so_anh/luot5/tom_tat.md (lệch băm từ C2b)
   { nhanh: 'viec/IOS-4', sha: 'dfeb047' }, // lượt 6/7 [mac] nop C2b (06.12, đủ 12 ảnh) — viec/IOS-4/so_anh/luot6/tom_tat.md (lệch băm từ IOS-5)
-  { nhanh: 'viec/IOS-7', sha: 'ddbd114' }]; // IOS-7 lượt 3 [mac] nop (10.12) — viec/IOS-7/so_anh/luot3/tom_tat.md
+  { nhanh: 'viec/IOS-9', sha: 'e171e4e' }]; // IOS-9 lượt 5 [mac] nop (12.12, vòng sửa 1) — viec/IOS-9/so_anh/luot5/tom_tat.md
+// IOS-9 lượt 3 (edf41c8, nop) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung → băm khác
+// IOS-7 lượt 3 (ddbd114, nop) bỏ: IOS-9 đổi TQDKhung, Info.plist, mac_dung → băm khác (giữ lại thì bài XANH trên gốc 6c70ca4)
 // IOS-6 lượt 4 (fb3db22, nop) bỏ: IOS-7 đổi TQDKhung → băm khác (giữ lại thì bài XANH trên gốc f3d7435)
 // IOS-5 lượt 2 (1dd10f3, nop) bỏ: IOS-6 bỏ 2 plugin, đổi PrivacyInfo / TQDKhung → băm khác (/ra-soat IOS-6 vòng 1 lỗi 7: giữ lại thì bài XANH trên gốc 355d718)
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',

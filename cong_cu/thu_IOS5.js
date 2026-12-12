@@ -83,19 +83,19 @@ ok(cap(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === cap(LOAI) && ds.e
   && cap(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'A5 PrivacyInfo ĐÚNG 10 loại (+ DeviceID), Linked, không Tracking, chỉ AppFunctionality');
 ok(!!pv && pv.NSPrivacyTracking === false && !/Health|Fitness/.test(doc('ios/App/App/PrivacyInfo.xcprivacy')), 'A5 vẫn KHÔNG Health, không theo dõi');
 
-// ---- B1 — CAU_NOI = 2; véc-tơ chung nhận 1, 2 — từ chối 3
+// ---- B1 — CAU_NOI = 3 (IOS-9; IOS-5: 2); véc-tơ chung nhận 1, 2, 3 — từ chối 4
 const swC = boCT(doc('ios/App/App/TQDKhung.swift') || '');
 const cnDs = [...swC.matchAll(/\bstatic let CAU_NOI\b[^\n]*/g)].map((m) => m[0]);
 const CN = cnDs.length === 1 ? Number((/^static let CAU_NOI = (\d+)$/.exec(cnDs[0].trim()) || [])[1]) : NaN;
-ok(CN === 2 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC), 'B1 CAU_NOI = 2 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
+ok(CN === 3 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC), 'B1 CAU_NOI = 3 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
 const vj = json('cong_cu/vec_thu_goi.json') || { ca: [] };
 const ky = nap('ci/ky_goi.js'), tao = nap('cong_cu/tao_vec_goi.js');
 let vec = null; try { vec = tao.taoVec(path.join(GOC, 'cong_cu/vec_thu_goi.json')); } catch {}
 const caCN = (n, mong) => vj.ca.find((c) => c.truoc && c.truoc.cau_noi === n && !c.sau && !c.ky && !c.thay && c.mong === mong && Object.keys(c.truoc).length === 1);
 const chayCa = (c) => { const v = c && vec && vec.ca.find((x) => x.ten === c.ten); return v && ky ? ky.kiemGoi(Buffer.from(v.du_b64, 'base64'), vec.khoa, vec.cau_noi_toi_da).ma : null; };
 ok(vj.cau_noi_toi_da === CN, `B1 véc-tơ chung cau_noi_toi_da (${vj.cau_noi_toi_da}) = CAU_NOI của khung (Swift chạy cùng bộ trên Mac)`);
-ok(chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c.ten === 'dung-chuan')) === 'OK', 'B1 véc-tơ: gói cau_noi 1 và 2 → OK (Node chạy thật)');
-ok(chayCa(caCN(3, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)');
+ok(chayCa(caCN(3, 'OK')) === 'OK' && chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c.ten === 'dung-chuan')) === 'OK', 'B1 véc-tơ: gói cau_noi 1, 2 và 3 → OK (Node chạy thật)');
+ok(chayCa(caCN(4, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 4 → CAU_NOI (không nhận)');
 
 // ---- B2 — themTheVi
 // /ra-soat vòng 1–2: soi chữ bị lừa bằng chú thích / cách viết khác. Nên: (1) MỌI chỗ đọc Swift dùng swC / adC (đã bỏ chú thích — boCT ở đầu tệp);
@@ -181,18 +181,21 @@ ok(/guard let self, self\.trangCuaKhung\(\) else \{ return call\.resolve/.test(t
 // các tệp phải trùng BYTE bản đã dịch + chạy V2 trên iPhone ảo. Đổi tệp = cần lượt Mac mới rồi ghi băm mới.
 // IOS-6 C5: băm ghi từ lượt Mac 3 của IOS-6 (d7f2d82, [mac] goi ĐẠT — viec/IOS-6/so_anh/luot3/tom_tat.md); thêm gói thử + POS giả (cùng tạo kết luận trên Mac).
 // IOS-7: TQDKhung.swift + mac_dung.sh ghi lại từ lượt Mac 2 của IOS-7 (e78a89b, [mac] goi ĐẠT — viec/IOS-7/so_anh/luot2/tom_tat.md); tệp khác không đổi.
-const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': 'e7d55ca56765629093759c2729b1768c0a108c6dbed21d4de98f2c3fff2e8b3e',
+// IOS-9: TQDKhung.swift, hop_dong_v2.js, trang thử, mac_dung.sh, bộ chấm ghi lại từ lượt Mac 2 của IOS-9 (b9d9f69, [mac] goi ĐẠT — viec/IOS-9/so_anh/luot2/tom_tat.md).
+// IOS-9 vòng sửa 1: TQDKhung.swift, trang thử, mac_dung.sh, bộ chấm ghi lại từ lượt Mac 4 (605e741, goi — V2 / V3 ĐẠT cả ca mới; D 1b/1c hỏng).
+// IOS-9 vòng sửa 2: TQDKhung.swift, mac_dung.sh ghi lại từ lượt Mac 6 (362318e, [mac] goi ĐẠT trọn — viec/IOS-9/so_anh/luot6/tom_tat.md).
+const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': '493d5f9cde9bc320adedb19a77d72302ba5669ea21f90b389c34eb5483dbe69e',
   'ios/App/App/AppDelegate.swift': '0dc20cebf6d64e7b6ad7c8f1aa5b0f431fc471326161c5150d66d1702f700965',
   'ci/lay_goi_web.sh': '40b646f6badce8d4b5bfc55c45a06d2bfad81969bdd02ed0a7d4991249f03971',
   // /ra-soat vòng 3: cả các tệp TẠO RA kết luận "V2 đạt" trên Mac (hợp đồng máy đọc, trang thử, kịch bản, bộ chấm) — thu_IOS1/2/3 đỏ sẵn nên không che được
-  'cong_cu/hop_dong_v2.js': '0af1077924a0a8f03f74950acd72ffd4b008a84dd6e3ea008c75b81a875f0433',
-  'cong_cu/trang_thu_cau_noi/thu.js': 'fbce950314c84d49ab167cefe13af9b7d718adf2b17eff8162b2329cf40b3738',
-  'ci/mac_dung.sh': '650e21f084b6f348c277080915b1a2e9e0bc10f8c87268144699fc5c97002067',
-  'cong_cu/cham_trang_thu.js': '3d5232f5b2218ce9b7b7d7eb13ca1d7cf870d69ee678a91edc1c4b6c3f9c8099',
+  'cong_cu/hop_dong_v2.js': 'f6c1aeb8769381f38a2c9a209c717afbb981daf1c9611207a3640e086aac7ba1',
+  'cong_cu/trang_thu_cau_noi/thu.js': '82ef6ed575a525036b84e2488fe1e7e0c3ee2bcdbe7b03c047f2e8cce31a15f7',
+  'ci/mac_dung.sh': '72c0235104e532a1586daf000928e7549a158ebf3d4d8d77917bad9da31fb071',
+  'cong_cu/cham_trang_thu.js': '89cc664ad8f17d28d14e39ee46d8d2d252820b849a5ac50e9a13b16fb6432aa7',
   'cong_cu/tao_goi_thu.js': 'f2585a49160d101a98b0cca7cf2a2fc7eaecf0ffbc0757f57d3bcc411bcb2ce2',
   'cong_cu/pos_gia.js': 'bc47d16530a8150903b99e131ce0d2e402feda79d3bc0095895107dd0e26e567' };
 const lechMac = Object.entries(KHOA_MAC).filter(([p, h]) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex') !== h; } catch { return true; } });
-ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-7 lượt Mac 2 e78a89b)'
+ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-9 lượt Mac 6 362318e)'
   + (lechMac.length ? ' — khác: ' + lechMac.map(([p]) => p).join(', ') : ''));
 
 // ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)
@@ -220,7 +223,7 @@ ok(L(/du=\$\(printf 'tqd%\.0s' \$\(seq 1 342\)\)/) && L(/lenh 30 TQDKhung luuTep
 ok(L(/TQDKhung moCaiDat/) && L(/anh c14_cai_dat\.png/), 'C3 lượt Mac: 14 mở Cài đặt (chụp)');
 ok(/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "\$APP_C\/Info\.plist"/.test(md) && !/NSAllowsLocalNetworking/.test(doc('ios/App/App/Info.plist') || ''),
   'C3 chỉ BẢN CHÉP trang thử cho gọi POS giả http://localhost (Info.plist kho không đổi)');
-ok(/tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 3\b/.test(md), 'B1 lượt Mac D3: gói cau_noi 3 (> khung 2) không được nhận');
+ok(/tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 4\b/.test(md), 'B1 lượt Mac D3: gói cau_noi 4 (> khung 3) không được nhận');
 
 // ---- C2 — POS giả GET /api/kh/the-vi (chạy thật)
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios5-'));
