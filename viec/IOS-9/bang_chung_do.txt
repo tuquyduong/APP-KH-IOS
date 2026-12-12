@@ -97,7 +97,7 @@ Ghi chú: thu_IOS2 / thu_IOS4 phần sửa "đổi theo" (nhãn C1 v3, bỏ kho�
 B2 (băm Info.plist có câu micro), C3 (bộ chấm thiếu id 40–60).
 
 SỐ CA trên code đã vá (HEAD):
-SỐ CA cong_cu/thu_IOS9.js: 37
+SỐ CA cong_cu/thu_IOS9.js: 39
 SỐ CA cong_cu/thu_KHUNG.js: 3
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS2.js: 32
@@ -118,4 +118,10 @@ SỐ CA cong_cu/thu_IOS7.js: 15
 31 đạt · 6 hỏng
 (ca "B1 sát giới hạn 2 MB được nhận" XANH trên 45e96be là ĐÚNG — công thức cũ đã đúng, ca này là ca hồi quy K5; bài vẫn đỏ ở 6 ca mới.)
 thu_IOS6 (thêm id 61 vào kết quả giả) trên 45e96be: chỉ ô A4 đỏ (cây archive không .git); trên gốc 6c70ca4 vẫn đỏ ở A2 / B2 / C3 như trên.
-SỐ CA cong_cu/thu_IOS9.js (vòng sửa 1): 37
+(vòng sửa 1: 37 ca; vòng sửa 2: 39 ca — dòng SỐ CA phía trên đã sửa thành 39)
+
+== VÒNG SỬA 2 (12.12 ~17:40 VN) — cong_cu/thu_IOS9.js (bản vòng sửa 2) trên e171e4e (git archive + node_modules) — thoát 1 ==
+✗ B1 (vòng sửa 2) dự phòng: đọc hỏng / dừng giữa chừng (status khác .completed mà chưa đủ 29 giây) → nil (KHONG_HO_TRO), không báo thành công với tiếng cụt
+✗ D3 (vòng sửa 2) Mac: NGAY sau ca 46 (ghi đè cùng id — replaceItemAt) kiểm lại cờ không sao lưu của tqd_tieng_d3a.caf; thiếu → HONG=1
+37 đạt · 2 hỏng
+trên gốc 6c70ca4 (cách 1): thoát 1 — 10 đạt · 29 hỏng
