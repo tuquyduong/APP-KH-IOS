@@ -30,6 +30,8 @@
 	<string>Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Micro chỉ dùng khi bạn tự ghi âm lời nhắc. Tiếng ghi âm chỉ lưu trên máy này, không gửi đi đâu.</string>
 	<key>UIApplicationShortcutItems</key>
 	<array>
 		<dict>
