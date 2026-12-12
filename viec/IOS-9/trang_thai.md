@@ -87,3 +87,32 @@
 - Bản chép `viec/IOS-9/so_anh/luot3/tom_tat.md`. C3 bản nộp không ký + kiểm ĐẠT + 6 bản hỏng; 12 ảnh App Store ✓ (cả 1206 3_mon). Không cần lượt 4.
 - Danh sách lượt Mac: thu_IOS1, thu_IOS2 = lượt 2 (b9d9f69); thu_IOS3 = lượt 2 + 3; thu_IOS4 A5 = lượt 3 (edf41c8); thu_IOS5 B-KHOA = băm tệp ở lượt 2.
   IOS-7 e78a89b / ddbd114 bỏ khỏi danh sách (tệp đổi → băm khác; giữ lại thì bài xanh trên gốc). Còn đỏ: thu_IOS3 E1b (ảnh trong kho chưa chép từ lượt này — phiếu D4 cho phép, việc ảnh sau).
+
+## Giai đoạn D — 12.12 ~12:05 VN
+- D1 `cong_cu/thu_IOS9.js` MỚI 31 ca (đỏ trên gốc 21/31); bài cũ sửa: thu_KHUNG, thu_IOS1–7 (đều đỏ trên gốc — `bang_chung_do.txt`). D2 đột biến tay 20 bị bắt · 0 lọt.
+  D3 ca Mac mới ĐẠT ở lượt 2 (b9d9f69). D4 3/4 lượt (1 goi HỎNG script chấm, 2 goi ĐẠT trọn, 3 nop ĐẠT trọn). D7 PrivacyInfo không đổi (thu_IOS9 D7).
+- `npm test`: 31 đạt · 1 hỏng (chỉ thu_IOS3 E1b — phiếu cho phép). `--day-du`: như trên (chạy lại ở mục kiểm cuối).
+
+## Phát hiện (tiếp)
+2. **B3 — tệp chuông không còn → iOS dùng chuông gì: CHƯA KIỂM.** Khung không chen hàm 4 nên `sound: "tqd_tieng_<id>.caf"` đi thẳng `UNNotificationSound(named:)`
+   (`LocalNotificationsPlugin.swift:511`). Hợp đồng 2c (dòng 91) ghi "tệp không còn → chuông mặc định"; Apple ghi như vậy cho tin đẩy, với nhắc cục bộ chưa thấy tài liệu
+   rõ. iPhone ảo không có quyền nhắc nên không thử được → chủ quán thử trên TestFlight (xoá tiếng rồi để nhắc cũ tới giờ). Không chặn việc.
+3. **Tiếng trong `Library/Sounds` nằm trong bản sao lưu iCloud / máy tính của khách** (iOS sao lưu cả `Library/` trừ `Caches`). Câu micro chủ quán chốt ghi "chỉ lưu
+   trên máy này, không gửi đi đâu". Sao lưu là của chính khách (Apple mã hoá), App không gửi gì — nhưng nếu chủ quán muốn đúng từng chữ thì khung đặt
+   `isExcludedFromBackup` cho tệp tiếng (+2 dòng). Ngoài phiếu, chữ / quyền riêng tư → KHÔNG tự làm; chat quyết (việc sau). Không chặn.
+4. **`getPending` của plugin không trả `sound`** (`LocalNotificationsHandler.swift:120-156` chỉ id, title, body, extra, schedule) → App web không đọc lại được tên
+   chuông từ nhắc đã đặt; ca Mac D3 tìm tên âm thanh trong kho nhắc của iPhone ảo thay vào đó. Không ảnh hưởng App web hiện tại (chỉ đặt, không đọc lại).
+5. **`resolveSound` của plugin tìm TRƯỚC trong gói web mang sẵn** (`LocalNotificationsPlugin.swift:493-509`: `<App>/public|www/<tên>` hoặc `<tên gốc>__<mã>.caf`).
+   Gói web KHÔNG được có tệp tên `tqd_tieng_*` (không thì chuông lấy tệp trong gói, không phải tiếng khách ghi). App web hiện không có — ghi để App KH biết.
+6. **A2 — Capacitor cho `.grant` mọi loại (cả camera) mọi nguồn** (`WebViewDelegationHandler.swift:50-58`). An toàn nhờ: Info.plist không có câu camera (iOS chặn),
+   và khung chỉ nạp trang của App (TQDRouter + link ngoài mở ra ngoài). Nếu sau này thêm `NSCameraUsageDescription` thì phải xét lại (thu_IOS9 A2 đỏ khi thêm).
+7. **iPhone ảo không cho quyền nhắc** (`simctl privacy` không có mục thông báo; hộp hỏi quyền không bấm được) → ca V3 4 (3 nhắc có `sound`, getPending, tên âm thanh)
+   chỉ chạy tới "treo đúng" — CHƯA KIỂM; cùng giới hạn IOS-2 ("schedule khi có quyền" CHƯA KIỂM). Chủ quán thử TestFlight.
+8. **Máy Mac sát hạn giờ**: lượt `goi` IOS-9 chạy 39 ph 27 s và 40 ph 17 s (job `timeout-minutes: 45` trong `.github/workflows/mac.yml` — file cấm của máy).
+   Thêm ca nữa vào phần `goi` có thể bị cắt giữa chừng → chat cân nhắc nâng hạn hoặc tách phần (việc sau).
+9. **Cổng tĩnh — A7 / A6 do commit PHIEU** (`3ab6a0a` chép `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` cùng phiếu — chat làm, đúng ý phiếu dòng 4-5): cổng `tinh` báo
+   `✗ [A7] … đổi cả file ngoài viec/IOS-9/: thiet_ke/HOP_DONG_CAU_NOI_IOS.md` và `✗ [A6] file luật thiet_ke/HOP_DONG_CAU_NOI_IOS.md phải ghi ĐÚNG TÊN trong Phạm vi`.
+   Máy KHÔNG sửa `thiet_ke/` (không commit nào của máy đụng tệp này) — chat xử lý khi gộp.
+
+## Câu hỏi
+- Không có câu hỏi chặn việc.
