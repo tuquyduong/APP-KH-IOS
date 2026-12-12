@@ -82,3 +82,8 @@
 - Bản chép `viec/IOS-9/so_anh/luot2/tom_tat.md` (trùng byte ket-qua-mac). V3 40b ✓ (caff 1 kênh 22 050 Hz Int16, 3,92 giây), 41b ✓ (40 giây → 29,0), 16 ✓, 17 ✓;
   V2 1 cau_noi 3, V2 40–49, 58–60 ✓; mọi ca cũ (IOS-1, D, C1, V2 1–32, 30b) ✓. **E3 = 17 ms** (lượt 1: 28 ms). V3 4: CHƯA KIỂM (không quyền nhắc).
 - Tiếp: lượt 3/4 `nop` (bản nộp không ký + ảnh App Store — ảnh được phép hỏng, E1b) — đẩy ngay; trong lúc chờ cập nhật danh sách lượt Mac thu_IOS1/2/5 (chưa đẩy).
+
+## Lượt Mac 3/4 (edf41c8, `IOS-9 [mac] nop`) — 12.12 04:37 UTC (11:37 VN) — ĐẠT trọn (tổng 1083 s, job 20 ph)
+- Bản chép `viec/IOS-9/so_anh/luot3/tom_tat.md`. C3 bản nộp không ký + kiểm ĐẠT + 6 bản hỏng; 12 ảnh App Store ✓ (cả 1206 3_mon). Không cần lượt 4.
+- Danh sách lượt Mac: thu_IOS1, thu_IOS2 = lượt 2 (b9d9f69); thu_IOS3 = lượt 2 + 3; thu_IOS4 A5 = lượt 3 (edf41c8); thu_IOS5 B-KHOA = băm tệp ở lượt 2.
+  IOS-7 e78a89b / ddbd114 bỏ khỏi danh sách (tệp đổi → băm khác; giữ lại thì bài xanh trên gốc). Còn đỏ: thu_IOS3 E1b (ảnh trong kho chưa chép từ lượt này — phiếu D4 cho phép, việc ảnh sau).
