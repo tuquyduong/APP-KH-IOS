@@ -157,14 +157,19 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
                   (try? du.write(to: tep)) != nil else { TQDKhung.xoaTepTam(); return call.resolve(["loi": "LOI"]) }
             let vc = UIActivityViewController(activityItems: [tep], applicationActivities: nil)
             vc.popoverPresentationController?.sourceView = man.view
-            vc.completionWithItemsHandler = { [weak self] _, xong, _, _ in
+            // IOS-7: iOS 13+ gọi hàm báo cả khi khách huỷ một lựa chọn BÊN TRONG (Mail, Lưu vào Tệp…) mà bảng vẫn mở → bỏ qua, chờ lần báo khi bảng đóng.
+            // vc giữ YẾU: bảng giữ hàm báo, hàm báo giữ mạnh bảng = vòng giữ nhau (nếu vc đã giải phóng thì không còn bảng nào mở → dọn).
+            vc.completionWithItemsHandler = { [weak self, weak vc] loai, xong, _, loi in
+                if loai != nil && !xong && loi == nil && vc?.presentingViewController != nil { return }
                 TQDKhung.xoaTepTam()
                 guard self?.choTep === call else { return }
                 self?.choTep = nil
-                call.resolve(xong ? ["da_chia_se": true] : ["loi": "HUY"])
+                call.resolve(xong ? ["da_chia_se": true] : loi != nil ? ["loi": "LOI"] : ["loi": "HUY"])
             }
             self.choTep = call
-            man.present(vc, animated: true)
+            // dấu hiệu cho máy Mac (ca V2 30b). KHÔNG kiểm presentedViewController ngay sau present: iOS 26 gắn bảng trễ ~3 giây
+            // (IOS-7 lượt Mac 1: kiểm đồng bộ → LOI + xoá tệp khi bảng vẫn hiện) — chủ quán chọn phương án A 10.12.
+            man.present(vc, animated: true) { NSLog("TQDKhung: bảng Chia sẻ đã hiện") }
         }
     }
 

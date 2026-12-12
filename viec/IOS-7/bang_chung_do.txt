@@ -1,0 +1,47 @@
+IOS-7 — bằng chứng bài thử ĐỎ trên gốc f3d7435 (= 79189a9^, mốc cổng). Cây gốc: `git archive f3d7435` giải ra thư mục nháp; bài thử của HEAD chạy với
+tham số thư mục gốc đó (`node cong_cu/thu_IOS7.js <goc>`). Ngày 10.12; chạy lại sau phương án A (ca A3 đổi) — kết quả dưới là lần chạy lại.
+
+== cong_cu/thu_IOS7.js (MỚI) trên gốc — thoát 1 ==
+✗ A1 hàm báo nhận (loai, xong, _, loi); giữ vc YẾU (không vòng giữ nhau bảng ↔ hàm báo)
+✗ A1 câu ĐẦU của hàm báo bỏ qua khi có vế `loai != nil`
+✗ A1 câu ĐẦU của hàm báo bỏ qua khi có vế `!xong`
+✗ A1 câu ĐẦU của hàm báo bỏ qua khi có vế `loi == nil`
+✗ A1 câu ĐẦU của hàm báo bỏ qua khi có vế `vc?.presentingViewController != nil`
+✗ A1 câu bỏ qua đủ ĐÚNG 4 vế nối bằng && và chỉ return (0 vế)
+✗ A1/A2 xoá tệp, nhả choTep, trả lời đều nằm SAU câu bỏ qua (bỏ qua = không xoá, không trả, giữ chỗ)
+✗ A2 trả đúng 3 nhánh: xong → { da_chia_se: true }; có lỗi → { loi: LOI }; còn lại (bảng đóng, không xong) → { loi: HUY }
+✗ A3 man.present(vc, animated: true) có khối hoàn tất NSLog "TQDKhung: bảng Chia sẻ đã hiện" (một chỗ duy nhất — chỉ in khi bảng hiện thật)
+✗ A3 (phương án A) present là câu CUỐI của luuTep: không kiểm đồng bộ presentedViewController sau present (iOS 26 gắn bảng trễ → LOI oan); giữ choTep TRƯỚC present
+✓ A4 hàm luuTep(ten, noi_dung) giữ tên + tham số; chỉ trả da_chia_se / LOI / HUY (da_chia_se:true, loi:"HUY", loi:"LOI")
+✓ A4 hợp đồng cầu nối (thiet_ke/HOP_DONG_CAU_NOI_IOS.md) + bản máy đọc (cong_cu/hop_dong_v2.js) trùng byte gốc f3d7435
+✗ B1 mac_dung: NGAY sau lệnh 30 đếm dòng NSLog của khung (chuỗi trùng Swift) trong nhật ký hệ thống App; thiếu → ✗ + HONG=1
+✗ B1 chạy thật: có dòng "đã hiện" → ✓ (HONG=0); chỉ treo, không dòng / nhật ký rỗng → ✗ HONG=1 (HONG=0, HONG=0, HONG=0)
+✗ B2 mac_dung: SO_CHAN = số lời goi_goiSanSang của THU2 / NEN / TAT bị chặn; ca C1 đòi thêm SO_CHAN ≥ 1 (một ca C1)
+✗ B2 chạy thật: có ≥ 1 lời goiSanSang của App web bị chặn → ✓; chỉ có cờ "chan" tự khai (0 lời) / lời của gói CÓ báo → ✗ HONG=1
+2 đạt · 14 hỏng
+(A4 xanh trên gốc là ĐÚNG: A4 = "không đổi hợp đồng" — gốc giữ hợp đồng.)
+SỐ CA cong_cu/thu_IOS7.js: 16
+
+== cong_cu/thu_IOS6.js (SỬA: thân hàm báo mới) trên gốc — thoát 1 — chạy lại 10.12 sau phương án A (Câu hỏi 1) ==
+✗ A2 bảng đóng: xoá tệp tạm; completed → { da_chia_se: true }, lỗi → LOI, không → HUY; trả một lần, nhả chỗ (IOS-7: bảng còn mở → bỏ qua)
+✗ A3 quét lúc chạy: không mã Swift / ObjC nào của App + plugin còn lại dùng API ngày tệp
+✗ A4 không tệp nào dưới ios/ (theo dõi) còn chữ FilesystemPlugin / SharePlugin
+✗ A4 node_modules (sau npm ci) không có 2 gói đã bỏ
+45 đạt · 4 hỏng
+(3 ô A3/A4 cuối đỏ chỉ vì cây archive không có node_modules / .git — đỏ THẬT là ô A2 đầu: thân hàm báo của IOS-7.)
+SỐ CA cong_cu/thu_IOS6.js: 49
+
+== C3 — bài cũ sửa danh sách lượt Mac (sau lượt 2 e78a89b goi ĐẠT + lượt 3 ddbd114 nop) — chạy trên gốc 10.12 ==
+Cây gốc có `.git` trỏ KHO THẬT (`gitdir: /home/user/APP-KH-IOS/.git`) + bản chép tom_tat luot2/luot3 → đỏ vì BĂM TỆP, không đỏ giả
+"không phải kho git" / "thiếu tom_tat" (Bài học IOS-6 số 4).
+- cong_cu/thu_IOS1.js trên gốc — thoát 1: ✗ B4/C1 27 tệp khung + script dựng trùng bản máy Mac ĐẠT — tệp ở e78a89b khác tệp hiện tại (băm f45b44cc51e2 ≠ 77839207e216) · 24 đạt · 1 hỏng
+- cong_cu/thu_IOS2.js trên gốc — thoát 1: ✗ B3–D1 38 tệp Swift + script Mac trùng bản máy Mac ĐẠT — tệp ở e78a89b khác tệp hiện tại (băm 51aa1e0338d1 ≠ c7562c0dc34c) · 31 đạt · 1 hỏng
+- cong_cu/thu_IOS3.js trên gốc — thoát 1: ✗ A1/A2/A4/C3/E 26 tệp — tệp ở e78a89b khác tệp hiện tại (băm fe9836376a36 ≠ c0bb43d5bff2); tệp ở ddbd114 khác … ; ✗ E1b · 71 đạt · 2 hỏng
+- cong_cu/thu_IOS4.js trên gốc — thoát 1: ✗ A5 lượt Mac nop … — ddbd114: tệp đã chạy Mac khác tệp hiện tại · 70 đạt · 1 hỏng
+- cong_cu/thu_IOS5.js trên gốc — thoát 1: ✗ B-KHOA … trùng byte bản đã chạy V2 trên iPhone ảo (IOS-7 lượt Mac 2 e78a89b) — khác: TQDKhung.swift, mac_dung.sh · 53 đạt · 1 hỏng
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS3.js: 73
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS5.js: 54
+(thu_IOS3 trên code đã vá: 71 đạt · 2 hỏng — E1b + ô ảnh N "1206x2622 3_mon" lượt 3; phiếu C4 cho phép.)

@@ -190,7 +190,8 @@ ok(/simctl launch hỏng 10 lần — An error was encountered .*Unable to launc
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }, // lượt 1 [mac] nop khong anh (03.12) — viec/IOS-4/so_anh/luot1/tom_tat.md (lệch băm từ 04.12)
   { nhanh: 'viec/IOS-4', sha: 'd81f618' }, // lượt 5/7 [mac] nop C2 (06.12, gói abb7168) — viec/IOS-4/so_anh/luot5/tom_tat.md (lệch băm từ C2b)
   { nhanh: 'viec/IOS-4', sha: 'dfeb047' }, // lượt 6/7 [mac] nop C2b (06.12, đủ 12 ảnh) — viec/IOS-4/so_anh/luot6/tom_tat.md (lệch băm từ IOS-5)
-  { nhanh: 'viec/IOS-6', sha: 'fb3db22' }]; // IOS-6 lượt 4 [mac] nop (10.12) — viec/IOS-6/so_anh/luot4/tom_tat.md
+  { nhanh: 'viec/IOS-7', sha: 'ddbd114' }]; // IOS-7 lượt 3 [mac] nop (10.12) — viec/IOS-7/so_anh/luot3/tom_tat.md
+// IOS-6 lượt 4 (fb3db22, nop) bỏ: IOS-7 đổi TQDKhung → băm khác (giữ lại thì bài XANH trên gốc f3d7435)
 // IOS-5 lượt 2 (1dd10f3, nop) bỏ: IOS-6 bỏ 2 plugin, đổi PrivacyInfo / TQDKhung → băm khác (/ra-soat IOS-6 vòng 1 lỗi 7: giữ lại thì bài XANH trên gốc 355d718)
 const TEP_A5 = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh',
   'ci/doc_plist.js', 'cong_cu/pos_gia.js', 'cong_cu/anh_app_store/menu.js', 'cong_cu/anh_app_store/hat_giong.js', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy',

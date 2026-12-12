@@ -74,7 +74,8 @@ ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.inclu
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
 // IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-6', sha: 'd7f2d82', ban: 'viec/IOS-6/so_anh/luot3/tom_tat.md' }]; // IOS-6 lượt 3 [mac] goi (ĐẠT)
+const MAC = [{ nhanh: 'viec/IOS-7', sha: 'e78a89b', ban: 'viec/IOS-7/so_anh/luot2/tom_tat.md' }]; // IOS-7 lượt 2 [mac] goi (ĐẠT)
+// IOS-7 lượt 1 (4aa2f59) bỏ: HỎNG V2 30 + Swift đổi sau lượt (phương án A) → băm khác. IOS-6 lượt 3 (d7f2d82) bỏ: IOS-7 đổi TQDKhung, mac_dung → băm khác
 // IOS-5 lượt 1 (2902ccd, goi) + lượt 2 (1dd10f3, nop) bỏ: IOS-6 bỏ 2 plugin (package.json, lockfile, Package.swift), đổi TQDKhung, mac_dung → băm khác
 // IOS-4 lượt 3 (07670b9, goi) bỏ: IOS-5 đổi Swift, gói, cấu hình → băm khác
 // IOS-3 lượt 5 (c7b01e2) bỏ: IOS-4 đổi pbxproj, Info.plist, thêm App.entitlements → băm khác

@@ -253,8 +253,10 @@ ok(/trap 'cp "\$TAM3\/goi_that\.goc" ci\/goi_that\.json' EXIT/.test(mn) && /SO_B
 
 // ---- Mã khung + script Mac trùng bản máy Mac ĐẠT (A1 D11b, A2 D8, A4 D2b/D12, C3, E) — đối chiếu ket-qua-mac (cong_mac.js)
 const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/so_anh/<lượt>/tom_tat.md' }] — trống: CHƯA có lượt Mac ĐẠT → ĐỎ
-  { nhanh: 'viec/IOS-6', sha: 'd7f2d82', ban: 'viec/IOS-6/so_anh/luot3/tom_tat.md' }, // IOS-6 lượt 3 goi (ĐẠT)
-  { nhanh: 'viec/IOS-6', sha: 'fb3db22', ban: 'viec/IOS-6/so_anh/luot4/tom_tat.md' }, // IOS-6 lượt 4 nop (chủ quán duyệt 10.12): C3 ✓, ảnh 1320 2–6 ✗ (simctl launch hỏng)
+  { nhanh: 'viec/IOS-7', sha: 'e78a89b', ban: 'viec/IOS-7/so_anh/luot2/tom_tat.md' }, // IOS-7 lượt 2 goi (ĐẠT)
+  { nhanh: 'viec/IOS-7', sha: 'ddbd114', ban: 'viec/IOS-7/so_anh/luot3/tom_tat.md' }, // IOS-7 lượt 3 nop: C3 ✓, 6 ảnh 1320 ✓, ảnh 1206 3_mon ✗
+  // IOS-7 lượt 1 (4aa2f59) bỏ: HỎNG V2 30, Swift đổi sau lượt → băm khác
+  // IOS-6 lượt 3 (d7f2d82, goi) + lượt 4 (fb3db22, nop) bỏ: IOS-7 đổi TQDKhung, mac_dung → băm khác
   // IOS-6 lượt 2 (31e965e) bỏ: sau lượt đó sửa cong_cu/pos_gia.js → băm khác
   // IOS-5 lượt 1 (2902ccd, goi) + lượt 2 (1dd10f3, nop) bỏ: IOS-6 đổi gói, TQDKhung, trang thử, PrivacyInfo… → băm khác
   // IOS-4 lượt 6 (dfeb047, nop) bỏ: IOS-5 đổi kiem_ban_nop, PrivacyInfo, TQDKhung… → băm khác

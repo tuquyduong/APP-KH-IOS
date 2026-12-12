@@ -110,12 +110,14 @@ const tXong = than(tLT, 'vc.completionWithItemsHandler');
 ok(tLT.includes('let vc = UIActivityViewController(activityItems: [tep], applicationActivities: nil)') && tLT.includes('vc.popoverPresentationController?.sourceView = man.view')
   && tLT.indexOf('self.choTep = call') > 0 && tLT.indexOf('self.choTep = call') < tLT.indexOf('man.present(vc, animated: true)'),
 'A2 mở UIActivityViewController với URL tệp trên màn khung (popover sourceView cho iPad); giữ chỗ choTep TRƯỚC khi mở bảng');
-ok(gon(tXong) === gon(`vc.completionWithItemsHandler = { [weak self] _, xong, _, _ in
+// IOS-7: hàm báo bỏ qua khi khách huỷ một lựa chọn bên trong mà bảng còn mở (chi tiết từng vế: thu_IOS7); có lỗi → LOI
+ok(gon(tXong) === gon(`vc.completionWithItemsHandler = { [weak self, weak vc] loai, xong, _, loi in
+                if loai != nil && !xong && loi == nil && vc?.presentingViewController != nil { return }
                 TQDKhung.xoaTepTam()
                 guard self?.choTep === call else { return }
                 self?.choTep = nil
-                call.resolve(xong ? ["da_chia_se": true] : ["loi": "HUY"])
-            }`), 'A2 bảng đóng: LUÔN xoá tệp tạm; completed → { da_chia_se: true }, không → HUY; trả một lần, nhả chỗ');
+                call.resolve(xong ? ["da_chia_se": true] : loi != nil ? ["loi": "LOI"] : ["loi": "HUY"])
+            }`), 'A2 bảng đóng: xoá tệp tạm; completed → { da_chia_se: true }, lỗi → LOI, không → HUY; trả một lần, nhả chỗ (IOS-7: bảng còn mở → bỏ qua)');
 
 // ---- A3 — PrivacyInfo: bỏ FileTimestamp khi không mã nào còn dùng API ngày tệp
 const BAM_PRIVACY_MOI = '70cdc417c333427cc6ad8befaaa67eb3b8e8def09073930d2c555bc4ed5769c0'; // = bản 355d718 bỏ đúng mục FileTimestamp, <array/>
