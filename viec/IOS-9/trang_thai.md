@@ -77,3 +77,8 @@
 - **E3: luuTieng tệp 40 giây (đổi 29 giây) = 28 ms** trên iPhone ảo (< 5 000 ms; App hẹn 20 giây) — không cần Phát hiện.
 - V3 4 (3 nhắc có sound): CHƯA KIỂM — iPhone ảo chưa có quyền nhắc ('prompt', hộp không bấm được); schedule treo đúng, getPending 0/3.
 - Tiếp: lượt 2/4 `goi` với script chấm đã sửa (mac_dung.sh đổi → băm đổi, cần lượt mới).
+
+## Lượt Mac 2/4 (b9d9f69, `IOS-9 [mac] goi`) — 12.12 03:55 UTC (10:55 VN) — ĐẠT trọn (104 dòng ✓, tổng 2377 s, job 40 ph 17 s / hạn 45)
+- Bản chép `viec/IOS-9/so_anh/luot2/tom_tat.md` (trùng byte ket-qua-mac). V3 40b ✓ (caff 1 kênh 22 050 Hz Int16, 3,92 giây), 41b ✓ (40 giây → 29,0), 16 ✓, 17 ✓;
+  V2 1 cau_noi 3, V2 40–49, 58–60 ✓; mọi ca cũ (IOS-1, D, C1, V2 1–32, 30b) ✓. **E3 = 17 ms** (lượt 1: 28 ms). V3 4: CHƯA KIỂM (không quyền nhắc).
+- Tiếp: lượt 3/4 `nop` (bản nộp không ký + ảnh App Store — ảnh được phép hỏng, E1b) — đẩy ngay; trong lúc chờ cập nhật danh sách lượt Mac thu_IOS1/2/5 (chưa đẩy).
