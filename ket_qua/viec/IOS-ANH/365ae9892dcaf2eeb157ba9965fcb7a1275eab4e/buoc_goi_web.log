@@ -1,0 +1,20 @@
+[33m[esbuild css minify]
+▲ [WARNING] Expected ")" to end URL token [css-syntax-error]
+
+    <stdin>:1490:110:
+      1490 │ ...,url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/...
+           ╵                                   ^
+
+  The unbalanced "(" is here:
+
+    <stdin>:1490:83:
+      1490 │ ...vg) center/cover no-repeat,url(data:image/svg+xml,%3Csvg xmln...
+           ╵                                  ^
+
+[39m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+✓ gói web cec6887bf0828ae4ffdf2ec2db7d65dfeafe1bcc → www (2.4M)

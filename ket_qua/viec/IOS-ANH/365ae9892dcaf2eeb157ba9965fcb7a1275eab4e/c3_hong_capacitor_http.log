@@ -1,0 +1,31 @@
+✓ có gói web (public/index.html)
+✓ không có public/pos_gia.txt (gói POS giả)
+✓ không có trang thử cầu nối
+✓ gói web không chứa "localhost"
+✓ gói web không chứa "127.0.0.1"
+✓ gói web không chứa "localhost:879x"
+✓ gói web không chứa "pos_gia"
+✓ không mang sourcemap (.map) vào bản nộp
+✓ public/cau_noi.json có { "cau_noi": <số nguyên ≥ 1> }
+✓ cau_noi của gói (2) ≤ số cầu nối khung hỗ trợ (3)
+✓ gói web có goiSanSang trong một tệp .js
+✓ goi_web.txt = sha goi_web.json (cec6887)
+✓ gói web có địa chỉ POS thật https://www.pos-tuquyduong.io.vn
+✓ goi_so.txt là số nguyên (số đã ký của gói gốc)
+✓ không có tệp nạp máy mẫu chụp ảnh (anh_may_mau.js)
+✓ capacitor.config.json (gốc App) đọc được, không có server.appStartPath / server.url
+✗ capacitor.config.json không bật CapacitorHttp (CLAUDE.md §3)
+✓ ci/goi_that.json có khoá công khai thật (base64 32 byte) — chưa có: chủ quán tạo khoá theo hướng dẫn chat iPhone
+✓ Info.plist TQDGoiDiaChi = ci/goi_that.json dia_chi
+✓ Info.plist TQDGoiKhoa = ci/goi_that.json khoa_cong_khai (khác rỗng)
+✓ CFBundleVersion = SO_BAN_DUNG (1 / 1)
+✓ mã định danh com.tuquyduong.app
+✓ tên hiển thị "Tứ Quý Đường"
+✓ câu xin vị trí đúng nguyên văn CLAUDE.md §8
+✓ NSLocationAlwaysAndWhenInUseUsageDescription có, trùng từng byte câu WhenInUse + CLAUDE.md §8 (ITMS-90683)
+✓ không xin vị trí nền (không NSLocationAlwaysUsageDescription, không UIBackgroundModes location)
+✓ chỉ iPhone (UIDeviceFamily = [1])
+✓ chỉ màn dọc
+✓ có PrivacyInfo.xcprivacy
+✓ entitlement aps-environment = production (thông báo đẩy — App.entitlements)
+✗ BẢN NỘP HỎNG — 1 điều kiện sai
