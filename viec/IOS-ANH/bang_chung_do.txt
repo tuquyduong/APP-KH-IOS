@@ -1,0 +1,14 @@
+✓ A1 POS giả chạy với --anh --that viec/IOS-ANH/pos_that
+✗ A1 GET /api/kh/menu · hang · giao/cai-dat = NGUYÊN byte tệp pos_that/api — menu: 200 14274/40387 byte; hang: 200 55/673 byte; giao/cai-dat: 404 39/266 byte
+✗ A1 2 ảnh mẫu (ảnh nhóm + ảnh món) = nguyên byte, đúng loại theo byte đầu — /api/pos/products/nhom/anh/1/04e6a1590458: 404 application/json (cần image/webp); /api/pos/products/anh/1/8ad27919d247: 404 application/json (cần image/webp)
+✗ A2 khách mẫu: hạng = một id trong hang.json, thu_bac cao thứ hai, KHÔNG hạng tên "TEST" (cần "Vàng", được "null")
+✗ A2 khách mẫu: 120 điểm, ví 250.000đ, 2 voucher còn hạn, không đơn dở, đã đồng ý chính sách bản 2
+✗ A4 kho nội dung POS giả: Kiểu Menu Highlands (có hộp "Chọn nhóm món")
+✓ A1 cửa không có tệp (menu, thong-bao/chung) → như POS giả --anh cũ
+✗ A2 hạng tên có "TEST" xếp cao nhất → vẫn bỏ, chọn hạng cao thứ hai còn lại
+✓ A1 pos_gia.js không có địa chỉ http(s):// ra ngoài, không gọi mạng
+✗ A3 hat_giong --that: giỏ trống, bỏ menu đã nhớ, Kế hoạch 2 việc HÔM NAY (giờ VN)
+✗ A4 hat_giong bấm hộ theo bộ chọn "css:…" (nút "Chọn nhóm món")
+✗ A4 menu.js --that: màn 2 "menu", màn 3 = món có ảnh của nhóm đầu (menu/tea mon/tra-hoang-cuc-ha-hoa)
+✗ A4 mac_nop.sh: 6 màn đúng tên (2 Menu mở "Chọn nhóm món", 6 Ưu đãi), POS giả + máy mẫu dùng dữ liệu thật — 1_trang_chu 2_menu 3_mon 4_trac_nghiem 5_ke_hoach 6_tai_khoan
+3 đạt · 10 hỏng

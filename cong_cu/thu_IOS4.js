@@ -309,7 +309,7 @@ const CONG = 18790 + Math.floor(Math.random() * 500);
   const h1 = hg(tMenu), h2 = hg(path.join(tam, 'khong_co.json'));
   ok(h1.kh_token === 'anh-app-store' && !('kh_menu' in h1) && h1.kh_gio === '[{"ma":"tra-sen","so_luong":1,"ghi_chu":""}]' && /tra-pho-nhi/.test(h2.kh_gio || '') && 'kh_menu' in h2,
     'B3 máy mẫu chụp ảnh với menu thật: bỏ menu IOS-3 đã nhớ (kh_menu), giỏ = món đầu menu thật; không menu → máy mẫu IOS-3 nguyên');
-  ok(/read -r MAN_MENU MAN_MON < <\(node cong_cu\/anh_app_store\/menu\.js\)/.test(mn) && /"2_menu\|\$MAN_MENU\|"/.test(mn) && /"3_mon\|\$MAN_MON\|"/.test(mn) && !/tra-pho-nhi/.test(mn),
+  ok(/read -r MAN_MENU MAN_MON < <\(node cong_cu\/anh_app_store\/menu\.js\)/.test(mn) && /"2_menu\|\$MAN_MENU\|(\$BAM_MENU)?"/.test(mn) /* IOS-ANH: + bấm nút "Chọn nhóm món" */ && /"3_mon\|\$MAN_MON\|"/.test(mn) && !/tra-pho-nhi/.test(mn),
     'B3 mac_nop.sh lấy màn 2 / 3 từ menu.js, không viết cứng mã món');
 
   // ---- B4 (--day-du) — gói web POS giả (www/, thu_IOS1 --day-du dựng trước) + menu mẫu, 6 màn trên Chromium như bản chép chụp ảnh

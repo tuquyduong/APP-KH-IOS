@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // IOS-4 B1–B3 — menu THẬT cho ảnh App Store (chat điền viec/IOS-4/menu_that.json + viec/IOS-4/anh_mon/ từ danh sách chủ quán; máy không điền).
 // Dùng chung: cong_cu/pos_gia.js --anh (trả /api/kh/menu + ảnh), anh_app_store/hat_giong.js (máy mẫu), ci/mac_nop.sh (đường dẫn màn 2 / 3).
-// node cong_cu/anh_app_store/menu.js [--menu <tệp>]  → in "<màn 2> <màn 3>" (vd "menu/tra mon/tra-sen"); menu sai → ✗ + dòng sai, thoát 1.
+// node cong_cu/anh_app_store/menu.js [--menu <tệp> | --that <thư mục pos_that>]  → in "<màn 2> <màn 3>" (vd "menu/tra mon/tra-sen"); menu sai → ✗ + dòng sai, thoát 1.
 // Không có tệp → null: POS giả dùng mẫu IOS-3 nguyên, màn "menu" + "mon/tra-pho-nhi-minh-muc" như IOS-3.
 'use strict';
 const fs = require('fs');
@@ -73,8 +73,24 @@ function chon(menu) { // nhóm đầu (thu_tu nhỏ nhất có món; bằng nhau
   return { nhom, mon: menu.mon[dau(nhom)] };
 }
 const man = (menu) => { if (!menu) return ['menu', 'mon/tra-pho-nhi-minh-muc']; const c = chon(menu); return ['menu/' + eh(c.nhom.ma), 'mon/' + slug(c.mon, menu.mon)]; };
-module.exports = { docMenu, chon, man, slug, MAC_DINH };
+// IOS-ANH — menu THẬT nguyên byte POS (viec/IOS-ANH/pos_that/api/menu.json, đọc lúc chạy). Màn 2 = "menu" (Kiểu Highlands: mở hộp "Chọn nhóm món" bằng nút);
+// màn 3 = món đầu của nhóm đầu (nhom_ds theo thu_tu, nhóm có món) ưu tiên món có ảnh + mô tả, rồi món có ảnh, rồi món đầu. Sai dạng → lỗi.
+function chonThat(thuMuc) {
+  const j = JSON.parse(fs.readFileSync(path.join(thuMuc, 'api', 'menu.json'), 'utf8'));
+  const ds = Array.isArray(j && j.data) ? j.data.filter((m) => m && typeof m.ma === 'string' && typeof m.ten === 'string') : [];
+  if (!ds.length) throw new Error(`${thuMuc}/api/menu.json: không có món`);
+  const nhomDs = (Array.isArray(j.nhom_ds) && j.nhom_ds.length ? j.nhom_ds.map((n) => ({ ma: n.ma, thu_tu: n.thu_tu }))
+    : [...new Map(ds.map((m) => [m.nhom, { ma: m.nhom, thu_tu: m.nhom_thu_tu }])).values()]).filter((n) => ds.some((m) => m.nhom === n.ma));
+  const dau = (n) => ds.findIndex((m) => m.nhom === n.ma);
+  const nhom = nhomDs.sort((a, b) => (a.thu_tu ?? 1e9) - (b.thu_tu ?? 1e9) || dau(a) - dau(b))[0];
+  const trong = ds.filter((m) => m.nhom === nhom.ma);
+  const mon = trong.find((m) => m.anh && (m.mo_ta || m.gioi_thieu || m.cong_dung)) || trong.find((m) => m.anh) || trong[0];
+  return { nhom, mon, ds };
+}
+const manThat = (thuMuc) => { const c = chonThat(thuMuc); return ['menu', 'mon/' + slug(c.mon, c.ds)]; };
+module.exports = { docMenu, chon, man, slug, MAC_DINH, chonThat, manThat };
 if (require.main === module) {
-  const k = process.argv.indexOf('--menu');
+  const k = process.argv.indexOf('--menu'), th = process.argv.indexOf('--that');
+  if (th > 0) try { console.log(manThat(path.resolve(process.argv[th + 1] || '.')).join(' ')); process.exit(0); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
   try { console.log(man(docMenu(k > 0 ? path.resolve(process.argv[k + 1]) : MAC_DINH)).join(' ')); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
 }

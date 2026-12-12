@@ -10,7 +10,9 @@ ghi "## IOS-3 bản nộp + ảnh App Store"
 kill ${POS_PID:-} ${POS2_PID:-} ${GOI_PID:-} 2>/dev/null; sleep 2 # POS giả IOS-1 còn chạy ở phần nop (bỏ bước "mất POS") → nhả cổng $CONG cho POS giả --anh
 TAM3=$(mktemp -d)
 LOGA="$KQ/pos_gia_anh.log"
-node cong_cu/pos_gia.js "$CONG" --anh > "$LOGA" 2>&1 & POS3_PID=$!
+# IOS-ANH: có dữ liệu công khai thật của quán (chat lấy bằng menu_that.yml) → POS giả trả NGUYÊN byte các cửa công khai + ảnh thật; khách mẫu khớp hạng thật
+THAT=; [ -d viec/IOS-ANH/pos_that/api ] && THAT=viec/IOS-ANH/pos_that
+node cong_cu/pos_gia.js "$CONG" --anh ${THAT:+--that "$THAT"} > "$LOGA" 2>&1 & POS3_PID=$!
 sleep 1
 nop_ca() { local ten=$1; shift; if "$@"; then ghi "- ✓ N $ten"; else ghi "- ✗ N $ten"; HONG=1; fi; }
 han() { # han <giây> <lệnh…> — chạy lệnh, quá hạn thì giết (macOS không có `timeout`); trả mã của lệnh (bị giết: ≠ 0)
@@ -21,7 +23,9 @@ con_gio() { [ $(( $(date +%s) - BAT )) -lt 2340 ]; } # 39 phút từ đầu scri
 # ---------- E3 ảnh App Store ----------
 # IOS-4 B3: màn 2 = nhóm đầu, màn 3 = món đầu nhóm đầu của menu thật (viec/IOS-4/menu_that.json); không có menu → "menu" + Phổ Nhĩ như IOS-3. Menu sai → rỗng → ảnh hỏng.
 MAN_MENU=; MAN_MON=; read -r MAN_MENU MAN_MON < <(node cong_cu/anh_app_store/menu.js) || true
-MAN=("1_trang_chu|trangchu|" "2_menu|$MAN_MENU|" "3_mon|$MAN_MON|" "4_trac_nghiem|trangchu|Xem kết" "5_ke_hoach|kehoach|" "6_tai_khoan|mathanhvien|")
+# IOS-ANH A4: dữ liệu thật → màn 2 = Menu đang mở hộp "Chọn nhóm món" (bấm nút .hl-chon), màn 3 = món đầu nhóm đầu có ảnh + mô tả, màn 6 = Ưu đãi (thay Mã thành viên)
+BAM_MENU=; if [ -n "$THAT" ]; then MAN_MENU=; MAN_MON=; read -r MAN_MENU MAN_MON < <(node cong_cu/anh_app_store/menu.js --that "$THAT") || true; BAM_MENU="css:.hl-chon"; fi
+MAN=("1_trang_chu|trangchu|" "2_menu|$MAN_MENU|$BAM_MENU" "3_mon|$MAN_MON|" "4_trac_nghiem|trangchu|Xem kết" "5_ke_hoach|kehoach|" "6_uu_dai|uudai|")
 chon_may() { # chon_may <tên ưu tiên…> → "udid tên"
   node -e '
     const j = require(process.argv[1]); const ds = [];
@@ -33,7 +37,7 @@ chon_may() { # chon_may <tên ưu tiên…> → "udid tên"
 ban_chep() { # ban_chep <đường dẫn màn> <chữ nút> → $TAM3/m/App.app — chỉ THÊM public/anh_may_mau.js + một dòng nạp nó đầu <head>; cấu hình Capacitor giữ nguyên
   # (lượt 2: server.appStartPath = "trangchu" → Capacitor đòi TỆP public/trangchu, không có → App tắt ngay, CAPBridgeViewController.swift:172)
   rm -rf "$TAM3/m"; mkdir -p "$TAM3/m"; cp -R "$APP" "$TAM3/m/App.app"; local P="$TAM3/m/App.app/public"
-  node cong_cu/anh_app_store/hat_giong.js "$P/anh_may_mau.js" "$1" "$2" || return 1
+  node cong_cu/anh_app_store/hat_giong.js "$P/anh_may_mau.js" "$1" "$2" ${THAT:+--that "$THAT"} || return 1
   node -e '
     const fs = require("fs"); const p = process.argv[1];
     const h = fs.readFileSync(p + "/index.html", "utf8"); if (!/<head>/.test(h)) process.exit(1);

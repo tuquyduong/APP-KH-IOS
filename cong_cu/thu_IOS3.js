@@ -235,7 +235,9 @@ ok(Object.keys(CO).every((co) => MAN.every((m) => xem.includes(`${co}/${m}.png`)
 const cuPhap = fs.readdirSync(path.join(GOC, 'ci')).filter((f) => f.endsWith('.sh')).filter((f) => spawnSync('bash', ['-n', path.join(GOC, 'ci', f)]).status !== 0);
 ok(cuPhap.length === 0, 'ci/*.sh đúng cú pháp bash (bash -n)' + (cuPhap.length ? ' — ' + cuPhap.join(', ') : ''));
 const mn = doc('ci/mac_nop.sh') || '';
-ok(/source ci\/mac_nop\.sh/.test(md) && MAN.every((m) => mn.includes(`"${m}|`)) && /1206x2622\|iPhone 17 Pro\|/.test(mn) && /1320x2868\|iPhone 17 Pro Max\|/.test(mn)
+// IOS-ANH A4: màn 6 của mac_nop.sh nay là Ưu đãi (6_uu_dai) thay Mã thành viên; bộ ảnh IOS-4 (E1/E2) giữ tên cũ
+const MAN_NOP = MAN.map((m) => (m === '6_tai_khoan' ? '6_uu_dai' : m));
+ok(/source ci\/mac_nop\.sh/.test(md) && MAN_NOP.every((m) => mn.includes(`"${m}|`)) && /1206x2622\|iPhone 17 Pro\|/.test(mn) && /1320x2868\|iPhone 17 Pro Max\|/.test(mn)
   && /status_bar "\$1" override --time 9:41 [^\n]*--batteryLevel 100/.test(mn) && /png_rgb\.js "\$TAM3\/tho\.png" "\$ra" "\$W" "\$H"/.test(mn)
   && /cong_cu\/pos_gia\.js "\$CONG" --anh/.test(mn), 'E3 mac_nop.sh: 6 màn × 2 cỡ, 9:41 pin đầy, POS giả --anh, đổi RGB đúng cỡ');
 const bc = (mn.match(/\nban_chep\(\) \{[\s\S]*?\n\}\n/) || [''])[0];
