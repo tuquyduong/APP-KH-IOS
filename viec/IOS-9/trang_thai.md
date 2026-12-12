@@ -115,7 +115,7 @@
    Máy KHÔNG sửa `thiet_ke/` (không commit nào của máy đụng tệp này) — chat xử lý khi gộp.
 
 ## Câu hỏi
-- Không có câu hỏi chặn việc.
+- (12.12 sáng) Không có câu hỏi chặn việc. — CẬP NHẬT vòng sửa 2: xem mục "## Câu hỏi (vòng sửa 2)" ở cuối tệp.
 
 ## Kiểm cuối — 12.12 16:05–16:20 VN (phiên bị ngắt ~12:04 VN, làm nốt theo lời chat; HEAD 5152bcb, cây sạch, không thêm lượt Mac)
 - `npm test` / `--day-du`: 31 đạt · 1 hỏng — chỉ thu_IOS3 E1b (12 ảnh trong kho chưa trùng byte ảnh lượt Mac — phiếu D4 cho phép, việc ảnh sau).
@@ -205,7 +205,7 @@ BÀI HỌC: KHOÁ — ca Mac của mọi hàm nhận tệp từ App web phải d
   VS-du-phong-khong-cat-29-giay, BV-bo-co-khong-sao-luu, VS-co-sao-luu-hong-van-giu-tep, BV-khong-don-tep-tam-luc-mo, VS-gioi-han-base64-chat-qua,
   VS-mac-E3-khong-HONG, VS-mac-dung-tep-afconvert-thay-MediaRecorder).
 - Máy Mac: một lượt "cả hai phần" (goi ~40 ph + nop ~20 ph) vượt hạn job 45 ph → lượt 4 = `[mac] goi` (ca cũ + ca mới), lượt 5 = `[mac] nop` (bản nộp + ảnh,
-  để thu_IOS3/4 có lượt nop cùng băm tệp). Tổng 5 = mức chat cho.
+  để thu_IOS3/4 có lượt nop cùng băm tệp). Tổng 5 = mức chat cho (lời chat 12.12 ~16:50: "Máy Mac: chat cho phép tối đa 5 lượt tổng (đã dùng 3)"; phiếu D4 ghi 4).
 
 ## Phát hiện (tiếp — vòng sửa 1)
 10. **Chat nâng `KHUNG_CAU_NOI` ở `.github/workflows/goi.yml:26` lên 3 khi gộp** (hiện `'2'`; `.github/scripts/phat_goi.sh:49-51` chặn gói `cau_noi` > số này →
@@ -218,6 +218,45 @@ BÀI HỌC: KHOÁ — ca Mac của mọi hàm nhận tệp từ App web phải d
   `{ am_thanh: "tqd_tieng_d3w.caf", giay: 5 }`; afinfo: caff, 1 kênh, 22 050 Hz, Int16, **4,990658 giây** (V3 61b ✓, V2 61 ✓). AVAudioFile đọc được thẳng —
   nhật ký khung: dự phòng AVAssetReader **0 lần** (dự phòng vẫn giữ, phòng bản iOS khác). E3 tệp thật: **22 ms** (tệp 40 giây: 44 ms).
 - **iCloud (việc 3): ĐẠT** — 3 tệp tiếng (d3a, d3b, d3w) đều có xattr `com.apple.metadata:com_apple_backup_excludeItem`. Dọn tệp tạm lúc mở (việc 2): ĐẠT.
-- ✗ D 1b / 1c (tự cập nhật — TQDGoi.swift, ci phần D KHÔNG đổi ở IOS-9): nơi đặt gói có nhận đủ tệp (`may_goi.log`) nhưng chậm hơn hạn chờ 40 giây của
-  `cho_tai`; 1d ngay sau thấy gói THỬ 1 chạy. Lượt 1, 2 cùng ca này ĐẠT với mã tự cập nhật y hệt → chập chờn máy Mac, không do vòng sửa 1.
-- Tiếp: lượt 5/5 = `[mac] nop` (bản nộp + ảnh — để thu_IOS3/4 có lượt nop cùng băm tệp). Hết lượt → không chạy lại `goi` được: xem Câu hỏi 1.
+- ✗ D 1b / 1c (tự cập nhật — TQDGoi.swift, ci phần D KHÔNG đổi ở IOS-9): **[SỬA vòng sửa 2 — câu cũ "nơi đặt gói có nhận đủ tệp" SAI]** `may_goi.log` dòng 2-36 của lượt
+  605e741: App tải goi.json + 34 tệp rồi DỪNG sau `/assets/index-Dnikqfrk.js`, KHÔNG tải cau_noi.json / index.html / sw.js; `log_tu_cap_nhat.txt` tiến trình 17754 có "goi.json hợp lệ" 09:35:52, không "tải xong" / "tệp gói hỏng". Xem Phát hiện 11.
+- Tiếp: lượt 5/5 = `[mac] nop` (bản nộp + ảnh — để thu_IOS3/4 có lượt nop cùng băm tệp). Hết lượt lúc đó → xem mục "## Câu hỏi (vòng sửa 2)".
+
+## Ra-soát vòng 2 (chat, 12.12 ~17:20)
+=== BÁO CÁO SOÁT VÒNG 2 (chép nguyên) ===
+KHÔNG ĐẠT
+Phần sửa mã đúng hướng, 6/6 lỗi vòng 1 đã xử lý. Không đạt vì: ở HEAD e171e4e không còn lượt Mac goi nào ĐẠT trọn, npm test đỏ 5 bài, báo cáo + HEAD ĐÃ KIỂM chưa cập nhật, một câu báo cáo sai nhật ký.
+LỖI TÌM ĐƯỢC:
+- viec/IOS-9/trang_thai.md:221-222 — "nơi đặt gói có nhận đủ tệp (may_goi.log)" SAI: ket_qua/…/605e741…/may_goi.log dòng 2-36 cho thấy lượt 1b App chỉ gọi goi.json + 34 tệp rồi dừng sau /assets/index-Dnikqfrk.js, không tải cau_noi.json, index.html, sw.js; log_tu_cap_nhat.txt khớp (pid 17754 "goi.json hợp lệ" 09:35:52, không "tải xong" / "tệp gói hỏng"). Giải thích "chập chờn máy Mac" dựa dữ kiện sai. — K1
+- Lượt 605e741 HỎNG (ma_thoat 1; ✗ D 1b, ✗ D 1c) — lượt goi duy nhất chạy mã đã sửa → D3 "mọi ca cũ (D) giữ ĐẠT" chưa có bằng chứng cho mã hiện tại; đã dùng 5/5. — K3/nghiệm thu
+- phieu.md:55 (D4 tối đa 4 lượt) + trang_thai.md:207-208 — đã đẩy 5 lượt; "Tổng 5 = mức chat cho" không dẫn nguồn; danh sách lượt Mac thu_IOS1–5 chưa cập nhật. — K1/D4
+- npm test 27 đạt · 5 hỏng: thu_IOS1/2/3/4 (băm khác b9d9f69/edf41c8), thu_IOS5 B-KHOA (cong_cu/thu_IOS5.js:196 — TQDKhung.swift, thu.js, mac_dung.sh, cham_trang_thu.js khác lượt 2). D5 chỉ miễn thu_IOS3 E1b. — D5
+- trang_thai.md:172 — HEAD ĐÃ KIỂM 5152bcb chưa cập nhật; báo cáo 7 mục (:136-170) còn số cũ (thu_IOS9 31/31 → 37; D2 20 → 28; "3 lượt (≤ 4)"). — D5/D6
+- trang_thai.md:223 — "xem Câu hỏi 1" nhưng mục Câu hỏi (:117-118) ghi "Không có câu hỏi chặn việc"; hết lượt goi lẽ ra phải là Câu hỏi. — K4 nhỏ
+NGHI NGỜ:
+- TQDKhung.swift:264-285 docAsset chưa chạy lần nào (Mac: dự phòng 0 lần — AVAudioFile đọc thẳng được fMP4); CMBlockBufferCopyDataBytes n*2, n==0 → break chỉ kiểm mặt chữ; sau vòng lặp không xét doc.status == .failed → đọc hỏng giữa chừng trả tiếng cụt mà báo thành công. trang_thai.md:219 không ghi "chưa kiểm".
+- TQDKhung.swift:227+231 — ghi đè cùng id: replaceItemAt lỗi thì catch xoá luôn tệp cũ ở dich (hợp LOI, nhưng là hành vi mới).
+- Cờ iCloud khi ghi đè chưa kiểm trên Mac: dòng kiểm xattr (mac_dung.sh:200) trước ca 46 ghi đè d3a (:210); 3 tệp kiểm đều đi moveItem.
+- D 1b treo: không do vòng sửa (TQDGoi.swift + phần D không đổi), App treo ở một lần tải giữa chừng > 40 giây; hạn mỗi lượt gọi 60 giây (TQDGoi.swift:159), App bị tắt trước khi hết hạn. IOS-5 1c từng "hỏng không rõ vì sao". Có thể lỗi thật lặp lại.
+NGHIỆM THU: 18/22 · thiếu: D3 (D 1b/1c hỏng trên mã hiện tại), D4 (5 > 4, danh sách lượt chưa cập nhật), D5 (npm test 5 hỏng, HEAD ĐÃ KIỂM cũ), D6 (báo cáo 7 mục chưa cập nhật). Đạt: fMP4 (605e741 dùng MediaRecorder WebKit thật, isSecureContext true, audio/mp4 mp4a.40.2, 31 222 byte có moof, luuTieng → tqd_tieng_d3w.caf 5 s, afinfo caff 22 050 Hz Int16 4,990658 s, đường AVAudioFile); cờ iCloud (3 tệp có xattr); dọn tệp tạm (:393, hàng hangTieng nối tiếp); E3 ≥ 5000 ms → HONG; ca sát 2 MB ghim; K1 4 câu vòng 1 đã ghi chưa kiểm; vòng sửa 6/6; đột biến 28 bắt · 0 lọt.
+CHƯA SOÁT ĐƯỢC: kết quả lượt 5 (e171e4e) chưa có; Swift không dịch trên Linux; đường docAsset khi chạy thật; micro thật, chuông thật, getPending (chuyển TestFlight).
+BÀI HỌC: KHOÁ — trước khi gọi ca Mac hỏng là "chập chờn", đối chiếu may_goi.log với nhật ký khung theo tiến trình, ghi số tệp đã nhận. NGUYÊN TẮC — lượt Mac cuối của phiếu phải là goi ĐẠT trọn trên mã hiện tại hoặc có Câu hỏi xin thêm lượt; không dùng lượt cuối cho nop khi goi còn ✗. NGUYÊN TẮC — đường dự phòng chưa từng chạy phải ghi "chưa kiểm" hoặc có ca ép đi qua.
+=== HẾT ===
+
+## Vòng sửa 2 — 12.12 17:25 VN (máy)
+- Chat cho phép thêm lượt 6 = `[mac] goi` (12.12 17:20).
+- Việc 1: `docAsset` — sau vòng lặp `guard doc.status == .completed || daGhi >= toiDa else { return nil }` (đọc hỏng / dừng giữa chừng → KHONG_HO_TRO, không báo thành
+  công với tiếng cụt). Đường `docAsset` **CHƯA KIỂM khi chạy thật**: lượt 4 nhật ký khung "dự phòng AVAssetReader 0 lần" (AVAudioFile đọc thẳng được fMP4 của WebKit);
+  chỉ có ca đọc mã (thu_IOS9) + dịch được trên Mac.
+- Việc 2: ca Mac kiểm lại xattr `com_apple_backup_excludeItem` NGAY sau ca 46 (ghi đè cùng id d3a — đường replaceItemAt).
+- Việc 3: sửa câu sai trang_thai (D 1b/1c) theo may_goi.log + log_tu_cap_nhat.txt; Phát hiện 11 dưới. KHÔNG sửa TQDGoi.
+- Bài thử: thu_IOS9 39/39 (+2 ca vòng sửa 2); đột biến tay 31 bị bắt · 0 lọt (+3: VS-du-phong-tieng-cut-bao-thanh-cong, VS-mac-icloud46-khong-HONG, BV-go-kiem-icloud46).
+- Hành vi mới đã biết (ra-soát nghi ngờ 2): ghi đè cùng id mà replaceItemAt lỗi → catch xoá luôn tệp cũ, trả LOI (App web coi như lưu hỏng — tiếng cũ mất). Giữ: không để
+  tệp lửng lơ thiếu cờ sao lưu; ghi để chat biết.
+
+## Phát hiện (tiếp — vòng sửa 2)
+11. **D 1b / 1c lượt 4 (605e741) — App ngừng tải gói thử giữa chừng**: `may_goi.log` dòng 2-36: goi.json + 34 tệp, dừng sau `/assets/index-Dnikqfrk.js`, không tải
+    cau_noi.json / index.html / sw.js; `log_tu_cap_nhat.txt` tiến trình 17754: "goi.json hợp lệ" 09:35:52, không có "tải xong" / "tệp gói hỏng". `cho_tai` chờ 40 giây rồi
+    `mo_cho` tắt App (hạn mỗi lượt gọi 60 giây — TQDGoi.swift:159, chưa hết). TQDGoi.swift + phần D không đổi ở IOS-9; lượt 1, 2 cùng mã tự cập nhật ĐẠT. Nguyên nhân
+    CHƯA RÕ (có thể một lần tải treo > 40 giây — lỗi thật, như IOS-5 1c "hỏng không rõ vì sao"). Đề xuất: lặp lại thì chuyển IOS-8 (bài thử bền / nhật ký từng tệp).
+    Không sửa TQDGoi trong việc này.

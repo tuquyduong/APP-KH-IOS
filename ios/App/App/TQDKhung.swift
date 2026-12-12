@@ -282,6 +282,7 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
             guard (try? tepRa.write(from: rb)) != nil else { return nil }
             daGhi += n
         }
+        guard doc.status == .completed || daGhi >= toiDa else { return nil } // vòng sửa 2: đọc hỏng / dừng giữa chừng → KHÔNG báo thành công với tiếng cụt
         return daGhi > 0 ? (Double(daGhi) / hz * 10).rounded() / 10 : nil
     }
 

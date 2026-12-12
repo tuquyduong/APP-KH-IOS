@@ -98,6 +98,8 @@ ok(/^import CoreMedia$/m.test(swC) && coDong(gon(tDA), 'asset = AVURLAsset(url: 
   'while daGhi < toiDa, let mau = out.copyNextSampleBuffer()', 'let n = min(AVAudioFrameCount(CMSampleBufferGetNumSamples(mau)), toiDa - daGhi)', 'defer { doc.cancelReading() }')
   && tDA.indexOf('let n = min(') < tDA.indexOf('tepRa.write(from: rb)') && tDA.includes('let hz: Double = 22_050'),
 'B1 (vòng sửa 1) dự phòng AVAssetReader cho mp4 phân mảnh: LPCM 16-bit mono 22 050 Hz, cắt ≤ 29 giây trước khi ghi, ghi vào tệp tạm `ra`, luôn dừng đọc');
+ok(/\n\s*guard doc\.status == \.completed \|\| daGhi >= toiDa else \{ return nil \}\s*\n\s*return daGhi > 0 \?/.test(tDA),
+  'B1 (vòng sửa 2) dự phòng: đọc hỏng / dừng giữa chừng (status khác .completed mà chưa đủ 29 giây) → nil (KHONG_HO_TRO), không báo thành công với tiếng cụt');
 // iCloud: sau khi đổi tên, tệp tiếng mang cờ không sao lưu; đặt cờ hỏng → xoá tệp, LOI
 const iMove = tGT.indexOf('try fm.moveItem(at: ra, to: dich) }'), iCo = tGT.indexOf('var gt = URLResourceValues(); gt.isExcludedFromBackup = true');
 ok(iMove > 0 && iCo > iMove && tGT.includes('var tepDich = dich; try tepDich.setResourceValues(gt)') && tGT.indexOf('var tepDich = dich; try tepDich.setResourceValues(gt)') < tGT.indexOf('} catch { try? fm.removeItem(at: dich); return ["loi": "LOI"] }'),
@@ -206,6 +208,9 @@ ok(/\[ "\$bk" = 111 \] && ghi "- ✓ V3 icloud/.test(tC) && /grep -c 'com_apple_
   && /mkdir -p "\$TAMA\/tqd_tieng_tam_sot"/.test(tC) && /\{ ghi "- ✗ V3 tam [^}]*HONG=1; \}/.test(tC)
   && /\[ "\$\{ms41:-99999\}" -lt 5000 \] \|\| \{ ghi "- ✗ V3 E3[^}]*HONG=1; \}/.test(tC) && /\[ "\$\{ms61:-99999\}" -lt 5000 \] \|\| \{ ghi "- ✗ V3 E3[^}]*HONG=1; \}/.test(tC),
 'D3 (vòng sửa 1) Mac: 3 tệp tiếng mang cờ không sao lưu (xattr), tệp tạm sót được dọn lúc mở App, E3 ≥ 5000 ms → HONG=1');
+{ const d = tC.split('\n'), i46 = d.findIndex((s) => s.includes('cho_ket 46 TQDKhung luuTieng'));
+  ok(i46 > 0 && /^\s*\[ "\$\(xattr "\$SND\/tqd_tieng_d3a\.caf" 2>\/dev\/null \| grep -c 'com_apple_backup_excludeItem'\)" = 1 \] && ghi "- ✓ V3 icloud46 .*\{ ghi "- ✗ V3 icloud46 [^}]*HONG=1; \}/.test(d[i46 + 1] || ''),
+    'D3 (vòng sửa 2) Mac: NGAY sau ca 46 (ghi đè cùng id — replaceItemAt) kiểm lại cờ không sao lưu của tqd_tieng_d3a.caf; thiếu → HONG=1'); }
 
 // ---- D7 — PrivacyInfo KHÔNG thêm loại dữ liệu (tiếng chỉ trên máy, không thu): trùng byte bản IOS-6 (thu_IOS6 A3)
 ok(bam(fs.existsSync(path.join(GOC, 'ios/App/App/PrivacyInfo.xcprivacy')) ? fs.readFileSync(path.join(GOC, 'ios/App/App/PrivacyInfo.xcprivacy')) : '')

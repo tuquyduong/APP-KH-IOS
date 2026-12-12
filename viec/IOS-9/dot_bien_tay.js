@@ -47,6 +47,10 @@ const DOT_BIEN = [
   ['VS-gioi-han-base64-chat-qua', SW, 'b64.utf8.count <= TIENG_TOI_DA / 3 * 4 + 8', 'b64.utf8.count <= TIENG_TOI_DA / 3 * 4'],
   ['VS-mac-E3-khong-HONG', MD, '[ "${ms41:-99999}" -lt 5000 ] || { ghi "- ✗ V3 E3 luuTieng tệp 40 giây ≥ 5000 ms ($ms41)"; HONG=1; }', '[ "${ms41:-99999}" -lt 5000 ] || { ghi "- ✗ V3 E3 luuTieng tệp 40 giây ≥ 5000 ms ($ms41)"; }'],
   ['VS-mac-dung-tep-afconvert-thay-MediaRecorder', 'cong_cu/trang_thu_cau_noi/thu.js', 'const r = new MR(d.stream)', 'const r = { start() {}, stop() {} }'],
+  // vòng sửa 2 (ra-soát vòng 2)
+  ['VS-du-phong-tieng-cut-bao-thanh-cong', SW, '        guard doc.status == .completed || daGhi >= toiDa else { return nil }', '        guard true else { return nil }'],
+  ['VS-mac-icloud46-khong-HONG', MD, '{ ghi "- ✗ V3 icloud46 tệp ghi đè cùng id THIẾU cờ không sao lưu"; HONG=1; }', '{ ghi "- ✗ V3 icloud46 tệp ghi đè cùng id THIẾU cờ không sao lưu"; }'],
+  ['BV-go-kiem-icloud46', MD, '  [ "$(xattr "$SND/tqd_tieng_d3a.caf" 2>/dev/null', '  : [ "$(xattr "$SND/tqd_tieng_d3a.caf" 2>/dev/null'],
   ['BV-go-luuTieng', SW, '        CAPPluginMethod(name: "luuTieng", returnType: CAPPluginReturnPromise),\n', ''],
 ];
 const chep = () => {
