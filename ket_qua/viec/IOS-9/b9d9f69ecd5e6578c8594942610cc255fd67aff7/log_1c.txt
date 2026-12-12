@@ -1,0 +1,12 @@
+2026-12-12 04:11:24.130 Df App[26113:12c84] (Foundation) TQDKhung: mở gói gốc
+2026-12-12 04:11:24.490 Df App[26113:12c84] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-12 04:11:26.787 Df App[26113:12ccf] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-12 04:11:27.299 Df App[26113:12c84] (Foundation) TQDKhung: trang nạp xong
+2026-12-12 04:11:27.743 Df App[26113:12d08] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-12 04:13:01.640 Df App[27397:13afe] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1797048601 (đang thử)
+2026-12-12 04:13:02.085 Df App[27397:13afe] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-12 04:13:02.872 Df App[27397:13afe] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-12 04:13:05.789 Df App[27397:13afe] (Foundation) TQDKhung: trang nạp xong
+2026-12-12 04:13:06.009 Df App[27397:13c45] (Foundation) TQDKhung: nhận goiSanSang (đang thử)
+2026-12-12 04:13:06.023 Df App[27397:13afe] (Foundation) TQDKhung: gói 1111111111111111111111111111111111111111-1797048601 báo sẵn sàng — giữ
+2026-12-12 04:13:07.074 Df App[27397:13c4a] (Foundation) TQDKhung: nhận goiSanSang
