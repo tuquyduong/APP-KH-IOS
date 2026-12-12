@@ -55,3 +55,50 @@ with open(os.path.join(RA, 'menu_that.json'), 'w', encoding='utf-8') as f:
     json.dump(ra, f, ensure_ascii=False, indent=1)
     f.write('\n')
 print(f"✓ {len(ra['nhom'])} nhóm · {len(mon)} món · {sum(1 for x in mon if x['anh'])} ảnh")
+
+# ── 12.12 21:55 (chủ quán: nhóm phải có hình thật, Trang chủ đủ như bản đang dùng) ──
+# Chụp NGUYÊN các cửa công khai không token của /api/kh + mọi ảnh chúng trỏ tới → viec/IOS-ANH/pos_that/
+# (api/<cửa>.json giữ nguyên byte POS trả; tep/<đường dẫn ảnh> giữ nguyên đường dẫn). POS giả --that phục vụ lại y hệt.
+import hashlib
+THAT = 'viec/IOS-ANH/pos_that'
+CUA = ['menu', 'quan', 'gio-vang', 'chuong-trinh', 'quang-cao', 'giao/cai-dat', 'hang', 'goi-nap', 'gift-card',
+       'gio-hoat-dong', 'ma-san-sale', 'thong-bao/chung']
+anh_ds, ngoai = set(), {}
+def gom(x):
+    if isinstance(x, dict):
+        for v in x.values(): gom(v)
+    elif isinstance(x, list):
+        for v in x: gom(v)
+    elif isinstance(x, str):
+        s = x.strip()
+        if s.startswith('/') and ('/anh' in s or re.search(r'\.(jpe?g|png|webp|gif|svg)(\?|$)', s, re.I)):
+            anh_ds.add(s)
+        elif re.match(r'^https?://', s) and re.search(r'\.(jpe?g|png|webp|gif|svg)(\?|$)', s, re.I):
+            ngoai[s] = None
+for c in CUA:
+    try:
+        b = tai(POS + '/api/kh/' + c)
+    except Exception as e:
+        print('! cửa', c, e); continue
+    p = os.path.join(THAT, 'api', c + '.json'); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'wb').write(b)
+    try: gom(json.loads(b))
+    except Exception: pass
+so = 0
+for s in sorted(anh_ds):
+    try:
+        b = tai(POS + s)
+        p = os.path.join(THAT, 'tep', s.lstrip('/').split('?')[0]); os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(b); so += 1
+    except Exception as e:
+        print('! ảnh', s, e)
+bang = {}
+for u in sorted(ngoai):
+    try:
+        b = tai(u); ten = hashlib.sha256(u.encode()).hexdigest()[:16] + os.path.splitext(u.split('?')[0])[1][:5]
+        p = os.path.join(THAT, 'ngoai', ten); os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(b); bang[u] = 'ngoai/' + ten
+    except Exception as e:
+        print('! ảnh ngoài', u, e)
+json.dump({'pos': POS, 'cua': CUA, 'anh': sorted(anh_ds), 'ngoai': bang}, open(os.path.join(THAT, 'muc_luc.json'), 'w'), ensure_ascii=False, indent=1)
+print(f'✓ pos_that: {len(CUA)} cửa · {so}/{len(anh_ds)} ảnh trong POS · {len(bang)}/{len(ngoai)} ảnh ngoài')

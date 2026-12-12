@@ -19,7 +19,7 @@ jobs:
         run: |
           git config user.name "tqd-menu-that"
           git config user.email "actions@users.noreply.github.com"
-          git add viec/IOS-4/menu_that.json viec/IOS-4/anh_mon
+          git add viec/IOS-4/menu_that.json viec/IOS-4/anh_mon viec/IOS-ANH/pos_that
           git diff --cached --quiet && { echo "không đổi"; exit 0; }
           git commit -m "Menu thật cho ảnh App Store (tự lấy từ GET /api/kh/menu)"
           git push origin HEAD:viec/IOS-ANH
