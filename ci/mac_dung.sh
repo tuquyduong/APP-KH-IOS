@@ -181,7 +181,7 @@ cau_noi_c() {
   local ai; ai=$(afinfo "$SND/tqd_tieng_d3a.caf" 2>&1); echo "$ai" > "$KQ/afinfo_d3a.txt"
   local gia; gia=$(echo "$ai" | sed -n 's/.*estimated duration: *\([0-9.]*\).*/\1/p')
   ghi "  · afinfo tqd_tieng_d3a.caf: $(echo "$ai" | grep -iE 'file type|data format|estimated duration' | tr -s ' ' | tr '\n' ' ')"
-  if [ -n "$gia" ] && awk -v g="$gia" 'BEGIN{exit !(g>0 && g<=29)}' && echo "$ai" | grep -q 'lpcm'; then ghi "- ✓ V3 40b tệp caf có trong Library/Sounds, afinfo đọc được (Linear PCM, $gia giây ≤ 29)"
+  if [ -n "$gia" ] && awk -v g="$gia" 'BEGIN{exit !(g>0 && g<=29)}' && echo "$ai" | grep -qE "1 ch, +22050 Hz, (Int16|'lpcm')"; then ghi "- ✓ V3 40b tệp caf có trong Library/Sounds, afinfo đọc được (Linear PCM, $gia giây ≤ 29)"
   else ghi "- ✗ V3 40b tệp caf KHÔNG có / afinfo không đọc được / không phải Linear PCM ≤ 29 giây ('$gia')"; HONG=1; fi
   node -e 'process.stdout.write(JSON.stringify({id:41,p:"TQDKhung",h:"luuTieng",a:{id:"d3b",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t40.m4a" > "$LENH"; cho_ket 41 TQDKhung luuTieng
   gia=$(afinfo "$SND/tqd_tieng_d3b.caf" 2>&1 | sed -n 's/.*estimated duration: *\([0-9.]*\).*/\1/p')
