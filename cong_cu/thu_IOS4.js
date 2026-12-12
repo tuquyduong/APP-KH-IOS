@@ -190,7 +190,8 @@ ok(/simctl launch hỏng 10 lần — An error was encountered .*Unable to launc
 const MAC_A5 = [{ nhanh: 'viec/IOS-4', sha: 'f7f8824' }, // lượt 1 [mac] nop khong anh (03.12) — viec/IOS-4/so_anh/luot1/tom_tat.md (lệch băm từ 04.12)
   { nhanh: 'viec/IOS-4', sha: 'd81f618' }, // lượt 5/7 [mac] nop C2 (06.12, gói abb7168) — viec/IOS-4/so_anh/luot5/tom_tat.md (lệch băm từ C2b)
   { nhanh: 'viec/IOS-4', sha: 'dfeb047' }, // lượt 6/7 [mac] nop C2b (06.12, đủ 12 ảnh) — viec/IOS-4/so_anh/luot6/tom_tat.md (lệch băm từ IOS-5)
-  { nhanh: 'viec/IOS-9', sha: 'edf41c8' }]; // IOS-9 lượt 3 [mac] nop (12.12) — viec/IOS-9/so_anh/luot3/tom_tat.md
+  { nhanh: 'viec/IOS-9', sha: 'e171e4e' }]; // IOS-9 lượt 5 [mac] nop (12.12, vòng sửa 1) — viec/IOS-9/so_anh/luot5/tom_tat.md
+// IOS-9 lượt 3 (edf41c8, nop) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung → băm khác
 // IOS-7 lượt 3 (ddbd114, nop) bỏ: IOS-9 đổi TQDKhung, Info.plist, mac_dung → băm khác (giữ lại thì bài XANH trên gốc 6c70ca4)
 // IOS-6 lượt 4 (fb3db22, nop) bỏ: IOS-7 đổi TQDKhung → băm khác (giữ lại thì bài XANH trên gốc f3d7435)
 // IOS-5 lượt 2 (1dd10f3, nop) bỏ: IOS-6 bỏ 2 plugin, đổi PrivacyInfo / TQDKhung → băm khác (/ra-soat IOS-6 vòng 1 lỗi 7: giữ lại thì bài XANH trên gốc 355d718)
