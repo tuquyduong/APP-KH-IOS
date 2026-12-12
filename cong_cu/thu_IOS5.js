@@ -181,18 +181,19 @@ ok(/guard let self, self\.trangCuaKhung\(\) else \{ return call\.resolve/.test(t
 // các tệp phải trùng BYTE bản đã dịch + chạy V2 trên iPhone ảo. Đổi tệp = cần lượt Mac mới rồi ghi băm mới.
 // IOS-6 C5: băm ghi từ lượt Mac 3 của IOS-6 (d7f2d82, [mac] goi ĐẠT — viec/IOS-6/so_anh/luot3/tom_tat.md); thêm gói thử + POS giả (cùng tạo kết luận trên Mac).
 // IOS-7: TQDKhung.swift + mac_dung.sh ghi lại từ lượt Mac 2 của IOS-7 (e78a89b, [mac] goi ĐẠT — viec/IOS-7/so_anh/luot2/tom_tat.md); tệp khác không đổi.
-const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': 'e7d55ca56765629093759c2729b1768c0a108c6dbed21d4de98f2c3fff2e8b3e',
+// IOS-9: TQDKhung.swift, hop_dong_v2.js, trang thử, mac_dung.sh, bộ chấm ghi lại từ lượt Mac 2 của IOS-9 (b9d9f69, [mac] goi ĐẠT — viec/IOS-9/so_anh/luot2/tom_tat.md).
+const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': '79c83473168354da81ce5bc27e70290d685ce9c69e0b93a9d3e85f61cecc8898',
   'ios/App/App/AppDelegate.swift': '0dc20cebf6d64e7b6ad7c8f1aa5b0f431fc471326161c5150d66d1702f700965',
   'ci/lay_goi_web.sh': '40b646f6badce8d4b5bfc55c45a06d2bfad81969bdd02ed0a7d4991249f03971',
   // /ra-soat vòng 3: cả các tệp TẠO RA kết luận "V2 đạt" trên Mac (hợp đồng máy đọc, trang thử, kịch bản, bộ chấm) — thu_IOS1/2/3 đỏ sẵn nên không che được
-  'cong_cu/hop_dong_v2.js': '0af1077924a0a8f03f74950acd72ffd4b008a84dd6e3ea008c75b81a875f0433',
-  'cong_cu/trang_thu_cau_noi/thu.js': 'fbce950314c84d49ab167cefe13af9b7d718adf2b17eff8162b2329cf40b3738',
-  'ci/mac_dung.sh': '650e21f084b6f348c277080915b1a2e9e0bc10f8c87268144699fc5c97002067',
-  'cong_cu/cham_trang_thu.js': '3d5232f5b2218ce9b7b7d7eb13ca1d7cf870d69ee678a91edc1c4b6c3f9c8099',
+  'cong_cu/hop_dong_v2.js': 'f6c1aeb8769381f38a2c9a209c717afbb981daf1c9611207a3640e086aac7ba1',
+  'cong_cu/trang_thu_cau_noi/thu.js': '53e6e186bec20feee105d20cb42cf2f8767aa39911e210bfd22f2d9789e00daa',
+  'ci/mac_dung.sh': 'e7939073d72366bcaf4588a1a77221a61d69d31687fb31728a76ad0d9e11ae07',
+  'cong_cu/cham_trang_thu.js': 'e5b9e088cb1db47915fea8adeeceb307f67adff215ebaa35fb63f1e6644c99dc',
   'cong_cu/tao_goi_thu.js': 'f2585a49160d101a98b0cca7cf2a2fc7eaecf0ffbc0757f57d3bcc411bcb2ce2',
   'cong_cu/pos_gia.js': 'bc47d16530a8150903b99e131ce0d2e402feda79d3bc0095895107dd0e26e567' };
 const lechMac = Object.entries(KHOA_MAC).filter(([p, h]) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex') !== h; } catch { return true; } });
-ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-7 lượt Mac 2 e78a89b)'
+ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-9 lượt Mac 2 b9d9f69)'
   + (lechMac.length ? ' — khác: ' + lechMac.map(([p]) => p).join(', ') : ''));
 
 // ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)

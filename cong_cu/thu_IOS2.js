@@ -107,7 +107,8 @@ ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT — IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac
 // (cong_cu/cong_mac.js, dùng chung thu_IOS1 / thu_IOS3). Sửa bất kỳ tệp nào → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, thêm lượt vào MAC. Trống → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-7', sha: 'e78a89b', ban: 'viec/IOS-7/so_anh/luot2/tom_tat.md' }]; // IOS-7 lượt 2 goi (ĐẠT — D xanh)
+const MAC = [{ nhanh: 'viec/IOS-9', sha: 'b9d9f69', ban: 'viec/IOS-9/so_anh/luot2/tom_tat.md' }]; // IOS-9 lượt 2 goi (ĐẠT — D xanh, V3 hàm 16/17)
+// IOS-9 lượt 1 (53665fc) bỏ: HỎNG V3 40b, mac_dung đổi sau lượt → băm khác. IOS-7 lượt 2 (e78a89b) bỏ: IOS-9 đổi TQDKhung, Info.plist, mac_dung, vec, trang thử → băm khác
 // IOS-7 lượt 1 (4aa2f59) bỏ: HỎNG V2 30 + Swift đổi sau lượt → băm khác. IOS-6 lượt 3 (d7f2d82) bỏ: IOS-7 đổi TQDKhung, mac_dung → băm khác
 // IOS-6 lượt 2 (31e965e) bỏ: sau lượt đó sửa cong_cu/pos_gia.js → băm khác
 // IOS-5 lượt 1 (2902ccd) + lượt 2 (1dd10f3) bỏ: IOS-6 đổi gói, TQDKhung, trang thử, tao_goi_thu… → băm khác
