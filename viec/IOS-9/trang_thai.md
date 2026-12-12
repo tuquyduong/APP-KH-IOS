@@ -116,3 +116,57 @@
 
 ## Câu hỏi
 - Không có câu hỏi chặn việc.
+
+## Kiểm cuối — 12.12 16:05–16:20 VN (phiên bị ngắt ~12:04 VN, làm nốt theo lời chat; HEAD 5152bcb, cây sạch, không thêm lượt Mac)
+- `npm test` / `--day-du`: 31 đạt · 1 hỏng — chỉ thu_IOS3 E1b (12 ảnh trong kho chưa trùng byte ảnh lượt Mac — phiếu D4 cho phép, việc ảnh sau).
+- `node tu_chay/cong.js tinh . 3ab6a0a^ HEAD viec/IOS-9`:
+  ✗ [A7] commit 3ab6a0a "PHIEU: IOS-9 …" đổi cả file ngoài viec/IOS-9/: thiet_ke/HOP_DONG_CAU_NOI_IOS.md
+  ✗ [A6] file luật `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` phải ghi ĐÚNG TÊN trong Phạm vi (glob chung không mở được file luật)
+  ✗ [A19] thiếu dòng "HEAD ĐÃ KIỂM" (ghi ở cuối tệp này)
+  → A7 / A6 do commit PHIEU của chat chép hợp đồng (Phát hiện 9); máy không đụng thiet_ke/.
+- `node tu_chay/cong.js chay . 3ab6a0a^ HEAD viec/IOS-9`:
+  ✗ [A13] `npm test` đỏ:
+  ✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+  ✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+  ✗ CỔNG ĐỎ (CHẠY) — 3 lý do
+  → cả 3 cùng một gốc: thu_IOS3 E1b (ảnh) — phiếu D4/D5 cho phép (như IOS-7). Không có ✗ A11 "xanh trên gốc", A12, A16.
+
+## 1. VIỆC
+IOS-9 — ghi âm nhắc việc trong App iPhone (micro + tiếng ghi âm làm chuông nhắc) + bảng Chia sẻ huỷ trong Zalo không mất tệp.
+
+## 2. ĐÃ SỬA (đếm từng mục nghiệm thu)
+- A1 câu micro NGUYÊN VĂN — `Info.plist`; thu_IOS9 A1 (2 ca).
+- A2 một hộp micro — Capacitor 8.6.3 đã `.grant` (`WebViewDelegationHandler.swift:50-58`), khung không viết thêm, không câu camera; thu_IOS9 A2 (4 ca). Hộp thật: CHƯA KIỂM.
+- A3 không audio nền — thu_IOS9 A3.
+- B1 `luuTieng` (caf PCM 16-bit mono 22 050 Hz, ≤ 29 giây, ≤ 10 tệp, tạm rồi đổi tên, LOI / KHONG_HO_TRO) — thu_IOS9 B1 (9 ca); Mac lượt 2 V2 40–46, 58 + V3 40b, 41b, 16.
+- B2 `xoaTieng` — thu_IOS9 B2; Mac V2 47–49 + V3 17.
+- B3 hàm 4 có `sound` / `on.second` — plugin nhận thẳng (không chen), thu_IOS9 B3 (2 ca); Mac: schedule treo đúng, có quyền thì CHƯA KIỂM (Phát hiện 7).
+- B4 `cau_noi: 3`, nhận gói ≤ 3 — thu_IOS9 B4, thu_IOS5 B1, Mac V2 1 + D 3 CAUNOI (cau_noi 4 bị loại) + Swift véc-tơ 88/88.
+- B5 hàm 1–15 không đổi — thu_IOS9 B5 (băm thân 8 hàm = gốc).
+- C1 bỏ vế `loi == nil` — thu_IOS9 C1, thu_IOS7 A1, thu_IOS6 A2; Mac V2 30/30b ĐẠT.
+- D1 thu_IOS9 mới + bài cũ sửa (bang_chung_do.txt) · D2 20 bị bắt · 0 lọt · D3 ĐẠT lượt 2 · D4 3/4 lượt · D5 như "Kiểm cuối" · D6 các mục Giai đoạn · D7 PrivacyInfo không đổi.
+- E1 = B3 · E2 khớp (khung đo sau giải mã) · E3 17–28 ms · E4 có banner + có kêu (Phát hiện 1) · E5 = A2 · E6 không thêm hàm, 10 tệp đếm theo tệp có thật.
+
+## 3. BÀI THỬ
+thu_IOS9 31/31 (mới) · thu_KHUNG 3 · thu_IOS1 25 · thu_IOS2 32 · thu_IOS3 72/73 (E1b) · thu_IOS4 71 · thu_IOS5 54 · thu_IOS6 49 · thu_IOS7 15; đều đỏ trên gốc 6c70ca4.
+Mac: lượt 1 53665fc goi HỎNG (script chấm afinfo) · lượt 2 b9d9f69 goi ĐẠT trọn · lượt 3 edf41c8 nop ĐẠT trọn.
+
+## 4. ĐÃ RÀ K4 (đường song song)
+Mọi chỗ đọc CAU_NOI (Swift 1 hằng, TQDGoi, ky_goi, kiem_ban_nop, véc-tơ, gói thử, bộ chấm); mọi chỗ ghim băm hợp đồng / Info.plist / Swift / danh sách lượt Mac (thu_IOS1–7).
+
+## 5. CHƯA KIỂM
+Hộp hỏi micro thật + ghi âm trong WKWebView (A2/E5) · 3 nhắc có tiếng khi có quyền, tiếng phát thật lúc App đóng / mở (B3, E4) · tệp chuông bị xoá → chuông nào (Phát hiện 2) ·
+huỷ trong Zalo thật (C1) — chủ quán thử TestFlight CN 13.12. iPhone ảo không cấp được quyền nhắc.
+
+## 6. GIT
+Nhánh viec/IOS-9, mốc 3ab6a0a^. Không merge, không PR, không đụng main / nhánh khác. 3 lượt `[mac]` (≤ 4).
+
+## 7. BÀI HỌC
+- KHOÁ (đã làm): mẫu afinfo NGUYÊN dạng Xcode 26 ("1 ch, 22050 Hz, Int16") nằm trong thu_IOS9 — script chấm Mac thử bằng đầu ra thật, không đoán dạng (lượt 1 mất vì đoán "lpcm").
+- NGUYÊN TẮC (đề xuất, ngoài Phạm vi): phần `goi` máy Mac đã ~40/45 phút — việc sau thêm ca Mac phải xin chat nâng hạn / tách phần trước (Phát hiện 8).
+- BỎ: phiên bị máy chủ ngắt giữa lúc chạy cổng (một lần).
+
+## Ảnh hưởng tới POS / App KH: không
+Lệnh ra ngoài kho này: chỉ `git clone --depth 1 https://github.com/tuquyduong/APP-KH /tmp/appkh-ios9` (đọc). Không gọi POS thật, không dữ liệu khách thật.
+
+HEAD ĐÃ KIỂM: 5152bcb
