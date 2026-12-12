@@ -1,0 +1,25 @@
+# Chat iPhone 12.12.2026 — lấy menu công khai + ảnh món thật cho ảnh App Store (chỉ nhánh viec/IOS-ANH, khi lời commit có [menu]).
+# Không bí mật, không dữ liệu khách: GET /api/kh/menu là cửa công khai của quán. Ghi kết quả vào chính nhánh viec/IOS-ANH.
+name: Menu that cho anh
+on:
+  push:
+    branches: ['viec/IOS-ANH']
+permissions:
+  contents: write
+jobs:
+  lay:
+    if: contains(github.event.head_commit.message, '[menu]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - run: python3 .github/scripts/lay_menu_that.py
+      - name: Ghi vào nhánh
+        run: |
+          git config user.name "tqd-menu-that"
+          git config user.email "actions@users.noreply.github.com"
+          git add viec/IOS-4/menu_that.json viec/IOS-4/anh_mon
+          git diff --cached --quiet && { echo "không đổi"; exit 0; }
+          git commit -m "Menu thật cho ảnh App Store (tự lấy từ GET /api/kh/menu)"
+          git push origin HEAD:viec/IOS-ANH
