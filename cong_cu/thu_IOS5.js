@@ -83,19 +83,19 @@ ok(cap(ds.map((d) => d.NSPrivacyCollectedDataType).sort()) === cap(LOAI) && ds.e
   && cap(d.NSPrivacyCollectedDataTypePurposes) === '["NSPrivacyCollectedDataTypePurposeAppFunctionality"]'), 'A5 PrivacyInfo ĐÚNG 10 loại (+ DeviceID), Linked, không Tracking, chỉ AppFunctionality');
 ok(!!pv && pv.NSPrivacyTracking === false && !/Health|Fitness/.test(doc('ios/App/App/PrivacyInfo.xcprivacy')), 'A5 vẫn KHÔNG Health, không theo dõi');
 
-// ---- B1 — CAU_NOI = 2; véc-tơ chung nhận 1, 2 — từ chối 3
+// ---- B1 — CAU_NOI = 3 (IOS-9; IOS-5: 2); véc-tơ chung nhận 1, 2, 3 — từ chối 4
 const swC = boCT(doc('ios/App/App/TQDKhung.swift') || '');
 const cnDs = [...swC.matchAll(/\bstatic let CAU_NOI\b[^\n]*/g)].map((m) => m[0]);
 const CN = cnDs.length === 1 ? Number((/^static let CAU_NOI = (\d+)$/.exec(cnDs[0].trim()) || [])[1]) : NaN;
-ok(CN === 2 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC), 'B1 CAU_NOI = 2 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
+ok(CN === 3 && !!V2 && V2.CAU_NOI === CN && /"cau_noi": TQDKhung\.CAU_NOI/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC), 'B1 CAU_NOI = 3 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)');
 const vj = json('cong_cu/vec_thu_goi.json') || { ca: [] };
 const ky = nap('ci/ky_goi.js'), tao = nap('cong_cu/tao_vec_goi.js');
 let vec = null; try { vec = tao.taoVec(path.join(GOC, 'cong_cu/vec_thu_goi.json')); } catch {}
 const caCN = (n, mong) => vj.ca.find((c) => c.truoc && c.truoc.cau_noi === n && !c.sau && !c.ky && !c.thay && c.mong === mong && Object.keys(c.truoc).length === 1);
 const chayCa = (c) => { const v = c && vec && vec.ca.find((x) => x.ten === c.ten); return v && ky ? ky.kiemGoi(Buffer.from(v.du_b64, 'base64'), vec.khoa, vec.cau_noi_toi_da).ma : null; };
 ok(vj.cau_noi_toi_da === CN, `B1 véc-tơ chung cau_noi_toi_da (${vj.cau_noi_toi_da}) = CAU_NOI của khung (Swift chạy cùng bộ trên Mac)`);
-ok(chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c.ten === 'dung-chuan')) === 'OK', 'B1 véc-tơ: gói cau_noi 1 và 2 → OK (Node chạy thật)');
-ok(chayCa(caCN(3, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 3 → CAU_NOI (không nhận)');
+ok(chayCa(caCN(3, 'OK')) === 'OK' && chayCa(caCN(2, 'OK')) === 'OK' && chayCa(caCN(1, 'OK') || vj.ca.find((c) => c.ten === 'dung-chuan')) === 'OK', 'B1 véc-tơ: gói cau_noi 1, 2 và 3 → OK (Node chạy thật)');
+ok(chayCa(caCN(4, 'CAU_NOI')) === 'CAU_NOI', 'B1 véc-tơ: gói cau_noi 4 → CAU_NOI (không nhận)');
 
 // ---- B2 — themTheVi
 // /ra-soat vòng 1–2: soi chữ bị lừa bằng chú thích / cách viết khác. Nên: (1) MỌI chỗ đọc Swift dùng swC / adC (đã bỏ chú thích — boCT ở đầu tệp);
@@ -220,7 +220,7 @@ ok(L(/du=\$\(printf 'tqd%\.0s' \$\(seq 1 342\)\)/) && L(/lenh 30 TQDKhung luuTep
 ok(L(/TQDKhung moCaiDat/) && L(/anh c14_cai_dat\.png/), 'C3 lượt Mac: 14 mở Cài đặt (chụp)');
 ok(/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "\$APP_C\/Info\.plist"/.test(md) && !/NSAllowsLocalNetworking/.test(doc('ios/App/App/Info.plist') || ''),
   'C3 chỉ BẢN CHÉP trang thử cho gọi POS giả http://localhost (Info.plist kho không đổi)');
-ok(/tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 3\b/.test(md), 'B1 lượt Mac D3: gói cau_noi 3 (> khung 2) không được nhận');
+ok(/tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 4\b/.test(md), 'B1 lượt Mac D3: gói cau_noi 4 (> khung 3) không được nhận');
 
 // ---- C2 — POS giả GET /api/kh/the-vi (chạy thật)
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios5-'));

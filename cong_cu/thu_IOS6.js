@@ -112,12 +112,12 @@ ok(tLT.includes('let vc = UIActivityViewController(activityItems: [tep], applica
 'A2 mở UIActivityViewController với URL tệp trên màn khung (popover sourceView cho iPad); giữ chỗ choTep TRƯỚC khi mở bảng');
 // IOS-7: hàm báo bỏ qua khi khách huỷ một lựa chọn bên trong mà bảng còn mở (chi tiết từng vế: thu_IOS7); có lỗi → LOI
 ok(gon(tXong) === gon(`vc.completionWithItemsHandler = { [weak self, weak vc] loai, xong, _, loi in
-                if loai != nil && !xong && loi == nil && vc?.presentingViewController != nil { return }
+                if loai != nil && !xong && vc?.presentingViewController != nil { return }
                 TQDKhung.xoaTepTam()
                 guard self?.choTep === call else { return }
                 self?.choTep = nil
                 call.resolve(xong ? ["da_chia_se": true] : loi != nil ? ["loi": "LOI"] : ["loi": "HUY"])
-            }`), 'A2 bảng đóng: xoá tệp tạm; completed → { da_chia_se: true }, lỗi → LOI, không → HUY; trả một lần, nhả chỗ (IOS-7: bảng còn mở → bỏ qua)');
+            }`), 'A2 bảng đóng: xoá tệp tạm; completed → { da_chia_se: true }, lỗi → LOI, không → HUY; trả một lần, nhả chỗ (IOS-7: bảng còn mở → bỏ qua; IOS-9 C1: kể cả khi có lỗi)');
 
 // ---- A3 — PrivacyInfo: bỏ FileTimestamp khi không mã nào còn dùng API ngày tệp
 const BAM_PRIVACY_MOI = '70cdc417c333427cc6ad8befaaa67eb3b8e8def09073930d2c555bc4ed5769c0'; // = bản 355d718 bỏ đúng mục FileTimestamp, <array/>
@@ -172,9 +172,9 @@ ok(/^import StoreKit$/m.test(swC) && gon(tDG) === gon(`@objc func xinDanhGia(_ c
     }`), 'B1 xinDanhGia đúng NGUYÊN: luồng chính, cảnh foregroundActive, iOS 16+ AppStore.requestReview(in:) / 15 SKStoreReviewController; không cảnh → KHONG_CO_CANH; không hẹn, không lưu');
 const dich = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);/g)].map((m) => m[1]);
 ok(dich.length > 0 && dich.every((d) => d === '15.0'), `B1 mục tiêu dựng iOS 15.0 (nhánh SKStoreReviewController còn cần) (${[...new Set(dich)].join(', ')})`);
-ok(bamTep('ios/App/App/Info.plist') === '1987988659271674f8e2caae86d56b74392c6b63ec7ec8c5a473ee2480d8226a'
+ok(bamTep('ios/App/App/Info.plist') === '2e6dea8211a48742058be9989ababff5afd4a37c4e16b27f4f476fc37df4f6c4' // IOS-9 A1: + đúng khoá NSMicrophoneUsageDescription (thu_IOS9)
   && bamTep('ios/App/App/App.entitlements') === '019640ec64457e47280974653723767c8e09ff6d826969e662b7bafa32f533fe',
-'B2 Info.plist + App.entitlements trùng byte gốc 355d718 (hàm 12, 15 không thêm quyền / khoá nào)');
+'B2 Info.plist (bản IOS-9: + câu micro) + App.entitlements trùng byte (hàm 12, 15 không thêm quyền / khoá nào)');
 ok(cn.includes('lenh 31 TQDKhung xinDanhGia; sleep 2; anh c15_danh_gia.png') && cn.indexOf('lenh 31 ') < cn.indexOf('lenh 6 ') && cn.indexOf('lenh 31 ') < cn.indexOf('lenh 16 '),
   'B2 lượt Mac: xinDanhGia (ảnh c15) chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive)');
 
@@ -241,12 +241,16 @@ ok(/if \(moi\) e\.textContent = '';/.test(ttSrc) && ttSrc.includes("ghi('#' + l.
 
 const ANH = { 20: 'c9a_quyen.png', 21: 'c9_dang_ky.png', 22: 'c11_dung.png', 23: 'c11_token_sai.png', 24: 'c11_chua_cai.png', 26: 'c14_cai_dat.png', 30: 'c12_chia_se.png', 31: 'c15_danh_gia.png' };
 const TREO = { loi: { message: 'TREO_' + HAN + 'S', code: null } };
-const DUNG = { 1: { kq: { cau_noi: 2 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq: { display: 'prompt' } }, 5: { kq: { notifications: [] } }, 7: { kq: null },
+const DUNG = { 1: { kq: { cau_noi: 3 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq: { display: 'prompt' } }, 5: { kq: { notifications: [] } }, 7: { kq: null },
   8: { kq: { location: 'prompt' } }, 9: { kq: { location: 'granted' } }, 10: { kq: { location: 'granted' } }, 11: { kq: { coords: { latitude: 21.0285, longitude: 105.8542 } } },
   12: { kq: { completed: true } }, 13: { kq: { completed: false } }, 14: { kq: { location: 'denied' } }, 15: { loi: { message: 'Location permission request was denied.' } },
   20: { kq: { receive: 'prompt' } }, 21: { kq: null }, 22: { kq: { loi: 'LOI_TAI', ma: '' } }, 23: { kq: { loi: 'LOI_TAI', ma: 'KH_TOKEN_SAI' } },
   24: { kq: { loi: 'LOI_TAI', ma: 'THE_VI_CHUA_CAI' } }, 25: { kq: { loi: 'LOI_TAI', ma: '' } }, 26: { kq: { da_mo: true } }, 27: { kq: { loi: 'LOI' } }, 28: { kq: { loi: 'LOI' } }, 32: { kq: { loi: 'LOI' } },
-  30: TREO, 31: { kq: { ok: true } }, 6: TREO, 16: TREO, 29: { kq: { receive: 'denied' } } };
+  30: TREO, 31: { kq: { ok: true } }, 6: TREO, 16: TREO, 29: { kq: { receive: 'denied' } },
+  // IOS-9 hàm 16 / 17 + hàm 4 có sound
+  40: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 41: { kq: { am_thanh: 'tqd_tieng_d3b.caf', giay: 29 } }, 42: { kq: { loi: 'LOI' } }, 43: { kq: { loi: 'KHONG_HO_TRO' } },
+  44: { kq: { loi: 'LOI' } }, 45: { kq: { loi: 'LOI' } }, 46: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 47: { kq: { da_xoa: 1 } }, 48: { kq: { da_xoa: 9 } },
+  49: { kq: { loi: 'LOI' } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } } };
 const tamC = path.join(tamGoc, 'cham');
 fs.mkdirSync(tamC, { recursive: true });
 const cham = ({ sua = {}, bo = [], posLog = 'GET /api/kh/the-vi\n'.repeat(3), logApp = 'TQDKhung: thẻ Ví — POS trả 401\n', anh = (t) => 'anh ' + t } = {}) => {

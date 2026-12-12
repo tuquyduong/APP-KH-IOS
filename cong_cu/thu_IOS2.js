@@ -29,6 +29,7 @@ ok(JSON.stringify(mang('UIRequiredDeviceCapabilities')) === '["arm64"]', 'A1 UIR
 const conLai = pl.replace(/<key>(UISupportedInterfaceOrientations(~ipad)?|UIRequiredDeviceCapabilities)<\/key>\s*<array>[\s\S]*?<\/array>/g, '')
   .replace(/<key>(TQDGoiDiaChi|TQDGoiKhoa)<\/key>\s*<string>[^<]*<\/string>/g, '')
   .replace(/<key>NSLocationAlwaysAndWhenInUseUsageDescription<\/key>\s*<string>[^<]*<\/string>/g, '') // IOS-4 ITMS-90683 (duyệt 04.12 13:20) — ca riêng dưới
+  .replace(/<key>NSMicrophoneUsageDescription<\/key>\s*<string>[^<]*<\/string>/g, '') // IOS-9 A1 câu micro — ca riêng ở thu_IOS9
   .replace(/\s+/g, ' ');
 const cauPl = (k) => (pl.match(new RegExp('<key>' + k + '</key>\\s*<string>([^<]*)</string>')) || [])[1];
 ok(!!cauPl('NSLocationWhenInUseUsageDescription') && cauPl('NSLocationAlwaysAndWhenInUseUsageDescription') === cauPl('NSLocationWhenInUseUsageDescription'),
@@ -101,7 +102,7 @@ let v2 = []; try { v2 = require(path.join(GOC, 'cong_cu/hop_dong_v2.js')).CAP; }
 const can = hop && v2.length ? [...new Set(hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).concat(v2).map((c) => c.join('.')))].sort() : ['?'];
 const tt = nap('cong_cu/trang_thu_cau_noi/thu.js');
 const coTrang = tt && Array.isArray(tt.CHO_PHEP) ? [...new Set(tt.CHO_PHEP.map((c) => c.join('.')))].sort() : [];
-ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1 + v2`);
+ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1 + v2 + v3 (IOS-9: 16, 17)`);
 ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.html') || '') && (doc('cong_cu/trang_thu_cau_noi/thu.js') || '').includes('TRANG_THU_CAU_NOI'), 'C1 trang thử có index.html + thu.js mang dấu TRANG_THU_CAU_NOI');
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT — IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac

@@ -68,7 +68,7 @@ const CA = [
   ['A2 cau_noi.json không phải JSON', { tep: { 'cau_noi.json': '{ cau_noi: 1 ' } }, CHO_CN],
   ['A1 capacitor://localhost hợp lệ NHƯNG cạnh đó có http://localhost', { tep: { 'assets/c.js': 'const a="capacitor://localhost",b="http://localhost/api";' } }, 'gói web không chứa "localhost"'],
   ['A1 capacitor://localhost:8791 (dính cổng — không phải nguồn trang khung)', { tep: { 'assets/c.js': 'fetch("capacitor://localhost:8791/x")' } }, 'localhost:879x', 2],
-  ['A2 cau_noi = 3 > khung hỗ trợ (TQDKhung.CAU_NOI = 2 — IOS-5 B1)', { tep: { 'cau_noi.json': '{ "cau_noi": 3 }' } }, 'số cầu nối khung hỗ trợ'],
+  ['A2 cau_noi = 4 > khung hỗ trợ (TQDKhung.CAU_NOI = 3 — IOS-9 B4; IOS-5: 2)', { tep: { 'cau_noi.json': '{ "cau_noi": 4 }' } }, 'số cầu nối khung hỗ trợ'],
   ['A2 không đọc được TQDKhung.swift (số cầu nối khung)', { bo: ['ios/App/App/TQDKhung.swift'] }, 'không đọc được TQDKhung.swift'],
   // A7 — chủ quán 04.12 13:13 (ITMS-90683): khoá AlwaysAndWhenInUse bắt buộc, trùng từng byte câu §8; App vẫn không xin Always / nền
   ['A7 câu AlwaysAndWhenInUse lệch một chữ', { info: { NSLocationAlwaysAndWhenInUseUsageDescription: CAU.replace('đúng phí', 'đúng giá') } }, 'NSLocationAlwaysAndWhenInUseUsageDescription'],
