@@ -2,7 +2,7 @@
 // ci/mac_dung.sh chép trang này vào một BẢN CHÉP App.app, rồi điều khiển qua POS giả (cong_cu/pos_gia.js --thu <tệp lệnh>):
 //   GET  /thu/lenh → { id, p, h, a } (mỗi lệnh trả một lần) — trang gọi window.Capacitor.Plugins[p][h](a)
 //   POST /thu/bao  ← { id, ten, kq | loi: { message, code }, ms } · sự kiện nghe { nghe, du } · lúc mở { mo, nen_tang, native }
-// Chỉ gọi ĐÚNG các cặp của khối HOP_DONG_CAU_NOI_MAY_DOC (hàm 1–8, 13) + hợp đồng v2 (cong_cu/hop_dong_v2.js: 9a, 9, 10, 11, 12, 14, 15) — bài thu_IOS2 so CHO_PHEP.
+// Chỉ gọi ĐÚNG các cặp của khối HOP_DONG_CAU_NOI_MAY_DOC (hàm 1–8, 13; v3 16, 17) + hợp đồng v2 (cong_cu/hop_dong_v2.js: 9a, 9, 10, 11, 12, 14, 15) — bài thu_IOS2 so CHO_PHEP.
 // IOS-6 C3: MỘT hằng hạn chờ HAN_CHO_S — ci/mac_dung.sh đọc chính hằng này (chờ HAN + 10 giây), cong_cu/cham_trang_thu.js chấm đúng chữ treo của hằng này.
 // IOS-6 C4: mỗi lệnh mới xoá nhật ký trên màn → ảnh chụp sau lệnh nào chỉ có lệnh đó.
 'use strict';
@@ -18,6 +18,8 @@ const CHO_PHEP = [
   ['PushNotifications', 'checkPermissions'], ['PushNotifications', 'requestPermissions'], ['PushNotifications', 'register'],
   ['PushNotifications', 'registration'], ['PushNotifications', 'registrationError'], ['PushNotifications', 'pushNotificationActionPerformed'],
   ['TQDKhung', 'themTheVi'], ['TQDKhung', 'luuTep'], ['TQDKhung', 'moCaiDat'], ['TQDKhung', 'xinDanhGia'],
+  // v3 (IOS-9)
+  ['TQDKhung', 'luuTieng'], ['TQDKhung', 'xoaTieng'],
 ];
 const NGHE = ['localNotificationActionPerformed', 'appUrlOpen', 'appStateChange', 'registration', 'registrationError', 'pushNotificationActionPerformed'];
 

@@ -168,6 +168,39 @@ cau_noi_c() {
   local mo2; mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng bảng Chia sẻ
   tmp=$(ls "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/tmp/tqd_chia_se" 2>/dev/null | tr '\n' ' ')
   ghi "  · tệp tạm sau khi tắt + mở lại App: '$tmp' (khung xoá lúc mở)"; [ -z "$tmp" ] || { ghi "- ✗ V2 12 tệp tạm sót sau khi mở lại"; HONG=1; }
+  # ---- IOS-9 D3 — hàm 16 / 17: tiếng thật (say → afconvert m4a, như MediaRecorder) → luuTieng → caf trong Library/Sounds của App; afinfo đọc được, ≤ 29 giây ----
+  local SND TAMA; SND="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/Library/Sounds"; TAMA="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/tmp"
+  say -o "$TAM2/t5.aiff" "Tu Quy Duong nhac ban uong mot tach tra duong sinh buoi sang" && afconvert -f m4af -d aac "$TAM2/t5.aiff" "$TAM2/t5.m4a"
+  node -e 'const n=22050*40,b=Buffer.alloc(44+n*2);b.write("RIFF",0);b.writeUInt32LE(36+n*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22)
+    b.writeUInt32LE(22050,24);b.writeUInt32LE(44100,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(n*2,40)
+    for(let i=0;i<n;i++)b.writeInt16LE(Math.round(8000*Math.sin(i*2*Math.PI*440/22050)),44+i*2);require("fs").writeFileSync(process.argv[1],b)' "$TAM2/t40.wav" \
+    && afconvert -f m4af -d aac "$TAM2/t40.wav" "$TAM2/t40.m4a"
+  ghi "  · tệp thử: t5.m4a $(afinfo "$TAM2/t5.m4a" 2>/dev/null | grep -i 'estimated duration' | tr -s ' ') · t40.m4a $(afinfo "$TAM2/t40.m4a" 2>/dev/null | grep -i 'estimated duration' | tr -s ' ')"
+  node -e 'process.stdout.write(JSON.stringify({id:40,p:"TQDKhung",h:"luuTieng",a:{id:"d3a",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 40 TQDKhung luuTieng
+  local ai; ai=$(afinfo "$SND/tqd_tieng_d3a.caf" 2>&1); echo "$ai" > "$KQ/afinfo_d3a.txt"
+  local gia; gia=$(echo "$ai" | sed -n 's/.*estimated duration: *\([0-9.]*\).*/\1/p')
+  ghi "  · afinfo tqd_tieng_d3a.caf: $(echo "$ai" | grep -iE 'file type|data format|estimated duration' | tr -s ' ' | tr '\n' ' ')"
+  if [ -n "$gia" ] && awk -v g="$gia" 'BEGIN{exit !(g>0 && g<=29)}' && echo "$ai" | grep -q 'lpcm'; then ghi "- ✓ V3 40b tệp caf có trong Library/Sounds, afinfo đọc được (Linear PCM, $gia giây ≤ 29)"
+  else ghi "- ✗ V3 40b tệp caf KHÔNG có / afinfo không đọc được / không phải Linear PCM ≤ 29 giây ('$gia')"; HONG=1; fi
+  node -e 'process.stdout.write(JSON.stringify({id:41,p:"TQDKhung",h:"luuTieng",a:{id:"d3b",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t40.m4a" > "$LENH"; cho_ket 41 TQDKhung luuTieng
+  gia=$(afinfo "$SND/tqd_tieng_d3b.caf" 2>&1 | sed -n 's/.*estimated duration: *\([0-9.]*\).*/\1/p')
+  if [ -n "$gia" ] && awk -v g="$gia" 'BEGIN{exit !(g>=28 && g<=29.05)}'; then ghi "- ✓ V3 41b tệp 40 giây → caf CẮT còn $gia giây (≤ 29)"; else ghi "- ✗ V3 41b tệp 40 giây không cắt còn ≤ 29 giây ('$gia')"; HONG=1; fi
+  ghi "  · E3 thời gian luuTieng tệp 40 giây (đổi 29 giây): $(grep -m1 '^BAO .\"id\":41,' "$LOGT" | sed -n 's/.*"ms":\([0-9]*\).*/\1/p') ms (phải < 5000 — App hẹn 20 giây)"
+  lenh 42 TQDKhung luuTieng '{"id":"../x","du_lieu":"AAAA"}'
+  node -e 'process.stdout.write(JSON.stringify({id:43,p:"TQDKhung",h:"luuTieng",a:{id:"d3c",du_lieu:Buffer.from("khong phai am thanh ".repeat(50)).toString("base64")}}))' > "$LENH"; cho_ket 43 TQDKhung luuTieng
+  node -e 'process.stdout.write(JSON.stringify({id:44,p:"TQDKhung",h:"luuTieng",a:{id:"d3d",du_lieu:Buffer.alloc(2 * 1024 * 1024 + 1).toString("base64")}}))' > "$LENH"; cho_ket 44 TQDKhung luuTieng
+  local tamSot; tamSot=$(ls "$TAMA" 2>/dev/null | grep -c '^tqd_tieng_tam_')
+  if [ "$tamSot" = 0 ] && [ -z "$(ls "$SND" | grep -v '^tqd_tieng_d3[ab]\.caf$')" ]; then ghi "- ✓ V3 16 không sót tệp tạm (tmp/tqd_tieng_tam_*) / tệp dở trong Library/Sounds"
+  else ghi "- ✗ V3 16 sót tệp tạm ($tamSot) / tệp lạ trong Library/Sounds: $(ls "$SND" | tr '\n' ' ')"; HONG=1; fi
+  local i; for i in 1 2 3 4 5 6 7 8; do cp "$SND/tqd_tieng_d3a.caf" "$SND/tqd_tieng_f$i.caf"; done # đủ 10 tệp CÓ THẬT (phiếu E6: đếm theo tệp trong Library/Sounds)
+  cp "$SND/tqd_tieng_d3a.caf" "$SND/khac.caf"; cp "$SND/tqd_tieng_d3a.caf" "$SND/tqd_tieng_x.aiff" # tệp KHÁC tiền tố / đuôi — xoaTieng không được đụng
+  node -e 'process.stdout.write(JSON.stringify({id:45,p:"TQDKhung",h:"luuTieng",a:{id:"d3k",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 45 TQDKhung luuTieng
+  node -e 'process.stdout.write(JSON.stringify({id:46,p:"TQDKhung",h:"luuTieng",a:{id:"d3a",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 46 TQDKhung luuTieng
+  lenh 47 TQDKhung xoaTieng '{"id":"d3b"}'
+  lenh 49 TQDKhung xoaTieng '{"id":"../x"}'
+  lenh 48 TQDKhung xoaTieng '{}'
+  local con; con=$(ls "$SND" 2>/dev/null | tr '\n' ' '); ghi "  · Library/Sounds sau xoaTieng({}): '$con'"
+  [ "$con" = "khac.caf tqd_tieng_x.aiff " ] && ghi "- ✓ V3 17 xoaTieng({}) xoá hết tqd_tieng_*.caf, giữ tệp khác" || { ghi "- ✗ V3 17 xoaTieng({}) còn tqd_tieng_*.caf hoặc xoá nhầm tệp khác"; HONG=1; }
   # IOS-6 hàm 15 xinDanhGia: chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive → KHONG_CO_CANH)
   lenh 31 TQDKhung xinDanhGia; sleep 2; anh c15_danh_gia.png
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng hộp chấm sao (nếu iPhone ảo hiện)
@@ -175,6 +208,18 @@ cau_noi_c() {
   lenh 16 LocalNotifications requestPermissions # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
   lenh 29 PushNotifications requestPermissions # cùng quyền thông báo của App (hộp trên còn mở) — treo là ĐÚNG
+  # IOS-9 D3 — hàm 4 mở rộng: 3 nhắc cách 30 giây có `sound` = tệp tiếng (như App web gửi). iPhone ảo không bấm được hộp hỏi quyền → schedule treo là ĐÚNG;
+  # chỉ khi có quyền mới chấm getPending đủ 3 + tên âm thanh trong kho nhắc của iPhone ảo (không có quyền → CHƯA KIỂM, chủ quán thử TestFlight).
+  local at1 at2 at3; at1=$(date -u -v+1H +%Y-%m-%dT%H:%M:00.000Z); at2=$(date -u -v+1H +%Y-%m-%dT%H:%M:30.000Z); at3=$(date -u -v+1H -v+1M +%Y-%m-%dT%H:%M:00.000Z)
+  node -e 'process.stdout.write(JSON.stringify({id:58,p:"TQDKhung",h:"luuTieng",a:{id:"d3n",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 58 TQDKhung luuTieng
+  lenh 59 LocalNotifications schedule "{\"notifications\":[{\"id\":901,\"title\":\"Nhac\",\"body\":\"1\",\"sound\":\"tqd_tieng_d3n.caf\",\"schedule\":{\"at\":\"$at1\"}},{\"id\":902,\"title\":\"Nhac\",\"body\":\"2\",\"sound\":\"tqd_tieng_d3n.caf\",\"schedule\":{\"at\":\"$at2\"}},{\"id\":903,\"title\":\"Nhac\",\"body\":\"3\",\"sound\":\"tqd_tieng_d3n.caf\",\"schedule\":{\"at\":\"$at3\"}}]}"
+  lenh 60 LocalNotifications getPending
+  local dang quyen; dang=$(grep -m1 '^BAO .\"id\":60,' "$LOGT" | grep -o '"id":90[123]' | sort -u | wc -l | tr -d ' ')
+  quyen=$(grep -m1 '^BAO .\"id\":4,' "$LOGT" | sed -n 's/.*"display":"\([a-z]*\)".*/\1/p')
+  local kho; kho=$(grep -rl 'tqd_tieng_d3n.caf' "$(xcrun simctl get_app_container "$UDID" "$APP_ID" data | sed 's#/Containers/Data/Application/.*##')/Library/UserNotifications" 2>/dev/null | head -3 | tr '\n' ' ')
+  if [ "$dang" = 3 ] && [ -n "$kho" ]; then ghi "- ✓ V3 4 getPending thấy đủ 3 nhắc (901–903) + tên âm thanh tqd_tieng_d3n.caf trong kho nhắc ($kho)"
+  elif [ "$quyen" != granted ]; then ghi "  · V3 4 CHƯA KIỂM: iPhone ảo chưa có quyền nhắc (quyền lúc đầu: '$quyen'; hộp hỏi quyền không bấm được) — getPending thấy $dang/3"
+  else ghi "- ✗ V3 4 có quyền mà getPending thấy $dang/3 nhắc hoặc kho nhắc không có tên âm thanh ('$kho')"; HONG=1; fi
   grep -E '^BAO \{"(mo|nghe|nghe_dang_ky)"' "$LOGT" | cut -c5- >> "$KQC"
   xcrun simctl spawn "$UDID" log show --last 25m --predicate 'process == "App"' --style compact > "$KQ/log_trang_thu.txt" 2>&1 || true
   node cong_cu/cham_trang_thu.js "$KQC" "$KQ/ket_qua_cau_noi.json" "$LOGT" "$KQ" | tee -a "$TT"
@@ -203,7 +248,7 @@ chuan_bi_d() {
   node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 1 &&node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 3 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 4 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/wcu" CU $SA 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 && node cong_cu/tao_goi_thu.js www "$TAM2/wtat" TAT $SB 0 || return 1
@@ -316,7 +361,7 @@ mo_cho; ca "11c sau khi ngắt, App vẫn chạy THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
   I=$(tai_index); phuc "$X"; mo_cho; sleep 8; mo_cho
-  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 3 / số cũ): không nhận, vẫn THỬ 1" la THU1
+  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1" la THU1
   case $X in BAM) ca "3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)" test "$(tai_index)" -gt "$I";;
     CU) ca "3 CU: số 1 ≤ gói đang chạy → không tải tệp nào" test "$(tai_index)" = "$I";; esac
 done

@@ -1,6 +1,6 @@
 {
   "ghi_chu": "IOS-2 E1 — bộ véc-tơ CHUNG cho luật goi.json: Node (ci/ky_goi.js kiemGoi) và Swift (ios/App/App/TQDGoi.swift TQDGoi.kiem) phải ra ĐÚNG mã `mong`. KHÔNG có khoá / chữ ký: cong_cu/tao_vec_goi.js tạo cặp khoá Ed25519 lúc chạy, ký từng ca, ghi bản đã ký ra thư mục tạm. truoc = trộn vào gói mẫu TRƯỚC khi ký · sau = trộn SAU khi ký (null = xoá trường) · ky = khoa_khac | lat_byte · chu_ky_dau = thay ký tự đầu của chữ ký · thay = [chuỗi cũ, chuỗi mới] trên JSON đã ký · tho = thân thay cả tệp · dem = thêm trường x dài N ký tự.",
-  "cau_noi_toi_da": 2,
+  "cau_noi_toi_da": 3,
   "mau": {
     "dinh_dang": 2,
     "so": 1796300000,
@@ -26,8 +26,9 @@
     { "ten": "sua-co-sau-ky", "thay": ["\"co\":120", "\"co\":121"], "mong": "CHU_KY" },
     { "ten": "bot-tep-sau-ky", "sau": { "tep": [{ "duong_dan": "index.html", "bam_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "co": 120 }] }, "mong": "CHU_KY" },
     { "ten": "cau-noi-2", "truoc": { "cau_noi": 2 }, "mong": "OK" },
-    { "ten": "cau-noi-3", "truoc": { "cau_noi": 3 }, "mong": "CAU_NOI" },
-    { "ten": "dung-true-cau-noi-3-van-nhan", "truoc": { "dung": true, "cau_noi": 3, "tep": [] }, "mong": "OK" },
+    { "ten": "cau-noi-3", "truoc": { "cau_noi": 3 }, "mong": "OK" },
+    { "ten": "cau-noi-4", "truoc": { "cau_noi": 4 }, "mong": "CAU_NOI" },
+    { "ten": "dung-true-cau-noi-4-van-nhan", "truoc": { "dung": true, "cau_noi": 4, "tep": [] }, "mong": "OK" },
     { "ten": "duong-dan-cham-cham", "truoc": { "tep": [{ "duong_dan": "index.html", "bam_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "co": 1 }, { "duong_dan": "../Library/x.js", "bam_sha256": "2222222222222222222222222222222222222222222222222222222222222222", "co": 1 }] }, "mong": "DUONG_DAN" },
     { "ten": "duong-dan-cham-cham-giua", "truoc": { "tep": [{ "duong_dan": "index.html", "bam_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "co": 1 }, { "duong_dan": "assets/../../x.js", "bam_sha256": "2222222222222222222222222222222222222222222222222222222222222222", "co": 1 }] }, "mong": "DUONG_DAN" },
     { "ten": "duong-dan-cham", "truoc": { "tep": [{ "duong_dan": "index.html", "bam_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "co": 1 }, { "duong_dan": "./x.js", "bam_sha256": "2222222222222222222222222222222222222222222222222222222222222222", "co": 1 }] }, "mong": "DUONG_DAN" },

@@ -4,6 +4,7 @@
 //   ghi <ra.json> (mảng kết quả thô), in mỗi ca một dòng "- ✓ V2 …" / "- ✗ V2 …" (vào tom_tat.md), thoát 0 khi mọi ca đạt.
 // IOS-6: chấm MỌI id mac_dung.sh phát (bảng CA — thu_IOS6 so tập id với ci/mac_dung.sh); thiếu id / máy Mac bỏ chờ → HỎNG. "Treo" chỉ ĐÚNG ở lệnh
 // mà iPhone ảo để hộp / bảng hệ thống đứng (6, 16, 29 hộp hỏi quyền; 30 bảng Chia sẻ) và phải đúng TREO_<HAN_CHO_S>S của trang thử.
+// IOS-9: + hàm 16 / 17 (id 40–49, 58) và hàm 4 có sound (59, 60).
 // Mong đợi theo phiếu: iPhone ảo KHÔNG có APNs (9: registrationError / hết giờ là đúng); thẻ mẫu không ký → LOI_TAI.
 'use strict';
 const fs = require('fs');
@@ -15,7 +16,7 @@ const gan = (c, a, b) => !!c && Math.abs(c.latitude - a) < 0.01 && Math.abs(c.lo
 const chu = (x) => typeof x === 'string' && x.length > 0;
 // [id, tên ca, điều kiện trên kết quả (k = giá trị trả, khi không lỗi), treo được nhận?, ảnh của lệnh]
 const CA = [
-  [1, '1 thongTin cau_noi 2', (k) => k.cau_noi === 2],
+  [1, '1 thongTin cau_noi 3', (k) => k.cau_noi === 3],
   [2, '2 goiSanSang trả', (k) => !!k], [3, '2 goiSanSang lần 2 trả', (k) => !!k],
   [4, '3 LocalNotifications.checkPermissions → display', (k) => chu(k.display)],
   [5, '3 getPending → mảng', (k) => Array.isArray(k.notifications)],
@@ -41,6 +42,20 @@ const CA = [
   [30, '12 luuTep hợp lệ → bảng Chia sẻ mở (treo được tới khi đóng) / da_chia_se', (k) => k.da_chia_se === true, true, 'c12_chia_se.png'],
   [31, '15 xinDanhGia → ok true', (k) => k.ok === true, false, 'c15_danh_gia.png'],
   [29, '9 requestPermissions (hộp hỏi quyền — treo được)', (k) => chu(k.receive), true],
+  // IOS-9 v3 hàm 16 / 17 (D3): tệp thật trên Mac (say / afconvert m4a); tệp caf, afinfo, tệp tạm, xoá đúng tệp — ci/mac_dung.sh chấm thêm bằng dòng "V3 …"
+  [40, '16 luuTieng tiếng ~5 giây → tqd_tieng_d3a.caf, 0 < giay ≤ 29', (k) => k.am_thanh === 'tqd_tieng_d3a.caf' && k.giay > 0 && k.giay <= 29],
+  [41, '16 luuTieng tệp 40 giây → cắt: 28 ≤ giay ≤ 29', (k) => k.am_thanh === 'tqd_tieng_d3b.caf' && k.giay >= 28 && k.giay <= 29],
+  [42, '16 luuTieng id "../x" → LOI', (k) => k.loi === 'LOI'],
+  [43, '16 luuTieng dữ liệu không phải âm thanh → KHONG_HO_TRO', (k) => k.loi === 'KHONG_HO_TRO'],
+  [44, '16 luuTieng 2 MB + 1 byte (sau giải mã) → LOI', (k) => k.loi === 'LOI'],
+  [45, '16 luuTieng tiếng thứ 11 (đã có 10 tệp) → LOI', (k) => k.loi === 'LOI'],
+  [46, '16 luuTieng ghi đè cùng id khi đã 10 tệp → được (không tính là thêm)', (k) => k.am_thanh === 'tqd_tieng_d3a.caf' && k.giay > 0],
+  [47, '17 xoaTieng { id } → da_xoa 1', (k) => k.da_xoa === 1],
+  [49, '17 xoaTieng id "../x" → LOI', (k) => k.loi === 'LOI'],
+  [48, '17 xoaTieng {} → xoá 9 tệp tqd_tieng_*.caf còn lại', (k) => k.da_xoa === 9],
+  [58, '16 luuTieng tiếng cho 3 nhắc → tqd_tieng_d3n.caf', (k) => k.am_thanh === 'tqd_tieng_d3n.caf'],
+  [59, '4 schedule 3 nhắc cách 30 giây có sound (chưa có quyền: hộp hỏi quyền — treo được)', (k) => Array.isArray(k.notifications) && k.notifications.length === 3, true],
+  [60, '4 getPending → mảng', (k) => Array.isArray(k.notifications)],
 ];
 const ID = CA.map((c) => c[0]);
 if (require.main !== module) module.exports = { ID, CA };
