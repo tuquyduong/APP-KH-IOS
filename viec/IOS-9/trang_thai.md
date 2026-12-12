@@ -269,3 +269,51 @@ BÀI HỌC: KHOÁ — trước khi gọi ca Mac hỏng là "chập chờn", đ�
   thử, V3) → lượt `nop` KHÔNG chạy ca D / V2 / V3. Chạy cả hai phần (không chữ goi/nop) ≈ 40 + 20 phút > hạn job 45 phút (`.github/workflows/mac.yml`). Thiếu nghiệm thu là
   D3 (D 1b/1c + mọi ca trên mã hiện tại) → lượt 6 = `goi`. Bản nộp + ảnh: lượt 5 (e171e4e) ĐẠT trên mã chỉ khác mục 1 vòng sửa 2 (một dòng guard trong `docAsset`) —
   thu_IOS3 / thu_IOS4 sẽ lệch băm với lượt 5: xem Câu hỏi (vòng sửa 2).
+
+## Lượt Mac 6 (362318e, `IOS-9 [mac] goi`) — 12.12 10:34 UTC (17:34 VN) — ĐẠT trọn (109 dòng ✓, tổng 2432 s, job 41 ph 12 s)
+- Bản chép `viec/IOS-9/so_anh/luot6/tom_tat.md`. D 1a–12c ĐẠT (cả D 1b / 1c); V2 1–32, 40–49, 58–61 ĐẠT; V3 40b, 41b, 61b (MediaRecorder WebKit: mp4 phân mảnh có `moof`,
+  30 429 byte → caf **4,969342 giây**), 16, 17, icloud (3 tệp), **icloud46 (ghi đè cùng id vẫn có cờ)**, tam ĐẠT. E3: 55 ms (40 giây) / 40 ms (MediaRecorder).
+  Dự phòng AVAssetReader: 0 lần (CHƯA KIỂM khi chạy thật). V3 4: CHƯA KIỂM (chuyển TestFlight — chat chấp nhận).
+- Danh sách lượt Mac: thu_IOS1, thu_IOS2 = lượt 6; thu_IOS5 B-KHOA = băm tệp ở lượt 6; thu_IOS3 = lượt 6 + lượt 5 (nop); thu_IOS4 A5 = lượt 5.
+
+## Câu hỏi (vòng sửa 2)
+1. **Bản nộp + ảnh trên mã cuối**: lượt nop cuối là lượt 5 (e171e4e, ĐẠT trọn) — mã khác mã cuối ở `TQDKhung.swift` (một dòng `guard doc.status …` trong `docAsset`)
+   và `ci/mac_dung.sh` (dòng kiểm icloud46). Vì vậy thu_IOS3 (ô 26 tệp trùng lượt Mac) và thu_IOS4 A5 ĐỎ do lệch băm với lượt 5. Phần `nop` không chạy ca D
+   (`ci/mac_dung.sh:55, :83`), và chạy cả hai phần một lượt vượt hạn job 45 phút → không gộp được vào lượt 6. Chat chọn: (a) cho lượt 7 = `[mac] nop` trên mã cuối
+   (~20 phút) rồi máy cập nhật thu_IOS3 / thu_IOS4; hoặc (b) chấp nhận lượt 5 (bản nộp dựng được trên mã chỉ khác một dòng guard + dòng kiểm Mac; lượt 6 đã dịch + chạy
+   mã cuối). Máy KHÔNG tự đẩy lượt 7.
+
+## Báo cáo 7 mục — CẬP NHẬT sau vòng sửa 1 + 2 (thay số cũ ở mục báo cáo phía trên)
+1. VIỆC: IOS-9 — ghi âm nhắc việc trong App iPhone + bảng Chia sẻ huỷ trong Zalo không mất tệp; vòng sửa 1 (6/6 lỗi soát vòng 1) + vòng sửa 2.
+2. ĐÃ SỬA: như mục 2 phía trên, thêm: B1 đọc tệp THẬT của MediaRecorder WebKit (mp4 phân mảnh) — Mac lượt 4 + 6 ĐẠT (≈ 5 giây); dự phòng AVAssetReader (không báo thành
+   công khi đọc hỏng — CHƯA KIỂM khi chạy thật); tiếng không vào sao lưu (isExcludedFromBackup, cả khi ghi đè — Mac xattr); dọn tệp tạm lúc mở App; E3 ≥ 5000 ms → hỏng;
+   ca sát 2 MB. D3 ĐẠT trên mã cuối (lượt 6); vế getPending 3 nhắc: chat chấp nhận chuyển TestFlight. D4: 6 lượt (phiếu 4; chat cho 5 lúc 16:50, 6 lúc 17:20).
+   D5: `npm test` 30 đạt · 2 hỏng — thu_IOS3 (E1b ảnh + lệch băm lượt nop 5) và thu_IOS4 A5 (lệch băm lượt nop 5) — xem Câu hỏi (vòng sửa 2) 1.
+3. BÀI THỬ: thu_IOS9 39/39 (đỏ trên gốc 10/39, trên e171e4e 37/39); thu_KHUNG 3; thu_IOS1 25; thu_IOS2 32; thu_IOS3 71/73; thu_IOS4 70/71; thu_IOS5 54; thu_IOS6 49;
+   thu_IOS7 15. Đột biến tay 31 bị bắt · 0 lọt. Mac: 1 goi HỎNG (chấm afinfo) · 2 goi ĐẠT · 3 nop ĐẠT · 4 goi HỎNG D 1b/1c (Phát hiện 11) · 5 nop ĐẠT · 6 goi ĐẠT trọn.
+4. ĐÃ RÀ K4: như trên + `.github/workflows/goi.yml:26` KHUNG_CAU_NOI và `.github/scripts/phat_goi.sh:49-51` (file chat — Phát hiện 10).
+5. CHƯA KIỂM: hộp micro thật; 3 nhắc có tiếng khi có quyền + tiếng phát thật (App đóng / mở); chuông khi tệp đã xoá; huỷ trong Zalo thật; đường dự phòng `docAsset`
+   khi chạy thật; nguyên nhân D 1b/1c lượt 4 (Phát hiện 11); bản nộp trên mã cuối (Câu hỏi 1).
+6. GIT: nhánh viec/IOS-9, mốc 3ab6a0a^; không merge / PR / main. 6 lượt `[mac]`.
+7. BÀI HỌC: KHOÁ — ca Mac của hàm nhận tệp từ App web dùng tệp do CHÍNH WebKit tạo (trang thử TRANG.ghiAm); mẫu afinfo Xcode 26 trong thu_IOS9. NGUYÊN TẮC — trước khi
+   gọi ca Mac hỏng là "chập chờn", đối chiếu may_goi.log với nhật ký khung theo tiến trình (lỗi vòng 2); đường dự phòng chưa chạy ghi "chưa kiểm"; mỗi giới hạn có ca
+   sát giới hạn vẫn nhận; lượt Mac cuối là goi ĐẠT trọn trên mã cuối hoặc có Câu hỏi. Đề xuất ngoài Phạm vi: tách phần goi / nop hoặc nâng hạn job (sát 41/45 phút).
+
+## Ảnh hưởng tới POS / App KH: không
+Lệnh ra ngoài kho: chỉ `git clone --depth 1 https://github.com/tuquyduong/APP-KH /tmp/appkh-ios9` (đọc). Không gọi POS thật, không dữ liệu khách thật.
+
+## Kiểm cuối vòng sửa 2 — 12.12 18:20 VN (HEAD 97926dd, cây sạch)
+- `npm test`: 30 đạt · 2 hỏng (thu_IOS3: lệch băm lượt nop 5 + E1b; thu_IOS4 A5: lệch băm lượt nop 5) — Câu hỏi (vòng sửa 2) 1.
+- `node tu_chay/cong.js tinh . 3ab6a0a^ HEAD viec/IOS-9`:
+  ✗ [A7] commit 3ab6a0a "PHIEU: IOS-9 …" đổi cả file ngoài viec/IOS-9/: thiet_ke/HOP_DONG_CAU_NOI_IOS.md
+  ✗ [A6] file luật `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` phải ghi ĐÚNG TÊN trong Phạm vi (glob chung không mở được file luật)
+  ✗ [A19] "HEAD ĐÃ KIỂM: 5152bcb" cũ hơn commit 97926dd đổi code (sửa bằng dòng cuối tệp này)
+- `node tu_chay/cong.js chay . 3ab6a0a^ HEAD viec/IOS-9`:
+  ✗ [A13] `npm test` đỏ:
+  ✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+  ✗ [A11] bài thử `cong_cu/thu_IOS3.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+  ✗ [A11] bài thử `cong_cu/thu_IOS4.js` ĐỎ trên code PR (thoát 1) — bài thử phải xanh sau khi vá:
+  ✗ CỔNG ĐỎ (CHẠY) — 4 lý do
+  → cả 4 từ thu_IOS3 / thu_IOS4 (lệch băm với lượt nop 5 + E1b ảnh). Không có ✗ A11 "xanh trên gốc", A12, A16.
+
+HEAD ĐÃ KIỂM: 97926dd
