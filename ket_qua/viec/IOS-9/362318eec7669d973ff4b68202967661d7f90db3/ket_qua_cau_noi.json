@@ -1,0 +1,507 @@
+[
+ {
+  "id": 1,
+  "ten": "TQDKhung.thongTin",
+  "kq": {
+   "cau_noi": 3,
+   "phien_ban_app": "1.0.0",
+   "ma_goi_web": "abb716838933c1096474d403251b365d2b471225"
+  },
+  "ms": 30
+ },
+ {
+  "id": 2,
+  "ten": "TQDKhung.goiSanSang",
+  "kq": {},
+  "ms": 6
+ },
+ {
+  "id": 3,
+  "ten": "TQDKhung.goiSanSang",
+  "kq": {},
+  "ms": 6
+ },
+ {
+  "id": 4,
+  "ten": "LocalNotifications.checkPermissions",
+  "kq": {
+   "display": "prompt"
+  },
+  "ms": 37
+ },
+ {
+  "id": 5,
+  "ten": "LocalNotifications.getPending",
+  "kq": {
+   "notifications": []
+  },
+  "ms": 153
+ },
+ {
+  "id": 7,
+  "ten": "LocalNotifications.cancel",
+  "kq": null,
+  "ms": 24
+ },
+ {
+  "id": 8,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "coarseLocation": "prompt",
+   "location": "prompt"
+  },
+  "ms": 13
+ },
+ {
+  "id": 9,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "coarseLocation": "granted",
+   "location": "granted"
+  },
+  "ms": 14
+ },
+ {
+  "id": 10,
+  "ten": "Geolocation.requestPermissions",
+  "kq": {
+   "coarseLocation": "granted",
+   "location": "granted"
+  },
+  "ms": 14
+ },
+ {
+  "id": 11,
+  "ten": "Geolocation.getCurrentPosition",
+  "kq": {
+   "coords": {
+    "longitude": 105.8542,
+    "altitude": 0,
+    "latitude": 21.0285,
+    "heading": null,
+    "speed": -1,
+    "magneticHeading": null,
+    "trueHeading": null,
+    "course": null,
+    "accuracy": 5,
+    "headingAccuracy": null,
+    "altitudeAccuracy": -1
+   },
+   "timestamp": 1797073657755.041
+  },
+  "ms": 49
+ },
+ {
+  "id": 12,
+  "ten": "AppLauncher.openUrl",
+  "kq": {
+   "completed": true
+  },
+  "ms": 704
+ },
+ {
+  "id": 13,
+  "ten": "AppLauncher.openUrl",
+  "kq": {
+   "completed": false
+  },
+  "ms": 27
+ },
+ {
+  "id": 14,
+  "ten": "Geolocation.checkPermissions",
+  "kq": {
+   "coarseLocation": "denied",
+   "location": "denied"
+  },
+  "ms": 80
+ },
+ {
+  "id": 15,
+  "ten": "Geolocation.getCurrentPosition",
+  "loi": {
+   "message": "Location permission request was denied.",
+   "code": "OS-PLUG-GLOC-0003"
+  },
+  "ms": 86
+ },
+ {
+  "id": 20,
+  "ten": "PushNotifications.checkPermissions",
+  "kq": {
+   "receive": "prompt"
+  },
+  "ms": 71
+ },
+ {
+  "id": 21,
+  "ten": "PushNotifications.register",
+  "kq": null,
+  "ms": 23
+ },
+ {
+  "id": 22,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "loi": "LOI_TAI",
+   "ma": ""
+  },
+  "ms": 379
+ },
+ {
+  "id": 23,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "ma": "KH_TOKEN_SAI",
+   "loi": "LOI_TAI"
+  },
+  "ms": 155
+ },
+ {
+  "id": 24,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "loi": "LOI_TAI",
+   "ma": "THE_VI_CHUA_CAI"
+  },
+  "ms": 45
+ },
+ {
+  "id": 25,
+  "ten": "TQDKhung.themTheVi",
+  "kq": {
+   "ma": "",
+   "loi": "LOI_TAI"
+  },
+  "ms": 7
+ },
+ {
+  "id": 26,
+  "ten": "TQDKhung.moCaiDat",
+  "kq": {
+   "da_mo": true
+  },
+  "ms": 1163
+ },
+ {
+  "id": 27,
+  "ten": "TQDKhung.luuTep",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 16
+ },
+ {
+  "id": 28,
+  "ten": "TQDKhung.luuTep",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 36
+ },
+ {
+  "id": 32,
+  "ten": "TQDKhung.luuTep",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 18
+ },
+ {
+  "id": 30,
+  "ten": "TQDKhung.luuTep",
+  "loi": {
+   "message": "TREO_50S",
+   "code": null
+  },
+  "ms": 50003
+ },
+ {
+  "id": 40,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "am_thanh": "tqd_tieng_d3a.caf",
+   "giay": 3.9
+  },
+  "ms": 476
+ },
+ {
+  "id": 41,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "am_thanh": "tqd_tieng_d3b.caf",
+   "giay": 29
+  },
+  "ms": 55
+ },
+ {
+  "id": 61,
+  "ten": "TRANG.ghiAm",
+  "kq": {
+   "am_thanh": "tqd_tieng_d3w.caf",
+   "giay": 5,
+   "tt": {
+    "isSecureContext": true,
+    "mr": "function",
+    "mp4": true,
+    "gum": "function",
+    "ac": "running",
+    "mime": "audio/mp4; codecs=mp4a.40.2",
+    "co": 30429,
+    "ftyp": "ftyp",
+    "moof": true,
+    "ms_luu": 40
+   }
+  },
+  "ms": 5646
+ },
+ {
+  "id": 42,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 39
+ },
+ {
+  "id": 43,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "loi": "KHONG_HO_TRO"
+  },
+  "ms": 72
+ },
+ {
+  "id": 44,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 28
+ },
+ {
+  "id": 45,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 2
+ },
+ {
+  "id": 46,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "am_thanh": "tqd_tieng_d3a.caf",
+   "giay": 3.9
+  },
+  "ms": 92
+ },
+ {
+  "id": 47,
+  "ten": "TQDKhung.xoaTieng",
+  "kq": {
+   "da_xoa": 1
+  },
+  "ms": 8
+ },
+ {
+  "id": 49,
+  "ten": "TQDKhung.xoaTieng",
+  "kq": {
+   "loi": "LOI"
+  },
+  "ms": 7
+ },
+ {
+  "id": 48,
+  "ten": "TQDKhung.xoaTieng",
+  "kq": {
+   "da_xoa": 9
+  },
+  "ms": 5
+ },
+ {
+  "id": 31,
+  "ten": "TQDKhung.xinDanhGia",
+  "kq": {
+   "ok": true
+  },
+  "ms": 52
+ },
+ {
+  "id": 6,
+  "ten": "LocalNotifications.schedule",
+  "loi": {
+   "message": "TREO_50S",
+   "code": null
+  },
+  "ms": 50056
+ },
+ {
+  "id": 16,
+  "ten": "LocalNotifications.requestPermissions",
+  "loi": {
+   "message": "TREO_50S",
+   "code": null
+  },
+  "ms": 50047
+ },
+ {
+  "id": 29,
+  "ten": "PushNotifications.requestPermissions",
+  "loi": {
+   "message": "TREO_50S",
+   "code": null
+  },
+  "ms": 50021
+ },
+ {
+  "id": 58,
+  "ten": "TQDKhung.luuTieng",
+  "kq": {
+   "giay": 3.9,
+   "am_thanh": "tqd_tieng_d3n.caf"
+  },
+  "ms": 630
+ },
+ {
+  "id": 59,
+  "ten": "LocalNotifications.schedule",
+  "loi": {
+   "message": "TREO_50S",
+   "code": null
+  },
+  "ms": 50008
+ },
+ {
+  "id": 60,
+  "ten": "LocalNotifications.getPending",
+  "kq": {
+   "notifications": []
+  },
+  "ms": 543
+ },
+ {
+  "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appUrlOpen",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appStateChange",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registration",
+  "ok": true
+ },
+ {
+  "mo": true,
+  "nen_tang": "ios",
+  "native": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registrationError",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.pushNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": true
+  }
+ },
+ {
+  "nghe": "PushNotifications.registrationError",
+  "du": {
+   "error": "no valid “aps-environment” entitlement string found for application"
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": true
+  }
+ },
+ {
+  "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appUrlOpen",
+  "ok": true
+ },
+ {
+  "mo": true,
+  "nen_tang": "ios",
+  "native": true
+ },
+ {
+  "nghe_dang_ky": "App.appStateChange",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registration",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registrationError",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.pushNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appStateChange",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registrationError",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.pushNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "mo": true,
+  "nen_tang": "ios",
+  "native": true
+ },
+ {
+  "nghe_dang_ky": "LocalNotifications.localNotificationActionPerformed",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "App.appUrlOpen",
+  "ok": true
+ },
+ {
+  "nghe_dang_ky": "PushNotifications.registration",
+  "ok": true
+ },
+ {
+  "nghe": "App.appStateChange",
+  "du": {
+   "isActive": false
+  }
+ }
+]
