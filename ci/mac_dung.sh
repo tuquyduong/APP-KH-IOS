@@ -170,11 +170,12 @@ cau_noi_c() {
   ghi "  · tệp tạm sau khi tắt + mở lại App: '$tmp' (khung xoá lúc mở)"; [ -z "$tmp" ] || { ghi "- ✗ V2 12 tệp tạm sót sau khi mở lại"; HONG=1; }
   # ---- IOS-9 D3 — hàm 16 / 17: tiếng thật (say → afconvert m4a, như MediaRecorder) → luuTieng → caf trong Library/Sounds của App; afinfo đọc được, ≤ 29 giây ----
   local SND TAMA; SND="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/Library/Sounds"; TAMA="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)/tmp"
-  say -o "$TAM2/t5.aiff" "Tu Quy Duong nhac ban uong mot tach tra duong sinh buoi sang" && afconvert -f m4af -d aac "$TAM2/t5.aiff" "$TAM2/t5.m4a"
-  node -e 'const n=22050*40,b=Buffer.alloc(44+n*2);b.write("RIFF",0);b.writeUInt32LE(36+n*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22)
-    b.writeUInt32LE(22050,24);b.writeUInt32LE(44100,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(n*2,40)
-    for(let i=0;i<n;i++)b.writeInt16LE(Math.round(8000*Math.sin(i*2*Math.PI*440/22050)),44+i*2);require("fs").writeFileSync(process.argv[1],b)' "$TAM2/t40.wav" \
-    && afconvert -f m4af -d aac "$TAM2/t40.wav" "$TAM2/t40.m4a"
+  tao_wav() { node -e 'const n=22050*Number(process.argv[2]),b=Buffer.alloc(44+n*2);b.write("RIFF",0);b.writeUInt32LE(36+n*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16)
+    b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(22050,24);b.writeUInt32LE(44100,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(n*2,40)
+    for(let i=0;i<n;i++)b.writeInt16LE(Math.round(8000*Math.sin(i*2*Math.PI*440/22050)),44+i*2);require("fs").writeFileSync(process.argv[1],b)' "$1" "$2"; } # tao_wav <tệp> <giây>: sin 440 Hz
+  say -o "$TAM2/t5.aiff" "Tu Quy Duong nhac ban uong mot tach tra duong sinh buoi sang" && afconvert -f m4af -d aac "$TAM2/t5.aiff" "$TAM2/t5.m4a" \
+    || { tao_wav "$TAM2/t5.wav" 5 && afconvert -f m4af -d aac "$TAM2/t5.wav" "$TAM2/t5.m4a"; ghi "  · say hỏng → tiếng sin 5 giây"; }
+  tao_wav "$TAM2/t40.wav" 40 && afconvert -f m4af -d aac "$TAM2/t40.wav" "$TAM2/t40.m4a"
   ghi "  · tệp thử: t5.m4a $(afinfo "$TAM2/t5.m4a" 2>/dev/null | grep -i 'estimated duration' | tr -s ' ') · t40.m4a $(afinfo "$TAM2/t40.m4a" 2>/dev/null | grep -i 'estimated duration' | tr -s ' ')"
   node -e 'process.stdout.write(JSON.stringify({id:40,p:"TQDKhung",h:"luuTieng",a:{id:"d3a",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 40 TQDKhung luuTieng
   local ai; ai=$(afinfo "$SND/tqd_tieng_d3a.caf" 2>&1); echo "$ai" > "$KQ/afinfo_d3a.txt"
