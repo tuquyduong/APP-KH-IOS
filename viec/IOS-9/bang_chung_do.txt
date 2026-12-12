@@ -1,0 +1,109 @@
+IOS-9 — bằng chứng bài thử ĐỎ trên gốc 6c70ca4 (= 3ab6a0a^, mốc cổng). Ngày 12.12 (~12:00 VN).
+Cách 1 (như cổng A11): `git archive 6c70ca4` giải ra /tmp/goc9 + bài thử của HEAD chép đè + node_modules liên kết; chạy `node cong_cu/<bài>.js` trong cây đó (không .git).
+Cách 2 (bài có ô lượt Mac — như IOS-7 C3): `git worktree add --detach /tmp/goc9wt 6c70ca4` (.git trỏ kho thật, có origin/ket-qua-mac) + bài của HEAD + bản chép tom_tat
+luot2/luot3 → đỏ vì BĂM TỆP (tệp ở lượt Mac IOS-9 ≠ tệp gốc), không đỏ giả "không phải kho git".
+
+== cong_cu/thu_IOS9.js trên gốc (cách 1) — thoát 1 ==
+✗ A1 Info.plist NSMicrophoneUsageDescription = NGUYÊN VĂN câu chủ quán chốt
+✗ B1/B2 khung khai hàm luuTieng + xoaTieng (pluginMethods + @objc func)
+✗ B1 hằng: id ^[A-Za-z0-9_-]{1,40}$, ≤ 2 MB, ≤ 29 giây, ≤ 10 tệp, tiền tố tqd_tieng_ (mỗi hằng khai một chỗ)
+✗ B1 thư mục chuông = <App>/Library/Sounds (nơi iOS tìm `sound` của thông báo)
+✗ B1 luuTieng: chỉ trang của App (như hàm v2), việc tệp trên hàng nối tiếp hangTieng
+✗ B1 sai id / không base64 / rỗng / quá 2 MB SAU giải mã → { loi: LOI }
+✗ B1 tối đa 10 tệp tqd_tieng_*.caf CÓ THẬT trong Library/Sounds (thứ 11 → LOI; ghi đè cùng id không tính là thêm)
+✗ B1 đổi âm thanh vào tệp tạm ở tmp/ rồi MỚI chuyển (đổi tên) vào Library/Sounds; không đọc được → KHONG_HO_TRO; tệp tạm luôn dọn
+✗ B1 trả { am_thanh: "tqd_tieng_<id>.caf", giay } hoặc { loi: LOI | KHONG_HO_TRO }
+✗ B1 AVFoundation (không thư viện ngoài): caf Linear PCM 16-bit mono 22 050 Hz
+✗ B1 CẮT ≤ 29 giây: không bao giờ ghi quá GIAY_TOI_DA × 22 050 khung (cắt khối cuối TRƯỚC khi ghi)
+✗ B2 xoaTieng: có id (đúng mẫu) → xoá ĐÚNG tqd_tieng_<id>.caf; không id → mọi tqd_tieng_*.caf (tepTieng — không đụng tệp khác); id sai → LOI; trả { da_xoa: n }
+✗ B4 CAU_NOI = 3 (thongTin trả, tự cập nhật nhận gói ≤ 3); véc-tơ chung + gói thử Mac: cau_noi 3 nhận, 4 không
+✗ B5 pluginMethods = 6 hàm cũ (giữ thứ tự) + luuTieng, xoaTieng (thongTin, goiSanSang, themTheVi, moCaiDat, luuTep, xinDanhGia)
+✗ B5 thân thongTin, goiSanSang, themTheVi, moBangVi, moCaiDat, luuTep (trừ C1), xinDanhGia trùng bản gốc — khác: luuTep
+✗ C1 câu bỏ qua ĐÚNG 3 vế: loai != nil && !xong && vc?.presentingViewController != nil
+✗ C1 không còn vế loi == nil; bảng đã đóng mà có lỗi vẫn → LOI (nhánh trả giữ như IOS-7)
+✗ D3 tiếng thật trên Mac: say → afconvert m4a ~5 giây + tệp 40 giây → luuTieng → afinfo tệp caf trong Library/Sounds; in thời gian (E3); trước các hộp hỏi quyền
+✗ D3 bộ chấm: cau_noi 3; tệp ~5 giây đạt / > 29 hỏng; 40 giây phải cắt; không phải âm thanh → KHONG_HO_TRO; thứ 11 → LOI; ghi đè được; xoá 1 / 9; schedule có quyền hoặc treo
+✗ D3 chạy thật đoạn chấm Mac (afinfo giả): 29 giây ✓, 40 giây / không có tệp ✗ HONG=1; caf 1 kênh 22 050 Hz Int16 / lpcm ✓, không đọc được / AAC / 2 kênh 44 100 Hz ✗ (HONG=0 HONG=0 HONG=0 HONG=0 HONG=0 HONG=0 HONG=0 HONG=0)
+✗ D3 Mac: xoaTieng({}) phải để lại ĐÚNG tệp khác tiền tố / đuôi; không sót tệp tạm tqd_tieng_tam_* (hỏng → HONG=1)
+10 đạt · 21 hỏng
+
+== cong_cu/thu_KHUNG.js trên gốc (cách 1) — thoát 1 ==
+✗ hợp đồng cầu nối v2 + mục 2c v3 (hàm 16, 17)
+2 đạt · 1 hỏng
+
+== cong_cu/thu_IOS6.js trên gốc (cách 1) — thoát 1 ==
+✗ A2 bảng đóng: xoá tệp tạm; completed → { da_chia_se: true }, lỗi → LOI, không → HUY; trả một lần, nhả chỗ (IOS-7: bảng còn mở → bỏ qua; IOS-9 C1: kể cả khi có lỗi)
+✗ A4 không tệp nào dưới ios/ (theo dõi) còn chữ FilesystemPlugin / SharePlugin
+✗ B2 Info.plist (bản IOS-9: + câu micro) + App.entitlements trùng byte (hàm 12, 15 không thêm quyền / khoá nào)
+✗ C3 bộ chấm (kết quả giả đúng phiếu, treo đúng TREO_<HAN>S hoặc có kết quả) → ĐẠT
+45 đạt · 4 hỏng
+
+== cong_cu/thu_IOS7.js trên gốc (cách 1) — thoát 1 ==
+✗ A1 câu bỏ qua đủ ĐÚNG 3 vế nối bằng && (không vế loi == nil — IOS-9 C1) và chỉ return (4 vế)
+✗ A4 hợp đồng cầu nối (thiet_ke/HOP_DONG_CAU_NOI_IOS.md, bản 3ab6a0a) + bản máy đọc (cong_cu/hop_dong_v2.js, CAU_NOI 3) trùng byte
+13 đạt · 2 hỏng
+
+== cong_cu/thu_IOS1.js trên gốc (cách 1) — thoát 1 ==
+✗ B4 thongTin trả cau_noi: 3 (IOS-9), phien_ban_app, ma_goi_web
+✗ B4/C1 27 tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+23 đạt · 2 hỏng
+-- cách 2 (worktree có .git):
+✗ B4 thongTin trả cau_noi: 3 (IOS-9), phien_ban_app, ma_goi_web
+✗ B4/C1 27 tệp khung + script dựng trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — tệp ở b9d9f69 khác tệp hiện tại (băm 9960535ab584 ≠ f45b44cc51e2)
+23 đạt · 2 hỏng
+
+== cong_cu/thu_IOS2.js trên gốc (cách 1) — thoát 1 ==
+✗ B3–D1 38 tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+31 đạt · 1 hỏng
+-- cách 2 (worktree có .git):
+✗ B3–D1 38 tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — tệp ở b9d9f69 khác tệp hiện tại (băm 1453b0c3b07a ≠ 51aa1e0338d1)
+31 đạt · 1 hỏng
+
+== cong_cu/thu_IOS3.js trên gốc (cách 1) — thoát 1 ==
+✗ A1/A2/A4/C3/E 26 tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — không phải kho git — không đối chiếu được ket-qua-mac
+✗ C3b log máy Mac từng ca con: bản nộp ĐẠT + PrivacyInfo trong App + 4 bản hỏng đều HỎNG đúng điều kiện — chưa lượt nào có "- ✓ C3"
+✗ E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả — chưa: 1206x2622/1_trang_chu, 1206x2622/2_menu, 1206x2622/3_mon (+9)
+70 đạt · 3 hỏng
+-- cách 2 (worktree có .git):
+✗ A1/A2/A4/C3/E 26 tệp trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac) — tệp ở b9d9f69 khác tệp hiện tại (băm 4dcf37ab6373 ≠ fe9836376a36); tệp ở edf41c8 khác tệp hiện tại (băm 4dcf37ab6373 ≠ fe9836376a36)
+✗ E1b 12 ảnh trùng byte ảnh máy Mac (ket-qua-mac), lúc chụp App có gọi POS giả — chưa: 1206x2622/1_trang_chu, 1206x2622/2_menu, 1206x2622/3_mon (+9)
+71 đạt · 2 hỏng
+
+== cong_cu/thu_IOS4.js trên gốc (cách 1) — thoát 1 ==
+✗ A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac) — edf41c8: không có commit / cong_mac.js
+70 đạt · 1 hỏng
+-- cách 2 (worktree có .git):
+✗ A5 lượt Mac nop: bản thật ĐẠT hoặc HỎNG đúng 2 điều kiện cầu nối, PrivacyInfo 9 loại trong App, 6 bản hỏng HỎNG đúng chỗ (log ket-qua-mac) — edf41c8: tệp đã chạy Mac khác tệp hiện tại
+70 đạt · 1 hỏng
+
+== cong_cu/thu_IOS5.js trên gốc (cách 1) — thoát 1 ==
+✗ A1/A5/B2 bộ kiểm: "K-TQD…" có và đạt
+✗ B1 CAU_NOI = 3 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)
+✗ B1 véc-tơ: gói cau_noi 1, 2 và 3 → OK (Node chạy thật)
+✗ B1 véc-tơ: gói cau_noi 4 → CAU_NOI (không nhận)
+✗ B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-9 lượt Mac 2 b9d9f69) — khác: ios/App/App/TQDKhung.swift
+✗ B1 lượt Mac D3: gói cau_noi 4 (> khung 3) không được nhận
+48 đạt · 6 hỏng
+-- cách 2 (worktree có .git):
+✗ B1 CAU_NOI = 3 (thongTin trả hằng; tự cập nhật so cau_noi gói với hằng)
+✗ B1 véc-tơ: gói cau_noi 1, 2 và 3 → OK (Node chạy thật)
+✗ B1 véc-tơ: gói cau_noi 4 → CAU_NOI (không nhận)
+✗ B-KHOA TQDKhung.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (IOS-9 lượt Mac 2 b9d9f69) — khác: ios/App/App/TQDKhung.swift
+✗ B1 lượt Mac D3: gói cau_noi 4 (> khung 3) không được nhận
+49 đạt · 5 hỏng
+
+Ghi chú: thu_IOS2 / thu_IOS4 phần sửa "đổi theo" (nhãn C1 v3, bỏ khoá micro khỏi phép so IOS-1, cau_noi 4 > 3) xanh trên gốc; hai bài ĐỎ trên gốc ở ô lượt Mac
+(danh sách lượt Mac mới = IOS-9 lượt 2/3 — cách 2: băm tệp khác). thu_IOS6 ô A4 đỏ ở cách 1 chỉ vì cây archive không có .git; đỏ THẬT: A2 (thân hàm báo C1),
+B2 (băm Info.plist có câu micro), C3 (bộ chấm thiếu id 40–60).
+
+SỐ CA trên code đã vá (HEAD):
+SỐ CA cong_cu/thu_IOS9.js: 31
+SỐ CA cong_cu/thu_KHUNG.js: 3
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS3.js: 73
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS5.js: 54
+SỐ CA cong_cu/thu_IOS6.js: 49
+SỐ CA cong_cu/thu_IOS7.js: 15
+(thu_IOS3 trên code đã vá: 72 đạt · 1 hỏng — E1b ảnh, phiếu D4 cho phép.)
