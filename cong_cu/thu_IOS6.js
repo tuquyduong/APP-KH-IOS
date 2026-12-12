@@ -250,7 +250,7 @@ const DUNG = { 1: { kq: { cau_noi: 3 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq:
   // IOS-9 hàm 16 / 17 + hàm 4 có sound
   40: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 41: { kq: { am_thanh: 'tqd_tieng_d3b.caf', giay: 29 } }, 42: { kq: { loi: 'LOI' } }, 43: { kq: { loi: 'KHONG_HO_TRO' } },
   44: { kq: { loi: 'LOI' } }, 45: { kq: { loi: 'LOI' } }, 46: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 47: { kq: { da_xoa: 1 } }, 48: { kq: { da_xoa: 9 } },
-  49: { kq: { loi: 'LOI' } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } } };
+  49: { kq: { loi: 'LOI' } }, 61: { kq: { am_thanh: 'tqd_tieng_d3w.caf', giay: 5 } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } } };
 const tamC = path.join(tamGoc, 'cham');
 fs.mkdirSync(tamC, { recursive: true });
 const cham = ({ sua = {}, bo = [], posLog = 'GET /api/kh/the-vi\n'.repeat(3), logApp = 'TQDKhung: thẻ Ví — POS trả 401\n', anh = (t) => 'anh ' + t } = {}) => {

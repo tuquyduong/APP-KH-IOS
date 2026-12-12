@@ -18,7 +18,7 @@ const DOT_BIEN = [
   ['VS-bo-cau-micro', PL, CAU, ''],
   ['VS-grant-ca-camera', PL, CAU, CAU + '\t<key>NSCameraUsageDescription</key>\n\t<string>Camera</string>\n'],
   ['VS-khong-cat-29-giay', SW, '            rb.frameLength = min(rb.frameLength, toiDa - daGhi) // CẮT: không ghi quá 29 giây\n', ''],
-  ['VS-ghi-thang-khong-qua-tep-tam', SW, 'guard let giay = doiSangCaf(vao, ra) else', 'guard let giay = doiSangCaf(vao, dich) else'],
+  ['VS-ghi-thang-khong-qua-tep-tam', SW, 'guard let giay = doiSangCaf(vao, ra) ?? docAsset(vao, ra) else', 'guard let giay = doiSangCaf(vao, dich) ?? docAsset(vao, dich) else'],
   ['VS-khung-gan-sound-khong-kiem-tep', SW, '    static let TIEN_TO_TIENG = "tqd_tieng_"\n',
     '    static let TIEN_TO_TIENG = "tqd_tieng_"\n    static func chuong(_ t: String) -> UNNotificationSound { UNNotificationSound(named: UNNotificationSoundName(t)) }\n'],
   ['VS-xoaTieng-khong-id-xoa-ca-tep-khac', SW, '.filter { $0.lastPathComponent.hasPrefix(TIEN_TO_TIENG) && $0.pathExtension == "caf" }', '.filter { $0.pathExtension == "caf" }'],
@@ -38,6 +38,15 @@ const DOT_BIEN = [
   ['VS-mac-xoa-khong-kiem-tep-khac', MD, '[ "$con" = "khac.caf tqd_tieng_x.aiff " ]', '[ -n "$con" ]'],
   ['VS-cham-41-nhan-40-giay', CT, "k.giay >= 28 && k.giay <= 29]", "k.giay >= 28 && k.giay <= 40]"],
   ['VS-privacy-them-loai', PV, '<key>NSPrivacyTracking</key>', '<key>NSPrivacyTracking</key><!-- x -->'],
+  // vòng sửa 1 (ra-soát vòng 1)
+  ['BV-bo-du-phong-fMP4', SW, 'guard let giay = doiSangCaf(vao, ra) ?? docAsset(vao, ra) else', 'guard let giay = doiSangCaf(vao, ra) else'],
+  ['VS-du-phong-khong-cat-29-giay', SW, 'let n = min(AVAudioFrameCount(CMSampleBufferGetNumSamples(mau)), toiDa - daGhi)', 'let n = AVAudioFrameCount(CMSampleBufferGetNumSamples(mau))'],
+  ['BV-bo-co-khong-sao-luu', SW, '            var tepDich = dich; try tepDich.setResourceValues(gt)\n', ''],
+  ['VS-co-sao-luu-hong-van-giu-tep', SW, '} catch { try? fm.removeItem(at: dich); return ["loi": "LOI"] }', '} catch { return ["loi": "LOI"] }'],
+  ['BV-khong-don-tep-tam-luc-mo', SW, '        TQDKhung.hangTieng.async { TQDKhung.xoaTiengTam() } // IOS-9 vòng sửa 1: tệp tạm đổi tiếng sót lại\n', ''],
+  ['VS-gioi-han-base64-chat-qua', SW, 'b64.utf8.count <= TIENG_TOI_DA / 3 * 4 + 8', 'b64.utf8.count <= TIENG_TOI_DA / 3 * 4'],
+  ['VS-mac-E3-khong-HONG', MD, '[ "${ms41:-99999}" -lt 5000 ] || { ghi "- ✗ V3 E3 luuTieng tệp 40 giây ≥ 5000 ms ($ms41)"; HONG=1; }', '[ "${ms41:-99999}" -lt 5000 ] || { ghi "- ✗ V3 E3 luuTieng tệp 40 giây ≥ 5000 ms ($ms41)"; }'],
+  ['VS-mac-dung-tep-afconvert-thay-MediaRecorder', 'cong_cu/trang_thu_cau_noi/thu.js', 'const r = new MR(d.stream)', 'const r = { start() {}, stop() {} }'],
   ['BV-go-luuTieng', SW, '        CAPPluginMethod(name: "luuTieng", returnType: CAPPluginReturnPromise),\n', ''],
 ];
 const chep = () => {

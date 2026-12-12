@@ -97,7 +97,7 @@ Ghi chú: thu_IOS2 / thu_IOS4 phần sửa "đổi theo" (nhãn C1 v3, bỏ kho�
 B2 (băm Info.plist có câu micro), C3 (bộ chấm thiếu id 40–60).
 
 SỐ CA trên code đã vá (HEAD):
-SỐ CA cong_cu/thu_IOS9.js: 31
+SỐ CA cong_cu/thu_IOS9.js: 37
 SỐ CA cong_cu/thu_KHUNG.js: 3
 SỐ CA cong_cu/thu_IOS1.js: 25
 SỐ CA cong_cu/thu_IOS2.js: 32
@@ -107,3 +107,15 @@ SỐ CA cong_cu/thu_IOS5.js: 54
 SỐ CA cong_cu/thu_IOS6.js: 49
 SỐ CA cong_cu/thu_IOS7.js: 15
 (thu_IOS3 trên code đã vá: 72 đạt · 1 hỏng — E1b ảnh, phiếu D4 cho phép.)
+
+== VÒNG SỬA 1 (12.12 ~16:40 VN) — cong_cu/thu_IOS9.js (bản vòng sửa 1) trên 45e96be (git archive + node_modules) — thoát 1 ==
+✗ B1 đổi âm thanh vào tệp tạm ở tmp/ rồi MỚI chuyển (đổi tên) vào Library/Sounds; không đọc được → KHONG_HO_TRO; tệp tạm luôn dọn
+✗ B1 (vòng sửa 1) dự phòng AVAssetReader cho mp4 phân mảnh: LPCM 16-bit mono 22 050 Hz, cắt ≤ 29 giây trước khi ghi, ghi vào tệp tạm `ra`, luôn dừng đọc
+✗ B1 (vòng sửa 1) tệp tiếng trong Library/Sounds đặt isExcludedFromBackup = true SAU khi đổi tên, trong cùng khối do; lỗi → xoá tệp + LOI (không lọt vào sao lưu)
+✗ B1 (vòng sửa 1) mở App dọn tmp/tqd_tieng_tam_* (cùng chỗ dọn tqd_chia_se, trên hàng tiếng — không đụng lượt đang đổi)
+✗ D3 (vòng sửa 1) trang thử: Web Audio → MediaRecorder của WebKit ghi 5 giây → luuTieng; Mac: caf ≈ 5 giây (4–6), bộ chấm id 61; in secure context / mp4 / moof
+✗ D3 (vòng sửa 1) Mac: 3 tệp tiếng mang cờ không sao lưu (xattr), tệp tạm sót được dọn lúc mở App, E3 ≥ 5000 ms → HONG=1
+31 đạt · 6 hỏng
+(ca "B1 sát giới hạn 2 MB được nhận" XANH trên 45e96be là ĐÚNG — công thức cũ đã đúng, ca này là ca hồi quy K5; bài vẫn đỏ ở 6 ca mới.)
+thu_IOS6 (thêm id 61 vào kết quả giả) trên 45e96be: chỉ ô A4 đỏ (cây archive không .git); trên gốc 6c70ca4 vẫn đỏ ở A2 / B2 / C3 như trên.
+SỐ CA cong_cu/thu_IOS9.js (vòng sửa 1): 37

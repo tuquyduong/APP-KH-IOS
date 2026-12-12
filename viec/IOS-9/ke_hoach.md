@@ -10,7 +10,7 @@ APP-KH main fdbc97f `src/iphone.js:63-99, 220-245` (chỉ đọc); node_modules 
 - A2 — **Capacitor ĐÃ CÓ, không viết thêm**: `node_modules/@capacitor/ios/Capacitor/Capacitor/WebViewDelegationHandler.swift:50-58`
   `requestMediaCapturePermissionFor … decisionHandler(.grant)`; `CAPBridgeViewController.swift:44` tạo handler, `:320` `aWebView.uiDelegate = delegationHandler`.
   → WebKit không hỏi hộp theo nguồn; iOS hỏi ĐÚNG một hộp (câu A1) lúc App web gọi getUserMedia lần đầu. Khung không xin micro lúc mở (không AVAudioSession).
-  Camera: Capacitor cũng `.grant` cho camera, nhưng Info.plist KHÔNG có `NSCameraUsageDescription` → iOS không cho App dùng camera (WebKit từ chối) — đúng ý
+  Camera: Capacitor cũng `.grant` cho camera, nhưng Info.plist KHÔNG có `NSCameraUsageDescription` → (CHƯA KIỂM — vòng sửa 1, K1: không có file:dòng / lệnh chứng minh WebKit từ chối camera khi thiếu câu; chỉ kiểm vắng khoá ở thu_IOS9 A2) — đúng ý
   "chỉ micro" mà không thêm dòng nào. Phương án B (khung tự viết uiDelegate chỉ cho `capacitor://localhost` + chỉ micro): +15 dòng, phải bọc lại delegate của
   Capacitor (nó còn lo alert / confirm / prompt / mở cửa sổ) — rủi ro hỏng các hộp đó; phiếu cho "CÓ thì không viết thêm" → chọn A.
 - A3: không thêm `UIBackgroundModes`.

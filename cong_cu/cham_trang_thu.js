@@ -45,6 +45,7 @@ const CA = [
   // IOS-9 v3 hàm 16 / 17 (D3): tệp thật trên Mac (say / afconvert m4a); tệp caf, afinfo, tệp tạm, xoá đúng tệp — ci/mac_dung.sh chấm thêm bằng dòng "V3 …"
   [40, '16 luuTieng tiếng ~5 giây → tqd_tieng_d3a.caf, 0 < giay ≤ 29', (k) => k.am_thanh === 'tqd_tieng_d3a.caf' && k.giay > 0 && k.giay <= 29],
   [41, '16 luuTieng tệp 40 giây → cắt: 28 ≤ giay ≤ 29', (k) => k.am_thanh === 'tqd_tieng_d3b.caf' && k.giay >= 28 && k.giay <= 29],
+  [61, '16 luuTieng tiếng MediaRecorder CỦA WebKit ~5 giây (mp4 phân mảnh) → tqd_tieng_d3w.caf, 4 ≤ giay ≤ 6', (k) => k.am_thanh === 'tqd_tieng_d3w.caf' && k.giay >= 4 && k.giay <= 6],
   [42, '16 luuTieng id "../x" → LOI', (k) => k.loi === 'LOI'],
   [43, '16 luuTieng dữ liệu không phải âm thanh → KHONG_HO_TRO', (k) => k.loi === 'KHONG_HO_TRO'],
   [44, '16 luuTieng 2 MB + 1 byte (sau giải mã) → LOI', (k) => k.loi === 'LOI'],

@@ -63,16 +63,23 @@ ok(swC.includes('static var thuMucChuong: URL { FileManager.default.urls(for: .l
   'B1 thư mục chuông = <App>/Library/Sounds (nơi iOS tìm `sound` của thông báo)');
 ok(coDong(tLT, 'let id = call.getString("id") ?? "", b64 = call.getString("du_lieu") ?? ""', 'guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI"]) }',
   'TQDKhung.hangTieng.async { call.resolve(TQDKhung.ghiTieng(id, b64)) }'), 'B1 luuTieng: chỉ trang của App (như hàm v2), việc tệp trên hàng nối tiếp hangTieng');
-ok(/guard khop\(id, MAU_ID_TIENG\), [^\n]*let du = Data\(base64Encoded: b64\), !du\.isEmpty, du\.count <= TIENG_TOI_DA\s*else \{ return \["loi": "LOI"\] \}/.test(tGT),
+ok(/guard khop\(id, MAU_ID_TIENG\), b64\.utf8\.count <= TIENG_TOI_DA \/ 3 \* 4 \+ 8, let du = Data\(base64Encoded: b64\), !du\.isEmpty, du\.count <= TIENG_TOI_DA\s*else \{ return \["loi": "LOI"\] \}/.test(tGT),
   'B1 sai id / không base64 / rỗng / quá 2 MB SAU giải mã → { loi: LOI }');
 ok(tGT.includes('ten = TIEN_TO_TIENG + id + ".caf", dich = thuMucChuong.appendingPathComponent(ten)')
   && tGT.includes('guard fm.fileExists(atPath: dich.path) || tepTieng().count < SO_TIENG_TOI_DA else { return ["loi": "LOI"] }')
   && gon(tTT).includes('.filter { $0.lastPathComponent.hasPrefix(TIEN_TO_TIENG) && $0.pathExtension == "caf" }'),
 'B1 tối đa 10 tệp tqd_tieng_*.caf CÓ THẬT trong Library/Sounds (thứ 11 → LOI; ghi đè cùng id không tính là thêm)');
-const iDoi = tGT.indexOf('guard let giay = doiSangCaf(vao, ra) else { return ["loi": "KHONG_HO_TRO"] }');
+// vòng sửa 1 (K5): ca SÁT giới hạn — base64 hợp lệ của ĐÚNG 2 MB phải QUA phép chặn chuỗi (số học nguyên như Swift, hằng + biểu thức đọc từ mã), 2 MB + 1 byte bị chặn sau giải mã
+const mGH = /guard khop\(id, MAU_ID_TIENG\), b64\.utf8\.count <= (TIENG_TOI_DA \/ \d+ \* \d+ \+ \d+),/.exec(tGT);
+const T = Number(((/static let TIENG_TOI_DA = (\d+) \* (\d+) \* (\d+)/.exec(swC) || []).slice(1).reduce((a, b) => a * b, 1)));
+const gioiHan = mGH ? (() => { const [, a, b, c] = /\/ (\d+) \* (\d+) \+ (\d+)/.exec(mGH[1]).map(Number); return Math.floor(T / a) * b + c; })() : -1;
+const b64Sat = Buffer.alloc(2 * 1024 * 1024).toString('base64').length, b64Qua = Buffer.alloc(2 * 1024 * 1024 + 1).toString('base64').length;
+ok(T === 2097152 && gioiHan >= b64Sat && 2 * 1024 * 1024 <= T && 2 * 1024 * 1024 + 1 > T && gioiHan < b64Sat + 16,
+  `B1 sát giới hạn: base64 của ĐÚNG 2 MB (${b64Sat} ký tự ≤ ${gioiHan}) được nhận; 2 MB + 1 byte (${b64Qua} ký tự) bị chặn ở du.count ≤ 2 MB`);
+const iDoi = tGT.indexOf('guard let giay = doiSangCaf(vao, ra) ?? docAsset(vao, ra) else { return ["loi": "KHONG_HO_TRO"] }');
 ok(tGT.includes('let tam = fm.temporaryDirectory.appendingPathComponent(') && /, ra = tam\.appendingPathComponent\("ra\.caf"\)/.test(tGT) && iDoi > 0
   && tGT.indexOf('if fm.fileExists(atPath: dich.path) { _ = try fm.replaceItemAt(dich, withItemAt: ra) } else { try fm.moveItem(at: ra, to: dich) }') > iDoi
-  && tGT.includes('defer { try? fm.removeItem(at: tam) }') && !/doiSangCaf\([^)]*dich/.test(tGT),
+  && tGT.includes('defer { try? fm.removeItem(at: tam) }') && !/(doiSangCaf|docAsset)\([^)]*dich/.test(tGT),
 'B1 đổi âm thanh vào tệp tạm ở tmp/ rồi MỚI chuyển (đổi tên) vào Library/Sounds; không đọc được → KHONG_HO_TRO; tệp tạm luôn dọn');
 ok(tGT.includes('return ["am_thanh": ten, "giay": giay]') && (tGT.match(/\["loi": "(\w+)"\]/g) || []).every((x) => /"(LOI|KHONG_HO_TRO)"/.test(x)),
   'B1 trả { am_thanh: "tqd_tieng_<id>.caf", giay } hoặc { loi: LOI | KHONG_HO_TRO }');
@@ -82,6 +89,25 @@ ok(coDong(gon(tDC), 'AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: hz, 
 ok(coDong(tDC, 'let toiDa = AVAudioFrameCount(GIAY_TOI_DA * hz)', 'while daGhi < toiDa {', 'rb.frameLength = min(rb.frameLength, toiDa - daGhi)')
   && tDC.indexOf('rb.frameLength = min(rb.frameLength, toiDa - daGhi)') < tDC.indexOf('tepRa.write(from: rb)'),
 'B1 CẮT ≤ 29 giây: không bao giờ ghi quá GIAY_TOI_DA × 22 050 khung (cắt khối cuối TRƯỚC khi ghi)');
+
+// ---- Vòng sửa 1 — mp4 phân mảnh của MediaRecorder WebKit: AVAudioFile mở lỗi / 0 khung → AVAssetReader (LPCM Int16 mono 22 050 Hz), vẫn cắt ≤ 29 giây, vẫn ghi `ra`
+const tDA = than(swC, 'static func docAsset(');
+ok(/^import CoreMedia$/m.test(swC) && coDong(gon(tDA), 'asset = AVURLAsset(url: vao)', 'let ray = asset.tracks(withMediaType: .audio).first, let doc = try? AVAssetReader(asset: asset)',
+  'AVAssetReaderTrackOutput(track: ray, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: hz, AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false',
+  'AVAudioFile(forWriting: ra, settings: dang.settings, commonFormat: .pcmFormatInt16, interleaved: true)', 'let toiDa = AVAudioFrameCount(GIAY_TOI_DA * hz)',
+  'while daGhi < toiDa, let mau = out.copyNextSampleBuffer()', 'let n = min(AVAudioFrameCount(CMSampleBufferGetNumSamples(mau)), toiDa - daGhi)', 'defer { doc.cancelReading() }')
+  && tDA.indexOf('let n = min(') < tDA.indexOf('tepRa.write(from: rb)') && tDA.includes('let hz: Double = 22_050'),
+'B1 (vòng sửa 1) dự phòng AVAssetReader cho mp4 phân mảnh: LPCM 16-bit mono 22 050 Hz, cắt ≤ 29 giây trước khi ghi, ghi vào tệp tạm `ra`, luôn dừng đọc');
+// iCloud: sau khi đổi tên, tệp tiếng mang cờ không sao lưu; đặt cờ hỏng → xoá tệp, LOI
+const iMove = tGT.indexOf('try fm.moveItem(at: ra, to: dich) }'), iCo = tGT.indexOf('var gt = URLResourceValues(); gt.isExcludedFromBackup = true');
+ok(iMove > 0 && iCo > iMove && tGT.includes('var tepDich = dich; try tepDich.setResourceValues(gt)') && tGT.indexOf('var tepDich = dich; try tepDich.setResourceValues(gt)') < tGT.indexOf('} catch { try? fm.removeItem(at: dich); return ["loi": "LOI"] }'),
+  'B1 (vòng sửa 1) tệp tiếng trong Library/Sounds đặt isExcludedFromBackup = true SAU khi đổi tên, trong cùng khối do; lỗi → xoá tệp + LOI (không lọt vào sao lưu)');
+// tệp tạm sót khi App bị tắt giữa lúc đổi → dọn lúc mở App (cùng chỗ dọn tqd_chia_se), trên hàng tiếng
+const tCDL = than(swC, 'override func capacitorDidLoad()');
+ok(/^override func capacitorDidLoad\(\) \{\s*TQDKhung\.xoaTepTam\(\)[ \t]*\n\s*TQDKhung\.hangTieng\.async \{ TQDKhung\.xoaTiengTam\(\) \}/.test(tCDL)
+  && gon(than(swC, 'static func xoaTiengTam(')).includes('.filter { $0.lastPathComponent.hasPrefix("tqd_tieng_tam_") }.forEach { try? fm.removeItem(at: $0) }')
+  && tGT.includes('appendingPathComponent("tqd_tieng_tam_" + UUID().uuidString'),
+'B1 (vòng sửa 1) mở App dọn tmp/tqd_tieng_tam_* (cùng chỗ dọn tqd_chia_se, trên hàng tiếng — không đụng lượt đang đổi)');
 
 // ---- B2 — TQDKhung.xoaTieng({ id? })
 ok(coDong(tXT, 'let id = call.getString("id"), coId = call.options["id"] != nil', 'guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI"]) }',
@@ -168,6 +194,18 @@ try { // chạy THẬT 2 đoạn chấm của mac_dung với afinfo giả: tệp
 ok(tC.includes('[ "$con" = "khac.caf tqd_tieng_x.aiff " ] && ghi "- ✓ V3 17') && /cp "\$SND\/tqd_tieng_d3a\.caf" "\$SND\/khac\.caf"/.test(tC) && /HONG=1; \}$/m.test(tC.split('\n').find((s) => s.includes('- ✗ V3 17')) || '')
   && tC.includes('ls "$TAMA" 2>/dev/null | grep -c \'^tqd_tieng_tam_\''),
 'D3 Mac: xoaTieng({}) phải để lại ĐÚNG tệp khác tiền tố / đuôi; không sót tệp tạm tqd_tieng_tam_* (hỏng → HONG=1)');
+
+// ---- Vòng sửa 1 — ca Mac: tiếng do CHÍNH WebKit ghi (MediaRecorder trong khung) + cờ iCloud + dọn tệp tạm + E3 > 5000 ms → HỎNG
+const ttSrc = doc('cong_cu/trang_thu_cau_noi/thu.js');
+ok(coDong(ttSrc, "AC.createOscillator(), d = AC.createMediaStreamDestination()", 'const r = new MR(d.stream)', "mp4: !!MR && MR.isTypeSupported('audio/mp4')", 'isSecureContext: window.isSecureContext',
+  "gum: typeof (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)", 'P().TQDKhung.luuTieng({ id: a.id, du_lieu: btoa(s) })', "moof: s.includes('moof')")
+  && tC.includes(`lenh 61 TRANG ghiAm '{"id":"d3w","giay":5}'`) && tC.includes("awk -v g=\"$gw\" 'BEGIN{exit !(g>=4 && g<=6)}'") && thu(61, { am_thanh: 'tqd_tieng_d3w.caf', giay: 5 })
+  && !thu(61, { loi: 'KHONG_HO_TRO' }) && !thu(61, { am_thanh: 'tqd_tieng_d3w.caf', giay: 0.2 }),
+'D3 (vòng sửa 1) trang thử: Web Audio → MediaRecorder của WebKit ghi 5 giây → luuTieng; Mac: caf ≈ 5 giây (4–6), bộ chấm id 61; in secure context / mp4 / moof');
+ok(/\[ "\$bk" = 111 \] && ghi "- ✓ V3 icloud/.test(tC) && /grep -c 'com_apple_backup_excludeItem'/.test(tC) && /\{ ghi "- ✗ V3 icloud[^}]*HONG=1; \}/.test(tC)
+  && /mkdir -p "\$TAMA\/tqd_tieng_tam_sot"/.test(tC) && /\{ ghi "- ✗ V3 tam [^}]*HONG=1; \}/.test(tC)
+  && /\[ "\$\{ms41:-99999\}" -lt 5000 \] \|\| \{ ghi "- ✗ V3 E3[^}]*HONG=1; \}/.test(tC) && /\[ "\$\{ms61:-99999\}" -lt 5000 \] \|\| \{ ghi "- ✗ V3 E3[^}]*HONG=1; \}/.test(tC),
+'D3 (vòng sửa 1) Mac: 3 tệp tiếng mang cờ không sao lưu (xattr), tệp tạm sót được dọn lúc mở App, E3 ≥ 5000 ms → HONG=1');
 
 // ---- D7 — PrivacyInfo KHÔNG thêm loại dữ liệu (tiếng chỉ trên máy, không thu): trùng byte bản IOS-6 (thu_IOS6 A3)
 ok(bam(fs.existsSync(path.join(GOC, 'ios/App/App/PrivacyInfo.xcprivacy')) ? fs.readFileSync(path.join(GOC, 'ios/App/App/PrivacyInfo.xcprivacy')) : '')

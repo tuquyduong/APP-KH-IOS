@@ -95,16 +95,16 @@
 
 ## Phát hiện (tiếp)
 2. **B3 — tệp chuông không còn → iOS dùng chuông gì: CHƯA KIỂM.** Khung không chen hàm 4 nên `sound: "tqd_tieng_<id>.caf"` đi thẳng `UNNotificationSound(named:)`
-   (`LocalNotificationsPlugin.swift:511`). Hợp đồng 2c (dòng 91) ghi "tệp không còn → chuông mặc định"; Apple ghi như vậy cho tin đẩy, với nhắc cục bộ chưa thấy tài liệu
+   (`LocalNotificationsPlugin.swift:511`). Hợp đồng 2c (dòng 91) ghi "tệp không còn → chuông mặc định"; (câu "Apple ghi như vậy cho tin đẩy" — chưa kiểm, không có nguồn đã đọc; vòng sửa 1 K1), với nhắc cục bộ chưa thấy tài liệu
    rõ. iPhone ảo không có quyền nhắc nên không thử được → chủ quán thử trên TestFlight (xoá tiếng rồi để nhắc cũ tới giờ). Không chặn việc.
-3. **Tiếng trong `Library/Sounds` nằm trong bản sao lưu iCloud / máy tính của khách** (iOS sao lưu cả `Library/` trừ `Caches`). Câu micro chủ quán chốt ghi "chỉ lưu
+3. **Tiếng trong `Library/Sounds` nằm trong bản sao lưu iCloud / máy tính của khách** ("iOS sao lưu cả Library/ trừ Caches" — chưa kiểm, không có nguồn đã đọc; vòng sửa 1 K1. Vòng sửa 1 đã đặt isExcludedFromBackup cho mọi tệp tiếng — xem dưới). Câu micro chủ quán chốt ghi "chỉ lưu
    trên máy này, không gửi đi đâu". Sao lưu là của chính khách (Apple mã hoá), App không gửi gì — nhưng nếu chủ quán muốn đúng từng chữ thì khung đặt
    `isExcludedFromBackup` cho tệp tiếng (+2 dòng). Ngoài phiếu, chữ / quyền riêng tư → KHÔNG tự làm; chat quyết (việc sau). Không chặn.
 4. **`getPending` của plugin không trả `sound`** (`LocalNotificationsHandler.swift:120-156` chỉ id, title, body, extra, schedule) → App web không đọc lại được tên
    chuông từ nhắc đã đặt; ca Mac D3 tìm tên âm thanh trong kho nhắc của iPhone ảo thay vào đó. Không ảnh hưởng App web hiện tại (chỉ đặt, không đọc lại).
 5. **`resolveSound` của plugin tìm TRƯỚC trong gói web mang sẵn** (`LocalNotificationsPlugin.swift:493-509`: `<App>/public|www/<tên>` hoặc `<tên gốc>__<mã>.caf`).
    Gói web KHÔNG được có tệp tên `tqd_tieng_*` (không thì chuông lấy tệp trong gói, không phải tiếng khách ghi). App web hiện không có — ghi để App KH biết.
-6. **A2 — Capacitor cho `.grant` mọi loại (cả camera) mọi nguồn** (`WebViewDelegationHandler.swift:50-58`). An toàn nhờ: Info.plist không có câu camera (iOS chặn),
+6. **A2 — Capacitor cho `.grant` mọi loại (cả camera) mọi nguồn** (`WebViewDelegationHandler.swift:50-58`). An toàn nhờ: Info.plist không có câu camera ("iOS chặn" — chưa kiểm bằng lệnh; vòng sửa 1 K1),
    và khung chỉ nạp trang của App (TQDRouter + link ngoài mở ra ngoài). Nếu sau này thêm `NSCameraUsageDescription` thì phải xét lại (thu_IOS9 A2 đỏ khi thêm).
 7. **iPhone ảo không cho quyền nhắc** (`simctl privacy` không có mục thông báo; hộp hỏi quyền không bấm được) → ca V3 4 (3 nhắc có `sound`, getPending, tên âm thanh)
    chỉ chạy tới "treo đúng" — CHƯA KIỂM; cùng giới hạn IOS-2 ("schedule khi có quyền" CHƯA KIỂM). Chủ quán thử TestFlight.
@@ -170,3 +170,43 @@ Nhánh viec/IOS-9, mốc 3ab6a0a^. Không merge, không PR, không đụng main 
 Lệnh ra ngoài kho này: chỉ `git clone --depth 1 https://github.com/tuquyduong/APP-KH /tmp/appkh-ios9` (đọc). Không gọi POS thật, không dữ liệu khách thật.
 
 HEAD ĐÃ KIỂM: 5152bcb
+
+## Ra-soát vòng 1 (chat, 12.12 ~16:50)
+=== BÁO CÁO SOÁT VÒNG 1 (chép nguyên) ===
+KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+- ci/mac_dung.sh:175-178 + phieu D3 — tệp đưa vào luuTieng trên Mac là m4a do afconvert tạo, KHÔNG phải tệp MediaRecorder của WebKit. Safari/WebKit MediaRecorder ghi MP4 phân mảnh (fMP4) với thời lượng moov = 0 → TQDKhung.swift:234 (`tep.length > 0`) có thể trả KHONG_HO_TRO cho tệp thật của khách → App web xoá tiếng + báo lỗi → cả tính năng hỏng. E3 (17 ms) đo trên tệp không đại diện. — K3. Sửa: trang thử dùng OscillatorNode → MediaStreamDestination → MediaRecorder trên iPhone ảo, lấy tệp đó gửi luuTieng (lượt Mac 4).
+- trang_thai.md:154-155 (K4) + ke_hoach.md:60 — liệt kê "mọi chỗ kiểm số cầu nối" thiếu .github/workflows/goi.yml:26 KHUNG_CAU_NOI '2' và .github/scripts/phat_goi.sh:49-51; hợp đồng dòng 28 bắt nâng 3 khi gộp; không có Phát hiện nhắc chat → gói cau_noi 3 kẹt "chờ". — K4.
+- ke_hoach.md:13 + trang_thai.md:107 — "iOS không cho App dùng camera (WebKit từ chối)" không file:dòng / lệnh; thu_IOS9.js:43 chỉ kiểm vắng NSCameraUsageDescription. Tương tự trang_thai.md:98 ("Apple ghi như vậy cho tin đẩy"), :100 ("iOS sao lưu cả Library/ trừ Caches"). — K1.
+- TQDKhung.swift:218-219 — tệp tạm tmp/tqd_tieng_tam_* chỉ defer dọn; App bị tắt giữa chừng thì tệp ở lại (lúc mở chỉ dọn tqd_chia_se :355). — K4 nhỏ.
+- thu_IOS9.js:66 — phép chặn độ dài base64 trước giải mã (TIENG_TOI_DA/3*4+8) không ghim ([^\n]* khớp mọi thứ); không ca nào thử tệp hợp lệ sát 2 MB được nhận (ca 44 chỉ thử từ chối). Công thức hiện đúng (2 796 208 ≥ 2 796 204). — K5 thiếu thử.
+- ci/mac_dung.sh:191 — E3 chỉ in ms, > 5000 ms không đặt HONG=1. — nhỏ.
+NGHI NGỜ:
+- C1 (TQDKhung.swift:167): bỏ vế loi == nil làm rộng rủi ro có từ IOS-7 — iOS báo lỗi khi bảng đang đóng dần (presentingViewController chưa nil) rồi không báo lại → choTep kẹt, mọi luuTep sau trả LOI (:155) tới khi mở lại App. Chưa có căn cứ iOS làm vậy.
+- Micro trong khung: chưa xác nhận capacitor://localhost là secure context có navigator.mediaDevices — kiểm rẻ trên iPhone ảo: isSecureContext + typeof MediaRecorder.
+- Camera: WebViewDelegationHandler.swift:50-58 trả .grant mọi nguồn mọi loại — an toàn nhờ Info.plist không có câu camera + iframe YouTube (VideoYT.jsx:23) không allow="microphone".
+- AVAudioFile ghi không bọc autoreleasepool, đóng nhờ giải phóng trước khi đổi chỗ — Mac cho thấy tệp đúng (afinfo 29,000000 s), rủi ro thấp.
+NGHIỆM THU: 21/22 mục có bằng chứng · thiếu: D3 vế "getPending đủ 3 nhắc + đúng tên âm thanh" CHƯA KIỂM (trang_thai.md:78; iPhone ảo không cấp quyền nhắc) — phiếu chỉ cho CHƯA KIỂM với micro. Cổng tĩnh A7/A6 đỏ không phải lỗi thật (commit PHIEU 3ab6a0a của chat; bản chép trùng byte APP-KH main).
+CHƯA SOÁT ĐƯỢC: Swift không dịch/chạy trên Linux; hộp micro thật, chuông phát thật, chuông khi tệp đã xoá; AudioToolbox đọc fMP4 thời lượng 0; Zalo thật; số dòng iphone.js theo fdbc97f (main nay c6051be, schedule dời 98 → 104).
+BÀI HỌC: KHOÁ — ca Mac của mọi hàm nhận tệp từ App web phải dùng tệp do chính WebKit tạo trên iPhone ảo. NGUYÊN TẮC — K4 "số khung hỗ trợ" liệt kê cả goi.yml / phat_goi.sh (file chat), ghi Phát hiện để chat nâng KHUNG_CAU_NOI. NGUYÊN TẮC — mỗi giới hạn có một ca giá trị sát giới hạn vẫn được nhận.
+=== HẾT BÁO CÁO ===
+
+## Vòng sửa 1 — 12.12 16:20 VN (máy)
+- Chat CHẤP NHẬN bằng chữ là iPhone ảo không cấp được quyền nhắc → chuyển sang thử TestFlight CN 13.12. (D3 vế getPending 3 nhắc + tên âm thanh)
+- Việc 1 (CHẶN — tệp thật của WebKit): `TQDKhung.swift` thêm `docAsset` (AVAssetReader + AVAssetReaderTrackOutput → LPCM Int16 mono 22 050 Hz, cắt ≤ 29 giây, ghi `ra`
+  trong thư mục tạm) — `ghiTieng` gọi `doiSangCaf(vao, ra) ?? docAsset(vao, ra)` (AVAudioFile mở lỗi / 0 khung → dự phòng); NSLog khi dùng dự phòng. Trang thử lệnh
+  `TRANG.ghiAm` (Web Audio dao động 440 Hz → MediaStreamAudioDestinationNode → `new MediaRecorder(stream)` ghi 5 giây → base64 → `TQDKhung.luuTieng`), in
+  `isSecureContext`, `typeof MediaRecorder`, `isTypeSupported('audio/mp4')`, `typeof getUserMedia`, mime, cỡ, có 'moof'. Mac id 61: caf 4–6 giây (afinfo) bắt buộc.
+- Việc 2: `capacitorDidLoad` dọn `tmp/tqd_tieng_tam_*` (ngay sau `xoaTepTam()`, trên hàng tiếng). Mac: tạo thư mục tạm sót → mở lại App → phải mất.
+- Việc 3: sau khi đổi tên, `isExcludedFromBackup = true` (URLResourceValues); lỗi → xoá tệp, LOI. Mac: `xattr` 3 tệp tiếng có `com_apple_backup_excludeItem`.
+- Việc 4: E3 ≥ 5000 ms → HONG=1 (tệp 40 giây và tệp MediaRecorder). Việc 5: thu_IOS9 ghim nguyên biểu thức chặn base64 + ca sát giới hạn (base64 của đúng 2 MB
+  = 2 796 204 ký tự ≤ 2 796 208 được nhận; 2 MB + 1 bị chặn sau giải mã). Việc 6: K1 — ke_hoach.md:13, trang_thai.md:98, :100, :107 ghi rõ "chưa kiểm".
+- Bài thử: thu_IOS9 37/37 (+6 ca, đỏ trên 45e96be — bằng chứng dưới), thu_IOS6 (id 61). Đột biến tay: 28 bị bắt · 0 lọt (+8: BV-bo-du-phong-fMP4,
+  VS-du-phong-khong-cat-29-giay, BV-bo-co-khong-sao-luu, VS-co-sao-luu-hong-van-giu-tep, BV-khong-don-tep-tam-luc-mo, VS-gioi-han-base64-chat-qua,
+  VS-mac-E3-khong-HONG, VS-mac-dung-tep-afconvert-thay-MediaRecorder).
+- Máy Mac: một lượt "cả hai phần" (goi ~40 ph + nop ~20 ph) vượt hạn job 45 ph → lượt 4 = `[mac] goi` (ca cũ + ca mới), lượt 5 = `[mac] nop` (bản nộp + ảnh,
+  để thu_IOS3/4 có lượt nop cùng băm tệp). Tổng 5 = mức chat cho.
+
+## Phát hiện (tiếp — vòng sửa 1)
+10. **Chat nâng `KHUNG_CAU_NOI` ở `.github/workflows/goi.yml:26` lên 3 khi gộp** (hiện `'2'`; `.github/scripts/phat_goi.sh:49-51` chặn gói `cau_noi` > số này →
+    gói web `cau_noi: 3` sẽ "chờ"). Máy không sửa `.github/`. Hợp đồng dòng 28-30 ghi bước này. (K4 — ra-soát vòng 1 lỗi 2.)
