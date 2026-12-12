@@ -186,14 +186,25 @@ cau_noi_c() {
   node -e 'process.stdout.write(JSON.stringify({id:41,p:"TQDKhung",h:"luuTieng",a:{id:"d3b",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t40.m4a" > "$LENH"; cho_ket 41 TQDKhung luuTieng
   gia=$(afinfo "$SND/tqd_tieng_d3b.caf" 2>&1 | sed -n 's/.*estimated duration: *\([0-9.]*\).*/\1/p')
   if [ -n "$gia" ] && awk -v g="$gia" 'BEGIN{exit !(g>=28 && g<=29.05)}'; then ghi "- ✓ V3 41b tệp 40 giây → caf CẮT còn $gia giây (≤ 29)"; else ghi "- ✗ V3 41b tệp 40 giây không cắt còn ≤ 29 giây ('$gia')"; HONG=1; fi
-  ghi "  · E3 thời gian luuTieng tệp 40 giây (đổi 29 giây): $(grep -m1 '^BAO .\"id\":41,' "$LOGT" | sed -n 's/.*"ms":\([0-9]*\).*/\1/p') ms (phải < 5000 — App hẹn 20 giây)"
+  local ms41; ms41=$(grep -m1 '^BAO .\"id\":41,' "$LOGT" | sed -n 's/.*"ms":\([0-9]*\).*/\1/p')
+  ghi "  · E3 thời gian luuTieng tệp 40 giây (đổi 29 giây): $ms41 ms (phải < 5000 — App hẹn 20 giây)"; [ "${ms41:-99999}" -lt 5000 ] || { ghi "- ✗ V3 E3 luuTieng tệp 40 giây ≥ 5000 ms ($ms41)"; HONG=1; }
+  # ---- IOS-9 vòng sửa 1: tiếng do CHÍNH WebKit ghi (MediaRecorder trong khung — mp4 phân mảnh) → luuTieng; afinfo ≈ 5 giây; cờ không sao lưu; E3 thật ----
+  lenh 61 TRANG ghiAm '{"id":"d3w","giay":5}'
+  local l61 gw; l61=$(grep -m1 '^BAO .\"id\":61,' "$LOGT"); ghi "  · V3 61 MediaRecorder: $(echo "$l61" | grep -o '"tt":{[^}]*}')"
+  gw=$(afinfo "$SND/tqd_tieng_d3w.caf" 2>&1 | sed -n 's/.*estimated duration: *\([0-9.]*\).*/\1/p'); afinfo "$SND/tqd_tieng_d3w.caf" > "$KQ/afinfo_d3w.txt" 2>&1
+  if [ -n "$gw" ] && awk -v g="$gw" 'BEGIN{exit !(g>=4 && g<=6)}'; then ghi "- ✓ V3 61b tiếng MediaRecorder của WebKit → caf $gw giây (≈ 5)"; else ghi "- ✗ V3 61b tiếng MediaRecorder KHÔNG thành caf ≈ 5 giây ('$gw')"; HONG=1; fi
+  local ms61; ms61=$(echo "$l61" | sed -n 's/.*"ms_luu":\([0-9]*\).*/\1/p'); ghi "  · E3 thời gian luuTieng tệp MediaRecorder ~5 giây: $ms61 ms"
+  [ "${ms61:-99999}" -lt 5000 ] || { ghi "- ✗ V3 E3 luuTieng tệp MediaRecorder ≥ 5000 ms ($ms61)"; HONG=1; }
+  ghi "  · nhật ký khung: dự phòng AVAssetReader $(xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -c 'tiếng đọc bằng AVAssetReader') lần"
+  local bk; bk=$(for f in tqd_tieng_d3a.caf tqd_tieng_d3b.caf tqd_tieng_d3w.caf; do xattr "$SND/$f" 2>/dev/null | grep -c 'com_apple_backup_excludeItem'; done | tr -d '\n')
+  [ "$bk" = 111 ] && ghi "- ✓ V3 icloud 3 tệp tiếng mang cờ không sao lưu (xattr com.apple.metadata:com_apple_backup_excludeItem)" || { ghi "- ✗ V3 icloud tệp tiếng thiếu cờ không sao lưu ($bk)"; HONG=1; }
   lenh 42 TQDKhung luuTieng '{"id":"../x","du_lieu":"AAAA"}'
   node -e 'process.stdout.write(JSON.stringify({id:43,p:"TQDKhung",h:"luuTieng",a:{id:"d3c",du_lieu:Buffer.from("khong phai am thanh ".repeat(50)).toString("base64")}}))' > "$LENH"; cho_ket 43 TQDKhung luuTieng
   node -e 'process.stdout.write(JSON.stringify({id:44,p:"TQDKhung",h:"luuTieng",a:{id:"d3d",du_lieu:Buffer.alloc(2 * 1024 * 1024 + 1).toString("base64")}}))' > "$LENH"; cho_ket 44 TQDKhung luuTieng
   local tamSot; tamSot=$(ls "$TAMA" 2>/dev/null | grep -c '^tqd_tieng_tam_')
-  if [ "$tamSot" = 0 ] && [ -z "$(ls "$SND" | grep -v '^tqd_tieng_d3[ab]\.caf$')" ]; then ghi "- ✓ V3 16 không sót tệp tạm (tmp/tqd_tieng_tam_*) / tệp dở trong Library/Sounds"
+  if [ "$tamSot" = 0 ] && [ -z "$(ls "$SND" | grep -v '^tqd_tieng_d3[abw]\.caf$')" ]; then ghi "- ✓ V3 16 không sót tệp tạm (tmp/tqd_tieng_tam_*) / tệp dở trong Library/Sounds"
   else ghi "- ✗ V3 16 sót tệp tạm ($tamSot) / tệp lạ trong Library/Sounds: $(ls "$SND" | tr '\n' ' ')"; HONG=1; fi
-  local i; for i in 1 2 3 4 5 6 7 8; do cp "$SND/tqd_tieng_d3a.caf" "$SND/tqd_tieng_f$i.caf"; done # đủ 10 tệp CÓ THẬT (phiếu E6: đếm theo tệp trong Library/Sounds)
+  local i; for i in 1 2 3 4 5 6 7; do cp "$SND/tqd_tieng_d3a.caf" "$SND/tqd_tieng_f$i.caf"; done # đủ 10 tệp CÓ THẬT (phiếu E6: đếm theo tệp trong Library/Sounds)
   cp "$SND/tqd_tieng_d3a.caf" "$SND/khac.caf"; cp "$SND/tqd_tieng_d3a.caf" "$SND/tqd_tieng_x.aiff" # tệp KHÁC tiền tố / đuôi — xoaTieng không được đụng
   node -e 'process.stdout.write(JSON.stringify({id:45,p:"TQDKhung",h:"luuTieng",a:{id:"d3k",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 45 TQDKhung luuTieng
   node -e 'process.stdout.write(JSON.stringify({id:46,p:"TQDKhung",h:"luuTieng",a:{id:"d3a",du_lieu:require("fs").readFileSync(process.argv[1]).toString("base64")}}))' "$TAM2/t5.m4a" > "$LENH"; cho_ket 46 TQDKhung luuTieng
@@ -204,7 +215,9 @@ cau_noi_c() {
   [ "$con" = "khac.caf tqd_tieng_x.aiff " ] && ghi "- ✓ V3 17 xoaTieng({}) xoá hết tqd_tieng_*.caf, giữ tệp khác" || { ghi "- ✗ V3 17 xoaTieng({}) còn tqd_tieng_*.caf hoặc xoá nhầm tệp khác"; HONG=1; }
   # IOS-6 hàm 15 xinDanhGia: chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive → KHONG_CO_CANH)
   lenh 31 TQDKhung xinDanhGia; sleep 2; anh c15_danh_gia.png
+  mkdir -p "$TAMA/tqd_tieng_tam_sot" && echo x > "$TAMA/tqd_tieng_tam_sot/ra.caf" # vòng sửa 1: tệp tạm "sót" như App bị tắt giữa lúc đổi tiếng
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng hộp chấm sao (nếu iPhone ảo hiện)
+  sleep 2; [ ! -e "$TAMA/tqd_tieng_tam_sot" ] && ghi "- ✓ V3 tam mở App dọn tệp tạm đổi tiếng sót (tmp/tqd_tieng_tam_*)" || { ghi "- ✗ V3 tam mở App KHÔNG dọn tmp/tqd_tieng_tam_sot"; HONG=1; }
   lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
   lenh 16 LocalNotifications requestPermissions # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
