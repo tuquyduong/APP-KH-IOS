@@ -210,3 +210,14 @@ BÀI HỌC: KHOÁ — ca Mac của mọi hàm nhận tệp từ App web phải d
 ## Phát hiện (tiếp — vòng sửa 1)
 10. **Chat nâng `KHUNG_CAU_NOI` ở `.github/workflows/goi.yml:26` lên 3 khi gộp** (hiện `'2'`; `.github/scripts/phat_goi.sh:49-51` chặn gói `cau_noi` > số này →
     gói web `cau_noi: 3` sẽ "chờ"). Máy không sửa `.github/`. Hợp đồng dòng 28-30 ghi bước này. (K4 — ra-soát vòng 1 lỗi 2.)
+
+## Lượt Mac 4/5 (605e741, `IOS-9 [mac] goi`) — 12.12 09:22 UTC (16:22 VN) — mọi ca MỚI ĐẠT; HỎNG 2 ca cũ D 1b / 1c (tải gói thử chậm hơn 40 giây — chập chờn); job 40 ph 24 s
+- Bản chép `viec/IOS-9/so_anh/luot4/tom_tat.md`.
+- **fMP4 (việc 1): ĐỌC ĐƯỢC.** MediaRecorder của WebKit trên iPhone ảo: `isSecureContext: true`, `MediaRecorder: function`, `isTypeSupported('audio/mp4'): true`,
+  `getUserMedia: function`, AudioContext `running`, mime `audio/mp4; codecs=mp4a.40.2`, 31 222 byte, CÓ `moof` (mp4 phân mảnh) → `luuTieng` trả
+  `{ am_thanh: "tqd_tieng_d3w.caf", giay: 5 }`; afinfo: caff, 1 kênh, 22 050 Hz, Int16, **4,990658 giây** (V3 61b ✓, V2 61 ✓). AVAudioFile đọc được thẳng —
+  nhật ký khung: dự phòng AVAssetReader **0 lần** (dự phòng vẫn giữ, phòng bản iOS khác). E3 tệp thật: **22 ms** (tệp 40 giây: 44 ms).
+- **iCloud (việc 3): ĐẠT** — 3 tệp tiếng (d3a, d3b, d3w) đều có xattr `com.apple.metadata:com_apple_backup_excludeItem`. Dọn tệp tạm lúc mở (việc 2): ĐẠT.
+- ✗ D 1b / 1c (tự cập nhật — TQDGoi.swift, ci phần D KHÔNG đổi ở IOS-9): nơi đặt gói có nhận đủ tệp (`may_goi.log`) nhưng chậm hơn hạn chờ 40 giây của
+  `cho_tai`; 1d ngay sau thấy gói THỬ 1 chạy. Lượt 1, 2 cùng ca này ĐẠT với mã tự cập nhật y hệt → chập chờn máy Mac, không do vòng sửa 1.
+- Tiếp: lượt 5/5 = `[mac] nop` (bản nộp + ảnh — để thu_IOS3/4 có lượt nop cùng băm tệp). Hết lượt → không chạy lại `goi` được: xem Câu hỏi 1.
