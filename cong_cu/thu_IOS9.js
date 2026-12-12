@@ -159,9 +159,11 @@ try { // chạy THẬT 2 đoạn chấm của mac_dung với afinfo giả: tệp
   const a = chay(d41, 'estimated duration: 29.000 sec'), b = chay(d41, 'estimated duration: 40.000 sec'), c = chay(d41, 'Error: no such file');
   const e = chay(d40, "File type ID:   caff\nData format:     1 ch,  22050 Hz, 'lpcm' (0x0000000C) 16-bit little-endian signed integer\nestimated duration: 4.950 sec");
   const g = chay(d40, 'AudioFileOpen failed'), h = chay(d40, "Data format: 1 ch, 22050 Hz, 'aac '\nestimated duration: 4.950 sec");
+  const e2 = chay(d40, 'File type ID:   caff\nData format:     1 ch,  22050 Hz, Int16\nestimated duration: 3.924082 sec'); // NGUYÊN dạng afinfo Xcode 26 (lượt Mac 1)
+  const h2 = chay(d40, 'Data format:     2 ch,  44100 Hz, Int16\nestimated duration: 3.924082 sec');
   ok(/- ✓ V3 41b/.test(a) && /HONG=0$/.test(a) && /- ✗ V3 41b/.test(b) && /HONG=1$/.test(b) && /HONG=1$/.test(c)
-    && /- ✓ V3 40b/.test(e) && /HONG=0$/.test(e) && /HONG=1$/.test(g) && /HONG=1$/.test(h),
-  `D3 chạy thật đoạn chấm Mac (afinfo giả): 29 giây ✓, 40 giây / không có tệp ✗ HONG=1; caf lpcm 4,95 giây ✓, không đọc được / không phải lpcm ✗ (${[a, b, c, e, g, h].map((s) => s.split('\n').pop()).join(' ')})`);
+    && /- ✓ V3 40b/.test(e) && /HONG=0$/.test(e) && /- ✓ V3 40b/.test(e2) && /HONG=0$/.test(e2) && /HONG=1$/.test(g) && /HONG=1$/.test(h) && /HONG=1$/.test(h2),
+  `D3 chạy thật đoạn chấm Mac (afinfo giả): 29 giây ✓, 40 giây / không có tệp ✗ HONG=1; caf 1 kênh 22 050 Hz Int16 / lpcm ✓, không đọc được / AAC / 2 kênh 44 100 Hz ✗ (${[a, b, c, e, e2, g, h, h2].map((s) => s.split('\n').pop()).join(' ')})`);
 } finally { fs.rmSync(tam, { recursive: true, force: true }); }
 ok(tC.includes('[ "$con" = "khac.caf tqd_tieng_x.aiff " ] && ghi "- ✓ V3 17') && /cp "\$SND\/tqd_tieng_d3a\.caf" "\$SND\/khac\.caf"/.test(tC) && /HONG=1; \}$/m.test(tC.split('\n').find((s) => s.includes('- ✗ V3 17')) || '')
   && tC.includes('ls "$TAMA" 2>/dev/null | grep -c \'^tqd_tieng_tam_\''),

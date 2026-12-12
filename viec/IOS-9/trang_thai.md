@@ -66,3 +66,14 @@
 | B4 cau_noi 3 | VS-cau-noi-van-2 |
 | C1 bỏ vế loi == nil | VS-giu-ve-loi-nil |
 | D7 PrivacyInfo không đổi | VS-privacy-them-loai |
+
+## Lượt Mac 1/4 (53665fc, `IOS-9 [mac] goi`) — 12.12 03:12 UTC (10:12 VN) — HỎNG 1 ca (V3 40b — lỗi của script chấm, không phải khung); còn lại ĐẠT (tổng 2331 s, job 39 ph 27 s / hạn 45)
+- Bản chép `viec/IOS-9/so_anh/luot1/tom_tat.md` (trùng byte `ket_qua/viec/IOS-9/53665fc…/tom_tat.md`).
+- Swift dịch được, chạy đúng: V2 40–49, 58 ĐẠT — tiếng ~3,9 giây → `tqd_tieng_d3a.caf` (giay 3.9); 40 giây → cắt còn **29.000000 giây** (afinfo); id sai / 2 MB + 1 → LOI;
+  không phải âm thanh → KHONG_HO_TRO; tiếng thứ 11 → LOI; ghi đè khi đủ 10 → được; xoá 1 → 1; xoá {} → 9, còn `khac.caf tqd_tieng_x.aiff` (không xoá nhầm);
+  không sót tệp tạm. V2 1 `cau_noi 3`. Mọi ca cũ (IOS-1, D 1a–12c, C1, V2 1–32, 30b) ĐẠT.
+- ✗ V3 40b: afinfo của Xcode 26 in `Data format: 1 ch, 22050 Hz, Int16` (không có chữ `lpcm` như script chờ) — tệp ĐÚNG (caff, 1 kênh, 22 050 Hz, Int16, 3,92 giây; xem
+  `afinfo_d3a.txt` trong kết quả). Sửa script chấm: nhận `1 ch, 22050 Hz, Int16` hoặc `'lpcm'`; thu_IOS9 thêm mẫu NGUYÊN dạng afinfo lượt 1 + mẫu 2 kênh 44 100 Hz phải ✗.
+- **E3: luuTieng tệp 40 giây (đổi 29 giây) = 28 ms** trên iPhone ảo (< 5 000 ms; App hẹn 20 giây) — không cần Phát hiện.
+- V3 4 (3 nhắc có sound): CHƯA KIỂM — iPhone ảo chưa có quyền nhắc ('prompt', hộp không bấm được); schedule treo đúng, getPending 0/3.
+- Tiếp: lượt 2/4 `goi` với script chấm đã sửa (mac_dung.sh đổi → băm đổi, cần lượt mới).
