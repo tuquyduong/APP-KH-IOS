@@ -1,0 +1,81 @@
+- Xcode: Xcode 26.3 Build version 17C529 
+- Node: v22.23.5
+- ✓ npm ci (3 s)
+- ✓ goi web (28 s)
+- Gói web: abb716838933c1096474d403251b365d2b471225 · 2.0M · POS giả http://localhost:8790
+- ✓ cap sync ios (1 s)
+- ✓ cau hinh sau cap sync (0 s)
+- iPhone ảo: iPhone 16e · iOS-26-2 (ADADC7EF-CFC9-4333-8B2C-C71956DD34D7)
+- ✓ xcodebuild (67 s)
+- Gói Swift đã tải (SourcePackages/checkouts): capacitor-swift-pm ion-ios-geolocation 
+- ✓ A4 không còn ion-ios-filesystem, packageClassList không FilesystemPlugin / SharePlugin
+- ✓ bat iPhone ao (95 s)
+- ✓ cai App (52 s)
+- ✓ mo App (16 s)
+- ✓ chup trang_chu_390 (36 s)
+- POS giả nhận 13 lời gọi /api
+- ✓ mo lai App khi mat POS (5 s)
+- ✓ chup mat_mang (20 s)
+## IOS-2
+- ✓ swift vec (146 s)
+  · Swift véc-tơ: 88 đạt · 0 hỏng
+- Số gói gốc (www/goi_so.txt): 1797067383 · gói thử ký từ 1797068056
+- ✓ D chuan bi (khoa thu, https thu, 17 goi thu) (28 s)
+- ✓ D 1a lần đầu chạy gói gốc
+    · 1a: nơi đặt gói đã nhận lời gọi goi.json — không mở lại
+- ✗ D 1b tải gói THỬ 1 nền (goi.json + tệp) (gói GOC)
+- ✗ D 1c mở lại → gói THỬ 1, ma_goi_web = sha THỬ 1 (gói GOC)
+    · 1c nhật ký trang THU1: 
+- ✓ D 1d sau 15 giây vẫn THỬ 1 (không tải lại màn, không quay về)
+- ✓ D 2a mở lại → chạy THỬ 2 (không gọi goiSanSang)
+    · quay về sau 22 s kể từ lúc mở
+- ✓ D 2b ~10 giây sau tự quay về THỬ 1
+Detected file type 'PNG' from extension
+Wrote screenshot to: /Users/runner/work/APP-KH-IOS/APP-KH-IOS/ket_qua/d2_ve_thu1.png
+- ✓ D 2b2 màn CÓ NỘI DUNG sau khi quay về (ảnh > 1 MB, như chup IOS-1)
+- ✓ D 2c mở lại → THỬ 1
+- ✓ D 2d không tải lại gói THỬ 2 (gói hỏng)
+    · thư mục gói trên máy: 1111111111111111111111111111111111111111-1797068056 
+- ✓ D 2e dọn gói: chỉ còn gói THỬ 1 (gói hỏng THỬ 2 đã xoá)
+    · gói báo từ lúc mở: NEN THU1 
+    · nhật ký D8 (giây từ lúc mở gói NEN): vào nền 1.6 · quay lại 20.0 · hết giờ 30.6
+- ✓ D 8a vào nền XA ngưỡng: ≤ 5 s sau khi mở gói thử
+- ✓ D 8b ở nền ≥ 10 s (hẹn 10 s cũ đã quá hạn khi còn ở nền), nhật ký có 'quay lại'
+- ✓ D 8c kết tội ≥ 9,5 s SAU khi quay lại (không kết tội ngay)
+- ✓ D 8d rồi về THỬ 1
+- ✓ D 9a khung NGẮT tải tệp lớn hơn co (nơi đặt gói thấy App bỏ giữa chừng)
+- ✓ D 9b không nhận gói LON, vẫn THỬ 1
+- ✓ D 11 goi.json nhả chậm: khung NGẮT trong ~15 s (App còn mở)
+    · 11b: nơi đặt gói thấy App ngắt sau 16 s kể từ lúc App chạy
+- ✓ D 11b goi.json nhả chậm ĐẦU trả lời: khung NGẮT trong ≤ 30 s kể từ lúc App chạy (hạn tổng 15 s)
+- ✓ D 11c sau khi ngắt, App vẫn chạy THỬ 1
+- ✓ D 3 gói KY (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 gói THIEU (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 gói BAM (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)
+- ✓ D 3 gói CAUNOI (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 gói CU (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1
+- ✓ D 3 CU: số 1 ≤ gói đang chạy → không tải tệp nào
+- ✓ D 4a dung: true → mở lại lần 1 về gói gốc
+- ✓ D 4b mở lại lần 2 vẫn gói gốc
+- ✓ D 6a (chuẩn bị) chạy gói CUA
+    · thử đổi gói: {"cua":"CUA","thu_dat":"/Users/runner/Library/Developer/CoreSimulator/Devices/ADADC7EF-CFC9-4333-8B2C-C71956DD34D7/data/Containers/Data/Application/482649EC-9CA5-4EA6-B29B-DE915C37944D/Library/NoCloud/ionic_built_snapshots/8888888888888888888888888888888888888888-1797068066/assets"}
+- ✓ D 6b App web gọi setServerBasePath (WebView + tên lớp mã hoá): bị chặn, màn tải lại vẫn gói CUA (B5)
+- ✓ D 10 sha từng hỏng ký lại số mới → tải lại, chạy
+- ✓ D 12 (chuẩn bị) THU2B đã báo sẵn sàng → là gói tốt đang chạy trước gói TAT
+- ✓ D 12a (chuẩn bị) mở App → gói TAT đang thử
+- ✓ D 12b tắt App khi đang thử → mở lại chạy gói tốt trước gói TAT
+- ✓ D 12c gói TAT vào danh sách hỏng: không tải lại
+- ✓ D 5a (chuẩn bị) chạy THỬ 1 ký lại (số 1797068068)
+- ✓ D 5b bản App mới từ Store → chạy gói gốc
+    · thư mục gói trên máy sau lần mở đầu của bản App mới: ''
+- ✓ D 5c goi.json ký trước gói gốc mới (số 1797068068 < 1797068075): không nhận, vẫn gốc (gốc mới thắng)
+- ✓ D 7 địa chỉ http: → không tải gì, vẫn gói gốc (B3 chỉ https)
+    · gói không báo: 3 dòng dau chặn · lời gọi goiSanSang bị chặn: 3
+ci/mac_dung.sh: line 15: 49495 Terminated: 15          node cong_cu/pos_gia.js 8792 --phuc-vu "$PV" > "$KQ/may_goi_http.log" 2>&1
+- ✓ D C1 gói không báo (THU2, NEN, TAT) chặn goiSanSang của chính App web
+- ✓ C2 trang thu cau noi (493 s)
+  · ket_qua_cau_noi.json: 43 lời gọi có kết quả
+- Tổng: 2387 s · HỎNG
+ci/mac_dung.sh: line 443: 14960 Terminated: 15          node cong_cu/pos_gia.js "$CONG" --thu "$LENH" > "$LOGT" 2>&1
+ci/mac_dung.sh: line 443: 15661 Terminated: 15          node cong_cu/may_goi_thu.js "$GOI_CONG" "$PV" "$TAM2/tls.pem" "$TAM2/tls_khoa.pem" > "$LOGG" 2>&1
