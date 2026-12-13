@@ -41,6 +41,22 @@
    "anh": "pos-43.jpg"
   },
   {
+   "ma": "pos-41",
+   "ten": "Trà mai khôi hoa (giải uất, giảm căng thẳng,",
+   "nhom": "tea",
+   "gia": 25000,
+   "mo_ta": "Giải uất, giảm căng thẳng.",
+   "anh": "pos-41.jpg"
+  },
+  {
+   "ma": "pos-42",
+   "ten": "Trà lạc thần Artiso",
+   "nhom": "tea",
+   "gia": 8000,
+   "mo_ta": "Giảm mỡ máu",
+   "anh": "pos-42.jpg"
+  },
+  {
    "ma": "pos-55",
    "ten": "Set Trà nướng Tứ Quý Đường (cho 2-3 người)",
    "nhom": "tea",
@@ -127,22 +143,6 @@
    "gia": 25000,
    "mo_ta": "",
    "anh": "pos-44.jpg"
-  },
-  {
-   "ma": "pos-41",
-   "ten": "Trà mai khôi hoa (giải uất, giảm căng thẳng,",
-   "nhom": "tea",
-   "gia": 25000,
-   "mo_ta": "",
-   "anh": "pos-41.jpg"
-  },
-  {
-   "ma": "pos-42",
-   "ten": "Trà lạc thần Artiso (giảm mở máu)",
-   "nhom": "tea",
-   "gia": 8000,
-   "mo_ta": "",
-   "anh": "pos-42.jpg"
   },
   {
    "ma": "caphe-1",
