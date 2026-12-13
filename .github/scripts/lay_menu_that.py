@@ -84,6 +84,13 @@ for c in CUA:
     open(p, 'wb').write(b)
     try: gom(json.loads(b))
     except Exception: pass
+# 13.12: kho nội dung (chữ / ảnh chủ quán sửa ở /admin) — POS giả --that trả nguyên tệp nd/ban-dang-chay.json
+try:
+    b = tai(POS + '/api/nd/ban-dang-chay')
+    p = os.path.join(THAT, 'nd', 'ban-dang-chay.json'); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'wb').write(b); gom(json.loads(b))
+except Exception as e:
+    print('! nd/ban-dang-chay', e)
 so = 0
 for s in sorted(anh_ds):
     try:
