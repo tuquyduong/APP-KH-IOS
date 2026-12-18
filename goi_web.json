@@ -1,6 +1,6 @@
 {
   "kho": "https://github.com/tuquyduong/APP-KH",
-  "sha": "148b8f4b85534ad23b3079a3c7c66d2a54876d68",
+  "sha": "3f16cf3b6d00509f9b62cd6c92d239f847bd8b40",
   "vite_pos_api": "https://www.pos-tuquyduong.io.vn",
   "vite_nd_api": null,
   "ghi_chu": "vite_pos_api: chủ quán chụp Cloudflare 02.12 (phiếu IOS-3 C1); vite_nd_api không đặt trên Cloudflare → App web tự dùng <POS>/api/nd"
