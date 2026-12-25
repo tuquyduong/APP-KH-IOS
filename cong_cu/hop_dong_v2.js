@@ -12,5 +12,5 @@ const GOI = [
 ];
 const NGHE = [['PushNotifications', 'registration'], ['PushNotifications', 'registrationError'], ['PushNotifications', 'pushNotificationActionPerformed']]; // 9, 10
 const GOI_NPM = { PushNotifications: '@capacitor/push-notifications' };
-// IOS-9: khung nhận tới cau_noi 3 — hàm v3 (16 luuTieng, 17 xoaTieng) nằm trong khối máy đọc của thiet_ke/HOP_DONG_CAU_NOI_IOS.md ("tu_ban": 3), không chép lại ở đây.
-module.exports = { CAU_NOI: 3, GOI, NGHE, CAP: GOI.concat(NGHE), GOI_NPM };
+// IOS-9: khung nhận tới cau_noi 4 (FACEID-1; IOS-9: 3) — hàm v3 (16 luuTieng, 17 xoaTieng) nằm trong khối máy đọc của thiet_ke/HOP_DONG_CAU_NOI_IOS.md ("tu_ban": 3), v4 (18 taoPasskey, 19 dungPasskey — "tu_ban": 4), không chép lại ở đây.
+module.exports = { CAU_NOI: 4, GOI, NGHE, CAP: GOI.concat(NGHE), GOI_NPM };

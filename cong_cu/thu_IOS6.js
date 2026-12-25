@@ -241,7 +241,7 @@ ok(/if \(moi\) e\.textContent = '';/.test(ttSrc) && ttSrc.includes("ghi('#' + l.
 
 const ANH = { 20: 'c9a_quyen.png', 21: 'c9_dang_ky.png', 22: 'c11_dung.png', 23: 'c11_token_sai.png', 24: 'c11_chua_cai.png', 26: 'c14_cai_dat.png', 30: 'c12_chia_se.png', 31: 'c15_danh_gia.png' };
 const TREO = { loi: { message: 'TREO_' + HAN + 'S', code: null } };
-const DUNG = { 1: { kq: { cau_noi: 3 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq: { display: 'prompt' } }, 5: { kq: { notifications: [] } }, 7: { kq: null },
+const DUNG = { 1: { kq: { cau_noi: 4, passkey: true } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq: { display: 'prompt' } }, 5: { kq: { notifications: [] } }, 7: { kq: null },
   8: { kq: { location: 'prompt' } }, 9: { kq: { location: 'granted' } }, 10: { kq: { location: 'granted' } }, 11: { kq: { coords: { latitude: 21.0285, longitude: 105.8542 } } },
   12: { kq: { completed: true } }, 13: { kq: { completed: false } }, 14: { kq: { location: 'denied' } }, 15: { loi: { message: 'Location permission request was denied.' } },
   20: { kq: { receive: 'prompt' } }, 21: { kq: null }, 22: { kq: { loi: 'LOI_TAI', ma: '' } }, 23: { kq: { loi: 'LOI_TAI', ma: 'KH_TOKEN_SAI' } },
@@ -250,7 +250,8 @@ const DUNG = { 1: { kq: { cau_noi: 3 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq:
   // IOS-9 hàm 16 / 17 + hàm 4 có sound
   40: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 41: { kq: { am_thanh: 'tqd_tieng_d3b.caf', giay: 29 } }, 42: { kq: { loi: 'LOI' } }, 43: { kq: { loi: 'KHONG_HO_TRO' } },
   44: { kq: { loi: 'LOI' } }, 45: { kq: { loi: 'LOI' } }, 46: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 47: { kq: { da_xoa: 1 } }, 48: { kq: { da_xoa: 9 } },
-  49: { kq: { loi: 'LOI' } }, 61: { kq: { am_thanh: 'tqd_tieng_d3w.caf', giay: 5 } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } } };
+  49: { kq: { loi: 'LOI' } }, 61: { kq: { am_thanh: 'tqd_tieng_d3w.caf', giay: 5 } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } },
+  70: { kq: { loi: 'LOI' } }, 71: { kq: { loi: 'LOI' } }, 72: { kq: { loi: 'LOI' } }, 73: TREO }; // FACEID-1 hàm 18 / 19
 const tamC = path.join(tamGoc, 'cham');
 fs.mkdirSync(tamC, { recursive: true });
 const cham = ({ sua = {}, bo = [], posLog = 'GET /api/kh/the-vi\n'.repeat(3), logApp = 'TQDKhung: thẻ Ví — POS trả 401\n', anh = (t) => 'anh ' + t } = {}) => {
@@ -268,7 +269,7 @@ ok(cham({ sua: { 27: { kq: { da_chia_se: true } } } }) === 1 && cham({ sua: { 32
   && cham({ sua: { 31: { kq: { ok: false, ly_do: 'KHONG_CO_CANH' } } } }) === 1, 'A4/B2 bộ chấm: tên sai / quá cỡ không LOI, bảng hợp lệ không mở, xinDanhGia không ok → HỎNG');
 ok(cham({ anh: () => 'cung mot anh' }) === 1 && cham({ anh: (t) => (t === 'c11_token_sai.png' ? 'anh c11_dung.png' : 'anh ' + t) }) === 1,
   'C4 bộ chấm: 2 ảnh lệnh trùng băm → HỎNG (ảnh phải chứng minh từng lệnh)');
-ok([{ 1: { kq: { cau_noi: 1 } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, { 22: { kq: { loi: 'KHONG_HO_TRO' } } }, { 26: { kq: { da_mo: false } } }, { 9: { kq: { location: 'denied' } } }]
+ok([{ 1: { kq: { cau_noi: 1, passkey: true } } }, { 1: { kq: { cau_noi: 4 } } }, { 70: TREO }, { 72: { kq: { assertion: {} } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, { 22: { kq: { loi: 'KHONG_HO_TRO' } } }, { 26: { kq: { da_mo: false } } }, { 9: { kq: { location: 'denied' } } }]
   .every((s) => cham({ sua: s }) === 1) && cham({ posLog: 'GET /api/kh/the-vi\n'.repeat(4) }) === 1 && cham({ logApp: 'Authorization: Bearer the-vi-thu' }) === 1,
 'C3 bộ chấm (ca IOS-5 giữ): cau_noi 1 / ma sai / KHONG_HO_TRO / không mở Cài đặt / vị trí sai / địa chỉ đầy đủ lọt tới POS / token trong nhật ký → HỎNG');
 

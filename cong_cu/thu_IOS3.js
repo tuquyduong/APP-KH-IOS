@@ -270,9 +270,9 @@ const MAC = [ // [{ nhanh: 'viec/IOS-3', sha: '<7 ký tự>', ban: 'viec/IOS-3/s
   // lượt 3 (61f1c39, nop) bỏ: tệp đã đổi sau lượt 4 → băm khác
 ];
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/mac_nop.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js', 'ci/dung_ban_nop.sh', 'ci/kiem_ban_nop.sh', 'ci/doc_plist.js',
-  'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
+  'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift', 'cong_cu/kiem_passkey_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'cong_cu/anh_app_store/may_mau.json', 'cong_cu/anh_app_store/hat_giong.js', 'cong_cu/anh_app_store/png_rgb.js',
-  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
+  'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/TQDPasskey.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy'];
 const CAN_CA = [/^- ✓ D 1b /, /^- ✓ D 12 \(chuẩn bị\) /, /^- ✓ D 2b2 /, /^- ✓ D 8c /, /^- ✓ D 8d /, /^- ✓ D 11 /, /^- ✓ D 11b /, /^- ✓ D 11c /, /^- ✓ D 12b /, /^- ✓ D 12c /, /^- ✓ C3 ban nop /]
   .concat(Object.keys(CO).flatMap((co) => MAN.map((m) => new RegExp(`^- ✓ N ảnh ${co} ${m} `)))); // A1 D11b, A2 D8, A4 D2b/D12, C3, E — mỗi ca phải ✓ ở một lượt
 const k = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ['không nạp được cong_mac.js'] };

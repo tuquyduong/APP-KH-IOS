@@ -129,22 +129,23 @@ ok(lnV === '8.3.1' && gon(lnP).includes('if let sound = notification["sound"] as
   && gon(than(lnP, 'func getDateComponents(')).includes('if let second = at["second"] as? Int { dateInfo.second = second }'),
 'B3/E1 plugin 8.3.1: `sound` (tên tệp) → UNNotificationSound(named:) (iOS tìm trong Library/Sounds); `on.second` → DateComponents.second');
 
-// ---- B4 — thongTin cau_noi 3; khung nhận gói cau_noi ≤ 3
+// ---- B4 — thongTin cau_noi (FACEID-1: 4); khung nhận gói cau_noi ≤ 4
 const cnDs = [...swC.matchAll(/\bstatic let CAU_NOI\b[^\n]*/g)].map((m) => m[0].trim());
 const V2 = nap('cong_cu/hop_dong_v2.js') || {};
 let vj = null; try { vj = JSON.parse(doc('cong_cu/vec_thu_goi.json')); } catch {}
 const caVec = (n) => ((vj && vj.ca) || []).find((c) => c.truoc && c.truoc.cau_noi === n && Object.keys(c.truoc).length === 1);
-ok(cnDs.length === 1 && cnDs[0] === 'static let CAU_NOI = 3' && /"cau_noi": TQDKhung\.CAU_NOI,/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC)
-  && V2.CAU_NOI === 3 && !!vj && vj.cau_noi_toi_da === 3 && (caVec(3) || {}).mong === 'OK' && (caVec(4) || {}).mong === 'CAU_NOI'
-  && /tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 4\b/.test(md),
-'B4 CAU_NOI = 3 (thongTin trả, tự cập nhật nhận gói ≤ 3); véc-tơ chung + gói thử Mac: cau_noi 3 nhận, 4 không');
+ok(cnDs.length === 1 && cnDs[0] === 'static let CAU_NOI = 4' && /"cau_noi": TQDKhung\.CAU_NOI,/.test(swC) && /cauNoi: TQDKhung\.CAU_NOI\)/.test(swC)
+  && V2.CAU_NOI === 4 && !!vj && vj.cau_noi_toi_da === 4 && (caVec(3) || {}).mong === 'OK' && (caVec(4) || {}).mong === 'OK' && (caVec(5) || {}).mong === 'CAU_NOI'
+  && /tao_goi_thu\.js www "\$TAM2\/w6" CAUNOI \$S6 1 5\b/.test(md),
+'B4 CAU_NOI = 4 (thongTin trả, tự cập nhật nhận gói ≤ 4); véc-tơ chung + gói thử Mac: cau_noi 3, 4 nhận, 5 không');
 
 // ---- B5 — hàm 1–15 khác không đổi (tên, tham số, trả về, mã lỗi): thân hàm (bỏ chú thích, gộp khoảng trắng) trùng băm bản gốc 6c70ca4
 const pm = [...swC.matchAll(/CAPPluginMethod\(name: "(\w+)"/g)].map((m) => m[1]);
-ok(JSON.stringify(pm) === JSON.stringify(['thongTin', 'goiSanSang', 'themTheVi', 'moCaiDat', 'luuTep', 'xinDanhGia', 'luuTieng', 'xoaTieng']),
-  `B5 pluginMethods = 6 hàm cũ (giữ thứ tự) + luuTieng, xoaTieng (${pm.join(', ')})`);
+ok(JSON.stringify(pm) === JSON.stringify(['thongTin', 'goiSanSang', 'themTheVi', 'moCaiDat', 'luuTep', 'xinDanhGia', 'luuTieng', 'xoaTieng', 'taoPasskey', 'dungPasskey']),
+  `B5 pluginMethods = 6 hàm cũ (giữ thứ tự) + luuTieng, xoaTieng + taoPasskey, dungPasskey (${pm.join(', ')})`);
 const GOC_THAN = { // băm gon(than(…)) ở 6c70ca4 — luuTep: băm bản gốc SAU khi bỏ ĐÚNG vế `loi == nil` (C1, mọi câu khác giữ)
-  '@objc func thongTin(': '24a579af2774c3bfec3df63b1b528e0a28af283fb7a5ed7aa2fe49c721918fa7',
+  // thongTin: FACEID-1 thêm đúng khoá "passkey"
+  '@objc func thongTin(': '424c6ed8cd9fffaeaca14759a01d668b065f75f6b0401055db86d27c97320b20',
   '@objc func goiSanSang(': '849a38f010ee980021092cfdab988d0f3038cd9b4659baedc0c48f98b3898fcb',
   '@objc func themTheVi(': 'd0db658c1ce9814f41f39d4d4526440d29eb29fb01685cadbcf97cb9793b6d77',
   '@objc func moCaiDat(': '56852b677dffd20a92ee49bd34e616a50b1cf5c3c685292b39899e3abde51e6d',
@@ -171,11 +172,11 @@ ok(coDong(tC, 'say -o "$TAM2/t5.aiff"', 'afconvert -f m4af -d aac "$TAM2/t5.aiff
 const CT = nap('cong_cu/cham_trang_thu.js') || {};
 const caCT = (id) => (CT.CA || []).find((c) => c[0] === id) || [id, '', () => false];
 const thu = (id, k) => { try { return !!caCT(id)[2](k); } catch { return false; } };
-ok(thu(1, { cau_noi: 3 }) && !thu(1, { cau_noi: 2 }) && thu(40, { am_thanh: 'tqd_tieng_d3a.caf', giay: 5 }) && !thu(40, { am_thanh: 'tqd_tieng_d3a.caf', giay: 31 })
+ok(thu(1, { cau_noi: 4, passkey: true }) && !thu(1, { cau_noi: 3, passkey: true }) && thu(40, { am_thanh: 'tqd_tieng_d3a.caf', giay: 5 }) && !thu(40, { am_thanh: 'tqd_tieng_d3a.caf', giay: 31 })
   && thu(41, { am_thanh: 'tqd_tieng_d3b.caf', giay: 29 }) && !thu(41, { am_thanh: 'tqd_tieng_d3b.caf', giay: 40 }) && thu(43, { loi: 'KHONG_HO_TRO' }) && !thu(43, { loi: 'LOI' })
   && thu(45, { loi: 'LOI' }) && !thu(45, { am_thanh: 'tqd_tieng_d3k.caf', giay: 5 }) && thu(48, { da_xoa: 9 }) && !thu(48, { da_xoa: 11 }) && thu(47, { da_xoa: 1 })
   && [42, 44, 49].every((i) => thu(i, { loi: 'LOI' }) && !thu(i, { am_thanh: 'x', da_xoa: 0 })) && thu(46, { am_thanh: 'tqd_tieng_d3a.caf', giay: 5 }) && caCT(59)[3] === true,
-'D3 bộ chấm: cau_noi 3; tệp ~5 giây đạt / > 29 hỏng; 40 giây phải cắt; không phải âm thanh → KHONG_HO_TRO; thứ 11 → LOI; ghi đè được; xoá 1 / 9; schedule có quyền hoặc treo');
+'D3 bộ chấm: cau_noi 4; tệp ~5 giây đạt / > 29 hỏng; 40 giây phải cắt; không phải âm thanh → KHONG_HO_TRO; thứ 11 → LOI; ghi đè được; xoá 1 / 9; schedule có quyền hoặc treo');
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'ios9-'));
 try { // chạy THẬT 2 đoạn chấm của mac_dung với afinfo giả: tệp 40 giây không cắt / caf không có → ✗ HONG=1
   const d = tC.split('\n');
