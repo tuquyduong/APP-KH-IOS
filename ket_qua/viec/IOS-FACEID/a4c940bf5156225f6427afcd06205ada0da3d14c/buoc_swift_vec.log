@@ -1,0 +1,89 @@
+✓ véc-tơ dung-chuan: OK
+✓ véc-tơ them-truong-la-bo-qua: OK
+✓ véc-tơ chu-ky-lat-1-byte: CHU_KY
+✓ véc-tơ khoa-khac: CHU_KY
+✓ véc-tơ sua-sha-sau-ky: CHU_KY
+✓ véc-tơ sua-cau-noi-sau-ky: CHU_KY
+✓ véc-tơ sua-so-sau-ky: CHU_KY
+✓ véc-tơ bat-dung-sau-ky: CHU_KY
+✓ véc-tơ sua-bam-sau-ky: CHU_KY
+✓ véc-tơ sua-co-sau-ky: CHU_KY
+✓ véc-tơ bot-tep-sau-ky: CHU_KY
+✓ véc-tơ cau-noi-2: OK
+✓ véc-tơ cau-noi-3: OK
+✓ véc-tơ cau-noi-4: CAU_NOI
+✓ véc-tơ dung-true-cau-noi-4-van-nhan: OK
+✓ véc-tơ duong-dan-cham-cham: DUONG_DAN
+✓ véc-tơ duong-dan-cham-cham-giua: DUONG_DAN
+✓ véc-tơ duong-dan-cham: DUONG_DAN
+✓ véc-tơ duong-dan-gach-dau: DUONG_DAN
+✓ véc-tơ duong-dan-gach-nguoc: DUONG_DAN
+✓ véc-tơ duong-dan-doan-rong: DUONG_DAN
+✓ véc-tơ duong-dan-gach-cuoi: DUONG_DAN
+✓ véc-tơ duong-dan-dia-chi-day-du: DUONG_DAN
+✓ véc-tơ duong-dan-dau-cach: DUONG_DAN
+✓ véc-tơ duong-dan-xuong-dong: DUONG_DAN
+✓ véc-tơ duong-dan-chu-co-dau: DUONG_DAN
+✓ véc-tơ duong-dan-trung-hoa-thuong: DUONG_DAN
+✓ véc-tơ duong-dan-rong: DUONG_DAN
+✓ véc-tơ thieu-index: THIEU_INDEX
+✓ véc-tơ tep-rong-khong-dung: THIEU_INDEX
+✓ véc-tơ tong-co-qua-30mb: QUA_CO
+✓ véc-tơ tong-co-dung-30mb: OK
+✓ véc-tơ mot-tep-qua-30mb: QUA_CO
+✓ véc-tơ goi-json-qua-256kb: QUA_LON
+✓ véc-tơ khong-phai-json: DINH_DANG
+✓ véc-tơ dinh-dang-1-cu-khong-so: DINH_DANG
+✓ véc-tơ dinh-dang-3: DINH_DANG
+✓ véc-tơ thieu-so: DINH_DANG
+✓ véc-tơ so-0: DINH_DANG
+✓ véc-tơ so-am: DINH_DANG
+✓ véc-tơ so-le: DINH_DANG
+✓ véc-tơ so-la-chuoi: DINH_DANG
+✓ véc-tơ so-vuot-so-nguyen-an-toan: DINH_DANG
+✓ véc-tơ so-1-van-nhan: OK
+✓ véc-tơ dinh-dang-chu: DINH_DANG
+✓ véc-tơ sha-ngan: DINH_DANG
+✓ véc-tơ sha-chu-hoa: DINH_DANG
+✓ véc-tơ cau-noi-0: DINH_DANG
+✓ véc-tơ cau-noi-so-le: DINH_DANG
+✓ véc-tơ cau-noi-so-khong-lo: DINH_DANG
+✓ véc-tơ dung-la-so: DINH_DANG
+✓ véc-tơ thieu-dung: DINH_DANG
+✓ véc-tơ thieu-tep: DINH_DANG
+✓ véc-tơ co-am: DINH_DANG
+✓ véc-tơ co-so-le: DINH_DANG
+✓ véc-tơ co-vuot-so-nguyen-an-toan: DINH_DANG
+✓ véc-tơ thieu-co: DINH_DANG
+✓ véc-tơ bam-ngan: DINH_DANG
+✓ véc-tơ bam-chu-hoa: DINH_DANG
+✓ véc-tơ chu-ky-ngan: DINH_DANG
+✓ véc-tơ thieu-chu-ky: DINH_DANG
+✓ véc-tơ chu-ky-ky-tu-la: DINH_DANG
+✓ trạng thái rỗng → gói gốc
+✓ có gói chờ → chạy THỬ gói đó, giữ gói tốt cũ
+✓ lần trước đang thử chưa báo sẵn sàng → gói đó HỎNG, chạy gói tốt
+✓ gói chờ nằm trong danh sách hỏng → không thử lại
+✓ gói chờ mất thư mục → bỏ, chạy gói tốt
+✓ bản App mới từ Store → chạy gốc, xoá trạng thái + gói tải, GIỮ danh sách hỏng (gói tốt KHÔNG bị kết tội)
+✓ công tắc dung → lần mở sau về gốc, xoá gói tải
+✓ công tắc dung GIỮ danh sách hỏng
+✓ gói tốt mất thư mục → về gói tốt liền trước
+✓ gói tốt mất, không còn gói trước → gốc
+✓ goiSanSang khi đang thử → gói thử thành tốt, gói cũ thành liền trước
+✓ hết 10 giây → gói thử vào danh sách hỏng, giữ gói tốt
+✓ goiSanSang khi không thử (lần 2 / gói dự phòng) → không đổi gì
+✓ số 6 > gói đang chạy 4 và gốc 3 → nhận
+✓ số 4 = số gói đang chạy → CU (không nhận bản cũ / phát lại)
+✓ số 2 < số gói gốc 3 → CU (gói gốc mới thắng)
+✓ số 3 = số gói gốc → CU
+✓ số 9 > gốc nhưng < gói đang chạy 10 → CU
+✓ công tắc dung số cũ → CU (không phát lại được)
+✓ công tắc dung số mới → nhận
+✓ cùng sha gói đang chạy, số mới → bỏ qua (không tải lại)
+✓ đúng gói đang chờ dùng → bỏ qua
+✓ mã gói trong danh sách hỏng → bỏ qua
+✓ cùng sha từng HỎNG, ký lại số mới → nhận lại (danh sách hỏng theo (sha, số))
+✓ mã gói hợp lệ chỉ dạng <40 hex>-<chữ số> (tên thư mục an toàn)
+✓ tách sha / số từ mã gói
+88 đạt · 0 hỏng
