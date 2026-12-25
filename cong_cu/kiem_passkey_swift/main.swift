@@ -37,6 +37,9 @@ ok(t2["id"] as? String == "AQ" && r2["clientDataJSON"] as? String == "Ag" && r2[
 
 let loi = { (m: Int) in TQDPasskey.maLoi(NSError(domain: ASAuthorizationError.errorDomain, code: m)) }
 ok(loi(1001) == "HUY" && loi(1006) == "DA_CO" && loi(1004) == "LOI" && loi(1000) == "LOI" && TQDPasskey.maLoi(NSError(domain: "x", code: 1001)) == "LOI", "mã lỗi: 1001 HUY · 1006 DA_CO · khác LOI")
+let trungCu = NSError(domain: "WKErrorDomain", code: 8)
+ok(TQDPasskey.maLoi(trungCu) == "DA_CO" && TQDPasskey.maLoi(NSError(domain: ASAuthorizationError.errorDomain, code: 1004, userInfo: [NSUnderlyingErrorKey: trungCu])) == "DA_CO"
+   && TQDPasskey.maLoi(NSError(domain: "WKErrorDomain", code: 1)) == "LOI", "trùng khoá trên iOS 17 (WKErrorDomain 8, trần hoặc bọc trong 1004) → DA_CO")
 
 print("\(dat) đạt · \(hong) hỏng")
 exit(hong == 0 ? 0 : 1)

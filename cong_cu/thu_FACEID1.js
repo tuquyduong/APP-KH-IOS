@@ -31,6 +31,7 @@ ok(yt.includes('if #available(iOS 17.4, macOS 14.4, *) { y.excludedCredentials =
 ok(co(gon(than(P, 'static func dangTao(')), '"clientDataJSON": b64u(khach)', '"attestationObject": b64u(chungThuc)')
   && co(gon(than(P, 'static func dangDung(')), '"clientDataJSON": b64u(khach)', '"authenticatorData": b64u(duLieu)', '"signature": b64u(chuKy)', '"userHandle": b64u(nguoi)'), 'A2/A3 đủ trường JSON WebAuthn');
 ok(gon(than(P, 'static func maLoi(')).includes('l.code == .canceled ? "HUY" : l.errorCode == TRUNG_KHOA ? "DA_CO" : "LOI"') && P.includes('static let TRUNG_KHOA = 1006'), 'A4 mã lỗi HUY / DA_CO / LOI');
+ok(gon(than(P, 'static func maLoi(')).includes('if [n, n.userInfo[NSUnderlyingErrorKey] as? NSError].contains(where: { $0?.domain == "WKErrorDomain" && $0?.code == 8 }) { return "DA_CO" }'), 'A2 trùng khoá trên iOS 17.4 – 17.x (chưa có mã 1006) → DA_CO');
 ok(gon(P).includes('let x = xong; xong = nil; hop = nil; x?(kq)'), 'A4 trả lời đúng một lần');
 const nl = [...(K + P).matchAll(/NSLog\(([^\n]*)/g)].map((m) => m[1]).filter((s) => /passkey|Face ID/i.test(s));
 ok(nl.length === 1 && nl[0].startsWith('"TQDKhung: hộp Face ID đóng — mã %ld", (error as NSError).code)') && !/\bprint\(|os_log|Logger\(/.test(P), 'A5 nhật ký chỉ ghi mã số lỗi, không nội dung khoá');
@@ -40,6 +41,6 @@ ok(/webcredentials:tuquyduong\.com</.test(doc('ios/App/App/App.entitlements')), 
 let j = null; try { j = JSON.parse(hd.match(/<!-- HOP_DONG_CAU_NOI_MAY_DOC -->\s*```json\s*([\s\S]*?)```/)[1]); } catch {}
 ok(!!j && [[18, 'taoPasskey'], [19, 'dungPasskey']].every(([so, t]) => j.ham.some((h) => h.so === so && h.ten === t && h.tu_ban === 4 && h.goi[0][1] === t)) && j.ma_loi.includes('DA_CO'), 'C1 hợp đồng có hàm 18 / 19 (v4) + DA_CO');
 ok(co(md, 'buoc "swift passkey" passkey_swift', 'lenh 70 TQDKhung dungPasskey', 'lenh 71 TQDKhung taoPasskey', 'lenh 72 TQDKhung dungPasskey', 'lenh 73 TQDKhung taoPasskey')
-  && /if \[ "\$f0" = 0 \] && \[ \$\(\(f1 \+ treoF\)\) -ge 2 \]; then .*✓ V4 70b.*; else .*✗ V4 70b.*; HONG=1; fi/.test(md), 'C1 lượt Mac: véc-tơ Swift + bốn lời gọi hàm 18 / 19');
+  && /if \[ "\$f0" = 0 \] && \[ "\$t72" -ge 1 \] && \[ "\$t73" -ge 1 \]; then .*✓ V4 70b.*; else .*✗ V4 70b.*; HONG=1; fi/.test(md), 'C1 lượt Mac: véc-tơ Swift + bốn lời gọi hàm 18 / 19');
 console.log(`${dat} đạt · ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

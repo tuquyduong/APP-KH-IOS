@@ -224,16 +224,17 @@ cau_noi_c() {
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng hộp chấm sao (nếu iPhone ảo hiện)
   sleep 2; [ ! -e "$TAMA/tqd_tieng_tam_sot" ] && ghi "- ✓ V3 tam mở App dọn tệp tạm đổi tiếng sót (tmp/tqd_tieng_tam_*)" || { ghi "- ✗ V3 tam mở App KHÔNG dọn tmp/tqd_tieng_tam_sot"; HONG=1; }
   # ---- FACEID-1 — hàm 18 / 19: sai tên miền → khung từ chối, KHÔNG tới Apple; hợp lệ → tới Apple (nhật ký khung "hộp Face ID đóng", hoặc hộp mở = treo)
-  local PK='"pubKeyCredParams":[{"alg":-7,"type":"public-key"}],"user":{"id":"AQID","name":"090 xxx 3456","displayName":"Thu"}' dong_fid
+  local PK='"pubKeyCredParams":[{"alg":-7,"type":"public-key"}],"user":{"id":"AQID","name":"090 xxx 3456","displayName":"Thu"}'
   dong_fid() { xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -c 'TQDKhung: hộp Face ID đóng'; }
   lenh 70 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"la.vn"}}'
   lenh 71 TQDKhung taoPasskey "{\"tuy_chon\":{\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"la.vn\"},$PK}}"
-  local f0 f1; f0=$(dong_fid)
-  lenh 72 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"tuquyduong.com"}}'; anh c19_dung.png
+  toi_apple() { echo $(( $(dong_fid) - $2 + $(grep -cE "^BAO .\"id\":$1,.*TREO_" "$LOGT") )); } # lệnh $1 có tới Apple: dòng "đóng" MỚI sau mốc $2, hoặc treo (hộp mở)
+  local f0 f1 t72 t73; f0=$(dong_fid)
+  lenh 72 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"tuquyduong.com"}}'; anh c19_dung.png; t72=$(toi_apple 72 "$f0")
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # đóng hộp nếu còn mở
-  lenh 73 TQDKhung taoPasskey "{\"tuy_chon\":{\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"tuquyduong.com\"},$PK}}"; anh c18_tao.png
-  f1=$(dong_fid); local treoF; treoF=$(grep -cE '^BAO ."id":7[23],.*TREO_' "$LOGT")
-  if [ "$f0" = 0 ] && [ $((f1 + treoF)) -ge 2 ]; then ghi "- ✓ V4 70b tên miền lạ không tới Apple (0), hợp lệ tới Apple (đóng $f1, treo $treoF)"; else ghi "- ✗ V4 70b lời gọi tới Apple sai: tên miền lạ $f0, hợp lệ đóng $f1 / treo $treoF"; HONG=1; fi
+  f1=$(dong_fid)
+  lenh 73 TQDKhung taoPasskey "{\"tuy_chon\":{\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"tuquyduong.com\"},$PK}}"; anh c18_tao.png; t73=$(toi_apple 73 "$f1")
+  if [ "$f0" = 0 ] && [ "$t72" -ge 1 ] && [ "$t73" -ge 1 ]; then ghi "- ✓ V4 70b tên miền lạ không tới Apple (0), mỗi lời gọi hợp lệ đều tới Apple (72: $t72, 73: $t73)"; else ghi "- ✗ V4 70b lời gọi tới Apple sai: tên miền lạ $f0, 72: $t72, 73: $t73"; HONG=1; fi
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45
   lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
   lenh 16 LocalNotifications requestPermissions # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)

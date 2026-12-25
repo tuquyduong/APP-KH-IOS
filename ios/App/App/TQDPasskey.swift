@@ -52,7 +52,10 @@ final class TQDPasskey: NSObject, ASAuthorizationControllerDelegate, ASAuthoriza
         vo(id, ["clientDataJSON": b64u(khach), "authenticatorData": b64u(duLieu), "signature": b64u(chuKy), "userHandle": b64u(nguoi)])
     }
     /// Lỗi của Apple → mã hợp đồng: khách đóng hộp → HUY; máy đã có khoá của khách → DA_CO; còn lại → LOI.
+    /// Trước iOS 18 Apple chưa có mã 1006: trùng khoá về dạng WKErrorDomain 8, ở ngoài hoặc bọc trong lỗi 1004 (soát vòng 1).
     static func maLoi(_ e: Error) -> String {
+        let n = e as NSError
+        if [n, n.userInfo[NSUnderlyingErrorKey] as? NSError].contains(where: { $0?.domain == "WKErrorDomain" && $0?.code == 8 }) { return "DA_CO" }
         guard let l = e as? ASAuthorizationError else { return "LOI" }
         return l.code == .canceled ? "HUY" : l.errorCode == TRUNG_KHOA ? "DA_CO" : "LOI"
     }
