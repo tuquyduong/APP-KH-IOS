@@ -53,11 +53,12 @@ const timTep = (d, duoi) => { let r = []; try { for (const e of fs.readdirSync(p
 ok(!timTep('ios', 'InfoPlist.strings').some((p) => /NSLocation/.test(doc(p) || '')), 'B3 không InfoPlist.strings nào đè câu vị trí');
 // Universal Link = khoá associated-domains trong tệp .entitlements (không bao giờ ở Info.plist)
 // IOS-4 A6 (Bài thử cũ sửa — chat iPhone 04.12 13:50): Universal Link BẬT, chỉ applinks:tuquyduong.com (cùng phép kiểm thu_IOS4 A6)
+// IOS-FACEID (Bài thử cũ sửa — chat iPhone 25.12, thư App KH YEU_CAU_APPKH_GUI_IOS_25122026_FACEID): thêm đúng webcredentials:tuquyduong.com
 const entTep = timTep('ios', '.entitlements');
 let entB5 = null; try { entB5 = require(path.join(GOC, 'ci/doc_plist.js')).docPlist(doc('ios/App/App/App.entitlements')); } catch {}
 ok(JSON.stringify(entTep) === JSON.stringify([path.join('ios', 'App', 'App', 'App.entitlements')]) && !!entB5
   && JSON.stringify(Object.keys(entB5).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && entB5['aps-environment'] === 'production' // IOS-5 A3
-  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'B5 Universal Link chỉ applinks:tuquyduong.com + aps-environment production (IOS-5)');
+  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com","webcredentials:tuquyduong.com"]', 'B5 associated-domains = applinks + webcredentials (Face ID tự điền, IOS-FACEID 25.12) tuquyduong.com + aps-environment production (IOS-5)');
 // Mã định danh THẬT của App nằm ở project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER), không ở capacitor.config.json
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const bid = [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);

@@ -130,8 +130,8 @@ const ENT = doc('ios/App/App/App.entitlements');
 let ent = null; try { ent = dp.docPlist(ENT); } catch {}
 // IOS-5 A3 (Bài thử cũ sửa): thêm đúng khoá aps-environment = production (thông báo đẩy), không khoá nào khác
 ok(!!ent && JSON.stringify(Object.keys(ent).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && ent['aps-environment'] === 'production'
-  && JSON.stringify(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]',
-'A6 App.entitlements đúng 2 khoá: associated-domains = applinks:tuquyduong.com, aps-environment = production' + (ent ? ' — ' + JSON.stringify(ent) : ' — thiếu / không đọc được'));
+  && JSON.stringify(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com","webcredentials:tuquyduong.com"]',
+'A6 App.entitlements đúng 2 khoá: associated-domains = applinks + webcredentials tuquyduong.com (IOS-FACEID), aps-environment = production' + (ent ? ' — ' + JSON.stringify(ent) : ' — thiếu / không đọc được'));
 // cấu hình của target App = danh sách trong "Build configuration list for PBXNativeTarget "App"" — mỗi cấu hình phải có đúng 1 dòng trỏ entitlements
 const entCauHinh = (pbx) => {
   const ds = (/\/\* Build configuration list for PBXNativeTarget "App" \*\/ = \{[^}]*?buildConfigurations = \(([^)]*)\)/.exec(pbx) || [])[1];
