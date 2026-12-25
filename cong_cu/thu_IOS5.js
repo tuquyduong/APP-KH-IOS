@@ -61,7 +61,7 @@ ok(!!ch.appId && !('server' in ch) && !((ch.plugins || {}).CapacitorHttp), 'A2/B
 // ---- A3 — entitlements + Info.plist
 const ent = plist('ios/App/App/App.entitlements');
 ok(!!ent && cap(Object.keys(ent).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && ent['aps-environment'] === 'production'
-  && cap(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'A3 App.entitlements: aps-environment = production + giữ applinks:tuquyduong.com (đúng 2 khoá)');
+  && cap(ent['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com","webcredentials:tuquyduong.com"]', 'A3 App.entitlements: aps-environment = production + giữ applinks:tuquyduong.com + webcredentials (IOS-FACEID) (đúng 2 khoá)');
 ok(!!doc('ios/App/App/Info.plist') && !/UIBackgroundModes/.test(doc('ios/App/App/Info.plist')), 'A3 Info.plist KHÔNG UIBackgroundModes');
 
 // ---- A4 — AppDelegate chuyển token / lỗi APNs cho Capacitor; không ai đặt UNUserNotificationCenter.delegate

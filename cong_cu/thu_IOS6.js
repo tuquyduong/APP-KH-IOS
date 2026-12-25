@@ -173,7 +173,7 @@ ok(/^import StoreKit$/m.test(swC) && gon(tDG) === gon(`@objc func xinDanhGia(_ c
 const dich = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);/g)].map((m) => m[1]);
 ok(dich.length > 0 && dich.every((d) => d === '15.0'), `B1 mục tiêu dựng iOS 15.0 (nhánh SKStoreReviewController còn cần) (${[...new Set(dich)].join(', ')})`);
 ok(bamTep('ios/App/App/Info.plist') === '2e6dea8211a48742058be9989ababff5afd4a37c4e16b27f4f476fc37df4f6c4' // IOS-9 A1: + đúng khoá NSMicrophoneUsageDescription (thu_IOS9)
-  && bamTep('ios/App/App/App.entitlements') === '019640ec64457e47280974653723767c8e09ff6d826969e662b7bafa32f533fe',
+  && bamTep('ios/App/App/App.entitlements') === '6f1b500bfaeda7ce675c905c72d7102d0b91b59b52bc7767999868fa9e0699c4', // IOS-FACEID 25.12: + đúng dòng webcredentials:tuquyduong.com (thu_IOS1 B5 / IOS4 A6 / IOS5 A3)
 'B2 Info.plist (bản IOS-9: + câu micro) + App.entitlements trùng byte (hàm 12, 15 không thêm quyền / khoá nào)');
 ok(cn.includes('lenh 31 TQDKhung xinDanhGia; sleep 2; anh c15_danh_gia.png') && cn.indexOf('lenh 31 ') < cn.indexOf('lenh 6 ') && cn.indexOf('lenh 31 ') < cn.indexOf('lenh 16 '),
   'B2 lượt Mac: xinDanhGia (ảnh c15) chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive)');
