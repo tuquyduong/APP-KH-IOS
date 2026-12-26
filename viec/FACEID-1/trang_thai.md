@@ -29,3 +29,9 @@ Hai việc còn lại của vòng soát (bằng chứng Mac, hồ sơ) đã đ�
 
 ## Ảnh hưởng tới POS / App KH: không
 Chỉ đọc kho APP-KH để dựng gói web (main f5ebc2f9).
+
+## Kiểm cuối
+- `npm test`: 31 đạt · 2 hỏng — IOS3 / IOS4, như main (băm lượt `nop` cũ, đã chấp nhận). Đột biến 18/18. Lượt Mac 6 ĐẠT trọn.
+- mac.yml giữ 45 phút như main; lượt sau nên nâng 60 (chat sửa thẳng ở main).
+
+HEAD ĐÃ KIỂM: 6470e34f
