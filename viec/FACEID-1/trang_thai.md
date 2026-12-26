@@ -34,4 +34,10 @@ Chỉ đọc kho APP-KH để dựng gói web (main f5ebc2f9).
 - `npm test`: 31 đạt · 2 hỏng — IOS3 / IOS4, như main (băm lượt `nop` cũ, đã chấp nhận). Đột biến 18/18. Lượt Mac 6 ĐẠT trọn.
 - mac.yml giữ 45 phút như main; lượt sau nên nâng 60 (chat sửa thẳng ở main).
 
+## Sau gộp (26.12)
+- PR #8 → main 2829a32 → **TestFlight bản dựng 29** (15:44), mang sẵn App web f5ebc2f. Chờ chủ quán thử Face ID thật.
+- Gói tự cập nhật ký lúc 14:30 cũ hơn số gói gốc của bản 29 → phát lại main APP-KH (có nút A2) bằng `[goi]` (chủ quán nhắn 17:18).
+- Chủ quán 17:18 "đồng ý tăng giờ chờ": nâng `cho_tai` (ci/mac_dung.sh) từ 40 lên 180 s ở việc iPhone kế tiếp có lượt Mac — sửa ngay sẽ làm băm tệp lệch lượt 6 đã ĐẠT.
+- `KHUNG_CAU_NOI` giữ 3: App web vẫn cầu nối 3 (hỏi `passkey` trong thongTin); nâng 4 khi App web cần và bản cũ đủ ít (ghi chú trong phat_goi.sh).
+
 HEAD ĐÃ KIỂM: 6470e34f
