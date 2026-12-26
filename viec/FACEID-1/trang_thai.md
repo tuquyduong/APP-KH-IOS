@@ -1,16 +1,18 @@
-# FACEID-1 — trạng thái (kho App iPhone) · 26.12.2026 09:35
+# FACEID-1 — trạng thái (kho App iPhone) · 26.12.2026 10:45
 
-## Lượt máy Mac (đã dùng 3 / 3 lượt phiếu cho)
+## Lượt máy Mac (đã dùng 4 / 4 lượt phiếu cho)
 | Lượt | Commit | Kết quả |
 |---|---|---|
 | 1 | 71fdc13 | Swift dịch được, phần tự cập nhật + 47 lời gọi đạt; HỎNG vì thiếu giờ chụp ảnh App Store |
 | 2 `goi` | 5587ee4 | 2643 s. Mọi ca đạt trừ D 8a (đưa App vào nền ở giây 8,1, cần ≤ 5 — máy ảo mở Safari chậm) |
 | 3 `goi` | 5b15e40 (cùng mã) | D 8a ĐẠT, mọi phần D, V3, V4 đạt; bị GitHub cắt ở 45 phút khi đang tới bước chấm V2 |
+| 4 `goi` | 7ab3291 (cùng mã, giới hạn 60 phút) | 2677 s, đủ dòng Tổng. D 8a ĐẠT, Face ID ĐẠT; HỎNG D 1b / 1c (gói thử tải nền chưa xong lúc chấm; 1d ngay sau đó đã chạy THỬ 1). Hai ca này đạt ở lượt 2 và 3; từng chập chờn như vậy ở IOS-4 lượt 3, IOS-9 lượt 4 |
 
 Gộp lượt 2 + 3 (cùng mã): ca nào cũng đạt ít nhất một lần. Lượt 3 không có dòng "Tổng" nên `cong_cu/cong_mac.js` chưa nhận → thu_IOS1 / IOS2 / IOS5 còn đỏ. KHÔNG nới bài.
 
 ## Câu hỏi (chặn việc)
-- Phiếu cho 3 lượt Mac, đã hết. Cần thêm 1 lượt với giới hạn 60 phút thay vì 45 (sửa một số trong `.github/workflows/mac.yml`). Chờ chủ quán đồng ý.
+- Hết 4 lượt, mỗi lượt đỏ một ca thời gian khác nhau. Xin chủ quán cho chạy lại cùng mã tối đa 3 lượt nữa (miễn phí) tới khi có một lượt ĐẠT trọn.
+- `cong_mac.js` có luật gộp nhiều lượt cùng mã, nhưng lượt 2 + 4 chưa qua: `tenCa` cắt nhầm phần trong ngoặc của tên ca D 1b nên không khớp dòng ✓ với dòng ✗. KHÔNG tự sửa cổng để qua — ghi lại, làm việc riêng.
 
 ## Soát độc lập vòng 2 (26.12) — mã khung ĐẠT, không lỗi chặn trong Swift, khớp phía web
 Còn lại: thiếu bằng chứng Mac (ở trên) và hồ sơ (tệp này, `bang_chung_do.txt`).
