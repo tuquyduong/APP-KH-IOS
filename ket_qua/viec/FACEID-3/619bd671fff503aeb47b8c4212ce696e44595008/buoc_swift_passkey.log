@@ -1,0 +1,27 @@
+✓ b64u: - _ và không dấu =
+✓ giai: đọc lại đúng; rỗng / lạ → nil
+✓ đi về 1 byte
+✓ đi về 2 byte
+✓ đi về 3 byte
+✓ đi về 4 byte
+✓ đi về 5 byte
+✓ đi về 6 byte
+✓ đi về 7 byte
+✓ đi về 8 byte
+✓ tạo: thử thách, mã người, khoá đã có đúng
+✓ tạo: tên miền khác → từ chối
+✓ tạo: POS không nhận ES256 → từ chối
+✓ tạo: thiếu thử thách / rỗng → từ chối
+✓ đăng nhập: thử thách, khoá được dùng đúng
+✓ đăng nhập: tên miền khác / thiếu thử thách → từ chối
+✓ chọn khoá: POS không nêu → khoá mới nhất
+✓ chọn khoá: đúng khoá được nêu; không có → không dùng khoá khác
+✓ chưa có tệp → không khoá
+✓ giữ 5 khoá mới nhất
+✓ tệp hỏng → coi như không khoá
+✓ mã lỗi: đóng hộp HUY · chưa đặt mã máy KHONG_HO_TRO · khác LOI
+✓ lỗi tạm thời giữ khoá, khoá chết thì bỏ
+✓ câu trả lời là JSON
+  · máy này có chip bảo mật: true · dungDuoc: true · quyen: true
+24 đạt · 0 hỏng
+✓ câu trả lời WebAuthn đúng, chữ ký khớp

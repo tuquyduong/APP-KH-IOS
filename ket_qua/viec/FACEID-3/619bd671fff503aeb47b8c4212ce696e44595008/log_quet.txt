@@ -1,0 +1,48 @@
+2026-12-26 22:02:38.901 Df App[10464:8a97] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 22:02:39.476 Df App[10464:8a97] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 22:02:48.245 Df App[10464:8a97] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 22:02:50.721 Df App[10464:8d2a] [com.apple.LocalAuthentication:Client] LA logging set up for this process.
+2026-12-26 22:02:50.721 Df App[10464:8d2a] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:1
+2026-12-26 22:02:51.103 Df App[10464:8d2a] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:1:0] created new cid:1
+2026-12-26 22:02:51.123 Df App[10464:8d2a] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[1:1:0] cid:2 returned YES
+2026-12-26 22:02:51.123 Df App[10464:8d2a] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:1:0] deallocated
+2026-12-26 22:02:54.755 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:3
+2026-12-26 22:02:54.757 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:2:0] created new cid:3
+2026-12-26 22:02:54.765 Df App[10464:8a97] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[2:2:0] cid:4 returned YES
+2026-12-26 22:02:54.765 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:2:0] deallocated
+2026-12-26 22:03:00.488 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:5
+2026-12-26 22:03:00.491 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:3:0] created new cid:5
+2026-12-26 22:03:00.504 Df App[10464:8a97] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[3:3:0] cid:6 returned YES
+2026-12-26 22:03:00.505 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:3:0] deallocated
+2026-12-26 22:03:00.505 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:7
+2026-12-26 22:03:00.507 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:4:0] created new cid:7
+2026-12-26 22:03:00.507 Df App[10464:8a97] (Foundation) TQDKhung: mở quét Face ID
+2026-12-26 22:03:00.508 Df App[10464:8a97] [com.apple.LocalAuthentication:Client,Interactive] evaluatePolicy:2 options:{
+2026-12-26 22:04:01.957 Df App[14700:b53d] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 22:04:02.303 Df App[14700:b53d] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 22:04:06.952 Df App[14700:b53d] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 22:04:14.689 Df App[14700:b53d] [com.apple.LocalAuthentication:Client] LA logging set up for this process.
+2026-12-26 22:04:14.689 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:1
+2026-12-26 22:04:14.715 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:5:0] created new cid:1
+2026-12-26 22:04:14.748 Df App[14700:b53d] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[1:5:0] cid:2 returned YES
+2026-12-26 22:04:14.749 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:5:0] deallocated
+2026-12-26 22:04:14.749 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:3
+2026-12-26 22:04:14.750 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:6:0] created new cid:3
+2026-12-26 22:04:14.750 Df App[14700:b53d] (Foundation) TQDKhung: mở quét Face ID
+2026-12-26 22:04:14.750 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,Interactive] evaluatePolicy:2 options:{
+2026-12-26 22:04:23.587 Df App[14700:b663] [com.apple.LocalAuthentication:Client,Interactive] evaluatePolicy on LAContext[2:6:0] cid:4 returned {
+2026-12-26 22:04:23.748 Df App[14700:b663] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:6:0] deallocated
+2026-12-26 22:04:25.192 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:5
+2026-12-26 22:04:25.193 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:7:0] created new cid:5
+2026-12-26 22:04:25.195 Df App[14700:b53d] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[3:7:0] cid:6 returned YES
+2026-12-26 22:04:25.195 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:7:0] deallocated
+2026-12-26 22:04:26.616 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:7
+2026-12-26 22:04:26.619 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:8:0] created new cid:7
+2026-12-26 22:04:26.625 Df App[14700:b53d] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[4:8:0] cid:8 returned YES
+2026-12-26 22:04:26.625 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:8:0] deallocated
+2026-12-26 22:04:26.626 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:9
+2026-12-26 22:04:26.630 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[5:9:0] created new cid:9
+2026-12-26 22:04:26.630 Df App[14700:b53d] (Foundation) TQDKhung: mở quét Face ID
+2026-12-26 22:04:26.630 Df App[14700:b53d] [com.apple.LocalAuthentication:Client,Interactive] evaluatePolicy:2 options:{
+2026-12-26 22:04:31.449 Df App[14700:b65d] [com.apple.LocalAuthentication:Client,Interactive] evaluatePolicy on LAContext[5:9:0] cid:10 returned {
+2026-12-26 22:04:31.650 Df App[14700:b65d] [com.apple.LocalAuthentication:Client,LAContext] LAContext[5:9:0] deallocated
