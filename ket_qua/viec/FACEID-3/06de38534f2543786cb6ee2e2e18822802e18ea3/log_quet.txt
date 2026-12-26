@@ -1,0 +1,53 @@
+2026-12-26 21:11:34.496 Df App[17732:dc60] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 21:11:34.785 Df App[17732:dc60] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 21:11:36.456 Df App[17732:dc60] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 21:11:37.405 Df App[17732:dcd8] [com.apple.LocalAuthentication:Client] LA logging set up for this process.
+2026-12-26 21:11:37.406 Df App[17732:dcd8] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:1
+2026-12-26 21:11:37.429 Df App[17732:dcd8] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:3:0] created new cid:1
+2026-12-26 21:11:37.469 Df App[17732:dcd8] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[1:3:0] cid:2 returned YES
+2026-12-26 21:11:37.469 Df App[17732:dcd8] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:3:0] deallocated
+2026-12-26 21:11:41.049 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:3
+2026-12-26 21:11:41.050 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:4:0] created new cid:3
+2026-12-26 21:11:41.058 Df App[17732:dc60] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[2:4:0] cid:4 returned YES
+2026-12-26 21:11:41.058 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:4:0] deallocated
+2026-12-26 21:11:48.979 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:5
+2026-12-26 21:11:48.983 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:5:0] created new cid:5
+2026-12-26 21:11:48.995 Df App[17732:dc60] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[3:5:0] cid:6 returned YES
+2026-12-26 21:11:48.995 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:5:0] deallocated
+2026-12-26 21:11:48.996 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:7
+2026-12-26 21:11:49.001 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:6:0] created new cid:7
+2026-12-26 21:11:49.001 Df App[17732:dc60] (Foundation) TQDKhung: mở quét Face ID
+2026-12-26 21:11:49.004 Df App[17732:dc60] [com.apple.LocalAuthentication:Client,Interactive] evaluateAccessControl:<SecAccessControlRef: akpu;ock(cpo(DeviceOwnerAuthentication));osgn(cpo(DeviceOwnerAuthentication));odel(true);okd(cpo(DeviceOwnerAuthentication));oa(true)> operation:3 options:{
+2026-12-26 21:11:49.158 Df App[17732:dcce] [com.apple.LocalAuthentication:Client,Interactive] evaluateAccessControl on LAContext[4:6:0] cid:8 returned Error Domain=com.apple.LocalAuthentication Code=-1020 "This call is not supported on iOS Simulator." UserInfo={NSDebugDescription=This call is not supported on iOS Simulator., NSLocalizedDescription=Authentication failure.}
+2026-12-26 21:11:49.158 Df App[17732:dcce] (Foundation) TQDKhung: quét Face ID không đạt — mã -1020
+2026-12-26 21:11:49.161 Df App[17732:dcce] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:6:0] deallocated
+2026-12-26 21:12:01.845 Df App[18696:e622] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 21:12:02.108 Df App[18696:e622] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 21:12:03.675 Df App[18696:e622] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 21:12:08.806 Df App[18696:e622] [com.apple.LocalAuthentication:Client] LA logging set up for this process.
+2026-12-26 21:12:08.806 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:1
+2026-12-26 21:12:08.811 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:7:0] created new cid:1
+2026-12-26 21:12:08.830 Df App[18696:e622] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[1:7:0] cid:2 returned YES
+2026-12-26 21:12:08.830 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[1:7:0] deallocated
+2026-12-26 21:12:08.830 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:3
+2026-12-26 21:12:08.832 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:8:0] created new cid:3
+2026-12-26 21:12:08.832 Df App[18696:e622] (Foundation) TQDKhung: mở quét Face ID
+2026-12-26 21:12:08.833 Df App[18696:e622] [com.apple.LocalAuthentication:Client,Interactive] evaluateAccessControl:<SecAccessControlRef: akpu;ock(cpo(DeviceOwnerAuthentication));osgn(cpo(DeviceOwnerAuthentication));odel(true);okd(cpo(DeviceOwnerAuthentication));oa(true)> operation:3 options:{
+2026-12-26 21:12:08.864 Df App[18696:e639] [com.apple.LocalAuthentication:Client,Interactive] evaluateAccessControl on LAContext[2:8:0] cid:4 returned Error Domain=com.apple.LocalAuthentication Code=-1020 "This call is not supported on iOS Simulator." UserInfo={NSDebugDescription=This call is not supported on iOS Simulator., NSLocalizedDescription=Authentication failure.}
+2026-12-26 21:12:08.864 Df App[18696:e639] (Foundation) TQDKhung: quét Face ID không đạt — mã -1020
+2026-12-26 21:12:08.866 Df App[18696:e639] [com.apple.LocalAuthentication:Client,LAContext] LAContext[2:8:0] deallocated
+2026-12-26 21:12:18.955 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:5
+2026-12-26 21:12:18.960 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:9:0] created new cid:5
+2026-12-26 21:12:18.972 Df App[18696:e622] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[3:9:0] cid:6 returned YES
+2026-12-26 21:12:18.972 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[3:9:0] deallocated
+2026-12-26 21:12:18.973 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:7
+2026-12-26 21:12:18.976 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:10:0] created new cid:7
+2026-12-26 21:12:18.976 Df App[18696:e622] (Foundation) TQDKhung: mở quét Face ID
+2026-12-26 21:12:18.978 Df App[18696:e622] [com.apple.LocalAuthentication:Client,Interactive] evaluateAccessControl:<SecAccessControlRef: akpu;ock(cpo(DeviceOwnerAuthentication));osgn(cpo(DeviceOwnerAuthentication));odel(true);okd(cpo(DeviceOwnerAuthentication));oa(true)> operation:3 options:{
+2026-12-26 21:12:18.989 Df App[18696:e63c] [com.apple.LocalAuthentication:Client,Interactive] evaluateAccessControl on LAContext[4:10:0] cid:8 returned Error Domain=com.apple.LocalAuthentication Code=-1020 "This call is not supported on iOS Simulator." UserInfo={NSDebugDescription=This call is not supported on iOS Simulator., NSLocalizedDescription=Authentication failure.}
+2026-12-26 21:12:18.989 Df App[18696:e63c] (Foundation) TQDKhung: quét Face ID không đạt — mã -1020
+2026-12-26 21:12:18.989 Df App[18696:e63c] [com.apple.LocalAuthentication:Client,LAContext] LAContext[4:10:0] deallocated
+2026-12-26 21:12:19.702 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] Creating LAContext new cid:9
+2026-12-26 21:12:19.703 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[5:11:0] created new cid:9
+2026-12-26 21:12:19.705 Df App[18696:e622] [com.apple.LocalAuthentication:Client] canEvaluatePolicy:2 on LAContext[5:11:0] cid:10 returned YES
+2026-12-26 21:12:19.705 Df App[18696:e622] [com.apple.LocalAuthentication:Client,LAContext] LAContext[5:11:0] deallocated
