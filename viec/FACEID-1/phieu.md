@@ -20,6 +20,7 @@
 
 ## Phạm vi
 - viec/FACEID-1/**
+- goi_web.json
 - ios/**
 - ci/**
 - cong_cu/**
