@@ -1,0 +1,23 @@
+✓ b64u: - _ và không dấu =
+✓ giai: đọc lại đúng; rỗng / lạ → nil
+✓ đi về 1 byte
+✓ đi về 2 byte
+✓ đi về 3 byte
+✓ đi về 4 byte
+✓ đi về 5 byte
+✓ đi về 6 byte
+✓ đi về 7 byte
+✓ đi về 8 byte
+✓ tạo: thử thách, mã người, tên đúng
+✓ tạo: tên miền + bắt buộc xác minh người dùng
+✓ tạo: loại khoá đã có của khách
+✓ tạo: tên miền khác → từ chối
+✓ tạo: POS không nhận ES256 → từ chối
+✓ tạo: thiếu thử thách / rỗng → từ chối
+✓ đăng nhập: thử thách, tên miền, bắt buộc xác minh
+✓ đăng nhập: tên miền khác / thiếu thử thách → từ chối
+✓ JSON tạo đúng dạng RegistrationResponseJSON
+✓ JSON đăng nhập đúng dạng AuthenticationResponseJSON
+✓ mã lỗi: 1001 HUY · 1006 DA_CO · khác LOI
+✓ trùng khoá trên iOS 17 (WKErrorDomain 8, trần hoặc bọc trong 1004) → DA_CO
+22 đạt · 0 hỏng

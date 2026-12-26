@@ -1,0 +1,19 @@
+- ✓ V2 30b bảng Chia sẻ đã hiện (nhật ký khung: 1 dòng)
+  · tệp tạm lúc bảng Chia sẻ mở: 'tuquyduong-du-lieu-thu.json '
+  · tệp tạm sau khi tắt + mở lại App: '' (khung xoá lúc mở)
+  · tệp thử: t5.m4a estimated duration: 3.924082 sec · t40.m4a estimated duration: 40.000000 sec
+  · afinfo tqd_tieng_d3a.caf: File type ID: caff Data format: 1 ch, 22050 Hz, Int16 estimated duration: 3.924082 sec 
+- ✓ V3 40b tệp caf có trong Library/Sounds, afinfo đọc được (Linear PCM, 3.924082 giây ≤ 29)
+- ✓ V3 41b tệp 40 giây → caf CẮT còn 29.000000 giây (≤ 29)
+  · E3 thời gian luuTieng tệp 40 giây (đổi 29 giây): 15 ms (phải < 5000 — App hẹn 20 giây)
+  · V3 61 MediaRecorder: "tt":{"isSecureContext":true,"mr":"function","mp4":true,"gum":"function","ac":"running","mime":"audio/mp4; codecs=mp4a.40.2","co":30902,"ftyp":"ftyp","moof":true,"ms_luu":34}
+- ✓ V3 61b tiếng MediaRecorder của WebKit → caf 4.990658 giây (≈ 5)
+  · E3 thời gian luuTieng tệp MediaRecorder ~5 giây: 34 ms
+  · nhật ký khung: dự phòng AVAssetReader 0 lần
+- ✓ V3 icloud 3 tệp tiếng mang cờ không sao lưu (xattr com.apple.metadata:com_apple_backup_excludeItem)
+- ✓ V3 16 không sót tệp tạm (tmp/tqd_tieng_tam_*) / tệp dở trong Library/Sounds
+- ✓ V3 icloud46 tệp ghi đè cùng id (replaceItemAt) vẫn mang cờ không sao lưu
+  · Library/Sounds sau xoaTieng({}): 'khac.caf tqd_tieng_x.aiff '
+- ✓ V3 17 xoaTieng({}) xoá hết tqd_tieng_*.caf, giữ tệp khác
+- ✓ V3 tam mở App dọn tệp tạm đổi tiếng sót (tmp/tqd_tieng_tam_*)
+- ✓ V4 70b tên miền lạ không tới Apple (0), mỗi lời gọi hợp lệ đều tới Apple (72: 1, 73: 1)
