@@ -16,7 +16,7 @@
 - B1 Hàm 1–17 không đổi (tên, tham số, trả về); `webcredentials` không đổi.
 - C1 Bài mới `cong_cu/thu_FACEID1.js` đỏ trên gốc; véc-tơ Swift chạy trên Mac (`cong_cu/kiem_passkey_swift`); trang thử gọi hàm 18 / 19 trên iPhone ảo; ca cũ giữ ĐẠT.
 - C2 Đột biến tay ≥ 8, có đối chứng.
-- C3 Máy Mac tối đa 4 lượt, giới hạn 60 phút (chủ quán đồng ý thêm 1 lượt 26.12 09:35; sửa `timeout-minutes` ở mac.yml). Face ID thật chỉ thử được trên iPhone thật (TestFlight) → CHƯA KIỂM, chủ quán thử.
+- C3 Máy Mac tối đa 7 lượt, giới hạn 60 phút (chủ quán đồng ý thêm 1 lượt 26.12 09:35, thêm tối đa 3 lượt cùng mã 26.12 12:04 — dừng ngay khi ĐẠT trọn; sửa `timeout-minutes` ở mac.yml). Face ID thật chỉ thử được trên iPhone thật (TestFlight) → CHƯA KIỂM, chủ quán thử.
 
 ## Phạm vi
 - viec/FACEID-1/**
