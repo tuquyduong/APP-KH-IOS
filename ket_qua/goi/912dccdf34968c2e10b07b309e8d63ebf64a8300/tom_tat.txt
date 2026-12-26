@@ -1,0 +1,6 @@
+chế độ: phat · giờ: 2026-12-26T10:19:14Z
+main APP-KH: 529eb06dcda90d091eabc50113bf750ee129df20 · đang phát: 529eb06dcda90d091eabc50113bf750ee129df20 · dựng: 529eb06dcda90d091eabc50113bf750ee129df20
+✓ ký + kiểm đạt: ✓ goi.json 54 tệp · số 1798280383 · sha 529eb06dcda90d091eabc50113bf750ee129df20 · cau_noi 3 → /tmp/tmp.THtNikNXzc/ra
+✓ Cloudflare: dự án tqd-goi đã có
+✓ đã phát · goi.tuquyduong.com trả: 529eb06dcda90d091eabc50113bf750ee129df20
+✓ kiểm như App: 54 tệp đúng cỡ + băm (529eb06-1798280383)
