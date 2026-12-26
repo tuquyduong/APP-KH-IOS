@@ -1,0 +1,27 @@
+# FACEID-1 — trạng thái (kho App iPhone) · 26.12.2026 09:35
+
+## Lượt máy Mac (đã dùng 3 / 3 lượt phiếu cho)
+| Lượt | Commit | Kết quả |
+|---|---|---|
+| 1 | 71fdc13 | Swift dịch được, phần tự cập nhật + 47 lời gọi đạt; HỎNG vì thiếu giờ chụp ảnh App Store |
+| 2 `goi` | 5587ee4 | 2643 s. Mọi ca đạt trừ D 8a (đưa App vào nền ở giây 8,1, cần ≤ 5 — máy ảo mở Safari chậm) |
+| 3 `goi` | 5b15e40 (cùng mã) | D 8a ĐẠT, mọi phần D, V3, V4 đạt; bị GitHub cắt ở 45 phút khi đang tới bước chấm V2 |
+
+Gộp lượt 2 + 3 (cùng mã): ca nào cũng đạt ít nhất một lần. Lượt 3 không có dòng "Tổng" nên `cong_cu/cong_mac.js` chưa nhận → thu_IOS1 / IOS2 / IOS5 còn đỏ. KHÔNG nới bài.
+
+## Câu hỏi (chặn việc)
+- Phiếu cho 3 lượt Mac, đã hết. Cần thêm 1 lượt với giới hạn 60 phút thay vì 45 (sửa một số trong `.github/workflows/mac.yml`). Chờ chủ quán đồng ý.
+
+## Soát độc lập vòng 2 (26.12) — mã khung ĐẠT, không lỗi chặn trong Swift, khớp phía web
+Còn lại: thiếu bằng chứng Mac (ở trên) và hồ sơ (tệp này, `bang_chung_do.txt`).
+
+## Phát hiện
+- Cầu nối nhận tin mà không kiểm khung con (iframe). App web có nhúng video YouTube. Có từ trước, đúng với mọi hàm; iframe không nhận được kết quả. Nên có việc riêng.
+- Ca 70b tính cả "treo" là đã tới Apple; lượt 2 kiểm nhật ký thấy Apple trả lời thật (mã 1004) cả hai lệnh.
+
+## CHƯA KIỂM
+- Face ID / Touch ID thật (chỉ thử được trên iPhone thật, qua TestFlight). iOS 15, 16, 17.0 – 17.3.
+- "Một lúc một hộp", "trang lạ", "iOS < 16" mới dò chữ trong Swift, chưa chạy thật.
+
+## Ảnh hưởng tới POS / App KH: không
+Chỉ đọc kho APP-KH để dựng gói web (main f5ebc2f9).
