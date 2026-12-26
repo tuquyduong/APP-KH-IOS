@@ -75,7 +75,8 @@ ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.inclu
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
 // IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-FACEID', sha: 'a4c940b', ban: 'viec/IOS-FACEID/so_anh/luot1/tom_tat.md' }]; // IOS-FACEID lượt 1 [mac] (25.12 — ĐẠT trọn)
+const MAC = [{ nhanh: 'viec/FACEID-1', sha: '975d922', ban: 'viec/FACEID-1/so_anh/luot6/tom_tat.md' }]; // FACEID-1 lượt 6 [mac] goi (26.12 — ĐẠT trọn)
+// IOS-FACEID lượt 1 (a4c940b) bỏ: FACEID-1 thêm TQDPasskey.swift, đổi TQDKhung, pbxproj, mac_dung → băm khác
 // IOS-9 lượt 6 (362318e) bỏ: IOS-FACEID đổi App.entitlements, goi_web.json → băm khác // IOS-9 lượt 6 [mac] goi (vòng sửa 2 — ĐẠT trọn)
 // IOS-9 lượt 4 (605e741) bỏ: HỎNG D 1b/1c + vòng sửa 2 đổi TQDKhung, mac_dung → băm khác
 // IOS-9 lượt 2 (b9d9f69) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung, trang thử → băm khác
