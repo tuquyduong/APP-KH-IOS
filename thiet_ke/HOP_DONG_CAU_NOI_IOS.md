@@ -1,7 +1,7 @@
 # Hợp đồng cầu nối App web ↔ khung App iPhone (KH-IOS)
 
-PHIEN_BAN: 2
-NGAY: 2026-12-10
+PHIEN_BAN: 3
+NGAY: 2026-12-25
 CHU: App KH (kho `tuquyduong/APP-KH`, tệp `thiet_ke/HOP_DONG_CAU_NOI_IOS.md`). Kho iPhone `tuquyduong/APP-KH-IOS` làm theo, KHÔNG sửa tệp này — muốn đổi thì gửi thư.
 NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13, câu xin quyền vị trí chủ quán chốt 16:20) · `claude/TRA_LOI_APPKH_IOS_01122026.md` (mục 4, rủi ro 2, 6, 8)
 · `claude/YEU_CAU_THU_AHAMOVE_GUI_APPKH_POS_01122026.md` (nút GPS, KH-MUA-3).
@@ -19,7 +19,7 @@ NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13,
 7. **Không lưu, không gửi** dữ liệu khung đi đâu ngoài chỗ hợp đồng ghi (vị trí → chỉ thành Plus Code trong `dia_chi` báo phí, KH-MUA-3).
 
 ## 1. Phiên bản cầu nối và tự cập nhật gói web
-- Ba số PHẢI bằng nhau (K12b so): `public/cau_noi.json` = `{ "cau_noi": 2 }` (dựng vào gói web) · hằng `CAU_NOI_PHIEN_BAN = 2` trong `src/iphone.js` · `PHIEN_BAN` của tệp này.
+- Ba số PHẢI bằng nhau (K12b so): `public/cau_noi.json` = `{ "cau_noi": 3 }` (dựng vào gói web) · hằng `CAU_NOI_PHIEN_BAN = 3` trong `src/iphone.js` · `PHIEN_BAN` của tệp này.
 - Khung đọc `cau_noi.json` của gói tải về: số > số khung hỗ trợ → KHÔNG nhận gói, giữ gói đang chạy.
 - **Tăng `PHIEN_BAN`** chỉ khi: (a) thêm / đổi / bỏ một hàm ở mục 2, VÀ (b) App iPhone hỗ trợ số mới ĐÃ LÊN STORE. Main App KH không được gọi hàm của bản cao hơn bản App đang
   trên Store (nếu không: khung từ chối gói → khách kẹt bản cũ, không nhận sửa lỗi web).
@@ -28,6 +28,8 @@ NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13,
 - Lần tăng 2 → 3 (mục 2c): App CHƯA lên Store, nên như lần 1 → 2 — điều (b) thay bằng: chat iPhone đã gộp IOS-9 (khung v3) + goi.yml đã nâng `KHUNG_CAU_NOI` lên 3 và BÁO App KH.
   Tới lúc đó mục 2c nằm sẵn trong hợp đồng nhưng `PHIEN_BAN` (dòng đầu + `phien_ban` khối máy đọc), `public/cau_noi.json`, `CAU_NOI_PHIEN_BAN` VẪN là 2 (K12b đòi ba số bằng nhau);
   App web chỉ gọi hàm 2c khi khung báo `cau_noi >= 3`, nên gói web `cau_noi: 2` chạy đúng ở khung v2 lẫn v3. **Commit gộp:** đổi CẢ BỐN chỗ 2 → 3 trong một commit riêng.
+  **ĐÃ TĂNG 12.12.2026 (KH-CAU-NOI-3):** chat iPhone báo 18:45 IOS-9 gộp (PR #7, c268436) + `KHUNG_CAU_NOI = 3` (0f124e9). Khung v2 (TestFlight 21, 22) tự từ chối gói 3 và giữ gói 2 — đúng thiết kế.
+- Lần tăng 3 → 4 (mục 2d): như lần 2 → 3 — tăng bốn chỗ trong một commit riêng SAU KHI TestFlight khung v4 đã lên và goi.yml đã nâng `KHUNG_CAU_NOI` lên 4.
 
 ## 2. Các hàm — v1 (bản nộp Apple 07.12)
 Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời gọi plugin DUY NHẤT được phép bên trong hàm đó (khối máy đọc ở cuối liệt kê đúng các cặp này).
@@ -94,6 +96,20 @@ Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — 
   Việc có tiếng + quyền nhắc → `nhacMay.dsNhacMay(…, { tieng: true })` gửi `lan` nhắc (1–3) cách 30 giây: lần 1 `luc` như cũ (`…THH:mm`), lần 2 `…THH:mm:30`, lần 3 phút kế `…THH:(mm+1):00`;
   mỗi nhắc `am_thanh`; vẫn ≤ 60 nhắc tổng (cắt nhắc xa nhất). App gửi MỌI nhắc bằng `luc` (mục 2.1 — việc lặp đã trải thành từng lần), nên `lap.giay` là khả năng của hàm 4, App hiện chưa dùng.
   Ngoài khung / khung v1–v2: không gọi hàm 16 / 17, nhắc không `am_thanh`, không giây, không lặp — y hệt v2.
+- **App web thôi phát tiếng trong trang (KH-IOS-NHO, chủ quán chọn 12.12 13:40 "chỉ iPhone kêu"):** khi App đang mở và tới mốc nhắc, dải nhắc vẫn hiện, nhưng App web KHÔNG tự phát tiếng nếu khung đã nhận đặt MỌI lần kêu của mốc đó bằng đúng tiếng đó (hàm 4 trả thành công — `iphone.nhacDaDatCoTieng`, `nhacMay.phatTrongTrang`). Không chắc (chưa có quyền, đồng bộ lỗi, mốc đã bị thay) → App vẫn phát (thà kêu đôi còn hơn câm). Khung KHÔNG đặt `LocalNotifications.presentationOptions` → nhắc cục bộ khi App mở vẫn kêu (chat iPhone xác nhận 12.12 18:45).
+
+## 2d. Các hàm — v4 (khung FACEID-1: đăng nhập bằng Face ID / vân tay; App web chỉ gọi khi `cau_noi >= 4` VÀ hàm 1 trả `passkey: true` — `khungPasskey()`)
+Vì sao cần khung: trang trong App chạy ở `capacitor://localhost`, iPhone không cho trang đó dùng khoá của `tuquyduong.com`; khung gọi thẳng hộp của Apple (`AuthenticationServices`, quyền
+`webcredentials:tuquyduong.com` có từ bản dựng 28). Không câu xin quyền mới, không thư viện mới.
+
+| # | App web gọi (`iphone.js`) | Khung | Tham số → trả về | Lỗi / ghi chú |
+|---|---|---|---|---|
+| 1 (mở rộng) | `thongTinKhung()` | `TQDKhung.thongTin()` | thêm `passkey: bool` — iPhone dùng được passkey (iOS 16+) | Khung cũ không có trường → coi là false (App ẩn hết nút) |
+| 18 | `taoPasskey(tuyChon)` — khách gạt BẬT / bấm Bật ở bảng mời | `TQDKhung.taoPasskey({ tuy_chon })` | `tuy_chon` = nguyên `tuy_chon` của `POST /passkey/dang-ky/bat-dau` → `{ credential }` = `RegistrationResponseJSON` (gửi nguyên làm `tra_loi`) | `HUY` · `DA_CO` · `KHONG_HO_TRO` · `LOI` |
+| 19 | `dungPasskey(tuyChon)` — khách bấm "Đăng nhập bằng Face ID / vân tay" | `TQDKhung.dungPasskey({ tuy_chon })` | `tuy_chon` của `POST /dang-nhap/passkey/bat-dau` → `{ assertion }` = `AuthenticationResponseJSON` | `HUY` · `KHONG_HO_TRO` · `LOI` |
+
+- Khung chỉ nhận `rp.id` / `rpId` = `tuquyduong.com` (khác → `LOI`); một lúc MỘT hộp (đang mở mà gọi nữa → `LOI`). Trường nhị phân là base64url không đệm.
+- Khung KHÔNG lưu, không ghi nhật ký nội dung khoá; không gọi POS.
 
 ## 3. Mã lỗi chung (`{ loi: '<MÃ>' }`)
 | Mã | Nghĩa |
@@ -105,6 +121,7 @@ Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — 
 | `URL_LA` | `moNgoai` nhận địa chỉ ngoài danh sách cho phép |
 | `HUY` | Khách đóng bảng (Ví / Chia sẻ) không làm gì (v2) |
 | `LOI_TAI` | Tải thẻ Ví hỏng (POS ≠ 200 → kèm `ma`, hoặc tệp không phải thẻ) (v2) |
+| `DA_CO` | Máy đã có khoá của khách này (hàm 18, v4) → App web xác nhận bằng khoá sẵn có |
 | `LOI` | Lỗi khác của khung |
 
 ## 4. Khung lo, App web KHÔNG gọi
@@ -129,7 +146,7 @@ Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — 
 <!-- HOP_DONG_CAU_NOI_MAY_DOC -->
 ```json
 {
-  "phien_ban": 2,
+  "phien_ban": 3,
   "nhan_dien": ["isNativePlatform", "getPlatform"],
   "ham": [
     { "so": 1, "ten": "thongTinKhung", "goi": [["TQDKhung", "thongTin"]] },
@@ -150,9 +167,11 @@ Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — 
     { "so": 14, "ten": "moCaiDatApp", "goi": [["TQDKhung", "moCaiDat"]] },
     { "so": 15, "ten": "xinDanhGiaApp", "goi": [["TQDKhung", "xinDanhGia"]] },
     { "so": 16, "ten": "luuTiengNhac", "tu_ban": 3, "goi": [["TQDKhung", "luuTieng"]] },
-    { "so": 17, "ten": "xoaTiengNhac", "tu_ban": 3, "goi": [["TQDKhung", "xoaTieng"]] }
+    { "so": 17, "ten": "xoaTiengNhac", "tu_ban": 3, "goi": [["TQDKhung", "xoaTieng"]] },
+    { "so": 18, "ten": "taoPasskey", "tu_ban": 4, "goi": [["TQDKhung", "taoPasskey"]] },
+    { "so": 19, "ten": "dungPasskey", "tu_ban": 4, "goi": [["TQDKhung", "dungPasskey"]] }
   ],
-  "ma_loi": ["KHONG_CO_PLUGIN", "TU_CHOI", "HET_GIO", "KHONG_HO_TRO", "URL_LA", "LOI", "HUY", "LOI_TAI"]
+  "ma_loi": ["KHONG_CO_PLUGIN", "TU_CHOI", "HET_GIO", "KHONG_HO_TRO", "URL_LA", "LOI", "HUY", "LOI_TAI", "DA_CO"]
 }
 ```
 
@@ -161,4 +180,7 @@ Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — 
   `capacitor://localhost` ở POS); 9–12 hẹn v2. Vào kho bằng commit script của chat khi mở KH-IOS-WEB-1 (cùng K12 / K12b).
 - v1 (ghi chú, không đổi số) · 04.12.2026 · thư chat iPhone `YEU_CAU_IOS_GUI_APPKH_04122026b`: mục 2 hàm 13 — Info.plist có thêm khoá Always cùng câu (ITMS-90683); hành vi App không đổi, không đổi hàm / mã lỗi nên PHIEN_BAN giữ 1. Chính sách riêng tư v1 không đổi (Điều 2.3, Điều 9).
 - v2 · 10.12.2026 · chat App KH (KH-TB-IOS) chép bản chốt của chat iPhone: hàm 9a, 9, 10, 11, 12 (`TQDKhung.luuTep` thay Filesystem + Share — IOS-6), 14 (`TQDKhung.moCaiDat`), 15 (`TQDKhung.xinDanhGia`); mã lỗi `HUY`, `LOI_TAI`. App web chỉ gọi hàm v2 khi khung báo `cau_noi >= 2`. Gộp main 10.12 19:20 (TestFlight bản dựng 21 — chat iPhone 10.12b).
-- v3 (mục 2c, CHƯA tăng số) · 11.12.2026 · chat App KH (KH-IOS-GHIAM) chép đề xuất của chat iPhone (`YEU_CAU_IOS_GUI_APPKH_11122026` mục 1): hàm 16 `TQDKhung.luuTieng`, 17 `TQDKhung.xoaTieng`, hàm 4 thêm `am_thanh` (→ `sound`), `luc` có giây, `lap.giay`. Khối máy đọc có 16 / 17 (`"tu_ban": 3`) để K12b cho `iphone.js` gọi; App chỉ gọi khi khung báo `cau_noi >= 3`. `PHIEN_BAN` vẫn 2 tới khi chat iPhone báo đã gộp IOS-9 + `KHUNG_CAU_NOI = 3` → commit gộp đổi bốn chỗ 2 → 3 (mục 1).
+- v3 (mục 2c) · 11.12.2026 · chat App KH (KH-IOS-GHIAM) chép đề xuất của chat iPhone (`YEU_CAU_IOS_GUI_APPKH_11122026` mục 1): hàm 16 `TQDKhung.luuTieng`, 17 `TQDKhung.xoaTieng`, hàm 4 thêm `am_thanh` (→ `sound`), `luc` có giây, `lap.giay`. Khối máy đọc có 16 / 17 (`"tu_ban": 3`) để K12b cho `iphone.js` gọi; App chỉ gọi khi khung báo `cau_noi >= 3`. `PHIEN_BAN` vẫn 2 tới khi chat iPhone báo đã gộp IOS-9 + `KHUNG_CAU_NOI = 3` → commit gộp đổi bốn chỗ 2 → 3 (mục 1).
+- v3 · 12.12.2026 · KH-CAU-NOI-3: tăng số 2 → 3 (bốn chỗ) sau thư chat iPhone 18:45 (IOS-9 gộp, KHUNG_CAU_NOI = 3); mục 2c thêm dòng App web thôi phát tiếng trong trang (KH-IOS-NHO). Không đổi hàm / mã lỗi.
+- v4 (mục 2d) · 25.12.2026 · chat Face ID (KH-FACEID-1, chủ quán duyệt 25.12 17:20): hàm 18 `TQDKhung.taoPasskey`, 19 `TQDKhung.dungPasskey`, hàm 1 thêm `passkey`, mã lỗi `DA_CO`. Khối máy đọc có 18 / 19 (`"tu_ban": 4`);
+  App web chỉ gọi khi khung báo `cau_noi >= 4` và `passkey: true`. `PHIEN_BAN` vẫn 3 tới khi TestFlight khung v4 lên + `KHUNG_CAU_NOI = 4` → commit riêng đổi bốn chỗ 3 → 4 (mục 1) — tăng sớm thì bản dựng 28 thôi nhận gói tự cập nhật.

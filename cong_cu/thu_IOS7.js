@@ -58,9 +58,9 @@ ok(/@objc func luuTep\(_ call: CAPPluginCall\)/.test(swC) && JSON.stringify(gs) 
   && JSON.stringify(ma) === '["da_chia_se:true","loi:\\"HUY\\"","loi:\\"LOI\\""]',
 `A4 hàm luuTep(ten, noi_dung) giữ tên + tham số; chỉ trả da_chia_se / LOI / HUY (${ma.join(', ')})`);
 // IOS-9: hợp đồng = bản App KH chép ở commit PHIEU: IOS-9 (3ab6a0a, mục 2c v3); hop_dong_v2.js chỉ đổi CAU_NOI 2 → 3
-ok(bamTep('thiet_ke/HOP_DONG_CAU_NOI_IOS.md') === '4ed1aed79050d2655a858dc6c7985d67601dded92de4ee64fb24701d61a1e88c'
-  && bamTep('cong_cu/hop_dong_v2.js') === 'f6c1aeb8769381f38a2c9a209c717afbb981daf1c9611207a3640e086aac7ba1',
-'A4 hợp đồng cầu nối (thiet_ke/HOP_DONG_CAU_NOI_IOS.md, bản 3ab6a0a) + bản máy đọc (cong_cu/hop_dong_v2.js, CAU_NOI 3) trùng byte');
+ok(bamTep('thiet_ke/HOP_DONG_CAU_NOI_IOS.md') === '47e7828c8a9242d6a53de8c273c5a189ae4e3da01766135318915462598daa2b'
+  && bamTep('cong_cu/hop_dong_v2.js') === 'a99805454b4be9192d4d0d1590e02dc99a55988587d82fb29cadf540fe1d55f2',
+'A4 hợp đồng cầu nối (thiet_ke/HOP_DONG_CAU_NOI_IOS.md, bản nhánh FACEID-1 kho APP-KH, mục 2d v4) + bản máy đọc (cong_cu/hop_dong_v2.js, CAU_NOI 4) trùng byte');
 
 // ---- B1 — ca V2 30: ngoài "treo đến hết giờ" phải thấy dòng NSLog "đã hiện" của khung trong nhật ký hệ thống
 const tC = (md.match(/^cau_noi_c\(\) \{\n[\s\S]*?\n\}\n/m) || [''])[0]; // như thu_IOS6 (bash: ngoặc trong chuỗi không cân → không dùng than)

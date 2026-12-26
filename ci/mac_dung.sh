@@ -93,6 +93,10 @@ node cong_cu/tao_vec_goi.js "$TAM2/vec.json" > /dev/null
 vec_swift() { xcrun swiftc -O -target "$(uname -m)-apple-macos13.0" ios/App/App/TQDGoi.swift cong_cu/kiem_vec_swift/main.swift -o "$TAM2/kiem_vec" && "$TAM2/kiem_vec" "$TAM2/vec.json"; }
 buoc "swift vec" vec_swift
 ghi "  · Swift véc-tơ: $(tail -1 "$KQ/buoc_swift_vec.log")"
+# FACEID-1 — phần đổi dạng của hộp Face ID (TQDPasskey.swift) chạy thật trên macOS
+passkey_swift() { xcrun swiftc -O -target "$(uname -m)-apple-macos14.4" ios/App/App/TQDPasskey.swift cong_cu/kiem_passkey_swift/main.swift -o "$TAM2/kiem_passkey" && "$TAM2/kiem_passkey"; }
+buoc "swift passkey" passkey_swift
+ghi "  · Swift Face ID: $(tail -1 "$KQ/buoc_swift_passkey.log")"
 
 LENH="$TAM2/lenh.json"; LOGT="$KQ/pos_gia_thu.log"
 node cong_cu/pos_gia.js "$CONG" --thu "$LENH" > "$LOGT" 2>&1 & POS2_PID=$!
@@ -219,6 +223,19 @@ cau_noi_c() {
   mkdir -p "$TAMA/tqd_tieng_tam_sot" && echo x > "$TAMA/tqd_tieng_tam_sot/ra.caf" # vòng sửa 1: tệp tạm "sót" như App bị tắt giữa lúc đổi tiếng
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng hộp chấm sao (nếu iPhone ảo hiện)
   sleep 2; [ ! -e "$TAMA/tqd_tieng_tam_sot" ] && ghi "- ✓ V3 tam mở App dọn tệp tạm đổi tiếng sót (tmp/tqd_tieng_tam_*)" || { ghi "- ✗ V3 tam mở App KHÔNG dọn tmp/tqd_tieng_tam_sot"; HONG=1; }
+  # ---- FACEID-1 — hàm 18 / 19: sai tên miền → khung từ chối, KHÔNG tới Apple; hợp lệ → tới Apple (nhật ký khung "hộp Face ID đóng", hoặc hộp mở = treo)
+  local PK='"pubKeyCredParams":[{"alg":-7,"type":"public-key"}],"user":{"id":"AQID","name":"090 xxx 3456","displayName":"Thu"}'
+  dong_fid() { xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -c 'TQDKhung: hộp Face ID đóng'; }
+  lenh 70 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"la.vn"}}'
+  lenh 71 TQDKhung taoPasskey "{\"tuy_chon\":{\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"la.vn\"},$PK}}"
+  toi_apple() { echo $(( $(dong_fid) - $2 + $(grep -cE "^BAO .\"id\":$1,.*TREO_" "$LOGT") )); } # lệnh $1 có tới Apple: dòng "đóng" MỚI sau mốc $2, hoặc treo (hộp mở)
+  local f0 f1 t72 t73; f0=$(dong_fid)
+  lenh 72 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"tuquyduong.com"}}'; anh c19_dung.png; t72=$(toi_apple 72 "$f0")
+  mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # đóng hộp nếu còn mở
+  f1=$(dong_fid)
+  lenh 73 TQDKhung taoPasskey "{\"tuy_chon\":{\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"tuquyduong.com\"},$PK}}"; anh c18_tao.png; t73=$(toi_apple 73 "$f1")
+  if [ "$f0" = 0 ] && [ "$t72" -ge 1 ] && [ "$t73" -ge 1 ]; then ghi "- ✓ V4 70b tên miền lạ không tới Apple (0), mỗi lời gọi hợp lệ đều tới Apple (72: $t72, 73: $t73)"; else ghi "- ✗ V4 70b lời gọi tới Apple sai: tên miền lạ $f0, 72: $t72, 73: $t73"; HONG=1; fi
+  mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45
   lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
   lenh 16 LocalNotifications requestPermissions # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
@@ -263,7 +280,7 @@ chuan_bi_d() {
   node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 1 &&node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 4 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 5 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/wcu" CU $SA 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 && node cong_cu/tao_goi_thu.js www "$TAM2/wtat" TAT $SB 0 || return 1
@@ -376,7 +393,7 @@ mo_cho; ca "11c sau khi ngắt, App vẫn chạy THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
   I=$(tai_index); phuc "$X"; mo_cho; sleep 8; mo_cho
-  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1" la THU1
+  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 5 / số cũ): không nhận, vẫn THỬ 1" la THU1
   case $X in BAM) ca "3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)" test "$(tai_index)" -gt "$I";;
     CU) ca "3 CU: số 1 ≤ gói đang chạy → không tải tệp nào" test "$(tai_index)" = "$I";; esac
 done

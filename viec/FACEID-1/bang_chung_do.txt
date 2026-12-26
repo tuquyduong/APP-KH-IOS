@@ -1,0 +1,20 @@
+FACEID-1 — bài thử của nhánh chạy trên gốc bc8cc71 (git archive). Số HEAD đếm 26.12.
+thu_FACEID1.js: gốc 1 đạt · 19 hỏng → HEAD 20 · 0
+thu_IOS1.js: gốc 23 · 2 → HEAD 25 · 0
+thu_IOS2.js: gốc 31 · 1 → HEAD 32 · 0
+thu_IOS3.js: gốc 70 · 3 → HEAD 71 · 2 (đỏ sẵn từ main, đã chấp nhận)
+thu_IOS4.js: gốc 70 · 1 → HEAD 70 · 1 (đỏ sẵn từ main, đã chấp nhận)
+thu_IOS5.js: gốc 49 · 5 → HEAD 54 · 0
+thu_IOS6.js: gốc 47 · 2 → HEAD 49 · 0
+thu_IOS7.js: gốc 14 · 1 → HEAD 15 · 0
+thu_IOS9.js: gốc 35 · 4 → HEAD 39 · 0
+
+SỐ CA cong_cu/thu_FACEID1.js: 20
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS3.js: 73
+SỐ CA cong_cu/thu_IOS4.js: 71
+SỐ CA cong_cu/thu_IOS5.js: 54
+SỐ CA cong_cu/thu_IOS6.js: 49
+SỐ CA cong_cu/thu_IOS7.js: 15
+SỐ CA cong_cu/thu_IOS9.js: 39

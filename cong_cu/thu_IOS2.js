@@ -102,12 +102,13 @@ let v2 = []; try { v2 = require(path.join(GOC, 'cong_cu/hop_dong_v2.js')).CAP; }
 const can = hop && v2.length ? [...new Set(hop.ham.flatMap((h) => (h.goi || []).concat(h.nghe || [])).concat(v2).map((c) => c.join('.')))].sort() : ['?'];
 const tt = nap('cong_cu/trang_thu_cau_noi/thu.js');
 const coTrang = tt && Array.isArray(tt.CHO_PHEP) ? [...new Set(tt.CHO_PHEP.map((c) => c.join('.')))].sort() : [];
-ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1 + v2 + v3 (IOS-9: 16, 17)`);
+ok(JSON.stringify(coTrang) === JSON.stringify(can), `C1 trang thử gọi đúng ${can.length} cặp của hợp đồng v1 + v2 + v3 + v4 (FACEID-1: 18, 19)`);
 ok(/<script src="thu\.js"><\/script>/.test(doc('cong_cu/trang_thu_cau_noi/index.html') || '') && (doc('cong_cu/trang_thu_cau_noi/thu.js') || '').includes('TRANG_THU_CAU_NOI'), 'C1 trang thử có index.html + thu.js mang dấu TRANG_THU_CAU_NOI');
 
 // B3–B7, C2, D1 — mã Swift + script / công cụ máy Mac phải TRÙNG BẢN của một lượt Mac ĐẠT — IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac
 // (cong_cu/cong_mac.js, dùng chung thu_IOS1 / thu_IOS3). Sửa bất kỳ tệp nào → ĐỎ tới khi đẩy [mac], đọc kết quả ĐẠT, thêm lượt vào MAC. Trống → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-FACEID', sha: 'a4c940b', ban: 'viec/IOS-FACEID/so_anh/luot1/tom_tat.md' }]; // IOS-FACEID lượt 1 [mac] (25.12 — ĐẠT trọn)
+const MAC = [{ nhanh: 'viec/FACEID-1', sha: '975d922', ban: 'viec/FACEID-1/so_anh/luot6/tom_tat.md' }]; // FACEID-1 lượt 6 [mac] goi (26.12 — ĐẠT trọn)
+// IOS-FACEID lượt 1 (a4c940b) bỏ: FACEID-1 thêm TQDPasskey.swift, đổi TQDKhung, pbxproj, mac_dung → băm khác
 // IOS-9 lượt 6 (362318e) bỏ: IOS-FACEID đổi App.entitlements, goi_web.json → băm khác // IOS-9 lượt 6 [mac] goi (vòng sửa 2 — ĐẠT trọn)
 // IOS-9 lượt 4 (605e741) bỏ: HỎNG D 1b/1c + vòng sửa 2 đổi TQDKhung, mac_dung → băm khác
 // IOS-9 lượt 2 (b9d9f69) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung, trang thử → băm khác
@@ -119,17 +120,17 @@ const MAC = [{ nhanh: 'viec/IOS-FACEID', sha: 'a4c940b', ban: 'viec/IOS-FACEID/s
 // IOS-4 lượt 2 (9362135) bỏ: A6/A7 đổi pbxproj, Info.plist, thêm App.entitlements → băm khác
 // IOS-3 lượt 5 (c7b01e2) bỏ: IOS-4 đổi ci/mac_nop.sh, pos_gia.js… → băm khác
 const TEP_MAC = ['capacitor.config.json', 'package.json', 'package-lock.json', 'ci/mac_dung.sh', 'ci/lay_goi_web.sh', 'ci/ky_goi.js',
-  'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift',
+  'cong_cu/pos_gia.js', 'cong_cu/may_goi_thu.js', 'cong_cu/tao_goi_thu.js', 'cong_cu/tao_vec_goi.js', 'cong_cu/vec_thu_goi.json', 'cong_cu/kiem_vec_swift/main.swift', 'cong_cu/kiem_passkey_swift/main.swift',
   'cong_cu/trang_thu_cau_noi/index.html', 'cong_cu/trang_thu_cau_noi/thu.js', 'ios/.gitignore', 'ios/debug.xcconfig',
   'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist',
-  'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy', 'ios/App/App/App.entitlements' /* IOS-4 A6: thêm tệp = chặt hơn */,
+  'ios/App/App/AppDelegate.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/TQDKhung.swift', 'ios/App/App/TQDGoi.swift', 'ios/App/App/TQDPasskey.swift', 'ios/App/App/Info.plist', 'ios/App/App/PrivacyInfo.xcprivacy', 'ios/App/App/App.entitlements' /* IOS-4 A6: thêm tệp = chặt hơn */,
   'ios/App/App/Base.lproj/LaunchScreen.storyboard', 'ios/App/App/Base.lproj/Main.storyboard',
   'ios/App/App/Assets.xcassets/Contents.json', 'ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json', ICON,
   'ios/App/App/Assets.xcassets/Splash.imageset/Contents.json', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
   'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png', 'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
   'ios/App/CapApp-SPM/.gitignore', 'ios/App/CapApp-SPM/Package.swift', 'ios/App/CapApp-SPM/README.md', 'ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift'];
 const cm = nap('cong_cu/cong_mac.js');
-const CAN_CA = [/^- ✓ swift vec /, /^- ✓ D chuan bi /, /^- ✓ D 1c /, /^- ✓ D 2b /, /^- ✓ D 2e /, /^- ✓ D 3 CU/, /^- ✓ D 4b /, /^- ✓ D 5c /, /^- ✓ D 6b /, /^- ✓ D 7 /,
+const CAN_CA = [/^- ✓ swift vec /, /^- ✓ swift passkey /, /^- ✓ V4 70b /, /^- ✓ D chuan bi /, /^- ✓ D 1c /, /^- ✓ D 2b /, /^- ✓ D 2e /, /^- ✓ D 3 CU/, /^- ✓ D 4b /, /^- ✓ D 5c /, /^- ✓ D 6b /, /^- ✓ D 7 /,
   /^- ✓ D 8d /, /^- ✓ D 9b /, /^- ✓ D 10 /, /^- ✓ D 11 /, /^- ✓ C2 trang thu cau noi /]; // IOS-3: ca IOS-2 phải thật sự chạy (lượt `nop` không chạy phần này)
 const km = cm ? cm.kiemMac(GOC, MAC, TEP_MAC, CAN_CA) : { dat: false, loi: ['không nạp được cong_cu/cong_mac.js'] };
 ok(km.dat, `B3–D1 ${TEP_MAC.length} tệp Swift + script Mac trùng bản máy Mac ĐẠT (đối chiếu ket-qua-mac)` + (km.dat ? '' : ' — ' + km.loi.slice(0, 3).join('; ')));

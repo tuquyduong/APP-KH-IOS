@@ -6,7 +6,7 @@ import StoreKit
 import Capacitor
 
 // Plugin riêng của khung App iPhone — hợp đồng cầu nối v1 (thiet_ke/HOP_DONG_CAU_NOI_IOS.md) hàm 1 `thongTin`, hàm 2 `goiSanSang`;
-// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`; IOS-6 hàm 12 `luuTep`, hàm 15 `xinDanhGia`; v3 (IOS-9) hàm 16 `luuTieng`, 17 `xoaTieng`.
+// v2 (phiếu IOS-5, thư App KH 07.12b) hàm 11 `themTheVi`, hàm 14 `moCaiDat`; IOS-6 hàm 12 `luuTep`, hàm 15 `xinDanhGia`; v3 (IOS-9) hàm 16 `luuTieng`, 17 `xoaTieng`; v4 (FACEID-1) hàm 18 `taoPasskey`, 19 `dungPasskey`.
 // Lỗi v2 trả bằng resolve `{ loi, ma? }` / `{ ok: false, ly_do }` (iphone.js trả nguyên đối tượng) — không reject.
 // IOS-2: tự cập nhật gói web (phần thuần ở TQDGoi.swift) — gói mới đang THỬ không gọi goiSanSang trong 10 giây → về gói tốt trước / gói gốc.
 @objc(TQDKhung)
@@ -21,9 +21,11 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         CAPPluginMethod(name: "luuTep", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "xinDanhGia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "luuTieng", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "xoaTieng", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "xoaTieng", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "taoPasskey", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dungPasskey", returnType: CAPPluginReturnPromise)
     ]
-    static let CAU_NOI = 3 // số phiên bản hợp đồng cầu nối khung hỗ trợ — nhận gói cau_noi 1, 2 và 3
+    static let CAU_NOI = 4 // số phiên bản hợp đồng cầu nối khung hỗ trợ — nhận gói cau_noi 1 tới 4
     static let CHO_SAN_SANG: TimeInterval = 10
     // Ba cờ theo MỘT cầu nối (ManChinh.instanceDescriptor đặt lại — cảnh nối lại khi tiến trình còn sống, soát vòng 1).
     static var daSanSang = false
@@ -42,7 +44,8 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         call.resolve([
             "cau_noi": TQDKhung.CAU_NOI,
             "phien_ban_app": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
-            "ma_goi_web": ma
+            "ma_goi_web": ma,
+            "passkey": TQDKhung.coPasskey // v4
         ])
     }
 
@@ -302,6 +305,29 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
                 let ds = id.map { [TQDKhung.thuMucChuong.appendingPathComponent(TQDKhung.TIEN_TO_TIENG + $0 + ".caf")] } ?? TQDKhung.tepTieng()
                 call.resolve(["da_xoa": ds.filter { (try? FileManager.default.removeItem(at: $0)) != nil }.count])
             }
+        }
+    }
+
+    // MARK: v4 hàm 18 / 19 (FACEID-1) — Face ID / Touch ID để đăng nhập; phần gọi Apple ở TQDPasskey.swift. Một lúc MỘT hộp; iOS < 16 → KHONG_HO_TRO.
+    static var coPasskey: Bool { if #available(iOS 16.0, *) { return true } else { return false } }
+    var hopPasskey: AnyObject? // TQDPasskey đang mở hộp (AnyObject: lớp cần iOS 16)
+
+    @objc func taoPasskey(_ call: CAPPluginCall) { moPasskey(call, tao: true) }
+    @objc func dungPasskey(_ call: CAPPluginCall) { moPasskey(call, tao: false) }
+
+    func moPasskey(_ call: CAPPluginCall, tao: Bool) {
+        let t = call.getObject("tuy_chon") ?? [:]
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI"]) }
+            guard #available(iOS 16.0, *) else { return call.resolve(["loi": "KHONG_HO_TRO"]) }
+            guard self.hopPasskey == nil, let neo = self.bridge?.viewController?.view.window,
+                  let yc = tao ? TQDPasskey.yeuCauTao(t) : TQDPasskey.yeuCauDung(t) else { return call.resolve(["loi": "LOI"]) }
+            let h = TQDPasskey(neo: neo) { [weak self] kq in
+                self?.hopPasskey = nil
+                call.resolve(kq)
+            }
+            self.hopPasskey = h
+            h.mo(yc)
         }
     }
 

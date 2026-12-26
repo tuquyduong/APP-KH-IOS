@@ -16,7 +16,7 @@ const gan = (c, a, b) => !!c && Math.abs(c.latitude - a) < 0.01 && Math.abs(c.lo
 const chu = (x) => typeof x === 'string' && x.length > 0;
 // [id, tên ca, điều kiện trên kết quả (k = giá trị trả, khi không lỗi), treo được nhận?, ảnh của lệnh]
 const CA = [
-  [1, '1 thongTin cau_noi 3', (k) => k.cau_noi === 3],
+  [1, '1 thongTin cau_noi 4, passkey true (iPhone ảo iOS ≥ 16)', (k) => k.cau_noi === 4 && k.passkey === true],
   [2, '2 goiSanSang trả', (k) => !!k], [3, '2 goiSanSang lần 2 trả', (k) => !!k],
   [4, '3 LocalNotifications.checkPermissions → display', (k) => chu(k.display)],
   [5, '3 getPending → mảng', (k) => Array.isArray(k.notifications)],
@@ -57,6 +57,12 @@ const CA = [
   [58, '16 luuTieng tiếng cho 3 nhắc → tqd_tieng_d3n.caf', (k) => k.am_thanh === 'tqd_tieng_d3n.caf'],
   [59, '4 schedule 3 nhắc cách 30 giây có sound (chưa có quyền: hộp hỏi quyền — treo được)', (k) => Array.isArray(k.notifications) && k.notifications.length === 3, true],
   [60, '4 getPending → mảng', (k) => Array.isArray(k.notifications)],
+  // FACEID-1 v4 hàm 18 / 19: iPhone ảo không có quyền webcredentials (App không ký) → Apple từ chối mở hộp (LOI); nếu hộp mở được thì treo tới khi đóng.
+  // Khoá thật chỉ thử được trên iPhone thật. ci/mac_dung.sh chấm thêm "V4 70b": hàm hợp lệ có tới Apple, hàm sai thì không.
+  [70, '19 dungPasskey tên miền lạ → LOI', (k) => k.loi === 'LOI'],
+  [71, '18 taoPasskey tên miền lạ → LOI', (k) => k.loi === 'LOI'],
+  [72, '19 dungPasskey hợp lệ → LOI / HUY của Apple (treo được)', (k) => ['LOI', 'HUY'].includes(k.loi), true],
+  [73, '18 taoPasskey hợp lệ → LOI / HUY của Apple (treo được)', (k) => ['LOI', 'HUY'].includes(k.loi), true],
 ];
 const ID = CA.map((c) => c[0]);
 if (require.main !== module) module.exports = { ID, CA };
