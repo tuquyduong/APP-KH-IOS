@@ -1,0 +1,282 @@
+2026-12-26 01:02:37.339 Df App[6877:64f6] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:02:37.825 Df App[6877:64f6] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:02:48.187 Df App[6877:6545] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:02:48.746 Df App[6877:64f6] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:04:25.558 Df App[8586:787a] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:04:25.797 Df App[8586:787a] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:04:27.438 Df App[8586:787a] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:04:28.002 Df App[8586:792a] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:12:59.320 Df App[22762:1027b] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:12:59.578 Df App[22762:1027b] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:13:02.521 Df App[22762:102c4] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:13:03.262 Df App[22762:1027b] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:13:03.349 Df App[22762:10298] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:13:04.909 Df App[22762:1029b] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:13:57.031 Df App[22762:10299] (Foundation) TQDGoi: tải xong gói 1111111111111111111111111111111111111111-1798247533 — dùng ở lần mở App sau
+2026-12-26 01:14:22.824 Df App[24617:118ca] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533 (đang thử)
+2026-12-26 01:14:23.279 Df App[24617:118ca] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:14:23.527 Df App[24617:118ca] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:14:27.859 Df App[24617:118ca] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:14:28.253 Df App[24617:11920] (Foundation) TQDKhung: nhận goiSanSang (đang thử)
+2026-12-26 01:14:28.266 Df App[24617:118ca] (Foundation) TQDKhung: gói 1111111111111111111111111111111111111111-1798247533 báo sẵn sàng — giữ
+2026-12-26 01:14:28.739 Df App[24617:1193d] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:14:28.740 Df App[24617:1193d] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1798247533 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:14:28.868 Df App[24617:1193d] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:15:44.811 Df App[26987:12ce2] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:15:45.206 Df App[26987:12ce2] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:15:46.839 Df App[26987:12ce2] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:15:46.929 Df App[26987:12d85] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:15:48.111 Df App[26987:12d5a] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:15:48.348 Df App[26987:12d5a] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1798247534
+2026-12-26 01:16:37.609 Df App[26987:12d59] (Foundation) TQDGoi: tải xong gói 2222222222222222222222222222222222222222-1798247534 — dùng ở lần mở App sau
+2026-12-26 01:16:54.206 Df App[28369:13ad0] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1798247534 (đang thử)
+2026-12-26 01:16:54.386 Df App[28369:13ad0] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:16:54.787 Df App[28369:13ad0] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:16:55.764 Df App[28369:13ad0] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:17:04.884 Df App[28369:13ad0] (Foundation) TQDKhung: gói thử không báo sẵn sàng trong 10 giây — về gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:17:04.887 Df App[28369:13ad0] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:17:05.069 Df App[28369:13ad0] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:17:05.166 Df App[28369:13b88] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:17:06.119 Df App[28369:13b84] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1798247534
+2026-12-26 01:17:06.416 Df App[28369:13b84] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:17:22.724 Df App[29073:14219] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:17:22.912 Df App[29073:14219] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:17:24.844 Df App[29073:1423f] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:17:24.942 Df App[29073:14219] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:17:25.258 Df App[29073:1423a] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1798247534
+2026-12-26 01:17:26.129 Df App[29073:1423a] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:18:08.268 Df App[30437:14f63] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:18:08.448 Df App[30437:14f63] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:18:10.428 Df App[30437:14fd4] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:18:10.504 Df App[30437:14f63] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:18:11.072 Df App[30437:14ffd] (Foundation) TQDGoi: goi.json hợp lệ — gói 7777777777777777777777777777777777777777-1798247535
+2026-12-26 01:18:11.645 Df App[30437:14fd6] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:18:16.464 Df App[30437:14fd2] (Foundation) TQDGoi: tải xong gói 7777777777777777777777777777777777777777-1798247535 — dùng ở lần mở App sau
+2026-12-26 01:18:54.548 Df App[31101:15e93] (Foundation) TQDKhung: mở gói 7777777777777777777777777777777777777777-1798247535 (đang thử)
+2026-12-26 01:18:54.734 Df App[31101:15e93] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:18:55.165 Df App[31101:15e93] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:18:56.275 Df App[31101:15e93] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:19:02.687 Df App[31101:15e93] (Foundation) TQDKhung: App vào nền khi đang thử — dừng đếm
+2026-12-26 01:19:22.166 Df App[31101:15e93] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:19:32.722 Df App[31101:15e93] (Foundation) TQDKhung: gói thử không báo sẵn sàng trong 10 giây — về gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:19:32.732 Df App[31101:15e93] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:19:33.053 Df App[31101:15e93] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:19:33.148 Df App[31101:15eb4] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:19:34.315 Df App[31101:15eb4] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:19:34.871 Df App[31101:16892] (Foundation) TQDGoi: goi.json hợp lệ — gói 7777777777777777777777777777777777777777-1798247535
+2026-12-26 01:20:06.258 Df App[33968:1724c] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:20:06.461 Df App[33968:1724c] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:20:08.155 Df App[33968:1724c] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:20:08.261 Df App[33968:17262] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:20:08.975 Df App[33968:17285] (Foundation) TQDGoi: goi.json hợp lệ — gói 9999999999999999999999999999999999999999-1798247536
+2026-12-26 01:20:09.411 Df App[33968:1726c] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:20:14.203 Df App[33968:1726b] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 9999999999999999999999999999999999999999-1798247536
+2026-12-26 01:20:33.897 Df App[34805:179c1] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:20:34.039 Df App[34805:179c1] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:20:35.436 Df App[34805:179c1] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:20:35.503 Df App[34805:17a30] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:20:35.994 Df App[34805:17a19] (Foundation) TQDGoi: goi.json hợp lệ — gói 9999999999999999999999999999999999999999-1798247536
+2026-12-26 01:20:36.686 Df App[34805:17a31] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:20:38.463 Df App[34805:17a31] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 9999999999999999999999999999999999999999-1798247536
+2026-12-26 01:20:54.798 Df App[35334:17fa8] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:20:54.978 Df App[35334:17fa8] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:20:56.304 Df App[35334:17fa8] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:20:56.387 Df App[35334:1803c] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:20:57.633 Df App[35334:1803c] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:21:12.122 Df App[35334:1803c] (Foundation) TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)
+2026-12-26 01:21:45.028 Df App[36555:18b82] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:21:45.214 Df App[36555:18b82] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:21:46.723 Df App[36555:18c07] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:21:46.804 Df App[36555:18b82] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:21:48.003 Df App[36555:18c0a] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:22:02.348 Df App[36555:18c0e] (Foundation) TQDGoi: không tải được goi.json (mạng / HTTP / quá 256 KB)
+2026-12-26 01:22:19.822 Df App[37388:19454] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:22:19.955 Df App[37388:19454] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:22:21.572 Df App[37388:194c9] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:22:22.084 Df App[37388:19454] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:22:25.518 Df App[37855:19875] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:22:25.637 Df App[37855:19875] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:22:27.421 Df App[37855:19875] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:22:27.508 Df App[37855:198ab] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:22:27.928 Df App[37855:198ca] (Foundation) TQDGoi: từ chối goi.json — CHU_KY
+2026-12-26 01:22:28.755 Df App[37855:198a9] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:22:49.012 Df App[38415:19ed8] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:22:49.170 Df App[38415:19ed8] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:22:50.630 Df App[38415:19ef8] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:22:50.666 Df App[38415:19ed8] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:22:51.088 Df App[38415:19f11] (Foundation) TQDGoi: từ chối goi.json — CHU_KY
+2026-12-26 01:22:54.656 Df App[38725:1a136] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:22:54.830 Df App[38725:1a136] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:22:57.115 Df App[38725:1a136] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:22:57.204 Df App[38725:1a17f] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:22:57.605 Df App[38725:1a1a2] (Foundation) TQDGoi: goi.json hợp lệ — gói 4444444444444444444444444444444444444444-1798247539
+2026-12-26 01:22:58.355 Df App[38725:1a17b] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:04.025 Df App[38725:1a182] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 4444444444444444444444444444444444444444-1798247539
+2026-12-26 01:23:15.048 Df App[39142:1a55a] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:23:15.271 Df App[39142:1a55a] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:23:16.461 Df App[39142:1a5ae] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:16.518 Df App[39142:1a55a] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:23:16.993 Df App[39142:1a5b2] (Foundation) TQDGoi: goi.json hợp lệ — gói 4444444444444444444444444444444444444444-1798247539
+2026-12-26 01:23:17.199 Df App[39142:1a5ae] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 4444444444444444444444444444444444444444-1798247539
+2026-12-26 01:23:17.771 Df App[39142:1a5b2] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:22.910 Df App[39397:1a7df] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:23:23.092 Df App[39397:1a7df] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:23:24.585 Df App[39397:1a7f4] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:24.615 Df App[39397:1a7df] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:23:24.919 Df App[39397:1a7f4] (Foundation) TQDGoi: goi.json hợp lệ — gói 5555555555555555555555555555555555555555-1798247540
+2026-12-26 01:23:25.816 Df App[39397:1a802] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:34.821 Df App[39397:1a811] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 5555555555555555555555555555555555555555-1798247540
+2026-12-26 01:23:42.034 Df App[39644:1aad1] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:23:42.207 Df App[39644:1aad1] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:23:44.002 Df App[39644:1aad1] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:23:44.085 Df App[39644:1aadf] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:44.937 Df App[39644:1aae6] (Foundation) TQDGoi: goi.json hợp lệ — gói 5555555555555555555555555555555555555555-1798247540
+2026-12-26 01:23:45.254 Df App[39644:1aae5] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:45.273 Df App[39644:1aae5] (Foundation) TQDGoi: tệp gói hỏng (thiếu / sai cỡ / sai băm) — bỏ gói 5555555555555555555555555555555555555555-1798247540
+2026-12-26 01:23:49.584 Df App[39718:1ac1b] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:23:49.808 Df App[39718:1ac1b] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:23:51.479 Df App[39718:1ac3e] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:23:51.575 Df App[39718:1ac1b] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:23:52.293 Df App[39718:1ac3a] (Foundation) TQDGoi: từ chối goi.json — CAU_NOI
+2026-12-26 01:23:52.650 Df App[39718:1ac6b] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:10.301 Df App[40501:1b38a] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:24:10.477 Df App[40501:1b38a] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:24:12.096 Df App[40501:1b38a] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:24:12.171 Df App[40501:1b39d] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:13.203 Df App[40501:1b39d] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:15.895 Df App[40501:1b39a] (Foundation) TQDGoi: từ chối goi.json — CAU_NOI
+2026-12-26 01:24:30.117 Df App[40872:1b835] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:24:30.234 Df App[40872:1b835] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:24:31.211 Df App[40872:1b835] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:24:31.264 Df App[40872:1b875] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:31.594 Df App[40872:1b86a] (Foundation) TQDGoi: goi.json hợp lệ — gói aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1
+2026-12-26 01:24:31.602 Df App[40872:1b86a] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:24:32.554 Df App[40872:1b87e] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:48.588 Df App[41395:1bd62] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:24:48.739 Df App[41395:1bd62] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:24:50.104 Df App[41395:1bd8b] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:50.206 Df App[41395:1bd62] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:24:50.777 Df App[41395:1bdb2] (Foundation) TQDGoi: goi.json hợp lệ — gói aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1
+2026-12-26 01:24:50.783 Df App[41395:1bd8a] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:24:54.173 Df App[41778:1c0e5] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247533
+2026-12-26 01:24:54.327 Df App[41778:1c0e5] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:24:55.769 Df App[41778:1c149] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:24:55.798 Df App[41778:1c0e5] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:24:56.227 Df App[41778:1c14b] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247542 (công tắc dừng)
+2026-12-26 01:24:56.243 Df App[41778:1c14b] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-26 01:24:56.966 Df App[41778:1c148] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:11.944 Df App[42209:1c567] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:25:12.145 Df App[42209:1c567] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:25:13.467 Df App[42209:1c5d7] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247542 (công tắc dừng)
+2026-12-26 01:25:13.480 Df App[42209:1c5d7] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-26 01:25:13.808 Df App[42209:1c567] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:25:13.925 Df App[42209:1c5cf] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:15.095 Df App[42209:1c5d8] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:19.471 Df App[42616:1c912] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:25:19.612 Df App[42616:1c912] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:25:20.228 Df App[42616:1c987] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247542 (công tắc dừng)
+2026-12-26 01:25:20.264 Df App[42616:1c987] (Foundation) TQDGoi: công tắc dừng — lần mở sau về gói gốc
+2026-12-26 01:25:21.547 Df App[42616:1c912] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:25:21.661 Df App[42616:1c98e] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:22.708 Df App[42616:1c982] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:34.091 Df App[42922:1cca3] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:25:34.235 Df App[42922:1cca3] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:25:35.485 Df App[42922:1cd5f] (Foundation) TQDGoi: goi.json hợp lệ — gói 8888888888888888888888888888888888888888-1798247543
+2026-12-26 01:25:35.490 Df App[42922:1cd64] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:35.623 Df App[42922:1cca3] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:25:36.782 Df App[42922:1cd64] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:37.263 Df App[42922:1cd64] (Foundation) TQDGoi: tải xong gói 8888888888888888888888888888888888888888-1798247543 — dùng ở lần mở App sau
+2026-12-26 01:25:45.749 Df App[43432:1d151] (Foundation) TQDKhung: mở gói 8888888888888888888888888888888888888888-1798247543 (đang thử)
+2026-12-26 01:25:45.915 Df App[43432:1d151] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:25:46.255 Df App[43432:1d151] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:25:47.096 Df App[43432:1d151] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:25:47.168 Df App[43432:1d187] (Foundation) TQDKhung: nhận goiSanSang (đang thử)
+2026-12-26 01:25:47.187 Df App[43432:1d151] (Foundation) TQDKhung: gói 8888888888888888888888888888888888888888-1798247543 báo sẵn sàng — giữ
+2026-12-26 01:25:47.745 Df App[43432:1d179] (Foundation) TQDGoi: goi.json hợp lệ — gói 8888888888888888888888888888888888888888-1798247543
+2026-12-26 01:25:47.745 Df App[43432:1d187] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1798247543 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:25:48.371 Df App[43432:1d179] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:49.960 Df App[43432:1d187] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-26 01:25:49.962 Df App[43432:1d151] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:25:49.962 Df App[43432:1d187] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-26 01:25:50.241 Df App[43432:1d151] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:25:50.323 Df App[43432:1d179] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:25:51.518 Df App[43432:1d185] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:26:26.788 Df App[44482:1dcb4] (Foundation) TQDKhung: mở gói 8888888888888888888888888888888888888888-1798247543
+2026-12-26 01:26:26.919 Df App[44482:1dcb4] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:26:28.124 Df App[44482:1dcb4] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:26:28.171 Df App[44482:1dccd] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:26:28.764 Df App[44482:1dcc7] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1798247544
+2026-12-26 01:26:29.468 Df App[44482:1dccd] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:26:31.013 Df App[44482:1dccd] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-26 01:26:31.014 Df App[44482:1dcb4] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:26:31.015 Df App[44482:1dccd] (Foundation) TQDKhung: chặn đổi thư mục gói từ ngoài khung
+2026-12-26 01:26:31.237 Df App[44482:1dcb4] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:26:31.307 Df App[44482:1dccd] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:26:32.573 Df App[44482:1dcc6] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:26:40.419 Df App[44482:1dcc9] (Foundation) TQDGoi: tải xong gói 2222222222222222222222222222222222222222-1798247544 — dùng ở lần mở App sau
+2026-12-26 01:26:57.063 Df App[45254:1e6f4] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1798247544 (đang thử)
+2026-12-26 01:26:57.218 Df App[45254:1e6f4] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:26:57.534 Df App[45254:1e6f4] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:26:58.610 Df App[45254:1e709] (Foundation) TQDKhung: nhận goiSanSang (đang thử)
+2026-12-26 01:26:58.621 Df App[45254:1e6f4] (Foundation) TQDKhung: gói 2222222222222222222222222222222222222222-1798247544 báo sẵn sàng — giữ
+2026-12-26 01:26:58.638 Df App[45254:1e6f4] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:26:59.425 Df App[45254:1e713] (Foundation) TQDGoi: goi.json hợp lệ — gói 2222222222222222222222222222222222222222-1798247544
+2026-12-26 01:26:59.429 Df App[45254:1e713] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1798247544 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:26:59.781 Df App[45254:1e713] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:27:13.062 Df App[46092:1eba8] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1798247544
+2026-12-26 01:27:13.181 Df App[46092:1eba8] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:27:14.561 Df App[46092:1ebeb] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:27:14.689 Df App[46092:1eba8] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:27:14.934 Df App[46092:1ec00] (Foundation) TQDGoi: goi.json hợp lệ — gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1798247546
+2026-12-26 01:27:15.865 Df App[46092:1ebe8] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:27:21.488 Df App[46092:1ebe6] (Foundation) TQDGoi: tải xong gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1798247546 — dùng ở lần mở App sau
+2026-12-26 01:27:31.508 Df App[46510:1f018] (Foundation) TQDKhung: mở gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1798247546 (đang thử)
+2026-12-26 01:27:31.656 Df App[46510:1f018] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:27:32.055 Df App[46510:1f018] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:27:32.882 Df App[46510:1f018] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:27:44.331 Df App[46996:1f4a2] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1798247544
+2026-12-26 01:27:44.487 Df App[46996:1f4a2] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:27:45.772 Df App[46996:1f4a2] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:27:45.849 Df App[46996:1f4f3] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:27:46.213 Df App[46996:1f4f3] (Foundation) TQDGoi: goi.json hợp lệ — gói bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-1798247546
+2026-12-26 01:27:47.092 Df App[46996:1f4e5] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:28:21.143 Df App[47685:1fc29] (Foundation) TQDKhung: mở gói 2222222222222222222222222222222222222222-1798247544
+2026-12-26 01:28:21.286 Df App[47685:1fc29] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:28:23.172 Df App[47685:1fc29] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:28:23.218 Df App[47685:1fc37] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:28:24.081 Df App[47685:1fc47] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247545
+2026-12-26 01:28:24.124 Df App[47685:1fc36] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:28:51.907 Df App[47685:1fc47] (Foundation) TQDGoi: tải xong gói 1111111111111111111111111111111111111111-1798247545 — dùng ở lần mở App sau
+2026-12-26 01:29:06.473 Df App[48758:20738] (Foundation) TQDKhung: mở gói 1111111111111111111111111111111111111111-1798247545 (đang thử)
+2026-12-26 01:29:06.729 Df App[48758:20738] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:29:07.369 Df App[48758:20738] (Foundation) TQDKhung: App quay lại khi đang thử — đếm lại 10 giây
+2026-12-26 01:29:08.721 Df App[48758:20784] (Foundation) TQDKhung: nhận goiSanSang (đang thử)
+2026-12-26 01:29:08.822 Df App[48758:20738] (Foundation) TQDKhung: gói 1111111111111111111111111111111111111111-1798247545 báo sẵn sàng — giữ
+2026-12-26 01:29:08.914 Df App[48758:20738] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:29:09.788 Df App[48758:20785] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:29:09.975 Df App[48758:20784] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247545
+2026-12-26 01:29:09.980 Df App[48758:20784] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1798247545 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:29:26.141 Df App[49302:20d45] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:29:26.364 Df App[49302:20d45] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:29:27.696 Df App[49302:20d45] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:29:27.763 Df App[49302:20d6c] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:29:27.954 Df App[49302:20db5] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247545
+2026-12-26 01:29:27.962 Df App[49302:20d6f] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1798247545 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:29:29.018 Df App[49302:20d71] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:29:47.667 Df App[49785:21331] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:29:47.813 Df App[49785:21331] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:29:49.477 Df App[49785:21331] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:29:49.562 Df App[49785:2138e] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:29:49.891 Df App[49785:213bf] (Foundation) TQDGoi: goi.json hợp lệ — gói 1111111111111111111111111111111111111111-1798247545
+2026-12-26 01:29:49.897 Df App[49785:2138f] (Foundation) TQDGoi: bỏ qua goi.json — số đã ký 1798247545 không lớn hơn số gói đang chạy / gói gốc (CU)
+2026-12-26 01:29:50.806 Df App[49785:2138f] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:29:59.291 Df App[50268:2182b] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:29:59.504 Df App[50268:2182b] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:30:01.228 Df App[50268:21844] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:30:01.911 Df App[50268:2182b] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:30:02.312 Df App[50268:2184c] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:30:15.918 Df App[50760:21d77] (Foundation) TQDKhung: mở gói gốc
+2026-12-26 01:30:16.097 Df App[50760:21d77] (Foundation) TQDKhung: trang bắt đầu nạp
+2026-12-26 01:30:17.614 Df App[50760:21d77] (Foundation) TQDKhung: trang nạp xong
+2026-12-26 01:30:17.713 Df App[50760:21db4] (Foundation) TQDKhung: nhận goiSanSang
+2026-12-26 01:30:18.677 Df App[50760:21db2] (Foundation) TQDKhung: nhận goiSanSang
