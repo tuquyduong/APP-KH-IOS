@@ -1,0 +1,1 @@
+✓ đã tải lên TestFlight: số bản dựng 31, phiên bản 1.0.0, gói web 38e7793b177dd222f8e2cbc0daf03cfee9939dd8
