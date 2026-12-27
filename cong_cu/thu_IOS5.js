@@ -185,19 +185,20 @@ ok(/guard let self, self\.trangCuaKhung\(\) else \{ return call\.resolve/.test(t
 // IOS-9 vòng sửa 1: TQDKhung.swift, trang thử, mac_dung.sh, bộ chấm ghi lại từ lượt Mac 4 (605e741, goi — V2 / V3 ĐẠT cả ca mới; D 1b/1c hỏng).
 // IOS-9 vòng sửa 2: TQDKhung.swift, mac_dung.sh ghi lại từ lượt Mac 6 (362318e, [mac] goi ĐẠT trọn — viec/IOS-9/so_anh/luot6/tom_tat.md).
 // FACEID-1: thêm TQDPasskey.swift; TQDKhung, hợp đồng, trang thử, mac_dung, bộ chấm ghi lại từ lượt Mac 6 (975d922, [mac] goi ĐẠT trọn — viec/FACEID-1/so_anh/luot6/tom_tat.md).
-const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': '9539930447154e013e5dad0b87715c45d4c6329535d29bfce1502d8acc213780',
-  'ios/App/App/TQDPasskey.swift': 'de4b437825920f2743c43d6609c4ba44dc88536881916cd102bc1d2bf0663058',
+// FACEID-3: TQDPasskey, TQDKhung, mac_dung, bộ chấm ghi lại từ lượt đủ 2 (2fbd553, [mac] goi ĐẠT trọn — viec/FACEID-3/so_anh/luot_du2/tom_tat.md).
+const KHOA_MAC = { 'ios/App/App/TQDKhung.swift': '58cbe4b069c3b2d8b9278e6a69fec12d639223277989381a27d5bb7c70a1ce4b',
+  'ios/App/App/TQDPasskey.swift': '44d157d5af76fd8891957ffcf8c0e3e8854f6f5001d16d8bdb13d756ab17acf9',
   'ios/App/App/AppDelegate.swift': '0dc20cebf6d64e7b6ad7c8f1aa5b0f431fc471326161c5150d66d1702f700965',
   'ci/lay_goi_web.sh': '40b646f6badce8d4b5bfc55c45a06d2bfad81969bdd02ed0a7d4991249f03971',
   // /ra-soat vòng 3: cả các tệp TẠO RA kết luận "V2 đạt" trên Mac (hợp đồng máy đọc, trang thử, kịch bản, bộ chấm) — thu_IOS1/2/3 đỏ sẵn nên không che được
   'cong_cu/hop_dong_v2.js': 'a99805454b4be9192d4d0d1590e02dc99a55988587d82fb29cadf540fe1d55f2',
   'cong_cu/trang_thu_cau_noi/thu.js': '3c8cf11083129880145edda3e91fb1350f17464f49e3ec0c3ed441e452d657b1',
-  'ci/mac_dung.sh': '7a1a5fcfe161d8eae1af41edbd6376e3f9c27d84b48b46e6741c6c875f9f2d09',
-  'cong_cu/cham_trang_thu.js': 'f677ad367f8b1467c1dca8acca25508202f22d7ffd903e1cfe04181362ce9ae5',
+  'ci/mac_dung.sh': '700b14c3b086c081943fe9aa86f91179ae18a6a451adfabbf0ba5517604b5d29',
+  'cong_cu/cham_trang_thu.js': 'f787b02c7bbc0946f5a40b7bae3640e8c27ad9385059073df3df3f9229093e67',
   'cong_cu/tao_goi_thu.js': 'f2585a49160d101a98b0cca7cf2a2fc7eaecf0ffbc0757f57d3bcc411bcb2ce2',
   'cong_cu/pos_gia.js': 'bc47d16530a8150903b99e131ce0d2e402feda79d3bc0095895107dd0e26e567' };
 const lechMac = Object.entries(KHOA_MAC).filter(([p, h]) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(GOC, p))).digest('hex') !== h; } catch { return true; } });
-ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, TQDPasskey.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (FACEID-1 lượt Mac 6 975d922)'
+ok(lechMac.length === 0, 'B-KHOA TQDKhung.swift, TQDPasskey.swift, AppDelegate.swift, lay_goi_web.sh + hợp đồng v2, trang thử, mac_dung.sh, bộ chấm, gói thử, POS giả trùng byte bản đã chạy V2 trên iPhone ảo (FACEID-3 lượt đủ 2 2fbd553)'
   + (lechMac.length ? ' — khác: ' + lechMac.map(([p]) => p).join(', ') : ''));
 
 // ---- C1 — ci/lay_goi_web.sh ghi pos_goc.txt (gốc POS dựng sẵn; POS giả khi thử)
