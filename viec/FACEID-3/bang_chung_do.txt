@@ -1,0 +1,14 @@
+FACEID-3 — bài thử của nhánh chạy trên gốc 912dccd. Số HEAD đếm 27.12.
+thu_FACEID1.js: gốc 8 đạt · 19 hỏng → HEAD 27 đạt · 0 hỏng
+thu_IOS1.js: gốc 24 đạt · 1 hỏng → HEAD 25 đạt · 0 hỏng
+thu_IOS2.js: gốc 31 đạt · 1 hỏng → HEAD 32 đạt · 0 hỏng
+thu_IOS5.js: gốc 53 đạt · 1 hỏng → HEAD 54 đạt · 0 hỏng
+thu_IOS6.js: gốc 47 đạt · 2 hỏng → HEAD 49 đạt · 0 hỏng
+thu_IOS7.js: gốc 14 đạt · 1 hỏng → HEAD 15 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_FACEID1.js: 27
+SỐ CA cong_cu/thu_IOS1.js: 25
+SỐ CA cong_cu/thu_IOS2.js: 32
+SỐ CA cong_cu/thu_IOS5.js: 54
+SỐ CA cong_cu/thu_IOS6.js: 49
+SỐ CA cong_cu/thu_IOS7.js: 15

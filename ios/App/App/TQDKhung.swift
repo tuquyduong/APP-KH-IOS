@@ -308,9 +308,9 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         }
     }
 
-    // MARK: v4 hàm 18 / 19 (FACEID-1) — Face ID / Touch ID để đăng nhập; phần gọi Apple ở TQDPasskey.swift. Một lúc MỘT hộp; iOS < 16 → KHONG_HO_TRO.
-    static var coPasskey: Bool { if #available(iOS 16.0, *) { return true } else { return false } }
-    var hopPasskey: AnyObject? // TQDPasskey đang mở hộp (AnyObject: lớp cần iOS 16)
+    // MARK: v4 hàm 18 / 19 (FACEID-1, đổi cách quét ở FACEID-3) — Face ID / Touch ID để đăng nhập; phần khoá + quét ở TQDPasskey.swift. Một lúc MỘT lượt quét.
+    static var coPasskey: Bool { TQDPasskey.dungDuoc } // có chip bảo mật + máy đã đặt mã khoá màn hình
+    var dangQuet = false
 
     @objc func taoPasskey(_ call: CAPPluginCall) { moPasskey(call, tao: true) }
     @objc func dungPasskey(_ call: CAPPluginCall) { moPasskey(call, tao: false) }
@@ -319,15 +319,12 @@ public class TQDKhung: CAPPlugin, CAPBridgedPlugin, PKAddPassesViewControllerDel
         let t = call.getObject("tuy_chon") ?? [:]
         DispatchQueue.main.async { [weak self] in
             guard let self, self.trangCuaKhung() else { return call.resolve(["loi": "LOI"]) }
-            guard #available(iOS 16.0, *) else { return call.resolve(["loi": "KHONG_HO_TRO"]) }
-            guard self.hopPasskey == nil, let neo = self.bridge?.viewController?.view.window,
-                  let yc = tao ? TQDPasskey.yeuCauTao(t) : TQDPasskey.yeuCauDung(t) else { return call.resolve(["loi": "LOI"]) }
-            let h = TQDPasskey(neo: neo) { [weak self] kq in
-                self?.hopPasskey = nil
+            guard !self.dangQuet, let yc = tao ? TQDPasskey.yeuCauTao(t) : TQDPasskey.yeuCauDung(t) else { return call.resolve(["loi": "LOI"]) }
+            self.dangQuet = true
+            TQDPasskey(tep: TQDGoi.noCloud.appendingPathComponent("tqd_khoa_dang_nhap.json")).mo(yc) { [weak self] kq in
+                self?.dangQuet = false
                 call.resolve(kq)
             }
-            self.hopPasskey = h
-            h.mo(yc)
         }
     }
 
