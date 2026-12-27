@@ -99,17 +99,18 @@ Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — 
 - **App web thôi phát tiếng trong trang (KH-IOS-NHO, chủ quán chọn 12.12 13:40 "chỉ iPhone kêu"):** khi App đang mở và tới mốc nhắc, dải nhắc vẫn hiện, nhưng App web KHÔNG tự phát tiếng nếu khung đã nhận đặt MỌI lần kêu của mốc đó bằng đúng tiếng đó (hàm 4 trả thành công — `iphone.nhacDaDatCoTieng`, `nhacMay.phatTrongTrang`). Không chắc (chưa có quyền, đồng bộ lỗi, mốc đã bị thay) → App vẫn phát (thà kêu đôi còn hơn câm). Khung KHÔNG đặt `LocalNotifications.presentationOptions` → nhắc cục bộ khi App mở vẫn kêu (chat iPhone xác nhận 12.12 18:45).
 
 ## 2d. Các hàm — v4 (khung FACEID-1: đăng nhập bằng Face ID / vân tay; App web chỉ gọi khi `cau_noi >= 4` VÀ hàm 1 trả `passkey: true` — `khungPasskey()`)
-Vì sao cần khung: trang trong App chạy ở `capacitor://localhost`, iPhone không cho trang đó dùng khoá của `tuquyduong.com`; khung gọi thẳng hộp của Apple (`AuthenticationServices`, quyền
-`webcredentials:tuquyduong.com` có từ bản dựng 28). Không câu xin quyền mới, không thư viện mới.
+Vì sao cần khung: trang trong App chạy ở `capacitor://localhost`, iPhone không cho trang đó dùng khoá của `tuquyduong.com`; khung tự giữ khoá.
+**Từ FACEID-3 (chủ quán 27.12 03:39):** gạt là quét ngay — khoá nằm trong chip bảo mật của iPhone (Secure Enclave), không qua hộp "Lưu mã khoá?" của Apple; tên hàm, tham số, dạng trả về, mã lỗi KHÔNG đổi.
+Có câu xin quyền `NSFaceIDUsageDescription` (chủ quán duyệt chữ). Bản dựng 29 trở về trước dùng hộp của Apple (`AuthenticationServices`).
 
 | # | App web gọi (`iphone.js`) | Khung | Tham số → trả về | Lỗi / ghi chú |
 |---|---|---|---|---|
-| 1 (mở rộng) | `thongTinKhung()` | `TQDKhung.thongTin()` | thêm `passkey: bool` — iPhone dùng được passkey (iOS 16+) | Khung cũ không có trường → coi là false (App ẩn hết nút) |
+| 1 (mở rộng) | `thongTinKhung()` | `TQDKhung.thongTin()` | thêm `passkey: bool` — iPhone có chip bảo mật và đã đặt mã khoá màn hình (bản dựng ≤ 29: iOS 16+) | Khung cũ không có trường → coi là false (App ẩn hết nút) |
 | 18 | `taoPasskey(tuyChon)` — khách gạt BẬT / bấm Bật ở bảng mời | `TQDKhung.taoPasskey({ tuy_chon })` | `tuy_chon` = nguyên `tuy_chon` của `POST /passkey/dang-ky/bat-dau` → `{ credential }` = `RegistrationResponseJSON` (gửi nguyên làm `tra_loi`) | `HUY` · `DA_CO` · `KHONG_HO_TRO` · `LOI` |
-| 19 | `dungPasskey(tuyChon)` — khách bấm "Đăng nhập bằng Face ID / vân tay" | `TQDKhung.dungPasskey({ tuy_chon })` | `tuy_chon` của `POST /dang-nhap/passkey/bat-dau` → `{ assertion }` = `AuthenticationResponseJSON` | `HUY` · `KHONG_HO_TRO` · `LOI` |
+| 19 | `dungPasskey(tuyChon)` — khách bấm "Đăng nhập bằng Face ID / vân tay" | `TQDKhung.dungPasskey({ tuy_chon })` | `tuy_chon` của `POST /dang-nhap/passkey/bat-dau`, App web thêm `allowCredentials` = khoá máy đang nhớ (không có → khung dùng khoá mới nhất trên máy) → `{ assertion }` = `AuthenticationResponseJSON` | `HUY` · `KHONG_HO_TRO` · `LOI` |
 
 - Khung chỉ nhận `rp.id` / `rpId` = `tuquyduong.com` (khác → `LOI`); một lúc MỘT hộp (đang mở mà gọi nữa → `LOI`). Trường nhị phân là base64url không đệm.
-- Khung KHÔNG lưu, không ghi nhật ký nội dung khoá; không gọi POS.
+- Khung giữ khoá trong máy (≤ 5, không sao lưu, không iCloud; máy khác không dùng được), không ghi nhật ký nội dung khoá; không gọi POS. `DA_CO` = máy còn khoá mà khách đã đăng ký. Hàm 19 trả `KHONG_HO_TRO` khi máy không còn khoá được nêu → App web quên dấu máy, ẩn nút.
 
 ## 3. Mã lỗi chung (`{ loi: '<MÃ>' }`)
 | Mã | Nghĩa |
