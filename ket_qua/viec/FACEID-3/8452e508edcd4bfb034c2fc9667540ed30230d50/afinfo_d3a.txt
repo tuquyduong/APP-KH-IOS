@@ -1,0 +1,17 @@
+File:           /Users/runner/Library/Developer/CoreSimulator/Devices/9BCEBB3C-0C28-41F3-AB47-A863C2F4A483/data/Containers/Data/Application/71C9559A-6DC1-4480-9DC1-D3B1DA8C3E50/Library/Sounds/tqd_tieng_d3a.caf
+File type ID:   caff
+Num Tracks:     1
+----
+Data format:     1 ch,  22050 Hz, Int16
+                no channel layout.
+estimated duration: 3.710113 sec
+audio bytes: 163616
+audio packets: 81808
+bit rate: 352800 bits per second
+packet size upper bound: 2
+maximum packet size: 2
+audio data file offset: 4096
+optimized
+audio 81808 valid frames + 0 priming + 0 remainder = 81808
+source bit depth: I16
+----
