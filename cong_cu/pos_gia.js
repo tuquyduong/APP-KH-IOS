@@ -44,8 +44,8 @@ function hangMau() { // hạng thu_bac cao thứ hai (chỉ một hạng → h�
   const h = ds[1] || ds[0];
   return h ? { id: h.id, ten: h.ten, phan_tram: h.phan_tram, phan_tram_nhom_dac_biet: h.phan_tram_nhom_dac_biet, het_han: null } : null;
 }
-// dong_y_phien_ban 2 = PHIEN_BAN_CHINH_SACH của App web cec6887 (src/chinhSach.js:6) → App không bật màn hỏi đồng ý lại. App web tăng bản → sửa số này.
-const khachThat = () => ({ ...KHACH, email: null, gioi_tinh: null, hang: hangMau(), so_du_vi: 250000, qua_chao_mung: null, dong_y_phien_ban: 2, the_vi: false, dia_chi_ds: [] });
+// dong_y_phien_ban 4 = PHIEN_BAN_CHINH_SACH của App web 8e9b4e4 (src/chinhSach.js:6; trước là 2 ở cec6887) → App không bật màn hỏi đồng ý lại. App web tăng bản → sửa số này.
+const khachThat = () => ({ ...KHACH, email: null, gioi_tinh: null, hang: hangMau(), so_du_vi: 250000, qua_chao_mung: null, dong_y_phien_ban: 4, the_vi: false, dia_chi_ds: [] });
 const VOUCHER_MAU = [
   { id: 1, code: 'TQDMAU10', reward_name: 'Giảm 10% đồ uống', discount_type: 'percent', discount_value: 10, expires_at: '2027-01-31T23:59:59', status: 'active', min_order: 0, giam_ship: false, mo_ta: '', nguon: null },
   { id: 2, code: 'TQDMAU20K', reward_name: 'Giảm 20.000đ cho đơn từ 100.000đ', discount_type: 'fixed', discount_value: 20000, expires_at: '2027-01-31T23:59:59', status: 'active', min_order: 100000, giam_ship: false, mo_ta: '', nguon: null }];

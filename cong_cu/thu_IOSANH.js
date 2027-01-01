@@ -51,7 +51,12 @@ const json = (r) => { try { return JSON.parse(r.b.toString('utf8')); } catch { r
   const don = json(await lay(`http://127.0.0.1:${CONG}/api/kh/don?trang=1`));
   ok(!!k && !!k.hang && hangDs.some((h) => h.id === k.hang.id) && !/test/i.test(k.hang.ten) && k.hang.id === canHang.id,
     `A2 khách mẫu: hạng = một id trong hang.json, thu_bac cao thứ hai, KHÔNG hạng tên "TEST" (cần "${canHang && canHang.ten}", được "${k && k.hang && k.hang.ten}")`);
-  let banCS = 2; try { banCS = Number(/PHIEN_BAN_CHINH_SACH = (\d+)/.exec(fs.readFileSync('/tmp/appkh-anh/src/chinhSach.js', 'utf8'))[1]); } catch {}
+  // 01.01.2027: trước đây không có bản App web thì lặng lẽ lấy 2 → ảnh lượt 4 dính màn "Cập nhật điều khoản" (App web đã lên bản 4). Nay thiếu bản → HỎNG, không đoán.
+  // Chỉ tin bản App web ĐÚNG SHA goi_web.json (bản sẽ nằm trong ảnh); bản chép cũ ở /tmp thì bỏ qua.
+  const shaWeb = JSON.parse(fs.readFileSync('goi_web.json', 'utf8')).sha;
+  let banCS = NaN; for (const d of [process.env.APPKH_DOC, '/tmp/appkh-anh'].filter(Boolean)) { try {
+    if (require('child_process').execFileSync('git', ['-C', d, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() !== shaWeb) continue;
+    banCS = Number(/PHIEN_BAN_CHINH_SACH = (\d+)/.exec(fs.readFileSync(d + '/src/chinhSach.js', 'utf8'))[1]); break; } catch {} }
   ok(!!k && k.so_du_vi === 250000 && diem && diem.points === 120 && vc && Array.isArray(vc.data) && vc.data.length === 2 && vc.data.every((v) => v.status === 'active' && v.expires_at > '2026-12-31')
     && don && Array.isArray(don.data) && don.data.length === 0 && k.dong_y_phien_ban >= banCS,
   `A2 khách mẫu: 120 điểm, ví 250.000đ, 2 voucher còn hạn, không đơn dở, đã đồng ý chính sách bản ${banCS}`);
