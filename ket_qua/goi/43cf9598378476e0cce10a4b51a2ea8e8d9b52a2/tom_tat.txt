@@ -1,0 +1,6 @@
+chế độ: phat · giờ: 2027-01-01T08:21:33Z
+main APP-KH: 8e9b4e4ff6c9b2618f67ae0417bd175321dc85b8 · đang phát: 8e9b4e4ff6c9b2618f67ae0417bd175321dc85b8 · dựng: 8e9b4e4ff6c9b2618f67ae0417bd175321dc85b8
+✓ ký + kiểm đạt: ✓ goi.json 212 tệp · số 1798791709 · sha 8e9b4e4ff6c9b2618f67ae0417bd175321dc85b8 · cau_noi 3 → /tmp/tmp.r9yStXovzq/ra
+✓ Cloudflare: dự án tqd-goi đã có
+✓ đã phát · goi.tuquyduong.com trả: 8e9b4e4ff6c9b2618f67ae0417bd175321dc85b8
+✓ kiểm như App: 212 tệp đúng cỡ + băm (8e9b4e4-1798791709)
