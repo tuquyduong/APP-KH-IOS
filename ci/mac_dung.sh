@@ -2,6 +2,7 @@
 # ci/mac_dung.sh <thư_mục_kết_quả> — IOS-1 C1 + IOS-2 (véc-tơ Swift, C2 trang thử cầu nối, D1 tự cập nhật). Chạy trên macos-15 của .github/workflows/mac.yml: KHÔNG bí mật, KHÔNG ký.
 # npm ci → POS giả (cong_cu/pos_gia.js) → gói web (ci/lay_goi_web.sh --pos-gia) → cap sync ios → xcodebuild iPhone ảo (không ký)
 # → bật iPhone ảo → cài + mở App → chụp trang_chu_390.png → dừng POS giả → mở lại App → chụp mat_mang.png. Ghi tom_tat.md. Bước nào hỏng → thoát ≠ 0.
+# FACEID-3: "[mac] quet" = dựng + CHỈ phần Face ID (ngắn, để thử trước khi chạy lượt goi đủ; không tính là lượt ĐẠT cho cổng — thiếu ca bắt buộc).
 # IOS-3: chọn PHẦN theo dòng đầu commit (máy Mac ~45 phút / lượt): "[mac] goi" = IOS-1 + tự cập nhật (IOS-2 + IOS-3 A1/A2/A4) · "[mac] nop" = IOS-1 (chỉ dựng) +
 # bản nộp + ảnh App Store (ci/mac_nop.sh, IOS-3 C3/E) · không chữ nào → cả hai. Cổng (cong_cu/cong_mac.js) gộp các lần chạy cùng băm tệp.
 set -uo pipefail
@@ -10,7 +11,7 @@ KQ=$(mkdir -p "$1" && cd "$1" && pwd)
 cd "$(dirname "$0")/.."
 CONG=8790; POS="http://localhost:$CONG"; APP_ID=com.tuquyduong.app; DD="$PWD/build_mac"
 TT="$KQ/tom_tat.md"; HONG=0; BAT=$(date +%s)
-DONG=$(git log -1 --format=%s); PHAN="ca hai"; case "$DONG" in *"[mac] goi"*) PHAN=goi;; *"[mac] nop"*) PHAN=nop;; esac
+DONG=$(git log -1 --format=%s); PHAN="ca hai"; case "$DONG" in *"[mac] goi"*) PHAN=goi;; *"[mac] nop"*) PHAN=nop;; *"[mac] quet"*) PHAN=quet;; esac
 echo "# Máy Mac — IOS-1 C1 ($(git rev-parse --short HEAD), $(date -u '+%d.%m.%Y %H:%M UTC')) · phần: $PHAN" > "$TT"
 ghi() { echo "$1" | tee -a "$TT"; }
 buoc() { # buoc "<tên>" <lệnh…> — chạy, ghi ✓ / ✗ + số giây; hỏng thì đánh dấu.
@@ -67,6 +68,7 @@ chup() { # chup <tệp> — chụp + kiểm có nội dung. Ngưỡng 1 MB: Tran
     cp "$KQ/$1" "$KQ/trang_lan${lan}_$1" 2>/dev/null; sleep 10
   done; return 1
 }
+if [ "$PHAN" != quet ]; then # lượt ngắn: bỏ ảnh Trang chủ + mất mạng
 buoc "mo App" xcrun simctl launch "$UDID" "$APP_ID" && cho_ve
 buoc "chup trang_chu_390" chup trang_chu_390.png
 ghi "- POS giả nhận $(grep -c ' /api/' "$KQ/pos_gia.log") lời gọi /api"
@@ -76,6 +78,8 @@ kill $POS_PID 2>/dev/null; wait $POS_PID 2>/dev/null
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
 buoc "mo lai App khi mat POS" xcrun simctl launch "$UDID" "$APP_ID" && sleep 20
 buoc "chup mat_mang" chup mat_mang.png
+fi
+[ "$PHAN" != quet ] || { kill $POS_PID 2>/dev/null; wait $POS_PID 2>/dev/null; } # lượt ngắn: nhả cổng cho POS giả --thu
 
 xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact > "$KQ/log_app.txt" 2>&1 || true
 fi
@@ -91,8 +95,13 @@ ghi "## IOS-2"
 # E1 — Swift chạy bộ véc-tơ chung (cùng bộ Node chạy trong npm test) + ca trạng thái
 node cong_cu/tao_vec_goi.js "$TAM2/vec.json" > /dev/null
 vec_swift() { xcrun swiftc -O -target "$(uname -m)-apple-macos13.0" ios/App/App/TQDGoi.swift cong_cu/kiem_vec_swift/main.swift -o "$TAM2/kiem_vec" && "$TAM2/kiem_vec" "$TAM2/vec.json"; }
-buoc "swift vec" vec_swift
-ghi "  · Swift véc-tơ: $(tail -1 "$KQ/buoc_swift_vec.log")"
+if [ "$PHAN" != quet ]; then buoc "swift vec" vec_swift
+ghi "  · Swift véc-tơ: $(tail -1 "$KQ/buoc_swift_vec.log")"; fi
+# FACEID-3 — phần đóng gói WebAuthn của TQDPasskey.swift chạy thật trên macOS (khoá phần mềm), Node kiểm chữ ký + từng trường (kiem.js)
+passkey_swift() { xcrun swiftc -O -target "$(uname -m)-apple-macos13.0" ios/App/App/TQDPasskey.swift cong_cu/kiem_passkey_swift/main.swift -o "$TAM2/kiem_passkey" \
+  && "$TAM2/kiem_passkey" "$KQ/vec_passkey.json" && node cong_cu/kiem_passkey_swift/kiem.js "$KQ/vec_passkey.json"; }
+buoc "swift passkey" passkey_swift
+ghi "  · Swift Face ID: $(tail -1 "$KQ/buoc_swift_passkey.log")"
 
 LENH="$TAM2/lenh.json"; LOGT="$KQ/pos_gia_thu.log"
 node cong_cu/pos_gia.js "$CONG" --thu "$LENH" > "$LOGT" 2>&1 & POS2_PID=$!
@@ -121,10 +130,40 @@ lenh() { # lenh <id> <Plugin> <hàm> [tham số JSON] — trang thử chạy, k�
 cho_ket() { # chỉ chờ kết quả lệnh <id> (lệnh đã ghi trước); dấu chấm sau "BAO" khớp dấu ngoặc mở (giữ ngoặc cân cho bài thử đọc thân hàm)
   if cho_dong "^BAO .\"id\":$1," 0 "$CHO"; then grep -m1 "^BAO .\"id\":$1," "$LOGT" | cut -c5- >> "$KQC"
   else echo "{\"id\":$1,\"ten\":\"$2.$3\",\"loi\":{\"message\":\"KHONG_TRA_LOI_${CHO}S\"}}" >> "$KQC"; fi; }
+# ---- FACEID-3 — hàm 18 / 19: sai tên miền → từ chối, KHÔNG mở quét. Có chip bảo mật ảo → bật, "đã có", đăng nhập THẬT trên iPhone ảo (giả lập khớp mặt), Node kiểm chữ ký.
+quet_san() { # iPhone ảo có sẵn khuôn mặt đã đăng ký
+  xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 > /dev/null 2>&1; xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged > /dev/null 2>&1; }
+quet_khop() { sleep 4; xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.pearl.match > /dev/null 2>&1; xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.fingerTouch.match > /dev/null 2>&1; }
+quet_lan() { xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "App"' --style compact 2>/dev/null | grep -c 'TQDKhung: mở quét Face ID'; }
+quet_cho_quyen() { # simctl privacy không có mục Face ID → ghi thẳng bảng quyền của iPhone ảo
+  sqlite3 "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/TCC/TCC.db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags) VALUES ('kTCCServiceFaceID','$APP_ID',0,2,2,1,0)" \
+    && ghi "  · đã cho quyền Face ID trên iPhone ảo" || ghi "  · KHÔNG ghi được quyền Face ID trên iPhone ảo"; }
+quet_mat() {
+  local PK='"pubKeyCredParams":[{"alg":-7,"type":"public-key"}],"user":{"id":"AQID","name":"090 xxx 3456","displayName":"Thu"}' n0 n1 sl co id mo3
+  local TAO="\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"tuquyduong.com\"},$PK"
+  lenh 70 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"la.vn"}}'
+  lenh 71 TQDKhung taoPasskey "{\"tuy_chon\":{\"challenge\":\"AQIDBA\",\"rp\":{\"id\":\"la.vn\"},$PK}}"
+  lenh 72 TQDKhung dungPasskey '{"tuy_chon":{"challenge":"AQIDBA","rpId":"tuquyduong.com"}}' # máy chưa có khoá → từ chối ngay
+  n0=$(quet_lan)
+  if [ "$n0" = 0 ]; then ghi "- ✓ V4 70b tên miền lạ / máy chưa có khoá → không mở quét"; else ghi "- ✗ V4 70b tên miền lạ / chưa có khoá mà vẫn mở quét ($n0 lần)"; HONG=1; fi
+  co=$(grep -m1 '"id":1,' "$KQC" | grep -o '"passkey":[a-z]*'); ghi "  · iPhone ảo: $co"
+  [ "$co" = '"passkey":true' ] || { ghi "- ✗ V4 quet iPhone ảo không báo có chip bảo mật → không thử được bật / đăng nhập"; HONG=1; }
+  printf '{"id":73,"p":"TQDKhung","h":"taoPasskey","a":{"tuy_chon":{%s}}}' "$TAO" > "$LENH"; sleep 6; anh c18_xin_quyen.png # lần đầu: iPhone xin quyền dùng Face ID
+  cho_ket 73 TQDKhung taoPasskey
+  xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1; quet_cho_quyen
+  mo3=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo3" 45; n1=$(quet_lan)
+  printf '{"id":74,"p":"TQDKhung","h":"taoPasskey","a":{"tuy_chon":{%s}}}' "$TAO" > "$LENH"; sleep 3; anh c18_quet.png; quet_khop; cho_ket 74 TQDKhung taoPasskey
+  id=$(grep -m1 '"id":74,' "$KQC" | grep -o '"rawId":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
+  lenh 75 TQDKhung taoPasskey "{\"tuy_chon\":{$TAO,\"excludeCredentials\":[{\"id\":\"${id:-AA}\",\"type\":\"public-key\"}]}}"
+  printf '{"id":76,"p":"TQDKhung","h":"dungPasskey","a":{"tuy_chon":{"challenge":"BQYHCA","rpId":"tuquyduong.com","allowCredentials":[{"id":"%s","type":"public-key"}]}}}' "${id:-AA}" > "$LENH"; quet_khop; cho_ket 76 TQDKhung dungPasskey
+  sl=$(( $(quet_lan) - n1 )) # bật 1 + đăng nhập 1; "đã có khoá" không quét
+  if [ "$sl" = 2 ]; then ghi "- ✓ V4 quet mo bật + đăng nhập: mỗi việc đúng một lần quét"; else ghi "- ✗ V4 quet mo số lần quét khi bật + đăng nhập: $sl (phải 2)"; HONG=1; fi
+  buoc "V4 quet that" node cong_cu/kiem_passkey_swift/kiem.js --trang-thu "$KQC"
+}
 cau_noi_c() {
   cai_lai "$APP_C" || return 1
   xcrun simctl privacy "$UDID" reset all "$APP_ID" > /dev/null 2>&1
-  mo; cho_dong '^BAO {"mo":true' 0 45 || return 1
+  quet_san; mo; cho_dong '^BAO {"mo":true' 0 45 || return 1
   lenh 1 TQDKhung thongTin; lenh 2 TQDKhung goiSanSang; lenh 3 TQDKhung goiSanSang
   lenh 4 LocalNotifications checkPermissions; lenh 5 LocalNotifications getPending
   lenh 7 LocalNotifications cancel '{"notifications":[{"id":1}]}'
@@ -219,6 +258,8 @@ cau_noi_c() {
   mkdir -p "$TAMA/tqd_tieng_tam_sot" && echo x > "$TAMA/tqd_tieng_tam_sot/ra.caf" # vòng sửa 1: tệp tạm "sót" như App bị tắt giữa lúc đổi tiếng
   mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45 # tắt + mở lại: đóng hộp chấm sao (nếu iPhone ảo hiện)
   sleep 2; [ ! -e "$TAMA/tqd_tieng_tam_sot" ] && ghi "- ✓ V3 tam mở App dọn tệp tạm đổi tiếng sót (tmp/tqd_tieng_tam_*)" || { ghi "- ✗ V3 tam mở App KHÔNG dọn tmp/tqd_tieng_tam_sot"; HONG=1; }
+  quet_mat
+  mo2=$(dem '^BAO {"mo":true'); mo; cho_dong '^BAO {"mo":true' "$mo2" 45
   lenh 6 LocalNotifications schedule "{\"notifications\":[{\"id\":1,\"title\":\"Thu\",\"body\":\"Thu\",\"schedule\":{\"at\":\"$(date -u -v+1H +%Y-%m-%dT%H:%M:%S.000Z)\"}}]}"
   lenh 16 LocalNotifications requestPermissions # hộp hỏi quyền của iOS hiện lên — iPhone ảo không bấm được (CHƯA KIỂM)
   anh c_hoi_quyen_nhac.png
@@ -239,6 +280,9 @@ cau_noi_c() {
   xcrun simctl spawn "$UDID" log show --last 25m --predicate 'process == "App"' --style compact > "$KQ/log_trang_thu.txt" 2>&1 || true
   node cong_cu/cham_trang_thu.js "$KQC" "$KQ/ket_qua_cau_noi.json" "$LOGT" "$KQ" | tee -a "$TT"
 }
+quet_rieng() { cai_lai "$APP_C" || return 1; quet_san; mo; cho_dong '^BAO {"mo":true' 0 180 || { ghi "- ✗ V4 quet trang thử không mở sau 180 s"; return 1; }; lenh 1 TQDKhung thongTin; quet_mat
+  xcrun simctl spawn "$UDID" log show --last 10m --predicate 'process == "App"' --style compact 2>/dev/null | grep -E 'TQDKhung|Face|Biometric|LocalAuth' > "$KQ/log_quet.txt" || true; cp "$KQC" "$KQ/kq_quet.jsonl"; }
+if [ "$PHAN" = quet ]; then quet_rieng || HONG=1; ghi "- Tổng: $(( $(date +%s) - BAT )) s · $([ $HONG = 0 ] && echo 'ĐẠT' || echo 'HỎNG')"; exit $HONG; fi
 # C2 chạy SAU D (cuối script): bước C bật hộp hỏi quyền nhắc việc của iOS và hộp đó còn nằm trên màn hình (che các bước sau — lượt 5 ca D8).
 
 # ---- D1: tự cập nhật thật (bản chép App.app có địa chỉ + khoá THỬ; nơi đặt gói https://localhost:8791) ----
@@ -263,7 +307,7 @@ chuan_bi_d() {
   node cong_cu/tao_goi_thu.js www "$TAM2/w_goc" GOC "$SHA_GOC" 1 &&node cong_cu/tao_goi_thu.js www "$TAM2/w1" THU1 $S1 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2" THU2 $S2 0 && node cong_cu/tao_goi_thu.js www "$TAM2/w3" KY $S3 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w4" THIEU $S4 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w5" BAM $S5 1 \
-    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 4 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
+    && node cong_cu/tao_goi_thu.js www "$TAM2/w6" CAUNOI $S6 1 5 &&node cong_cu/tao_goi_thu.js www "$TAM2/w7" NEN $S7 0 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w8" CUA $S8 1 && node cong_cu/tao_goi_thu.js www "$TAM2/w9" LON $S9 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/wcu" CU $SA 1 \
     && node cong_cu/tao_goi_thu.js www "$TAM2/w2b" THU2B $S2 1 && node cong_cu/tao_goi_thu.js www "$TAM2/wtat" TAT $SB 0 || return 1
@@ -296,9 +340,9 @@ mo_cho() { # mở lại App, chờ gói báo tên (≤ 40 s) → GOI, MA
 ca() { local ten=$1; shift; if "$@"; then ghi "- ✓ D $ten"; else ghi "- ✗ D $ten (gói $GOI)"; HONG=1; fi; }
 la() { [ "$GOI" = "$1" ]; }
 tai_index() { grep -c '^200 GET /index.html' "$LOGG" || true; }
-cho_tai() { # chờ App tải xong một gói (tệp cuối theo thứ tự tên là sw.js; ≤ 40 s) + 3 s ghi trạng thái
+cho_tai() { # chờ App tải xong một gói (tệp cuối theo thứ tự tên là sw.js; ≤ 180 s — đo được 18–102 s trên máy Mac chậm) + 3 s ghi trạng thái
   local n; n=$(grep -c '^200 GET /sw.js' "$LOGG" || true)
-  for _ in $(seq 1 40); do [ "$(grep -c '^200 GET /sw.js' "$LOGG" || true)" -gt "$n" ] && break; sleep 1; done; sleep 3; }
+  for _ in $(seq 1 180); do [ "$(grep -c '^200 GET /sw.js' "$LOGG" || true)" -gt "$n" ] && break; sleep 1; done; sleep 3; }
 
 phuc THU1
 # Lượt 8: lần mở đầu, lời gọi https goi.json không tới nơi đặt gói (chứng chỉ THỬ vừa cài) → làm nóng https bằng Safari trước (Câu hỏi 4 (a)).
@@ -376,7 +420,7 @@ mo_cho; ca "11c sau khi ngắt, App vẫn chạy THỬ 1" la THU1
 
 for X in KY THIEU BAM CAUNOI CU; do # số ký KY…CAUNOI > gói đang chạy → bị loại đúng vì lỗi của nó; CU ký số 1
   I=$(tai_index); phuc "$X"; mo_cho; sleep 8; mo_cho
-  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 4 / số cũ): không nhận, vẫn THỬ 1" la THU1
+  ca "3 gói $X (sai chữ ký / thiếu tệp / sai băm giữ cỡ / cau_noi 5 / số cũ): không nhận, vẫn THỬ 1" la THU1
   case $X in BAM) ca "3 BAM: khung CÓ tải index.html (bị loại ở phép so băm, không ở cỡ)" test "$(tai_index)" -gt "$I";;
     CU) ca "3 CU: số 1 ≤ gói đang chạy → không tải tệp nào" test "$(tai_index)" = "$I";; esac
 done

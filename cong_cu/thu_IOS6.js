@@ -147,7 +147,7 @@ const cp = (tt.CHO_PHEP || []).map((c) => c.join('.'));
 ok(cp.includes('TQDKhung.luuTep') && cp.includes('TQDKhung.xinDanhGia') && !cp.some((c) => /^(Filesystem|Share)\./.test(c)) && !/Filesystem|\bShare\b|\$KQ/.test(ttSrc),
   'A4 trang thử: bỏ Filesystem / Share (và nối lệnh $KQ), thêm TQDKhung.luuTep + xinDanhGia');
 const md = doc('ci/mac_dung.sh') || '';
-const cn = (md.match(/^cau_noi_c\(\) \{\n[\s\S]*?\n\}\n/m) || [''])[0];
+const cn = (md.match(/^cau_noi_c\(\) \{\n[\s\S]*?\n\}\n/m) || [''])[0], qm = (md.match(/^quet_mat\(\) \{\n[\s\S]*?\n\}\n/m) || [''])[0]; // FACEID-3: lệnh 70–76 ở quet_mat, cau_noi_c gọi
 ok(cn.includes(`lenh 27 TQDKhung luuTep '{"ten":"../x.json","noi_dung":"{}"}'`)
   && cn.includes(`node -e 'process.stdout.write(JSON.stringify({id:28,p:"TQDKhung",h:"luuTep",a:{ten:"qua-co.json",noi_dung:"x".repeat(2 * 1024 * 1024 + 1)}}))' > "$LENH"; cho_ket 28 TQDKhung luuTep`)
   && cn.includes('lenh 30 TQDKhung luuTep "{\\"ten\\":\\"tuquyduong-du-lieu-thu.json\\",\\"noi_dung\\":\\"$du\\"}"; anh c12_chia_se.png')
@@ -172,9 +172,9 @@ ok(/^import StoreKit$/m.test(swC) && gon(tDG) === gon(`@objc func xinDanhGia(_ c
     }`), 'B1 xinDanhGia đúng NGUYÊN: luồng chính, cảnh foregroundActive, iOS 16+ AppStore.requestReview(in:) / 15 SKStoreReviewController; không cảnh → KHONG_CO_CANH; không hẹn, không lưu');
 const dich = [...(doc('ios/App/App.xcodeproj/project.pbxproj') || '').matchAll(/IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);/g)].map((m) => m[1]);
 ok(dich.length > 0 && dich.every((d) => d === '15.0'), `B1 mục tiêu dựng iOS 15.0 (nhánh SKStoreReviewController còn cần) (${[...new Set(dich)].join(', ')})`);
-ok(bamTep('ios/App/App/Info.plist') === '2e6dea8211a48742058be9989ababff5afd4a37c4e16b27f4f476fc37df4f6c4' // IOS-9 A1: + đúng khoá NSMicrophoneUsageDescription (thu_IOS9)
-  && bamTep('ios/App/App/App.entitlements') === '019640ec64457e47280974653723767c8e09ff6d826969e662b7bafa32f533fe',
-'B2 Info.plist (bản IOS-9: + câu micro) + App.entitlements trùng byte (hàm 12, 15 không thêm quyền / khoá nào)');
+ok(bamTep('ios/App/App/Info.plist') === 'ada3915708033086a8189ff72323a69eeb1b3715f2b4f700481d56da03768453' // IOS-9 A1: + câu micro (thu_IOS9); FACEID-3: + đúng khoá NSFaceIDUsageDescription (thu_FACEID1 A6)
+  && bamTep('ios/App/App/App.entitlements') === '6f1b500bfaeda7ce675c905c72d7102d0b91b59b52bc7767999868fa9e0699c4', // IOS-FACEID 25.12: + đúng dòng webcredentials:tuquyduong.com (thu_IOS1 B5 / IOS4 A6 / IOS5 A3)
+'B2 Info.plist (bản IOS-9: + câu micro, FACEID-3: + câu Face ID) + App.entitlements trùng byte (hàm 12, 15 không thêm quyền / khoá nào)');
 ok(cn.includes('lenh 31 TQDKhung xinDanhGia; sleep 2; anh c15_danh_gia.png') && cn.indexOf('lenh 31 ') < cn.indexOf('lenh 6 ') && cn.indexOf('lenh 31 ') < cn.indexOf('lenh 16 '),
   'B2 lượt Mac: xinDanhGia (ảnh c15) chạy TRƯỚC các hộp hỏi quyền (hộp hệ thống làm cảnh không foregroundActive)');
 
@@ -229,10 +229,11 @@ ok(Number.isInteger(HAN) && HAN >= 50 && ttSrc.includes("setTimeout(() => j({ me
 const tCho = than(md, 'cho_ket() {');
 ok(md.includes(`HAN=$(node -p "require('./cong_cu/trang_thu_cau_noi/thu.js').HAN_CHO_S"); CHO=$((HAN + 10))`) && tCho.includes('"$CHO"') && tCho.includes('KHONG_TRA_LOI_${CHO}S')
   && !/\d/.test(tCho.replace(/\$1|\$2|\$3|cut -c5-|grep -m1|" 0 "/g, '')), 'C3 ci/mac_dung.sh đọc HAN_CHO_S từ thu.js, mọi lệnh chờ CHO = HAN + 10 (không số riêng trong cho_ket)');
-const seg = cn.split(/\n|;|&&|\|\|/).map((s) => s.replace(/ #.*$/, '').trim()).filter((s) => /^(lenh|cho_ket) /.test(s));
+const cnq = /\n  quet_mat\n/.test(cn) ? cn + qm : cn; // FACEID-3
+const seg = cnq.split(/\n|;|&&|\|\|/).map((s) => s.replace(/ #.*$/, '').trim()).filter((s) => /^(lenh|cho_ket) /.test(s));
 const segLa = seg.filter((s) => !(/^lenh \d+ \w+ \w+( '[^']*'| "(?:[^"\\]|\\.)*")?$/.test(s) || /^cho_ket \d+ \w+ \w+$/.test(s)));
 ok(seg.length >= 25 && segLa.length === 0, `C3 cau_noi_c: không lệnh nào tự đặt số chờ riêng (${seg.length} lệnh)` + (segLa.length ? ' — lạ: ' + segLa.slice(0, 2).join(' | ') : ''));
-const idPhat = [...new Set([...cn.matchAll(/\b(?:lenh|cho_ket) (\d+) /g), ...cn.matchAll(/\{"id":(\d+),/g), ...cn.matchAll(/\{id:(\d+),/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
+const idPhat = [...new Set([...cnq.matchAll(/\b(?:lenh|cho_ket) (\d+) /g), ...cnq.matchAll(/\{"id":(\d+),/g), ...cnq.matchAll(/\{id:(\d+),/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
 const CT = nap('cong_cu/cham_trang_thu.js') || {};
 const idCham = (Array.isArray(CT.ID) ? CT.ID : []).map(Number).sort((a, b) => a - b);
 ok(idPhat.length >= 28 && cap(idPhat) === cap(idCham) && [6, 16, 29, 27, 28, 30, 31, 32].every((i) => idCham.includes(i)),
@@ -241,7 +242,7 @@ ok(/if \(moi\) e\.textContent = '';/.test(ttSrc) && ttSrc.includes("ghi('#' + l.
 
 const ANH = { 20: 'c9a_quyen.png', 21: 'c9_dang_ky.png', 22: 'c11_dung.png', 23: 'c11_token_sai.png', 24: 'c11_chua_cai.png', 26: 'c14_cai_dat.png', 30: 'c12_chia_se.png', 31: 'c15_danh_gia.png' };
 const TREO = { loi: { message: 'TREO_' + HAN + 'S', code: null } };
-const DUNG = { 1: { kq: { cau_noi: 3 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq: { display: 'prompt' } }, 5: { kq: { notifications: [] } }, 7: { kq: null },
+const DUNG = { 1: { kq: { cau_noi: 4, passkey: true } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq: { display: 'prompt' } }, 5: { kq: { notifications: [] } }, 7: { kq: null },
   8: { kq: { location: 'prompt' } }, 9: { kq: { location: 'granted' } }, 10: { kq: { location: 'granted' } }, 11: { kq: { coords: { latitude: 21.0285, longitude: 105.8542 } } },
   12: { kq: { completed: true } }, 13: { kq: { completed: false } }, 14: { kq: { location: 'denied' } }, 15: { loi: { message: 'Location permission request was denied.' } },
   20: { kq: { receive: 'prompt' } }, 21: { kq: null }, 22: { kq: { loi: 'LOI_TAI', ma: '' } }, 23: { kq: { loi: 'LOI_TAI', ma: 'KH_TOKEN_SAI' } },
@@ -250,7 +251,9 @@ const DUNG = { 1: { kq: { cau_noi: 3 } }, 2: { kq: {} }, 3: { kq: {} }, 4: { kq:
   // IOS-9 hàm 16 / 17 + hàm 4 có sound
   40: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 41: { kq: { am_thanh: 'tqd_tieng_d3b.caf', giay: 29 } }, 42: { kq: { loi: 'LOI' } }, 43: { kq: { loi: 'KHONG_HO_TRO' } },
   44: { kq: { loi: 'LOI' } }, 45: { kq: { loi: 'LOI' } }, 46: { kq: { am_thanh: 'tqd_tieng_d3a.caf', giay: 4.9 } }, 47: { kq: { da_xoa: 1 } }, 48: { kq: { da_xoa: 9 } },
-  49: { kq: { loi: 'LOI' } }, 61: { kq: { am_thanh: 'tqd_tieng_d3w.caf', giay: 5 } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } } };
+  49: { kq: { loi: 'LOI' } }, 61: { kq: { am_thanh: 'tqd_tieng_d3w.caf', giay: 5 } }, 58: { kq: { am_thanh: 'tqd_tieng_d3n.caf', giay: 4.9 } }, 59: TREO, 60: { kq: { notifications: [] } },
+  70: { kq: { loi: 'LOI' } }, 71: { kq: { loi: 'LOI' } }, 72: { kq: { loi: 'KHONG_HO_TRO' } }, 73: TREO,
+  74: { kq: { credential: { id: 'x' } } }, 75: { kq: { loi: 'DA_CO' } }, 76: { kq: { assertion: { id: 'x' } } } }; // FACEID-3 hàm 18 / 19
 const tamC = path.join(tamGoc, 'cham');
 fs.mkdirSync(tamC, { recursive: true });
 const cham = ({ sua = {}, bo = [], posLog = 'GET /api/kh/the-vi\n'.repeat(3), logApp = 'TQDKhung: thẻ Ví — POS trả 401\n', anh = (t) => 'anh ' + t } = {}) => {
@@ -268,7 +271,7 @@ ok(cham({ sua: { 27: { kq: { da_chia_se: true } } } }) === 1 && cham({ sua: { 32
   && cham({ sua: { 31: { kq: { ok: false, ly_do: 'KHONG_CO_CANH' } } } }) === 1, 'A4/B2 bộ chấm: tên sai / quá cỡ không LOI, bảng hợp lệ không mở, xinDanhGia không ok → HỎNG');
 ok(cham({ anh: () => 'cung mot anh' }) === 1 && cham({ anh: (t) => (t === 'c11_token_sai.png' ? 'anh c11_dung.png' : 'anh ' + t) }) === 1,
   'C4 bộ chấm: 2 ảnh lệnh trùng băm → HỎNG (ảnh phải chứng minh từng lệnh)');
-ok([{ 1: { kq: { cau_noi: 1 } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, { 22: { kq: { loi: 'KHONG_HO_TRO' } } }, { 26: { kq: { da_mo: false } } }, { 9: { kq: { location: 'denied' } } }]
+ok([{ 1: { kq: { cau_noi: 1, passkey: true } } }, { 1: { kq: { cau_noi: 4 } } }, { 70: TREO }, { 72: { kq: { assertion: {} } } }, { 74: { kq: { loi: 'KHONG_HO_TRO' } } }, { 75: { kq: { credential: {} } } }, { 76: { kq: { loi: 'LOI' } } }, { 23: { kq: { loi: 'LOI_TAI', ma: '' } } }, { 22: { kq: { loi: 'KHONG_HO_TRO' } } }, { 26: { kq: { da_mo: false } } }, { 9: { kq: { location: 'denied' } } }]
   .every((s) => cham({ sua: s }) === 1) && cham({ posLog: 'GET /api/kh/the-vi\n'.repeat(4) }) === 1 && cham({ logApp: 'Authorization: Bearer the-vi-thu' }) === 1,
 'C3 bộ chấm (ca IOS-5 giữ): cau_noi 1 / ma sai / KHONG_HO_TRO / không mở Cài đặt / vị trí sai / địa chỉ đầy đủ lọt tới POS / token trong nhật ký → HỎNG');
 

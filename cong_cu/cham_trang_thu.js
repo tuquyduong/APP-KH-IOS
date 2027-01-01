@@ -16,7 +16,7 @@ const gan = (c, a, b) => !!c && Math.abs(c.latitude - a) < 0.01 && Math.abs(c.lo
 const chu = (x) => typeof x === 'string' && x.length > 0;
 // [id, tên ca, điều kiện trên kết quả (k = giá trị trả, khi không lỗi), treo được nhận?, ảnh của lệnh]
 const CA = [
-  [1, '1 thongTin cau_noi 3', (k) => k.cau_noi === 3],
+  [1, '1 thongTin cau_noi 4, passkey true', (k) => k.cau_noi === 4 && k.passkey === true],
   [2, '2 goiSanSang trả', (k) => !!k], [3, '2 goiSanSang lần 2 trả', (k) => !!k],
   [4, '3 LocalNotifications.checkPermissions → display', (k) => chu(k.display)],
   [5, '3 getPending → mảng', (k) => Array.isArray(k.notifications)],
@@ -57,6 +57,14 @@ const CA = [
   [58, '16 luuTieng tiếng cho 3 nhắc → tqd_tieng_d3n.caf', (k) => k.am_thanh === 'tqd_tieng_d3n.caf'],
   [59, '4 schedule 3 nhắc cách 30 giây có sound (chưa có quyền: hộp hỏi quyền — treo được)', (k) => Array.isArray(k.notifications) && k.notifications.length === 3, true],
   [60, '4 getPending → mảng', (k) => Array.isArray(k.notifications)],
+  // FACEID-3 v4 hàm 18 / 19: iPhone ảo có chip bảo mật ảo → bật / đã có / đăng nhập thật (ci/mac_dung.sh "V4 quet that" kiểm chữ ký).
+  [70, '19 dungPasskey tên miền lạ → LOI', (k) => k.loi === 'LOI'],
+  [71, '18 taoPasskey tên miền lạ → LOI', (k) => k.loi === 'LOI'],
+  [72, '19 dungPasskey khi máy chưa có khoá → từ chối, không quét', (k) => k.loi === 'KHONG_HO_TRO'],
+  [73, '18 taoPasskey lần đầu (hộp xin quyền Face ID — treo được)', (k) => !!k.credential || ['LOI', 'HUY', 'KHONG_HO_TRO'].includes(k.loi), true],
+  [74, '18 taoPasskey sau khi cho quyền → credential', (k) => !!k.credential],
+  [75, '18 taoPasskey khi máy còn khoá của khách → DA_CO', (k) => k.loi === 'DA_CO'],
+  [76, '19 dungPasskey → assertion', (k) => !!k.assertion],
 ];
 const ID = CA.map((c) => c[0]);
 if (require.main !== module) module.exports = { ID, CA };

@@ -53,7 +53,10 @@ function traThat(p) { // cửa cần đăng nhập của khách mẫu --that; nu
   const d = p.replace(/^\/api\/kh/, '');
   if (p === '/api/nd/ban-dang-chay') { // kho nội dung: có tệp nd/ban-dang-chay.json → nguyên tệp; chưa có → chỉ bật Kiểu Highlands (chủ quán chọn ở /admin 09–10.12)
     const f = tepTrong(path.join(THAT, 'nd'), '/ban-dang-chay.json');
-    return f ? JSON.parse(fs.readFileSync(f, 'utf8')) : { success: true, khong_doi: false, so_ban: 0, gia_tri: { 'menu.kieuHL': true } };
+    const nd = f ? JSON.parse(fs.readFileSync(f, 'utf8')) : { success: true, khong_doi: false, so_ban: 0, gia_tri: { 'menu.kieuHL': true } };
+    // Ảnh App Store (chat iPhone 01.01.2027): KHÔNG mặc áo dịp lễ theo ngày chụp (Hồ Gươm 30/12–02/01, Tết…) — ảnh nộp Apple dùng quanh năm.
+    nd.gia_tri = { ...(nd.gia_tri || {}), 'dip.macNgay': '', 'hien.dip.duongLich': false, 'hien.dip.tet': false, 'dip.tet.batNgay': false };
+    return nd;
   }
   if (d === '/dang-nhap/mat-khau' || d === '/dang-nhap/xac-minh') return { token: 'anh-app-store', khach: khachThat() };
   if (d === '/toi') return { khach: khachThat() };

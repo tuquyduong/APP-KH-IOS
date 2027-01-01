@@ -53,11 +53,12 @@ const timTep = (d, duoi) => { let r = []; try { for (const e of fs.readdirSync(p
 ok(!timTep('ios', 'InfoPlist.strings').some((p) => /NSLocation/.test(doc(p) || '')), 'B3 không InfoPlist.strings nào đè câu vị trí');
 // Universal Link = khoá associated-domains trong tệp .entitlements (không bao giờ ở Info.plist)
 // IOS-4 A6 (Bài thử cũ sửa — chat iPhone 04.12 13:50): Universal Link BẬT, chỉ applinks:tuquyduong.com (cùng phép kiểm thu_IOS4 A6)
+// IOS-FACEID (Bài thử cũ sửa — chat iPhone 25.12, thư App KH YEU_CAU_APPKH_GUI_IOS_25122026_FACEID): thêm đúng webcredentials:tuquyduong.com
 const entTep = timTep('ios', '.entitlements');
 let entB5 = null; try { entB5 = require(path.join(GOC, 'ci/doc_plist.js')).docPlist(doc('ios/App/App/App.entitlements')); } catch {}
 ok(JSON.stringify(entTep) === JSON.stringify([path.join('ios', 'App', 'App', 'App.entitlements')]) && !!entB5
   && JSON.stringify(Object.keys(entB5).sort()) === '["aps-environment","com.apple.developer.associated-domains"]' && entB5['aps-environment'] === 'production' // IOS-5 A3
-  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com"]', 'B5 Universal Link chỉ applinks:tuquyduong.com + aps-environment production (IOS-5)');
+  && JSON.stringify(entB5['com.apple.developer.associated-domains']) === '["applinks:tuquyduong.com","webcredentials:tuquyduong.com"]', 'B5 associated-domains = applinks + webcredentials (Face ID tự điền, IOS-FACEID 25.12) tuquyduong.com + aps-environment production (IOS-5)');
 // Mã định danh THẬT của App nằm ở project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER), không ở capacitor.config.json
 const pbx = doc('ios/App/App.xcodeproj/project.pbxproj') || '';
 const bid = [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
@@ -67,14 +68,17 @@ ok(bid.length > 0 && bid.every((b) => b === 'com.tuquyduong.app'), 'B3 PRODUCT_B
 const sw = timTep('ios', '.swift').map(doc).join('\n');
 ok(/jsName\s*=\s*"TQDKhung"/.test(sw) && /CAPPluginMethod\(name:\s*"thongTin"/.test(sw) && /CAPPluginMethod\(name:\s*"goiSanSang"/.test(sw)
   && /@objc\s+func\s+thongTin\s*\(/.test(sw) && /@objc\s+func\s+goiSanSang\s*\(/.test(sw), 'B4 plugin TQDKhung có hàm thongTin, goiSanSang');
-ok(/^\s*static let CAU_NOI = 3\b/m.test(sw) && (sw.match(/\bstatic let CAU_NOI\b/g) || []).length === 1 /* IOS-5 B1; một chỗ khai — chú thích không che được (/ra-soat vòng 2) */ && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 3 (IOS-9), phien_ban_app, ma_goi_web');
+ok(/^\s*static let CAU_NOI = 4\b/m.test(sw) && (sw.match(/\bstatic let CAU_NOI\b/g) || []).length === 1 /* IOS-5 B1; một chỗ khai — chú thích không che được (/ra-soat vòng 2) */ && /"cau_noi": TQDKhung\.CAU_NOI/.test(sw) && /"phien_ban_app":/.test(sw) && /"ma_goi_web": ma\b/.test(sw), 'B4 thongTin trả cau_noi: 4 (FACEID-1), phien_ban_app, ma_goi_web');
 ok(/registerPluginInstance\(TQDKhung\(\)\)/.test(sw) && !!loaiLoiTat && sw.includes(`"${loaiLoiTat}": "https://tuquyduong.com/mathanhvien"`), 'B4/B5 đăng ký TQDKhung + lối tắt → /mathanhvien');
 // …còn việc DỊCH + MỞ App + VẼ Trang chủ do máy Mac chứng minh (thongTin / goiSanSang / lối tắt CHƯA ai gọi lúc chạy — CHƯA KIỂM ở IOS-1).
 // Mọi tệp theo dõi dưới ios/ + cấu hình Capacitor + gói + script dựng phải TRÙNG BẢN của một lượt Mac ĐẠT (băm gộp sha256).
 // Sửa bất kỳ tệp nào (kể cả ghi chú) → ĐỎ tới khi đẩy [mac], đọc kết quả (bash ci/doc_ket_qua_mac.sh), chép tom_tat.md NGUYÊN BYTE, rồi thêm lượt vào MAC.
 // Thêm tệp mới vào ios/ phải sửa project.pbxproj (objectVersion 60, không nhóm tự đồng bộ) → cũng đỏ.
 // IOS-3 A3: đối chiếu từng bản tom_tat với nhánh ket-qua-mac (cong_cu/cong_mac.js — dùng chung thu_IOS2 / thu_IOS3). Trống: CHƯA có lượt Mac ĐẠT → ĐỎ.
-const MAC = [{ nhanh: 'viec/IOS-9', sha: '362318e', ban: 'viec/IOS-9/so_anh/luot6/tom_tat.md' }]; // IOS-9 lượt 6 [mac] goi (vòng sửa 2 — ĐẠT trọn)
+const MAC = [{ nhanh: 'viec/FACEID-3', sha: '2fbd553', ban: 'viec/FACEID-3/so_anh/luot_du2/tom_tat.md' }]; // FACEID-3 lượt đủ 2 [mac] goi (27.12 — ĐẠT trọn, macos-26)
+// FACEID-1 lượt 6 (975d922) bỏ: FACEID-3 đổi TQDPasskey, TQDKhung, Info.plist, mac_dung → băm khác
+// IOS-FACEID lượt 1 (a4c940b) bỏ: FACEID-1 thêm TQDPasskey.swift, đổi TQDKhung, pbxproj, mac_dung → băm khác
+// IOS-9 lượt 6 (362318e) bỏ: IOS-FACEID đổi App.entitlements, goi_web.json → băm khác // IOS-9 lượt 6 [mac] goi (vòng sửa 2 — ĐẠT trọn)
 // IOS-9 lượt 4 (605e741) bỏ: HỎNG D 1b/1c + vòng sửa 2 đổi TQDKhung, mac_dung → băm khác
 // IOS-9 lượt 2 (b9d9f69) bỏ: vòng sửa 1 đổi TQDKhung, mac_dung, trang thử → băm khác
 // IOS-9 lượt 1 (53665fc) bỏ: HỎNG V3 40b (script chấm), mac_dung đổi sau lượt → băm khác. IOS-7 lượt 2 (e78a89b) bỏ: IOS-9 đổi TQDKhung, Info.plist, mac_dung → băm khác

@@ -7,6 +7,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:tuquyduong.com</string>
+		<string>webcredentials:tuquyduong.com</string>
 	</array>
 </dict>
 </plist>
